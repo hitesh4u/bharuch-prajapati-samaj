@@ -74,6 +74,7 @@ export function registerRoutes(app: Express) {
           contact: row["Mobile"]?.toString() || "",
           location: row["City"] || "",
           age: ageSexInfo.age,
+          sex: ageSexInfo.sex,
           lastDonation: row["Last Donation"] || "",
         };
       });

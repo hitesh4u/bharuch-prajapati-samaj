@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import type { Donor, SearchDonor } from "@shared/schema";
 import { Card } from "@/components/ui/card";
 import { apiRequest } from "@/lib/queryClient";
-import { Phone, MapPin, Droplet, Calendar } from "lucide-react";
+import { Phone, MapPin, Droplet, Calendar, User } from "lucide-react";
 
 interface DonorListProps {
   searchCriteria: SearchDonor;
@@ -38,6 +38,10 @@ export default function DonorList({ searchCriteria }: DonorListProps) {
             <div className="flex items-center gap-2">
               <Droplet className="h-4 w-4" />
               <span>Blood Type: {donor.bloodType}</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <User className="h-4 w-4" />
+              <span>Age: {donor.age} | Sex: {donor.sex}</span>
             </div>
             <div className="flex items-center gap-2">
               <Phone className="h-4 w-4" />

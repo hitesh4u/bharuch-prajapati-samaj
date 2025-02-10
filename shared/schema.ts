@@ -9,6 +9,7 @@ export const donors = pgTable("donors", {
   contact: varchar("contact", { length: 15 }).notNull(),
   location: text("location").notNull(),
   age: text("age").notNull(),
+  sex: varchar("sex", { length: 1 }).notNull(),
   lastDonation: text("last_donation"),
 });
 
@@ -18,6 +19,7 @@ export const insertDonorSchema = createInsertSchema(donors).pick({
   contact: true,
   location: true,
   age: true,
+  sex: true,
   lastDonation: true,
 });
 

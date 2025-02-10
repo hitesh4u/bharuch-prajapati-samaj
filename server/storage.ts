@@ -37,7 +37,7 @@ export class MemStorage implements IStorage {
 
   async createDonor(insertDonor: InsertDonor): Promise<Donor> {
     const id = this.currentId++;
-    const donor: Donor = { ...insertDonor, id };
+    const donor: Donor = { id, ...insertDonor };
     this.donors.set(id, donor);
     return donor;
   }
