@@ -201,10 +201,35 @@ export default function RegistrationForm() {
                               date < new Date("1920-01-01")
                             );
                           }}
-                          // Show year navigation by default
+                          // Show year and month dropdown navigation
                           captionLayout="dropdown-buttons"
                           fromYear={1920}
                           toYear={new Date().getFullYear() - 18}
+                          classNames={{
+                            caption_dropdowns: "flex justify-center gap-2",
+                            dropdown: "cursor-pointer rounded-md border border-input bg-background p-2",
+                            dropdown_month: "w-32",
+                            dropdown_year: "w-24",
+                            head_cell: "text-muted-foreground font-medium",
+                            cell: cn(
+                              "relative p-0 text-center text-sm focus-within:relative focus-within:z-20",
+                              "hover:bg-accent hover:text-accent-foreground"
+                            ),
+                            day: cn(
+                              "h-9 w-9 p-0 font-normal",
+                              "hover:bg-accent hover:text-accent-foreground",
+                              "focus:bg-accent focus:text-accent-foreground focus:outline-none"
+                            ),
+                            day_selected: "bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground",
+                            day_today: "bg-accent text-accent-foreground",
+                            day_disabled: "text-muted-foreground opacity-50",
+                            nav_button: cn(
+                              "inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors",
+                              "focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
+                              "disabled:pointer-events-none disabled:opacity-50",
+                              "hover:bg-accent hover:text-accent-foreground h-7 w-7 bg-transparent p-0"
+                            ),
+                          }}
                         />
                       </PopoverContent>
                     </Popover>
