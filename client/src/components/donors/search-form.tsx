@@ -20,6 +20,7 @@ import { Slider } from "@/components/ui/slider";
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { Search, Filter } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 const BLOOD_TYPES = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
 
@@ -29,6 +30,7 @@ interface SearchFormProps {
 
 export default function SearchForm({ onSearch }: SearchFormProps) {
   const [ageRange, setAgeRange] = useState<[number, number]>([0, 100]);
+  const { t } = useTranslation();
 
   const form = useForm<SearchDonor>({
     resolver: zodResolver(searchDonorSchema),
@@ -67,7 +69,7 @@ export default function SearchForm({ onSearch }: SearchFormProps) {
         >
           <div className="flex items-center gap-2 mb-6">
             <Filter className="h-5 w-5 text-red-500" />
-            <h2 className="text-lg font-semibold">Search Filters</h2>
+            <h2 className="text-lg font-semibold">{t("donors.search.title")}</h2>
           </div>
 
           <div className="grid gap-6 md:grid-cols-2">
@@ -76,18 +78,18 @@ export default function SearchForm({ onSearch }: SearchFormProps) {
               name="bloodType"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Blood Type</FormLabel>
+                  <FormLabel>{t("donors.search.bloodType")}</FormLabel>
                   <Select
                     onValueChange={field.onChange}
                     value={field.value || "any"}
                   >
                     <FormControl>
                       <SelectTrigger className="h-10">
-                        <SelectValue placeholder="Select blood type" />
+                        <SelectValue placeholder={t("donors.search.selectBloodType")} />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      <SelectItem value="any">Any blood type</SelectItem>
+                      <SelectItem value="any">{t("donors.search.anyBloodType")}</SelectItem>
                       {BLOOD_TYPES.map((type) => (
                         <SelectItem key={type} value={type}>
                           {type}
@@ -104,20 +106,20 @@ export default function SearchForm({ onSearch }: SearchFormProps) {
               name="sex"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Gender</FormLabel>
+                  <FormLabel>{t("donors.search.gender")}</FormLabel>
                   <Select
                     onValueChange={field.onChange}
                     value={field.value || "any"}
                   >
                     <FormControl>
                       <SelectTrigger className="h-10">
-                        <SelectValue placeholder="Select gender" />
+                        <SelectValue placeholder={t("donors.search.selectGender")} />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      <SelectItem value="any">Any</SelectItem>
-                      <SelectItem value="M">Male</SelectItem>
-                      <SelectItem value="F">Female</SelectItem>
+                      <SelectItem value="any">{t("donors.search.anyGender")}</SelectItem>
+                      <SelectItem value="M">{t("donors.search.male")}</SelectItem>
+                      <SelectItem value="F">{t("donors.search.female")}</SelectItem>
                     </SelectContent>
                   </Select>
                 </FormItem>
@@ -126,7 +128,9 @@ export default function SearchForm({ onSearch }: SearchFormProps) {
           </div>
 
           <div className="space-y-4">
-            <FormLabel>Age Range: {ageRange[0]} - {ageRange[1]} years</FormLabel>
+            <FormLabel>
+              {t("donors.search.ageRange", { min: ageRange[0], max: ageRange[1] })}
+            </FormLabel>
             <Slider
               defaultValue={[0, 100]}
               max={100}
@@ -143,7 +147,7 @@ export default function SearchForm({ onSearch }: SearchFormProps) {
             className="w-full md:w-auto bg-red-600 hover:bg-red-700"
           >
             <Search className="mr-2 h-4 w-4" />
-            Search Donors
+            {t("donors.search.searchButton")}
           </Button>
         </form>
       </Form>

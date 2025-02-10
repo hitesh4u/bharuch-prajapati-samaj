@@ -29,22 +29,45 @@
       "register": "Register as Donor"
     },
     "search": {
+      "title": "Search Filters",
       "bloodType": "Blood Type",
+      "selectBloodType": "Select blood type",
+      "anyBloodType": "Any blood type",
       "gender": "Gender",
-      "age": "Age",
-      "location": "Location",
+      "selectGender": "Select gender",
+      "anyGender": "Any",
+      "male": "Male",
+      "female": "Female",
+      "ageRange": "Age Range: {{min}} - {{max}} years",
       "searchButton": "Search Donors"
     },
     "register": {
       "title": "Register as Blood Donor",
+      "success": {
+        "title": "Success",
+        "description": "Donor registered successfully"
+      },
+      "error": {
+        "title": "Error",
+        "description": "Failed to register donor"
+      },
       "form": {
         "name": "Full Name",
+        "namePlaceholder": "Enter your full name",
         "bloodType": "Blood Type",
+        "bloodTypePlaceholder": "Select blood type",
         "contact": "Contact Number",
+        "contactPlaceholder": "Enter contact number",
         "location": "Location",
+        "locationPlaceholder": "Enter your location",
         "age": "Age",
+        "agePlaceholder": "Enter your age",
         "gender": "Gender",
-        "submit": "Register as Donor"
+        "genderPlaceholder": "Select gender",
+        "male": "Male",
+        "female": "Female",
+        "submit": "Register as Donor",
+        "submitting": "Registering..."
       }
     }
   },

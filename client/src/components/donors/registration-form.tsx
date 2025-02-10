@@ -24,12 +24,14 @@ import { useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { UserPlus } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 const BLOOD_TYPES = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
 
 export default function RegistrationForm() {
   const { toast } = useToast();
-  
+  const { t } = useTranslation();
+
   const form = useForm<InsertDonor>({
     resolver: zodResolver(insertDonorSchema),
     defaultValues: {
@@ -51,15 +53,15 @@ export default function RegistrationForm() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/donors/search"] });
       toast({
-        title: "Success",
-        description: "Donor registered successfully",
+        title: t("donors.register.success.title"),
+        description: t("donors.register.success.description"),
       });
       form.reset();
     },
     onError: () => {
       toast({
-        title: "Error",
-        description: "Failed to register donor",
+        title: t("donors.register.error.title"),
+        description: t("donors.register.error.description"),
         variant: "destructive",
       });
     },
@@ -78,7 +80,7 @@ export default function RegistrationForm() {
       <Card className="p-6">
         <div className="flex items-center gap-2 mb-6">
           <UserPlus className="h-5 w-5 text-red-500" />
-          <h2 className="text-lg font-semibold">Register as Blood Donor</h2>
+          <h2 className="text-lg font-semibold">{t("donors.register.title")}</h2>
         </div>
 
         <Form {...form}>
@@ -89,9 +91,9 @@ export default function RegistrationForm() {
                 name="name"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Full Name</FormLabel>
+                    <FormLabel>{t("donors.register.form.name")}</FormLabel>
                     <FormControl>
-                      <Input placeholder="Enter your full name" {...field} />
+                      <Input placeholder={t("donors.register.form.namePlaceholder")} {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -103,11 +105,11 @@ export default function RegistrationForm() {
                 name="bloodType"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Blood Type</FormLabel>
+                    <FormLabel>{t("donors.register.form.bloodType")}</FormLabel>
                     <Select onValueChange={field.onChange} value={field.value}>
                       <FormControl>
                         <SelectTrigger>
-                          <SelectValue placeholder="Select blood type" />
+                          <SelectValue placeholder={t("donors.register.form.bloodTypePlaceholder")} />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
@@ -128,9 +130,9 @@ export default function RegistrationForm() {
                 name="contact"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Contact Number</FormLabel>
+                    <FormLabel>{t("donors.register.form.contact")}</FormLabel>
                     <FormControl>
-                      <Input placeholder="Enter contact number" {...field} />
+                      <Input placeholder={t("donors.register.form.contactPlaceholder")} {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -142,9 +144,9 @@ export default function RegistrationForm() {
                 name="location"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Location</FormLabel>
+                    <FormLabel>{t("donors.register.form.location")}</FormLabel>
                     <FormControl>
-                      <Input placeholder="Enter your location" {...field} />
+                      <Input placeholder={t("donors.register.form.locationPlaceholder")} {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -156,9 +158,9 @@ export default function RegistrationForm() {
                 name="age"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Age</FormLabel>
+                    <FormLabel>{t("donors.register.form.age")}</FormLabel>
                     <FormControl>
-                      <Input placeholder="Enter your age" {...field} />
+                      <Input placeholder={t("donors.register.form.agePlaceholder")} {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -170,16 +172,16 @@ export default function RegistrationForm() {
                 name="sex"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Gender</FormLabel>
+                    <FormLabel>{t("donors.register.form.gender")}</FormLabel>
                     <Select onValueChange={field.onChange} value={field.value}>
                       <FormControl>
                         <SelectTrigger>
-                          <SelectValue placeholder="Select gender" />
+                          <SelectValue placeholder={t("donors.register.form.genderPlaceholder")} />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        <SelectItem value="M">Male</SelectItem>
-                        <SelectItem value="F">Female</SelectItem>
+                        <SelectItem value="M">{t("donors.register.form.male")}</SelectItem>
+                        <SelectItem value="F">{t("donors.register.form.female")}</SelectItem>
                       </SelectContent>
                     </Select>
                     <FormMessage />
@@ -193,7 +195,7 @@ export default function RegistrationForm() {
               className="w-full md:w-auto bg-red-600 hover:bg-red-700"
               disabled={registerDonor.isPending}
             >
-              {registerDonor.isPending ? "Registering..." : "Register as Donor"}
+              {registerDonor.isPending ? t("donors.register.form.submitting") : t("donors.register.form.submit")}
             </Button>
           </form>
         </Form>

@@ -29,22 +29,45 @@
       "register": "દાતા તરીકે નોંધણી કરો"
     },
     "search": {
+      "title": "શોધ ફિલ્ટર્સ",
       "bloodType": "રક્ત જૂથ",
+      "selectBloodType": "રક્ત જૂથ પસંદ કરો",
+      "anyBloodType": "કોઈપણ રક્ત જૂથ",
       "gender": "લિંગ",
-      "age": "ઉંમર",
-      "location": "સ્થળ",
+      "selectGender": "લિંગ પસંદ કરો",
+      "anyGender": "કોઈપણ",
+      "male": "પુરુષ",
+      "female": "સ્ત્રી",
+      "ageRange": "ઉંમર શ્રેણી: {{min}} - {{max}} વર્ષ",
       "searchButton": "દાતાઓ શોધો"
     },
     "register": {
       "title": "રક્તદાતા તરીકે નોંધણી કરો",
+      "success": {
+        "title": "સફળતા",
+        "description": "દાતા સફળતાપૂર્વક નોંધાયા"
+      },
+      "error": {
+        "title": "ભૂલ",
+        "description": "દાતા નોંધણી નિષ્ફળ"
+      },
       "form": {
         "name": "પૂરું નામ",
+        "namePlaceholder": "તમારું પૂરું નામ દાખલ કરો",
         "bloodType": "રક્ત જૂથ",
+        "bloodTypePlaceholder": "રક્ત જૂથ પસંદ કરો",
         "contact": "સંપર્ક નંબર",
+        "contactPlaceholder": "સંપર્ક નંબર દાખલ કરો",
         "location": "સ્થળ",
+        "locationPlaceholder": "તમારું સ્થળ દાખલ કરો",
         "age": "ઉંમર",
+        "agePlaceholder": "તમારી ઉંમર દાખલ કરો",
         "gender": "લિંગ",
-        "submit": "દાતા તરીકે નોંધણી કરો"
+        "genderPlaceholder": "લિંગ પસંદ કરો",
+        "male": "પુરુષ",
+        "female": "સ્ત્રી",
+        "submit": "દાતા તરીકે નોંધણી કરો",
+        "submitting": "નોંધણી કરી રહ્યા છીએ..."
       }
     }
   },
