@@ -21,6 +21,24 @@ function cleanName(name: string): string {
   return cleanedName;
 }
 
+function standardizeBloodType(bloodType: string): string {
+  // Remove extra spaces and standardize format
+  let cleaned = bloodType.trim().toUpperCase();
+
+  // Convert "Ve" format to "+" format
+  if (cleaned.includes("+ VE")) cleaned = cleaned.replace("+ VE", "+");
+  if (cleaned.includes("- VE")) cleaned = cleaned.replace("- VE", "-");
+  if (cleaned.includes("NEG")) cleaned = cleaned.replace("NEG", "-");
+
+  // Remove any remaining spaces
+  cleaned = cleaned.replace(/\s+/g, "");
+
+  // Handle special case where there might be double +
+  if (cleaned.includes("++")) cleaned = cleaned.replace("++", "+");
+
+  return cleaned;
+}
+
 export function registerRoutes(app: Express) {
   app.get("/api/donors", async (req, res) => {
     const donors = await storage.getDonors();
@@ -58,7 +76,8 @@ export function registerRoutes(app: Express) {
       const donors = rows.map((row: any) => {
         // Add console.log to debug the parsing
         console.log("Processing row:", {
-          bloodType: row["Blood Type"],
+          rawBloodType: row["Blood Type"],
+          standardizedBloodType: standardizeBloodType(row["Blood Type"] || ""),
           name: row["Name"],
           age: row["Age"],
           sex: row["Sex"]
@@ -66,7 +85,7 @@ export function registerRoutes(app: Express) {
 
         return {
           name: cleanName(row["Name"] || ""),
-          bloodType: row["Blood Type"] || "",
+          bloodType: standardizeBloodType(row["Blood Type"] || ""),
           contact: row["Mobile"]?.toString() || "",
           location: row["City"] || "",
           age: row["Age"]?.toString() || "",
