@@ -55,7 +55,7 @@ export default function RegistrationForm() {
     defaultValues: {
       name: "",
       gender: "M",
-      birthDate: format(new Date(), 'yyyy-MM-dd'),
+      birthDate: new Date().toISOString().split('T')[0],
       height: "",
       education: "",
       occupation: "",
@@ -154,65 +154,43 @@ export default function RegistrationForm() {
       // First create the profile
       const profile = await registerProfile.mutateAsync(data);
 
-      // If profile was created successfully, upload all photos
       if (profile.id) {
-        // Upload profile photo (first photo) first
-        const formData = new FormData();
-        formData.append('photo', selectedPhotos[0]);
-        formData.append('isProfilePhoto', 'true');
+        // Upload profile photo (first photo)
+        const profilePhotoFormData = new FormData();
+        profilePhotoFormData.append('photo', selectedPhotos[0]);
+        profilePhotoFormData.append('isProfilePhoto', 'true');
 
-        const profilePhotoResponse = await fetch(`/api/matrimonial/profiles/${profile.id}/photo`, {
+        const profilePhotoRes = await fetch(`/api/matrimonial/profiles/${profile.id}/photo`, {
           method: 'POST',
-          body: formData,
+          body: profilePhotoFormData,
         });
 
-        if (!profilePhotoResponse.ok) {
-          const errorData = await profilePhotoResponse.json();
-          throw new Error(errorData.error || 'Failed to upload profile photo');
-        }
+        if (!profilePhotoRes.ok) throw new Error('Failed to upload profile photo');
 
-        // Upload remaining photos
+        // Upload additional photos
         for (let i = 1; i < selectedPhotos.length; i++) {
-          const formData = new FormData();
-          formData.append('photo', selectedPhotos[i]);
+          const photoFormData = new FormData();
+          photoFormData.append('photo', selectedPhotos[i]);
+          photoFormData.append('isProfilePhoto', 'false');
 
-          const photoResponse = await fetch(`/api/matrimonial/profiles/${profile.id}/photo`, {
+          const photoRes = await fetch(`/api/matrimonial/profiles/${profile.id}/photo`, {
             method: 'POST',
-            body: formData,
+            body: photoFormData,
           });
 
-          if (!photoResponse.ok) {
-            const errorData = await photoResponse.json();
-            throw new Error(errorData.error || 'Failed to upload photos');
-          }
+          if (!photoRes.ok) throw new Error('Failed to upload additional photos');
         }
-      }
 
-      // Reset form and photos
-      form.reset();
-      setSelectedPhotos([]);
-      setPhotoPreviews([]);
-      const photoInput = document.querySelector<HTMLInputElement>('input[name="photos"]');
-      if (photoInput) {
-        photoInput.value = '';
+        // Clear form and photos after successful upload
+        form.reset();
+        setSelectedPhotos([]);
+        setPhotoPreviews([]);
       }
-
     } catch (error) {
       console.error("Profile creation error:", error);
-      let errorMessage = t("matrimonial.register.error.description");
-
-      // Handle specific duplicate entry errors
-      if (error instanceof Error) {
-        if (error.message.includes('Email address is already registered')) {
-          errorMessage = 'This email address is already registered. Please use a different email.';
-        } else if (error.message.includes('Contact number is already registered')) {
-          errorMessage = 'This contact number is already registered. Please use a different number.';
-        }
-      }
-
       toast({
-        title: t("matrimonial.register.error.title"),
-        description: errorMessage,
+        title: "Error",
+        description: error instanceof Error ? error.message : "Failed to create profile",
         variant: "destructive",
       });
     }
@@ -309,7 +287,11 @@ export default function RegistrationForm() {
                         <Calendar
                           mode="single"
                           selected={field.value ? new Date(field.value) : undefined}
-                          onSelect={(date) => date && field.onChange(format(date, 'yyyy-MM-dd'))}
+                          onSelect={(date) => {
+                            if (date) {
+                              field.onChange(format(date, 'yyyy-MM-dd'));
+                            }
+                          }}
                           disabled={(date) =>
                             date > new Date() || // Future dates
                             date >= eighteenYearsAgo // Less than 18 years old
