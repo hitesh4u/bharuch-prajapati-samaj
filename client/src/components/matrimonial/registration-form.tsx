@@ -46,7 +46,7 @@ export default function RegistrationForm() {
     defaultValues: {
       name: "",
       gender: "M",
-      birthDate: new Date(), // This will be a proper Date object
+      birthDate: new Date(),
       height: "",
       education: "",
       occupation: "",
@@ -83,31 +83,29 @@ export default function RegistrationForm() {
   });
 
   const onSubmit = async (data: InsertMatrimonialProfile) => {
-    // Convert the birthDate to ISO string format before sending
-    const formData = {
-      ...data,
-      birthDate: data.birthDate.toISOString(),
-    };
-
-    const photoData = new FormData();
-    const photoInput = document.querySelector<HTMLInputElement>('input[name="photo"]');
-
-    if (photoInput?.files?.length) {
-      photoData.append("photo", photoInput.files[0]);
-    }
-
     try {
       // First create the profile with the formatted date
+      const formData = {
+        ...data,
+        birthDate: format(data.birthDate, 'yyyy-MM-dd'), // Format date as YYYY-MM-DD string
+      };
+
+      const photoData = new FormData();
+      const photoInput = document.querySelector<HTMLInputElement>('input[name="photo"]');
+
       const profile = await registerProfile.mutateAsync(formData);
 
       // If there's a photo, upload it
       if (photoInput?.files?.length && profile.id) {
+        photoData.append("photo", photoInput.files[0]);
         await apiRequest(
           "POST",
           `/api/matrimonial/profiles/${profile.id}/photo`,
           photoData
         );
       }
+
+      form.reset();
     } catch (error) {
       console.error("Profile creation error:", error);
     }
