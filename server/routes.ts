@@ -10,7 +10,8 @@ const upload = multer({ storage: multer.memoryStorage() });
 function cleanName(name: string): string {
   const suffixesToRemove = [
     "PRAJAPATI SAMAJ BHARUCH",
-    "PRAJAPATI SAMAJ EDUCATION AND CHERITABLE TRUST BHARUCH"
+    "PRAJAPATI SAMAJ EDUCATION AND CHERITABLE TRUST BHARUCH",
+    "PRAJAPATI PRAJAPATI SAMAJ EDUCATION AND CHERITABLE TRUST BHARUCH"
   ];
 
   let cleanedName = name;
@@ -21,7 +22,10 @@ function cleanName(name: string): string {
 }
 
 function parseAgeSex(ageSex: string): { age: string; sex: string } {
-  const match = ageSex.match(/(\d+)\s*([MF])/i);
+  if (!ageSex) return { age: "", sex: "" };
+
+  // Try to match patterns like "45 M" or "45M" or "45/M"
+  const match = ageSex.match(/(\d+)\s*[\/\s]*([MF])/i);
   if (match) {
     return {
       age: match[1],
@@ -66,6 +70,13 @@ export function registerRoutes(app: Express) {
       const rows = XLSX.utils.sheet_to_json(sheet);
 
       const donors = rows.map((row: any) => {
+        // Add console.log to debug the parsing
+        console.log("Processing row:", {
+          ageSex: row["Age Sex"],
+          bloodType: row["ABO-RH"],
+          name: row["Name"]
+        });
+
         const ageSexInfo = parseAgeSex(row["Age Sex"] || "");
 
         return {
@@ -75,7 +86,7 @@ export function registerRoutes(app: Express) {
           location: row["City"] || "",
           age: ageSexInfo.age,
           sex: ageSexInfo.sex,
-          lastDonation: row["Last Donation"] || "",
+          lastDonation: row["Last Donation"] || null,
         };
       });
 
