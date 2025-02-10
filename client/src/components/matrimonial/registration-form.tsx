@@ -3,6 +3,14 @@ import { useForm } from "react-hook-form";
 import { insertMatrimonialProfileSchema, type InsertMatrimonialProfile } from "@shared/schema";
 import { Button } from "@/components/ui/button";
 import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import {
   Form,
   FormControl,
   FormField,
@@ -19,14 +27,9 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { Calendar } from "@/components/ui/calendar";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
-import { Calendar as CalendarIcon, UserPlus } from "lucide-react";
+import { Calendar as CalendarIcon, UserPlus, ChevronLeft, ChevronRight, X } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { motion } from "framer-motion";
 import { useMutation } from "@tanstack/react-query";
@@ -85,6 +88,8 @@ export default function RegistrationForm() {
 
   const [selectedPhotos, setSelectedPhotos] = useState<File[]>([]);
   const [photoPreviews, setPhotoPreviews] = useState<string[]>([]);
+  const [previewIndex, setPreviewIndex] = useState<number>(0);
+  const [isPreviewOpen, setIsPreviewOpen] = useState(false);
 
   const handlePhotoChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(event.target.files || []);
@@ -146,9 +151,25 @@ export default function RegistrationForm() {
 
       // If profile was created successfully, upload all photos
       if (profile.id) {
-        for (const photo of selectedPhotos) {
+        // Upload profile photo (first photo) first
+        const formData = new FormData();
+        formData.append('photo', selectedPhotos[0]);
+        formData.append('isProfilePhoto', 'true');
+
+        const profilePhotoResponse = await fetch(`/api/matrimonial/profiles/${profile.id}/photo`, {
+          method: 'POST',
+          body: formData,
+        });
+
+        if (!profilePhotoResponse.ok) {
+          const errorData = await profilePhotoResponse.json();
+          throw new Error(errorData.error || 'Failed to upload profile photo');
+        }
+
+        // Upload remaining photos
+        for (let i = 1; i < selectedPhotos.length; i++) {
           const formData = new FormData();
-          formData.append('photo', photo);
+          formData.append('photo', selectedPhotos[i]);
 
           const photoResponse = await fetch(`/api/matrimonial/profiles/${profile.id}/photo`, {
             method: 'POST',
@@ -201,6 +222,16 @@ export default function RegistrationForm() {
   const eighteenYearsAgo = new Date();
   eighteenYearsAgo.setFullYear(eighteenYearsAgo.getFullYear() - 18);
 
+  const nextImage = () => {
+    setPreviewIndex((prev) => (prev + 1) % photoPreviews.length);
+  };
+
+  const previousImage = () => {
+    setPreviewIndex((prev) =>
+      prev === 0 ? photoPreviews.length - 1 : prev - 1
+    );
+  };
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
@@ -229,7 +260,6 @@ export default function RegistrationForm() {
                   </FormItem>
                 )}
               />
-
               <FormField
                 control={form.control}
                 name="gender"
@@ -251,7 +281,6 @@ export default function RegistrationForm() {
                   </FormItem>
                 )}
               />
-
               <FormField
                 control={form.control}
                 name="birthDate"
@@ -318,7 +347,6 @@ export default function RegistrationForm() {
                   </FormItem>
                 )}
               />
-
               <FormField
                 control={form.control}
                 name="height"
@@ -491,29 +519,84 @@ export default function RegistrationForm() {
                     {photoPreviews.length > 0 && (
                       <div className="mt-4 grid grid-cols-2 md:grid-cols-3 gap-4">
                         {photoPreviews.map((preview, index) => (
-                          <div key={index} className="relative">
-                            <img
-                              src={preview}
-                              alt={`Preview ${index + 1}`}
-                              className="w-full h-40 object-cover rounded-md"
-                            />
+                          <div key={index} className="relative group">
+                            <Dialog open={isPreviewOpen && previewIndex === index} onOpenChange={(open) => {
+                              setIsPreviewOpen(open);
+                              if (open) setPreviewIndex(index);
+                            }}>
+                              <DialogTrigger asChild>
+                                <div className="cursor-pointer relative">
+                                  <img
+                                    src={preview}
+                                    alt={`Preview ${index + 1}`}
+                                    className={cn(
+                                      "w-full h-40 object-cover rounded-md transition-opacity group-hover:opacity-75",
+                                      index === 0 && "ring-2 ring-primary ring-offset-2"
+                                    )}
+                                  />
+                                  {index === 0 && (
+                                    <div className="absolute top-2 left-2 bg-primary text-primary-foreground text-xs px-2 py-1 rounded-full">
+                                      Profile Photo
+                                    </div>
+                                  )}
+                                  <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-30 transition-opacity flex items-center justify-center">
+                                    <svg
+                                      xmlns="http://www.w3.org/2000/svg"
+                                      className="h-8 w-8 text-white opacity-0 group-hover:opacity-100 transition-opacity"
+                                      fill="none"
+                                      viewBox="0 0 24 24"
+                                      stroke="currentColor"
+                                    >
+                                      <path
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                        strokeWidth={2}
+                                        d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                                      />
+                                    </svg>
+                                  </div>
+                                </div>
+                              </DialogTrigger>
+                              <DialogContent className="max-w-4xl">
+                                <DialogHeader>
+                                  <DialogTitle>
+                                    {index === 0 ? "Profile Photo" : `Photo ${index + 1}`}
+                                  </DialogTitle>
+                                  <DialogDescription>
+                                    Photo {previewIndex + 1} of {photoPreviews.length}
+                                  </DialogDescription>
+                                </DialogHeader>
+                                <div className="relative">
+                                  <img
+                                    src={photoPreviews[previewIndex]}
+                                    alt={`Full Preview ${previewIndex + 1}`}
+                                    className="w-full rounded-lg"
+                                  />
+                                  {photoPreviews.length > 1 && (
+                                    <>
+                                      <button
+                                        onClick={previousImage}
+                                        className="absolute left-2 top-1/2 -translate-y-1/2 bg-black/50 text-white p-2 rounded-full hover:bg-black/70 transition-colors"
+                                      >
+                                        <ChevronLeft className="h-6 w-6" />
+                                      </button>
+                                      <button
+                                        onClick={nextImage}
+                                        className="absolute right-2 top-1/2 -translate-y-1/2 bg-black/50 text-white p-2 rounded-full hover:bg-black/70 transition-colors"
+                                      >
+                                        <ChevronRight className="h-6 w-6" />
+                                      </button>
+                                    </>
+                                  )}
+                                </div>
+                              </DialogContent>
+                            </Dialog>
                             <button
                               type="button"
                               onClick={() => removePhoto(index)}
                               className="absolute top-2 right-2 bg-red-600 text-white rounded-full p-1 hover:bg-red-700"
                             >
-                              <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                className="h-4 w-4"
-                                viewBox="0 0 20 20"
-                                fill="currentColor"
-                              >
-                                <path
-                                  fillRule="evenodd"
-                                  d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
-                                  clipRule="evenodd"
-                                />
-                              </svg>
+                              <X className="h-4 w-4" />
                             </button>
                           </div>
                         ))}

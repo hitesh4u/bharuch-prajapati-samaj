@@ -16,7 +16,7 @@ export interface IStorage {
   getMatrimonialProfile(id: number): Promise<MatrimonialProfile | undefined>;
   createMatrimonialProfile(profile: InsertMatrimonialProfile): Promise<MatrimonialProfile>;
   searchMatrimonialProfiles(criteria: SearchMatrimonialProfile): Promise<MatrimonialProfile[]>;
-  updateProfilePhoto(id: number, photoUrl: string): Promise<MatrimonialProfile>;
+  updateProfilePhoto(id: number, photoUrl: string, isProfilePhoto?: boolean): Promise<MatrimonialProfile>;
   approveProfile(id: number, isApproved: boolean, adminComment?: string): Promise<MatrimonialProfile>;
 }
 
@@ -173,10 +173,12 @@ export class DatabaseStorage implements IStorage {
       .orderBy(desc(matrimonialProfiles.createdAt));
   }
 
-  async updateProfilePhoto(id: number, photoUrl: string): Promise<MatrimonialProfile> {
+  async updateProfilePhoto(id: number, photoUrl: string, isProfilePhoto: boolean = false): Promise<MatrimonialProfile> {
     const [updated] = await db
       .update(matrimonialProfiles)
-      .set({ photoUrl })
+      .set({ 
+        photoUrl: isProfilePhoto ? photoUrl : sql`array_append(${matrimonialProfiles.photoUrl}, ${photoUrl})`
+      })
       .where(eq(matrimonialProfiles.id, id))
       .returning();
     return updated;

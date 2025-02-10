@@ -155,7 +155,8 @@ export function registerRoutes(app: Express) {
 
     try {
       const photoUrl = `data:${req.file.mimetype};base64,${req.file.buffer.toString("base64")}`;
-      const profile = await storage.updateProfilePhoto(parseInt(req.params.id), photoUrl);
+      const isProfilePhoto = req.body.isProfilePhoto === 'true';
+      const profile = await storage.updateProfilePhoto(parseInt(req.params.id), photoUrl, isProfilePhoto);
       res.json(profile);
     } catch (error) {
       console.error("Photo upload error:", error);
