@@ -21,20 +21,6 @@ function cleanName(name: string): string {
   return cleanedName;
 }
 
-function parseAgeSex(ageSex: string): { age: string; sex: string } {
-  if (!ageSex) return { age: "", sex: "" };
-
-  // Try to match patterns like "45 M" or "45M" or "45/M"
-  const match = ageSex.match(/(\d+)\s*[\/\s]*([MF])/i);
-  if (match) {
-    return {
-      age: match[1],
-      sex: match[2].toUpperCase()
-    };
-  }
-  return { age: "", sex: "" };
-}
-
 export function registerRoutes(app: Express) {
   app.get("/api/donors", async (req, res) => {
     const donors = await storage.getDonors();
@@ -72,21 +58,20 @@ export function registerRoutes(app: Express) {
       const donors = rows.map((row: any) => {
         // Add console.log to debug the parsing
         console.log("Processing row:", {
-          ageSex: row["Age Sex"],
-          bloodType: row["ABO-RH"],
-          name: row["Name"]
+          bloodType: row["Blood Type"],
+          name: row["Name"],
+          age: row["Age"],
+          sex: row["Sex"]
         });
-
-        const ageSexInfo = parseAgeSex(row["Age Sex"] || "");
 
         return {
           name: cleanName(row["Name"] || ""),
-          bloodType: row["ABO-RH"] || "",
+          bloodType: row["Blood Type"] || "",
           contact: row["Mobile"]?.toString() || "",
           location: row["City"] || "",
-          age: ageSexInfo.age,
-          sex: ageSexInfo.sex,
-          lastDonation: row["Last Donation"] || null,
+          age: row["Age"]?.toString() || "",
+          sex: (row["Sex"] || "").toString().toUpperCase(),
+          lastDonation: null, // Not present in new Excel format
         };
       });
 
