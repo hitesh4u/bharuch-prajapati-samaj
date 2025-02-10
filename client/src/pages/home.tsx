@@ -11,8 +11,8 @@ const fadeIn = {
 };
 
 const stats = [
-  { icon: Droplet, label: "Active Donors", value: "500+" },
-  { icon: Users, label: "Lives Impacted", value: "1000+" },
+  { icon: Droplet, label: "Active Donors", value: "100+" },
+  { icon: Users, label: "Lives Impacted", value: "500+" },
   { icon: Heart, label: "Blood Types", value: "All" },
 ];
 
