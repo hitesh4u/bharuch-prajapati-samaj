@@ -28,15 +28,24 @@ export default function SearchForm({ onSearch }: SearchFormProps) {
   const form = useForm<SearchDonor>({
     resolver: zodResolver(searchDonorSchema),
     defaultValues: {
-      bloodType: "",
+      bloodType: undefined,
       location: "",
     },
   });
 
+  const handleSearch = (data: SearchDonor) => {
+    // If blood type is "any", set it to undefined for the API
+    const searchData = {
+      ...data,
+      bloodType: data.bloodType === "any" ? undefined : data.bloodType,
+    };
+    onSearch(searchData);
+  };
+
   return (
     <Form {...form}>
       <form
-        onSubmit={form.handleSubmit(onSearch)}
+        onSubmit={form.handleSubmit(handleSearch)}
         className="grid gap-4 md:grid-cols-3"
       >
         <FormField
@@ -47,7 +56,7 @@ export default function SearchForm({ onSearch }: SearchFormProps) {
               <FormLabel>Blood Type</FormLabel>
               <Select
                 onValueChange={field.onChange}
-                value={field.value}
+                value={field.value || "any"}
               >
                 <FormControl>
                   <SelectTrigger>
@@ -55,7 +64,7 @@ export default function SearchForm({ onSearch }: SearchFormProps) {
                   </SelectTrigger>
                 </FormControl>
                 <SelectContent>
-                  <SelectItem value="">Any</SelectItem>
+                  <SelectItem value="any">Any blood type</SelectItem>
                   {BLOOD_TYPES.map((type) => (
                     <SelectItem key={type} value={type}>
                       {type}
