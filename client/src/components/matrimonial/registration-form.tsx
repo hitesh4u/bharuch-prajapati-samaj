@@ -10,7 +10,6 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
@@ -34,6 +33,7 @@ import { useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { useTranslation } from "react-i18next";
+import { Input } from "@/components/ui/input";
 
 const MARITAL_STATUS = ["single", "divorced", "widowed"];
 
@@ -46,7 +46,7 @@ export default function RegistrationForm() {
     defaultValues: {
       name: "",
       gender: "M",
-      birthDate: new Date(),
+      birthDate: format(new Date(), 'yyyy-MM-dd'),
       height: "",
       education: "",
       occupation: "",
@@ -84,19 +84,12 @@ export default function RegistrationForm() {
 
   const onSubmit = async (data: InsertMatrimonialProfile) => {
     try {
-      // First create the profile with the formatted date
-      const formData = {
-        ...data,
-        birthDate: format(data.birthDate, 'yyyy-MM-dd'), // Format date as YYYY-MM-DD string
-      };
-
-      const photoData = new FormData();
       const photoInput = document.querySelector<HTMLInputElement>('input[name="photo"]');
+      const profile = await registerProfile.mutateAsync(data);
 
-      const profile = await registerProfile.mutateAsync(formData);
-
-      // If there's a photo, upload it
+      // If there's a photo and the profile was created successfully, upload it
       if (photoInput?.files?.length && profile.id) {
+        const photoData = new FormData();
         photoData.append("photo", photoInput.files[0]);
         await apiRequest(
           "POST",
@@ -104,8 +97,6 @@ export default function RegistrationForm() {
           photoData
         );
       }
-
-      form.reset();
     } catch (error) {
       console.error("Profile creation error:", error);
     }
@@ -179,7 +170,7 @@ export default function RegistrationForm() {
                             )}
                           >
                             {field.value ? (
-                              format(field.value, "PPP")
+                              format(new Date(field.value), "PPP")
                             ) : (
                               <span>{t("matrimonial.register.form.birthDatePlaceholder")}</span>
                             )}
@@ -190,22 +181,13 @@ export default function RegistrationForm() {
                       <PopoverContent className="w-auto p-0" align="start">
                         <Calendar
                           mode="single"
-                          selected={field.value}
-                          onSelect={field.onChange}
-                          initialFocus
+                          selected={field.value ? new Date(field.value) : undefined}
+                          onSelect={(date) => field.onChange(date ? format(date, 'yyyy-MM-dd') : '')}
                           disabled={(date) => {
-                            // Calculate 18 years ago from today
                             const eighteenYearsAgo = new Date();
                             eighteenYearsAgo.setFullYear(eighteenYearsAgo.getFullYear() - 18);
-
-                            return (
-                              // Disable future dates and dates less than 18 years ago
-                              date > eighteenYearsAgo ||
-                              // Disable dates before 1920
-                              date < new Date("1920-01-01")
-                            );
+                            return date > new Date() || date < eighteenYearsAgo;
                           }}
-                          // Show year and month dropdown navigation
                           captionLayout="dropdown-buttons"
                           fromYear={1920}
                           toYear={new Date().getFullYear() - 18}
