@@ -176,9 +176,11 @@ export class DatabaseStorage implements IStorage {
   async updateProfilePhoto(id: number, photoUrl: string, isProfilePhoto: boolean = false): Promise<MatrimonialProfile> {
     const [updated] = await db
       .update(matrimonialProfiles)
-      .set({ 
-        photoUrl: isProfilePhoto ? photoUrl : sql`array_append(${matrimonialProfiles.photoUrl}, ${photoUrl})`
-      })
+      .set(
+        isProfilePhoto
+          ? { profilePhoto: photoUrl }
+          : { photos: sql`array_append(coalesce(${matrimonialProfiles.photos}, '{}'), ${photoUrl})` }
+      )
       .where(eq(matrimonialProfiles.id, id))
       .returning();
     return updated;

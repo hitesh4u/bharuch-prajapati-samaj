@@ -55,7 +55,7 @@ export default function RegistrationForm() {
     defaultValues: {
       name: "",
       gender: "M",
-      birthDate: new Date().toISOString().split('T')[0],
+      birthDate: format(new Date(), 'yyyy-MM-dd'),
       height: "",
       education: "",
       occupation: "",
@@ -309,7 +309,7 @@ export default function RegistrationForm() {
                         <Calendar
                           mode="single"
                           selected={field.value ? new Date(field.value) : undefined}
-                          onSelect={(date) => field.onChange(date ? format(date, 'yyyy-MM-dd') : '')}
+                          onSelect={(date) => date && field.onChange(format(date, 'yyyy-MM-dd'))}
                           disabled={(date) =>
                             date > new Date() || // Future dates
                             date >= eighteenYearsAgo // Less than 18 years old

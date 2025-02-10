@@ -50,7 +50,8 @@ export const matrimonialProfiles = pgTable("matrimonial_profiles", {
   maritalStatus: text("marital_status").notNull(),
   about: text("about").notNull(),
   expectations: text("expectations"),
-  photoUrl: text("photo_url"),
+  profilePhoto: text("profile_photo"),
+  photos: text("photos").array(),
   contact: varchar("contact", { length: 15 }).notNull().unique("matrimonial_profiles_contact_key"),
   email: text("email").notNull().unique("matrimonial_profiles_email_key"),
   isActive: boolean("is_active").default(true),
@@ -63,13 +64,14 @@ export const insertMatrimonialProfileSchema = createInsertSchema(matrimonialProf
   .extend({
     birthDate: z.string().transform((str) => new Date(str)),
   })
-  .omit({ 
+  .omit({
     id: true,
     isActive: true,
     isApproved: true,
     adminComment: true,
     createdAt: true,
-    photoUrl: true 
+    profilePhoto: true,
+    photos: true
   });
 
 export const searchMatrimonialProfileSchema = z.object({
