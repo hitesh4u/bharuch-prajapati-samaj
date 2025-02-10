@@ -1,6 +1,6 @@
 import { donors, type Donor, type InsertDonor, type SearchDonor } from "@shared/schema";
 import { db } from "./db";
-import { and, ilike, eq, between, or } from "drizzle-orm";
+import { and, ilike, eq, between, or, sql } from "drizzle-orm";
 
 export interface IStorage {
   getDonors(): Promise<Donor[]>;
@@ -37,8 +37,8 @@ export class DatabaseStorage implements IStorage {
     if (criteria.ageRange?.min !== undefined && criteria.ageRange?.max !== undefined) {
       conditions.push(
         between(
-          db.cast(donors.age, 'integer'), 
-          criteria.ageRange.min, 
+          sql`CAST(${donors.age} AS integer)`,
+          criteria.ageRange.min,
           criteria.ageRange.max
         )
       );
