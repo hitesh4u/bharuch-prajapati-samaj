@@ -117,23 +117,17 @@ export default function RegistrationForm() {
 
       // If there's a photo and the profile was created successfully, upload it
       if (photoFile && profile.id) {
-        const photoData = new FormData();
-        photoData.append("photo", photoFile);
+        const formData = new FormData();
+        formData.append('photo', photoFile);
 
-        const photoResponse = await apiRequest(
-          "POST",
-          `/api/matrimonial/profiles/${profile.id}/photo`,
-          photoData,
-          { // Add proper headers for multipart/form-data
-            headers: {
-              // Don't set Content-Type here, let the browser set it with the boundary
-              Accept: "application/json",
-            },
-          }
-        );
+        const photoResponse = await fetch(`/api/matrimonial/profiles/${profile.id}/photo`, {
+          method: 'POST',
+          body: formData,
+        });
 
         if (!photoResponse.ok) {
-          throw new Error("Failed to upload photo");
+          const errorData = await photoResponse.json();
+          throw new Error(errorData.error || 'Failed to upload photo');
         }
       }
 
@@ -143,12 +137,18 @@ export default function RegistrationForm() {
         description: t("matrimonial.register.success.description"),
       });
 
+      // Reset form and photo preview
       form.reset();
+      setPhotoPreview(null);
+      if (photoInput) {
+        photoInput.value = '';
+      }
+
     } catch (error) {
       console.error("Profile creation error:", error);
       toast({
         title: t("matrimonial.register.error.title"),
-        description: typeof error === 'string' ? error : t("matrimonial.register.error.description"),
+        description: error instanceof Error ? error.message : t("matrimonial.register.error.description"),
         variant: "destructive",
       });
     }
