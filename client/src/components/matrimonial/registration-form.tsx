@@ -27,7 +27,7 @@ import {
 } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
-import { Calendar as CalendarIcon, UserPlus, Loader2 } from "lucide-react";
+import { Calendar as CalendarIcon, UserPlus } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { motion } from "framer-motion";
 import { useMutation } from "@tanstack/react-query";
@@ -45,14 +45,14 @@ export default function RegistrationForm() {
     resolver: zodResolver(insertMatrimonialProfileSchema),
     defaultValues: {
       name: "",
-      gender: "",
-      birthDate: "",
+      gender: "M",
+      birthDate: new Date(),
       height: "",
       education: "",
       occupation: "",
       income: "",
       location: "",
-      maritalStatus: "",
+      maritalStatus: "single",
       about: "",
       expectations: "",
       contact: "",
@@ -85,7 +85,7 @@ export default function RegistrationForm() {
   const onSubmit = async (data: InsertMatrimonialProfile) => {
     const formData = new FormData();
     const photoInput = document.querySelector<HTMLInputElement>('input[name="photo"]');
-    
+
     if (photoInput?.files?.length) {
       formData.append("photo", photoInput.files[0]);
     }
@@ -95,12 +95,11 @@ export default function RegistrationForm() {
       const profile = await registerProfile.mutateAsync(data);
 
       // If there's a photo, upload it
-      if (photoInput?.files?.length) {
+      if (photoInput?.files?.length && profile.id) {
         await apiRequest(
           "POST",
           `/api/matrimonial/profiles/${profile.id}/photo`,
-          formData,
-          { headers: {} } // Let browser set correct Content-Type for FormData
+          formData
         );
       }
     } catch (error) {
@@ -150,8 +149,8 @@ export default function RegistrationForm() {
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        <SelectItem value="M">{t("matrimonial.register.form.male")}</SelectItem>
-                        <SelectItem value="F">{t("matrimonial.register.form.female")}</SelectItem>
+                        <SelectItem value="M">{t("matrimonial.search.male")}</SelectItem>
+                        <SelectItem value="F">{t("matrimonial.search.female")}</SelectItem>
                       </SelectContent>
                     </Select>
                     <FormMessage />
@@ -176,7 +175,7 @@ export default function RegistrationForm() {
                             )}
                           >
                             {field.value ? (
-                              format(new Date(field.value), "PPP")
+                              format(field.value, "PPP")
                             ) : (
                               <span>{t("matrimonial.register.form.birthDatePlaceholder")}</span>
                             )}
@@ -187,8 +186,8 @@ export default function RegistrationForm() {
                       <PopoverContent className="w-auto p-0" align="start">
                         <Calendar
                           mode="single"
-                          selected={field.value ? new Date(field.value) : undefined}
-                          onSelect={(date) => field.onChange(date?.toISOString())}
+                          selected={field.value}
+                          onSelect={field.onChange}
                           disabled={(date) =>
                             date > new Date() || date < new Date("1920-01-01")
                           }
@@ -384,10 +383,7 @@ export default function RegistrationForm() {
               disabled={registerProfile.isPending}
             >
               {registerProfile.isPending ? (
-                <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  {t("matrimonial.register.form.submitting")}
-                </>
+                t("matrimonial.register.form.submitting")
               ) : (
                 t("matrimonial.register.form.submit")
               )}
