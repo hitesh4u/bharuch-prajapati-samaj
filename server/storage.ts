@@ -1,4 +1,6 @@
-import { type Donor, type InsertDonor, type SearchDonor } from "@shared/schema";
+import { donors, type Donor, type InsertDonor, type SearchDonor } from "@shared/schema";
+import { db } from "./db";
+import { and, ilike, eq, between, or } from "drizzle-orm";
 
 export interface IStorage {
   getDonors(): Promise<Donor[]>;
@@ -7,44 +9,61 @@ export interface IStorage {
   createManyDonors(donors: InsertDonor[]): Promise<Donor[]>;
 }
 
-export class MemStorage implements IStorage {
-  private donors: Map<number, Donor>;
-  private currentId: number;
-
-  constructor() {
-    this.donors = new Map();
-    this.currentId = 1;
-  }
-
+export class DatabaseStorage implements IStorage {
   async getDonors(): Promise<Donor[]> {
-    return Array.from(this.donors.values());
+    return await db.select().from(donors);
   }
 
   async searchDonors(criteria: SearchDonor): Promise<Donor[]> {
-    return Array.from(this.donors.values()).filter((donor) => {
-      if (criteria.bloodType && donor.bloodType !== criteria.bloodType) {
-        return false;
-      }
-      if (
-        criteria.location &&
-        !donor.location.toLowerCase().includes(criteria.location.toLowerCase())
-      ) {
-        return false;
-      }
-      return true;
-    });
+    const conditions = [];
+
+    if (criteria.bloodType) {
+      // Handle both formats: "O+" and "O + Ve"
+      const searchBloodType = criteria.bloodType.replace("+", "+ Ve").replace("-", " Neg");
+      conditions.push(or(
+        eq(donors.bloodType, criteria.bloodType),
+        eq(donors.bloodType, searchBloodType)
+      ));
+    }
+
+    if (criteria.location) {
+      conditions.push(ilike(donors.location, `%${criteria.location}%`));
+    }
+
+    if (criteria.sex && criteria.sex !== "any") {
+      conditions.push(eq(donors.sex, criteria.sex));
+    }
+
+    if (criteria.ageRange?.min !== undefined && criteria.ageRange?.max !== undefined) {
+      conditions.push(
+        between(
+          db.cast(donors.age, 'integer'), 
+          criteria.ageRange.min, 
+          criteria.ageRange.max
+        )
+      );
+    }
+
+    if (conditions.length === 0) {
+      return this.getDonors();
+    }
+
+    return await db
+      .select()
+      .from(donors)
+      .where(and(...conditions));
   }
 
-  async createDonor(insertDonor: InsertDonor): Promise<Donor> {
-    const id = this.currentId++;
-    const donor: Donor = { id, ...insertDonor };
-    this.donors.set(id, donor);
-    return donor;
+  async createDonor(donor: InsertDonor): Promise<Donor> {
+    const [created] = await db.insert(donors).values(donor).returning();
+    return created;
   }
 
-  async createManyDonors(donors: InsertDonor[]): Promise<Donor[]> {
-    return Promise.all(donors.map((donor) => this.createDonor(donor)));
+  async createManyDonors(insertDonors: InsertDonor[]): Promise<Donor[]> {
+    if (insertDonors.length === 0) return [];
+    const created = await db.insert(donors).values(insertDonors).returning();
+    return created;
   }
 }
 
-export const storage = new MemStorage();
+export const storage = new DatabaseStorage();
