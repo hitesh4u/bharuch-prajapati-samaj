@@ -46,7 +46,7 @@ export default function RegistrationForm() {
     defaultValues: {
       name: "",
       gender: "M",
-      birthDate: new Date(),
+      birthDate: new Date(), // This will be a proper Date object
       height: "",
       education: "",
       occupation: "",
@@ -83,23 +83,29 @@ export default function RegistrationForm() {
   });
 
   const onSubmit = async (data: InsertMatrimonialProfile) => {
-    const formData = new FormData();
+    // Convert the birthDate to ISO string format before sending
+    const formData = {
+      ...data,
+      birthDate: data.birthDate.toISOString(),
+    };
+
+    const photoData = new FormData();
     const photoInput = document.querySelector<HTMLInputElement>('input[name="photo"]');
 
     if (photoInput?.files?.length) {
-      formData.append("photo", photoInput.files[0]);
+      photoData.append("photo", photoInput.files[0]);
     }
 
     try {
-      // First create the profile
-      const profile = await registerProfile.mutateAsync(data);
+      // First create the profile with the formatted date
+      const profile = await registerProfile.mutateAsync(formData);
 
       // If there's a photo, upload it
       if (photoInput?.files?.length && profile.id) {
         await apiRequest(
           "POST",
           `/api/matrimonial/profiles/${profile.id}/photo`,
-          formData
+          photoData
         );
       }
     } catch (error) {
@@ -251,7 +257,6 @@ export default function RegistrationForm() {
                   </FormItem>
                 )}
               />
-
               <FormField
                 control={form.control}
                 name="education"
@@ -265,7 +270,6 @@ export default function RegistrationForm() {
                   </FormItem>
                 )}
               />
-
               <FormField
                 control={form.control}
                 name="occupation"
@@ -279,7 +283,6 @@ export default function RegistrationForm() {
                   </FormItem>
                 )}
               />
-
               <FormField
                 control={form.control}
                 name="income"
@@ -293,7 +296,6 @@ export default function RegistrationForm() {
                   </FormItem>
                 )}
               />
-
               <FormField
                 control={form.control}
                 name="location"
@@ -307,7 +309,6 @@ export default function RegistrationForm() {
                   </FormItem>
                 )}
               />
-
               <FormField
                 control={form.control}
                 name="maritalStatus"
@@ -332,7 +333,6 @@ export default function RegistrationForm() {
                   </FormItem>
                 )}
               />
-
               <FormField
                 control={form.control}
                 name="contact"
@@ -346,7 +346,6 @@ export default function RegistrationForm() {
                   </FormItem>
                 )}
               />
-
               <FormField
                 control={form.control}
                 name="email"
@@ -380,7 +379,6 @@ export default function RegistrationForm() {
                   </FormItem>
                 )}
               />
-
               <FormField
                 control={form.control}
                 name="expectations"
@@ -398,7 +396,6 @@ export default function RegistrationForm() {
                   </FormItem>
                 )}
               />
-
               <FormItem>
                 <FormLabel>{t("matrimonial.register.form.photo")}</FormLabel>
                 <FormControl>
