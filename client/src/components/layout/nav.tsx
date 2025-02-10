@@ -27,11 +27,6 @@ export default function Nav() {
                 {t("nav.donors")}
               </span>
             </Link>
-            <Link href="/matrimonial">
-              <span className={`cursor-pointer ${location === "/matrimonial" ? "text-red-600" : ""}`}>
-                {t("nav.matrimonial")}
-              </span>
-            </Link>
             <LanguageSwitcher />
           </div>
         </div>
