@@ -17,11 +17,11 @@ const stats = [
 ];
 
 const carouselImages = [
-  "/attached_assets/1735710800413.jpg",
-  "/attached_assets/1735710800017.jpg",
-  "/attached_assets/1735710799665.jpg",
-  "/attached_assets/1735710799494.jpg",
-  "/attached_assets/1735710799441.jpg"
+  "/images/1735710800413.jpg",
+  "/images/1735710800017.jpg",
+  "/images/1735710799665.jpg",
+  "/images/1735710799494.jpg",
+  "/images/1735710799441.jpg"
 ];
 
 export default function Home() {
