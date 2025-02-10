@@ -16,7 +16,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Input } from "@/components/ui/input";
 import { Slider } from "@/components/ui/slider";
 import { useState } from "react";
 import { motion } from "framer-motion";
@@ -35,7 +34,6 @@ export default function SearchForm({ onSearch }: SearchFormProps) {
     resolver: zodResolver(searchDonorSchema),
     defaultValues: {
       bloodType: undefined,
-      location: "",
       sex: undefined,
       ageRange: {
         min: 0,
@@ -97,19 +95,6 @@ export default function SearchForm({ onSearch }: SearchFormProps) {
                       ))}
                     </SelectContent>
                   </Select>
-                </FormItem>
-              )}
-            />
-
-            <FormField
-              control={form.control}
-              name="location"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Location</FormLabel>
-                  <FormControl>
-                    <Input placeholder="Enter location" className="h-10" {...field} />
-                  </FormControl>
                 </FormItem>
               )}
             />
