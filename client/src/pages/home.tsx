@@ -3,6 +3,7 @@ import { Link } from "wouter";
 import { ArrowRight, Droplet, Users, Heart } from "lucide-react";
 import { motion } from "framer-motion";
 import { ImageCarousel } from "@/components/ui/image-carousel";
+import { useTranslation } from "react-i18next";
 
 const fadeIn = {
   initial: { opacity: 0, y: 20 },
@@ -11,9 +12,9 @@ const fadeIn = {
 };
 
 const stats = [
-  { icon: Droplet, label: "Active Donors", value: "100+" },
-  { icon: Users, label: "Lives Impacted", value: "500+" },
-  { icon: Heart, label: "Blood Types", value: "All" },
+  { icon: Droplet, label: "home.stats.activeDonors", value: "100+" },
+  { icon: Users, label: "home.stats.livesImpacted", value: "500+" },
+  { icon: Heart, label: "home.stats.bloodTypes", value: "All" },
 ];
 
 const carouselImages = [
@@ -25,6 +26,8 @@ const carouselImages = [
 ];
 
 export default function Home() {
+  const { t } = useTranslation();
+
   return (
     <div>
       <div className="relative">
@@ -37,18 +40,17 @@ export default function Home() {
             transition={{ duration: 0.8, delay: 0.2 }}
           >
             <h1 className="text-5xl font-bold mb-6 drop-shadow-lg">
-              Bharuch Prajapati Samaj
+              {t("home.title")}
             </h1>
             <p className="text-xl mb-8 max-w-2xl mx-auto drop-shadow-md">
-              Together in service of our community through blood donation. Making a difference, 
-              one donation at a time.
+              {t("home.subtitle")}
             </p>
             <Link href="/donors">
               <Button 
                 size="lg" 
                 className="bg-red-600 hover:bg-red-700 transform hover:scale-105 transition-all"
               >
-                Find Blood Donors
+                {t("home.findDonorsButton")}
                 <ArrowRight className="ml-2 h-5 w-5" />
               </Button>
             </Link>
@@ -68,7 +70,7 @@ export default function Home() {
             >
               <stat.icon className="mx-auto h-12 w-12 text-red-500 mb-4" />
               <h3 className="text-2xl font-bold mb-2">{stat.value}</h3>
-              <p className="text-muted-foreground">{stat.label}</p>
+              <p className="text-muted-foreground">{t(stat.label)}</p>
             </motion.div>
           ))}
         </div>
@@ -78,12 +80,9 @@ export default function Home() {
             className="space-y-4"
             {...fadeIn}
           >
-            <h2 className="text-3xl font-semibold">Our Mission</h2>
+            <h2 className="text-3xl font-semibold">{t("home.mission.title")}</h2>
             <p className="text-muted-foreground text-lg leading-relaxed">
-              To create a robust network of blood donors within our community,
-              ensuring that help is always at hand when needed. We believe in the
-              power of community service and saving lives through voluntary blood
-              donation.
+              {t("home.mission.description")}
             </p>
           </motion.div>
 
@@ -92,15 +91,13 @@ export default function Home() {
             {...fadeIn}
             transition={{ delay: 0.2 }}
           >
-            <h2 className="text-3xl font-semibold">Get Involved</h2>
+            <h2 className="text-3xl font-semibold">{t("home.getInvolved.title")}</h2>
             <p className="text-muted-foreground text-lg leading-relaxed">
-              Whether you're a donor or someone in need, our platform makes it easy
-              to connect. Register as a donor today or search our database to find
-              compatible donors in your area.
+              {t("home.getInvolved.description")}
             </p>
             <Link href="/donors">
               <Button variant="outline" className="mt-4">
-                Join Our Community
+                {t("home.getInvolved.joinButton")}
                 <ArrowRight className="ml-2 h-4 w-4" />
               </Button>
             </Link>

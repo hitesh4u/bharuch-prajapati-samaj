@@ -1,7 +1,10 @@
 import { Link, useLocation } from "wouter";
+import { useTranslation } from "react-i18next";
+import LanguageSwitcher from "./language-switcher";
 
 export default function Nav() {
   const [location] = useLocation();
+  const { t } = useTranslation();
 
   return (
     <nav className="border-b">
@@ -9,21 +12,22 @@ export default function Nav() {
         <div className="flex h-16 items-center justify-between">
           <Link href="/">
             <span className="text-xl font-semibold cursor-pointer">
-              Bharuch Prajapati Samaj
+              {t("home.title")}
             </span>
           </Link>
 
-          <div className="flex gap-6">
+          <div className="flex items-center gap-6">
             <Link href="/">
               <span className={`cursor-pointer ${location === "/" ? "text-red-600" : ""}`}>
-                Home
+                {t("home")}
               </span>
             </Link>
             <Link href="/donors">
               <span className={`cursor-pointer ${location === "/donors" ? "text-red-600" : ""}`}>
-                Donors
+                {t("donors.title")}
               </span>
             </Link>
+            <LanguageSwitcher />
           </div>
         </div>
       </div>

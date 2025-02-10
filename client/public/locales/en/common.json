@@ -1,0 +1,51 @@
+{
+  "home": {
+    "title": "Bharuch Prajapati Samaj",
+    "subtitle": "Together in service of our community through blood donation. Making a difference, one donation at a time.",
+    "findDonorsButton": "Find Blood Donors",
+    "stats": {
+      "activeDonors": "Active Donors",
+      "livesImpacted": "Lives Impacted",
+      "bloodTypes": "Blood Types"
+    },
+    "mission": {
+      "title": "Our Mission",
+      "description": "To create a robust network of blood donors within our community, ensuring that help is always at hand when needed. We believe in the power of community service and saving lives through voluntary blood donation."
+    },
+    "getInvolved": {
+      "title": "Get Involved",
+      "description": "Whether you're a donor or someone in need, our platform makes it easy to connect. Register as a donor today or search our database to find compatible donors in your area.",
+      "joinButton": "Join Our Community"
+    }
+  },
+  "donors": {
+    "title": "Blood Donor Directory",
+    "tabs": {
+      "search": "Find Donors",
+      "register": "Register as Donor"
+    },
+    "search": {
+      "bloodType": "Blood Type",
+      "gender": "Gender",
+      "age": "Age",
+      "location": "Location",
+      "searchButton": "Search Donors"
+    },
+    "register": {
+      "title": "Register as Blood Donor",
+      "form": {
+        "name": "Full Name",
+        "bloodType": "Blood Type",
+        "contact": "Contact Number",
+        "location": "Location",
+        "age": "Age",
+        "gender": "Gender",
+        "submit": "Register as Donor"
+      }
+    }
+  },
+  "languageSwitcher": {
+    "en": "English",
+    "gu": "ગુજરાતી"
+  }
+}

@@ -6,6 +6,7 @@ import NotFound from "@/pages/not-found";
 import Home from "@/pages/home";
 import Donors from "@/pages/donors";
 import Nav from "@/components/layout/nav";
+import "./lib/i18n"; // Import i18n configuration
 
 function Router() {
   return (
