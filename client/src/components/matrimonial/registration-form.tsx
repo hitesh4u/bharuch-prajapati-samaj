@@ -83,51 +83,82 @@ export default function RegistrationForm() {
     },
   });
 
-  const [photoPreview, setPhotoPreview] = useState<string | null>(null);
+  const [selectedPhotos, setSelectedPhotos] = useState<File[]>([]);
+  const [photoPreviews, setPhotoPreviews] = useState<string[]>([]);
 
   const handlePhotoChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (file) {
+    const files = Array.from(event.target.files || []);
+
+    // Validate total number of images (including existing ones)
+    if (files.length + selectedPhotos.length > 5) {
+      toast({
+        title: "Error",
+        description: "Maximum 5 photos allowed",
+        variant: "destructive",
+      });
+      event.target.value = '';
+      return;
+    }
+
+    // Validate each file
+    const validFiles = files.filter(file => {
       // Check file size (5MB limit)
       if (file.size > 5 * 1024 * 1024) {
         toast({
           title: "Error",
-          description: "Photo size must be less than 5MB",
+          description: `Photo ${file.name} exceeds 5MB limit`,
           variant: "destructive",
         });
-        event.target.value = '';
-        return;
+        return false;
       }
+      return true;
+    });
 
-      // Create preview URL
-      const url = URL.createObjectURL(file);
-      setPhotoPreview(url);
-    } else {
-      setPhotoPreview(null);
+    if (validFiles.length > 0) {
+      // Create preview URLs for new files
+      const newPreviews = validFiles.map(file => URL.createObjectURL(file));
+
+      // Update state with new files and previews
+      setSelectedPhotos(prev => [...prev, ...validFiles]);
+      setPhotoPreviews(prev => [...prev, ...newPreviews]);
     }
+  };
+
+  const removePhoto = (index: number) => {
+    setSelectedPhotos(prev => prev.filter((_, i) => i !== index));
+    setPhotoPreviews(prev => prev.filter((_, i) => i !== index));
   };
 
   const onSubmit = async (data: InsertMatrimonialProfile) => {
     try {
-      const photoInput = document.querySelector<HTMLInputElement>('input[name="photo"]');
-      const photoFile = photoInput?.files?.[0];
+      // Validate minimum photo requirement
+      if (selectedPhotos.length < 3) {
+        toast({
+          title: "Error",
+          description: "Please upload at least 3 photos",
+          variant: "destructive",
+        });
+        return;
+      }
 
       // First create the profile
       const profile = await registerProfile.mutateAsync(data);
 
-      // If there's a photo and the profile was created successfully, upload it
-      if (photoFile && profile.id) {
-        const formData = new FormData();
-        formData.append('photo', photoFile);
+      // If profile was created successfully, upload all photos
+      if (profile.id) {
+        for (const photo of selectedPhotos) {
+          const formData = new FormData();
+          formData.append('photo', photo);
 
-        const photoResponse = await fetch(`/api/matrimonial/profiles/${profile.id}/photo`, {
-          method: 'POST',
-          body: formData,
-        });
+          const photoResponse = await fetch(`/api/matrimonial/profiles/${profile.id}/photo`, {
+            method: 'POST',
+            body: formData,
+          });
 
-        if (!photoResponse.ok) {
-          const errorData = await photoResponse.json();
-          throw new Error(errorData.error || 'Failed to upload photo');
+          if (!photoResponse.ok) {
+            const errorData = await photoResponse.json();
+            throw new Error(errorData.error || 'Failed to upload photos');
+          }
         }
       }
 
@@ -137,9 +168,11 @@ export default function RegistrationForm() {
         description: t("matrimonial.register.success.description"),
       });
 
-      // Reset form and photo preview
+      // Reset form and photos
       form.reset();
-      setPhotoPreview(null);
+      setSelectedPhotos([]);
+      setPhotoPreviews([]);
+      const photoInput = document.querySelector<HTMLInputElement>('input[name="photos"]');
       if (photoInput) {
         photoInput.value = '';
       }
@@ -433,39 +466,64 @@ export default function RegistrationForm() {
                   <div className="space-y-4">
                     <Input
                       type="file"
-                      name="photo"
+                      name="photos"
                       accept="image/*"
+                      multiple
                       className="cursor-pointer"
                       onChange={handlePhotoChange}
                     />
-                    {photoPreview && (
-                      <div className="mt-2">
-                        <img
-                          src={photoPreview}
-                          alt="Preview"
-                          className="max-w-[200px] rounded-md"
-                        />
+                    <div className="text-sm text-muted-foreground">
+                      {t("matrimonial.register.form.photoPlaceholder")}
+                      <br />
+                      {selectedPhotos.length}/3 photos uploaded (minimum 3 required)
+                    </div>
+                    {photoPreviews.length > 0 && (
+                      <div className="mt-4 grid grid-cols-2 md:grid-cols-3 gap-4">
+                        {photoPreviews.map((preview, index) => (
+                          <div key={index} className="relative">
+                            <img
+                              src={preview}
+                              alt={`Preview ${index + 1}`}
+                              className="w-full h-40 object-cover rounded-md"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => removePhoto(index)}
+                              className="absolute top-2 right-2 bg-red-600 text-white rounded-full p-1 hover:bg-red-700"
+                            >
+                              <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                className="h-4 w-4"
+                                viewBox="0 0 20 20"
+                                fill="currentColor"
+                              >
+                                <path
+                                  fillRule="evenodd"
+                                  d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
+                                  clipRule="evenodd"
+                                />
+                              </svg>
+                            </button>
+                          </div>
+                        ))}
                       </div>
                     )}
                   </div>
                 </FormControl>
-                <p className="text-sm text-muted-foreground">
-                  {t("matrimonial.register.form.photoPlaceholder")}
-                </p>
               </FormItem>
             </div>
 
             <Button
-                type="submit"
-                className="w-full md:w-auto bg-red-600 hover:bg-red-700"
-                disabled={registerProfile.isPending}
-              >
-                {registerProfile.isPending ? (
-                  t("matrimonial.register.form.submitting")
-                ) : (
-                  t("matrimonial.register.form.submit")
-                )}
-              </Button>
+              type="submit"
+              className="w-full md:w-auto bg-red-600 hover:bg-red-700"
+              disabled={registerProfile.isPending}
+            >
+              {registerProfile.isPending ? (
+                t("matrimonial.register.form.submitting")
+              ) : (
+                t("matrimonial.register.form.submit")
+              )}
+            </Button>
           </form>
         </Form>
       </Card>
