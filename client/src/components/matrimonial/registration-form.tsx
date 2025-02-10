@@ -1,0 +1,400 @@
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
+import { insertMatrimonialProfileSchema, type InsertMatrimonialProfile } from "@shared/schema";
+import { Button } from "@/components/ui/button";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
+import { Calendar } from "@/components/ui/calendar";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import { cn } from "@/lib/utils";
+import { format } from "date-fns";
+import { Calendar as CalendarIcon, UserPlus, Loader2 } from "lucide-react";
+import { Card } from "@/components/ui/card";
+import { motion } from "framer-motion";
+import { useMutation } from "@tanstack/react-query";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
+import { useTranslation } from "react-i18next";
+
+const MARITAL_STATUS = ["single", "divorced", "widowed"];
+
+export default function RegistrationForm() {
+  const { toast } = useToast();
+  const { t } = useTranslation();
+
+  const form = useForm<InsertMatrimonialProfile>({
+    resolver: zodResolver(insertMatrimonialProfileSchema),
+    defaultValues: {
+      name: "",
+      gender: "",
+      birthDate: "",
+      height: "",
+      education: "",
+      occupation: "",
+      income: "",
+      location: "",
+      maritalStatus: "",
+      about: "",
+      expectations: "",
+      contact: "",
+      email: "",
+    },
+  });
+
+  const registerProfile = useMutation({
+    mutationFn: async (data: InsertMatrimonialProfile) => {
+      const res = await apiRequest("POST", "/api/matrimonial/profiles", data);
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/matrimonial/profiles/search"] });
+      toast({
+        title: t("matrimonial.register.success.title"),
+        description: t("matrimonial.register.success.description"),
+      });
+      form.reset();
+    },
+    onError: () => {
+      toast({
+        title: t("matrimonial.register.error.title"),
+        description: t("matrimonial.register.error.description"),
+        variant: "destructive",
+      });
+    },
+  });
+
+  const onSubmit = async (data: InsertMatrimonialProfile) => {
+    const formData = new FormData();
+    const photoInput = document.querySelector<HTMLInputElement>('input[name="photo"]');
+    
+    if (photoInput?.files?.length) {
+      formData.append("photo", photoInput.files[0]);
+    }
+
+    try {
+      // First create the profile
+      const profile = await registerProfile.mutateAsync(data);
+
+      // If there's a photo, upload it
+      if (photoInput?.files?.length) {
+        await apiRequest(
+          "POST",
+          `/api/matrimonial/profiles/${profile.id}/photo`,
+          formData,
+          { headers: {} } // Let browser set correct Content-Type for FormData
+        );
+      }
+    } catch (error) {
+      console.error("Profile creation error:", error);
+    }
+  };
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.5 }}
+    >
+      <Card className="p-6">
+        <div className="flex items-center gap-2 mb-6">
+          <UserPlus className="h-5 w-5 text-red-500" />
+          <h2 className="text-lg font-semibold">{t("matrimonial.register.title")}</h2>
+        </div>
+
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+            <div className="grid gap-4 md:grid-cols-2">
+              <FormField
+                control={form.control}
+                name="name"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>{t("matrimonial.register.form.name")}</FormLabel>
+                    <FormControl>
+                      <Input placeholder={t("matrimonial.register.form.namePlaceholder")} {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="gender"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>{t("matrimonial.register.form.gender")}</FormLabel>
+                    <Select onValueChange={field.onChange} value={field.value}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder={t("matrimonial.register.form.genderPlaceholder")} />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="M">{t("matrimonial.register.form.male")}</SelectItem>
+                        <SelectItem value="F">{t("matrimonial.register.form.female")}</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="birthDate"
+                render={({ field }) => (
+                  <FormItem className="flex flex-col">
+                    <FormLabel>{t("matrimonial.register.form.birthDate")}</FormLabel>
+                    <Popover>
+                      <PopoverTrigger asChild>
+                        <FormControl>
+                          <Button
+                            variant="outline"
+                            className={cn(
+                              "w-full pl-3 text-left font-normal",
+                              !field.value && "text-muted-foreground"
+                            )}
+                          >
+                            {field.value ? (
+                              format(new Date(field.value), "PPP")
+                            ) : (
+                              <span>{t("matrimonial.register.form.birthDatePlaceholder")}</span>
+                            )}
+                            <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                          </Button>
+                        </FormControl>
+                      </PopoverTrigger>
+                      <PopoverContent className="w-auto p-0" align="start">
+                        <Calendar
+                          mode="single"
+                          selected={field.value ? new Date(field.value) : undefined}
+                          onSelect={(date) => field.onChange(date?.toISOString())}
+                          disabled={(date) =>
+                            date > new Date() || date < new Date("1920-01-01")
+                          }
+                          initialFocus
+                        />
+                      </PopoverContent>
+                    </Popover>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="height"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>{t("matrimonial.register.form.height")}</FormLabel>
+                    <FormControl>
+                      <Input placeholder={t("matrimonial.register.form.heightPlaceholder")} {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="education"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>{t("matrimonial.register.form.education")}</FormLabel>
+                    <FormControl>
+                      <Input placeholder={t("matrimonial.register.form.educationPlaceholder")} {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="occupation"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>{t("matrimonial.register.form.occupation")}</FormLabel>
+                    <FormControl>
+                      <Input placeholder={t("matrimonial.register.form.occupationPlaceholder")} {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="income"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>{t("matrimonial.register.form.income")}</FormLabel>
+                    <FormControl>
+                      <Input placeholder={t("matrimonial.register.form.incomePlaceholder")} {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="location"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>{t("matrimonial.register.form.location")}</FormLabel>
+                    <FormControl>
+                      <Input placeholder={t("matrimonial.register.form.locationPlaceholder")} {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="maritalStatus"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>{t("matrimonial.register.form.maritalStatus")}</FormLabel>
+                    <Select onValueChange={field.onChange} value={field.value}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder={t("matrimonial.register.form.maritalStatusPlaceholder")} />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {MARITAL_STATUS.map((status) => (
+                          <SelectItem key={status} value={status}>
+                            {t(`matrimonial.search.${status}`)}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="contact"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>{t("matrimonial.register.form.contact")}</FormLabel>
+                    <FormControl>
+                      <Input placeholder={t("matrimonial.register.form.contactPlaceholder")} {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="email"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>{t("matrimonial.register.form.email")}</FormLabel>
+                    <FormControl>
+                      <Input placeholder={t("matrimonial.register.form.emailPlaceholder")} {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+
+            <div className="space-y-4">
+              <FormField
+                control={form.control}
+                name="about"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>{t("matrimonial.register.form.about")}</FormLabel>
+                    <FormControl>
+                      <Textarea
+                        placeholder={t("matrimonial.register.form.aboutPlaceholder")}
+                        className="min-h-[100px]"
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="expectations"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>{t("matrimonial.register.form.expectations")}</FormLabel>
+                    <FormControl>
+                      <Textarea
+                        placeholder={t("matrimonial.register.form.expectationsPlaceholder")}
+                        className="min-h-[100px]"
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormItem>
+                <FormLabel>{t("matrimonial.register.form.photo")}</FormLabel>
+                <FormControl>
+                  <Input
+                    type="file"
+                    name="photo"
+                    accept="image/*"
+                    className="cursor-pointer"
+                  />
+                </FormControl>
+                <p className="text-sm text-muted-foreground">
+                  {t("matrimonial.register.form.photoPlaceholder")}
+                </p>
+              </FormItem>
+            </div>
+
+            <Button
+              type="submit"
+              className="w-full md:w-auto bg-red-600 hover:bg-red-700"
+              disabled={registerProfile.isPending}
+            >
+              {registerProfile.isPending ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  {t("matrimonial.register.form.submitting")}
+                </>
+              ) : (
+                t("matrimonial.register.form.submit")
+              )}
+            </Button>
+          </form>
+        </Form>
+      </Card>
+    </motion.div>
+  );
+}

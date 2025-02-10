@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import type { SearchMatrimonialProfile } from "@shared/schema";
 import MatrimonialSearchForm from "@/components/matrimonial/search-form";
 import MatrimonialProfileList from "@/components/matrimonial/profile-list";
+import RegistrationForm from "@/components/matrimonial/registration-form";
 
 export default function Matrimonial() {
   const [searchCriteria, setSearchCriteria] = useState<SearchMatrimonialProfile>({});
@@ -25,8 +26,7 @@ export default function Matrimonial() {
         </TabsContent>
 
         <TabsContent value="register">
-          {/* We'll add RegistrationForm component here */}
-          <div>Registration Form Coming Soon</div>
+          <RegistrationForm />
         </TabsContent>
       </Tabs>
     </div>
