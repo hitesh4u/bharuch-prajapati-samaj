@@ -34,6 +34,7 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { useTranslation } from "react-i18next";
 import { Input } from "@/components/ui/input";
+import { useState } from "react";
 
 const MARITAL_STATUS = ["single", "divorced", "widowed"];
 
@@ -82,23 +83,74 @@ export default function RegistrationForm() {
     },
   });
 
+  const [photoPreview, setPhotoPreview] = useState<string | null>(null);
+
+  const handlePhotoChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      // Check file size (5MB limit)
+      if (file.size > 5 * 1024 * 1024) {
+        toast({
+          title: "Error",
+          description: "Photo size must be less than 5MB",
+          variant: "destructive",
+        });
+        event.target.value = '';
+        return;
+      }
+
+      // Create preview URL
+      const url = URL.createObjectURL(file);
+      setPhotoPreview(url);
+    } else {
+      setPhotoPreview(null);
+    }
+  };
+
   const onSubmit = async (data: InsertMatrimonialProfile) => {
     try {
       const photoInput = document.querySelector<HTMLInputElement>('input[name="photo"]');
+      const photoFile = photoInput?.files?.[0];
+
+      // First create the profile
       const profile = await registerProfile.mutateAsync(data);
 
       // If there's a photo and the profile was created successfully, upload it
-      if (photoInput?.files?.length && profile.id) {
+      if (photoFile && profile.id) {
         const photoData = new FormData();
-        photoData.append("photo", photoInput.files[0]);
-        await apiRequest(
+        photoData.append("photo", photoFile);
+
+        const photoResponse = await apiRequest(
           "POST",
           `/api/matrimonial/profiles/${profile.id}/photo`,
-          photoData
+          photoData,
+          { // Add proper headers for multipart/form-data
+            headers: {
+              // Don't set Content-Type here, let the browser set it with the boundary
+              Accept: "application/json",
+            },
+          }
         );
+
+        if (!photoResponse.ok) {
+          throw new Error("Failed to upload photo");
+        }
       }
+
+      // Show success toast
+      toast({
+        title: t("matrimonial.register.success.title"),
+        description: t("matrimonial.register.success.description"),
+      });
+
+      form.reset();
     } catch (error) {
       console.error("Profile creation error:", error);
+      toast({
+        title: t("matrimonial.register.error.title"),
+        description: typeof error === 'string' ? error : t("matrimonial.register.error.description"),
+        variant: "destructive",
+      });
     }
   };
 
@@ -379,12 +431,24 @@ export default function RegistrationForm() {
               <FormItem>
                 <FormLabel>{t("matrimonial.register.form.photo")}</FormLabel>
                 <FormControl>
-                  <Input
-                    type="file"
-                    name="photo"
-                    accept="image/*"
-                    className="cursor-pointer"
-                  />
+                  <div className="space-y-4">
+                    <Input
+                      type="file"
+                      name="photo"
+                      accept="image/*"
+                      className="cursor-pointer"
+                      onChange={handlePhotoChange}
+                    />
+                    {photoPreview && (
+                      <div className="mt-2">
+                        <img
+                          src={photoPreview}
+                          alt="Preview"
+                          className="max-w-[200px] rounded-md"
+                        />
+                      </div>
+                    )}
+                  </div>
                 </FormControl>
                 <p className="text-sm text-muted-foreground">
                   {t("matrimonial.register.form.photoPlaceholder")}
