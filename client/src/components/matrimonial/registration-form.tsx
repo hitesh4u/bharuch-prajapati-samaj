@@ -188,10 +188,23 @@ export default function RegistrationForm() {
                           mode="single"
                           selected={field.value}
                           onSelect={field.onChange}
-                          disabled={(date) =>
-                            date > new Date() || date < new Date("1920-01-01")
-                          }
                           initialFocus
+                          disabled={(date) => {
+                            // Calculate 18 years ago from today
+                            const eighteenYearsAgo = new Date();
+                            eighteenYearsAgo.setFullYear(eighteenYearsAgo.getFullYear() - 18);
+
+                            return (
+                              // Disable future dates and dates less than 18 years ago
+                              date > eighteenYearsAgo ||
+                              // Disable dates before 1920
+                              date < new Date("1920-01-01")
+                            );
+                          }}
+                          // Show year navigation by default
+                          captionLayout="dropdown-buttons"
+                          fromYear={1920}
+                          toYear={new Date().getFullYear() - 18}
                         />
                       </PopoverContent>
                     </Popover>
