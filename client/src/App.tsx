@@ -5,8 +5,9 @@ import { Toaster } from "@/components/ui/toaster";
 import NotFound from "@/pages/not-found";
 import Home from "@/pages/home";
 import Donors from "@/pages/donors";
+import Matrimonial from "@/pages/matrimonial";
 import Nav from "@/components/layout/nav";
-import "./lib/i18n"; // Import i18n configuration
+import "./lib/i18n";
 
 function Router() {
   return (
@@ -16,6 +17,7 @@ function Router() {
         <Switch>
           <Route path="/" component={Home} />
           <Route path="/donors" component={Donors} />
+          <Route path="/matrimonial" component={Matrimonial} />
           <Route component={NotFound} />
         </Switch>
       </main>

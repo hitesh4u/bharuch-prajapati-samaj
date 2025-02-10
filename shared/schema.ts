@@ -1,4 +1,4 @@
-import { pgTable, text, serial, varchar } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, varchar, date, boolean, timestamp } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -36,3 +36,49 @@ export const searchDonorSchema = z.object({
 export type InsertDonor = z.infer<typeof insertDonorSchema>;
 export type Donor = typeof donors.$inferSelect;
 export type SearchDonor = z.infer<typeof searchDonorSchema>;
+
+export const matrimonialProfiles = pgTable("matrimonial_profiles", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  gender: varchar("gender", { length: 1 }).notNull(),
+  birthDate: date("birth_date").notNull(),
+  height: text("height").notNull(),
+  education: text("education").notNull(),
+  occupation: text("occupation").notNull(),
+  income: text("income").notNull(),
+  location: text("location").notNull(),
+  maritalStatus: text("marital_status").notNull(),
+  about: text("about").notNull(),
+  expectations: text("expectations"),
+  photoUrl: text("photo_url"),
+  contact: varchar("contact", { length: 15 }).notNull(),
+  email: text("email").notNull(),
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const insertMatrimonialProfileSchema = createInsertSchema(matrimonialProfiles)
+  .extend({
+    birthDate: z.string().transform((str) => new Date(str)),
+  })
+  .omit({ 
+    id: true,
+    isActive: true,
+    createdAt: true,
+    photoUrl: true 
+  });
+
+export const searchMatrimonialProfileSchema = z.object({
+  gender: z.string().optional(),
+  ageRange: z.object({
+    min: z.number().optional(),
+    max: z.number().optional(),
+  }).optional(),
+  maritalStatus: z.string().optional(),
+  location: z.string().optional(),
+  education: z.string().optional(),
+});
+
+export type InsertMatrimonialProfile = z.infer<typeof insertMatrimonialProfileSchema>;
+export type MatrimonialProfile = typeof matrimonialProfiles.$inferSelect;
+export type SearchMatrimonialProfile = z.infer<typeof searchMatrimonialProfileSchema>;

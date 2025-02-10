@@ -1,7 +1,8 @@
 {
   "nav": {
     "home": "હોમ",
-    "donors": "દાતાઓ"
+    "donors": "દાતાઓ",
+    "matrimonial": "લગ્ન સંબંધી"
   },
   "home": {
     "title": "ભરૂચ પ્રજાપતિ સમાજ",
@@ -68,6 +69,74 @@
         "female": "સ્ત્રી",
         "submit": "દાતા તરીકે નોંધણી કરો",
         "submitting": "નોંધણી કરી રહ્યા છીએ..."
+      }
+    }
+  },
+  "matrimonial": {
+    "title": "લગ્ન સંબંધી પ્રોફાઇલ્સ",
+    "tabs": {
+      "search": "જોડીદાર શોધો",
+      "register": "પ્રોફાઇલ બનાવો"
+    },
+    "search": {
+      "title": "શોધ ફિલ્ટર્સ",
+      "gender": "આ માટે શોધી રહ્યા છો",
+      "selectGender": "લિંગ પસંદ કરો",
+      "male": "પુરુષ",
+      "female": "સ્ત્રી",
+      "ageRange": "ઉંમર શ્રેણી: {{min}} - {{max}} વર્ષ",
+      "maritalStatus": "વૈવાહિક સ્થિતિ",
+      "selectMaritalStatus": "વૈવાહિક સ્થિતિ પસંદ કરો",
+      "single": "અપરિણીત",
+      "divorced": "છૂટાછેડા",
+      "widowed": "વિધવા/વિધુર",
+      "location": "સ્થળ",
+      "locationPlaceholder": "સ્થળ દાખલ કરો",
+      "education": "શિક્ષણ",
+      "educationPlaceholder": "શિક્ષણ દાખલ કરો",
+      "searchButton": "પ્રોફાઇલ્સ શોધો"
+    },
+    "register": {
+      "title": "લગ્ન સંબંધી પ્રોફાઇલ બનાવો",
+      "success": {
+        "title": "સફળતા",
+        "description": "પ્રોફાઇલ સફળતાપૂર્વક બની"
+      },
+      "error": {
+        "title": "ભૂલ",
+        "description": "પ્રોફાઇલ બનાવવામાં નિષ્ફળ"
+      },
+      "form": {
+        "name": "પૂરું નામ",
+        "namePlaceholder": "તમારું પૂરું નામ દાખલ કરો",
+        "gender": "લિંગ",
+        "genderPlaceholder": "તમારું લિંગ પસંદ કરો",
+        "birthDate": "જન્મ તારીખ",
+        "birthDatePlaceholder": "તમારી જન્મ તારીખ પસંદ કરો",
+        "height": "ઊંચાઈ",
+        "heightPlaceholder": "તમારી ઊંચાઈ દાખલ કરો",
+        "education": "શિક્ષણ",
+        "educationPlaceholder": "તમારી શૈક્ષણિક વિગતો દાખલ કરો",
+        "occupation": "વ્યવસાય",
+        "occupationPlaceholder": "તમારો વ્યવસાય દાખલ કરો",
+        "income": "વાર્ષિક આવક",
+        "incomePlaceholder": "તમારી વાર્ષિક આવક દાખલ કરો",
+        "location": "સ્થળ",
+        "locationPlaceholder": "તમારું સ્થળ દાખલ કરો",
+        "maritalStatus": "વૈવાહિક સ્થિતિ",
+        "maritalStatusPlaceholder": "તમારી વૈવાહિક સ્થિતિ પસંદ કરો",
+        "about": "તમારા વિશે",
+        "aboutPlaceholder": "તમારા વિશે થોડું લખો",
+        "expectations": "જીવનસાથી માટેની અપેક્ષાઓ",
+        "expectationsPlaceholder": "તમને કેવા જીવનસાથી જોઈએ છે તે વર્ણવો",
+        "contact": "સંપર્ક નંબર",
+        "contactPlaceholder": "તમારો સંપર્ક નંબર દાખલ કરો",
+        "email": "ઈમેલ એડ્રેસ",
+        "emailPlaceholder": "તમારું ઈમેલ એડ્રેસ દાખલ કરો",
+        "photo": "પ્રોફાઇલ ફોટો",
+        "photoPlaceholder": "તમારો ફોટો અપલોડ કરો (મહત્તમ 5MB)",
+        "submit": "પ્રોફાઇલ બનાવો",
+        "submitting": "પ્રોફાઇલ બની રહી છે..."
       }
     }
   },

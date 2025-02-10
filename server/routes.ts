@@ -1,11 +1,16 @@
 import type { Express } from "express";
 import { createServer } from "http";
-import { insertDonorSchema, searchDonorSchema } from "@shared/schema";
+import { insertDonorSchema, searchDonorSchema, insertMatrimonialProfileSchema, searchMatrimonialProfileSchema } from "@shared/schema";
 import { storage } from "./storage";
 import multer from "multer";
 import * as XLSX from "xlsx";
 
-const upload = multer({ storage: multer.memoryStorage() });
+const upload = multer({ 
+  storage: multer.memoryStorage(),
+  limits: {
+    fileSize: 5 * 1024 * 1024, // 5MB limit
+  }
+});
 
 function cleanName(name: string): string {
   const suffixesToRemove = [
@@ -74,7 +79,6 @@ export function registerRoutes(app: Express) {
       const rows = XLSX.utils.sheet_to_json(sheet);
 
       const donors = rows.map((row: any) => {
-        // Add console.log to debug the parsing
         console.log("Processing row:", {
           rawBloodType: row["Blood Type"],
           standardizedBloodType: standardizeBloodType(row["Blood Type"] || ""),
@@ -90,7 +94,7 @@ export function registerRoutes(app: Express) {
           location: row["City"] || "",
           age: row["Age"]?.toString() || "",
           sex: (row["Sex"] || "").toString().toUpperCase(),
-          lastDonation: null, // Not present in new Excel format
+          lastDonation: null, 
         };
       });
 
@@ -99,6 +103,53 @@ export function registerRoutes(app: Express) {
     } catch (error) {
       console.error("Excel parsing error:", error);
       res.status(400).json({ error: "Invalid Excel file" });
+    }
+  });
+
+  // Matrimonial Profile Routes
+  app.get("/api/matrimonial/profiles", async (req, res) => {
+    const profiles = await storage.getMatrimonialProfiles();
+    res.json(profiles);
+  });
+
+  app.get("/api/matrimonial/profiles/:id", async (req, res) => {
+    const profile = await storage.getMatrimonialProfile(parseInt(req.params.id));
+    if (!profile) {
+      return res.status(404).json({ error: "Profile not found" });
+    }
+    res.json(profile);
+  });
+
+  app.post("/api/matrimonial/profiles", async (req, res) => {
+    const result = insertMatrimonialProfileSchema.safeParse(req.body);
+    if (!result.success) {
+      return res.status(400).json({ error: "Invalid profile data" });
+    }
+    const profile = await storage.createMatrimonialProfile(result.data);
+    res.json(profile);
+  });
+
+  app.post("/api/matrimonial/profiles/search", async (req, res) => {
+    const result = searchMatrimonialProfileSchema.safeParse(req.body);
+    if (!result.success) {
+      return res.status(400).json({ error: "Invalid search criteria" });
+    }
+    const profiles = await storage.searchMatrimonialProfiles(result.data);
+    res.json(profiles);
+  });
+
+  app.post("/api/matrimonial/profiles/:id/photo", upload.single("photo"), async (req, res) => {
+    if (!req.file) {
+      return res.status(400).json({ error: "No photo uploaded" });
+    }
+
+    try {
+      const photoUrl = `data:${req.file.mimetype};base64,${req.file.buffer.toString("base64")}`;
+      const profile = await storage.updateProfilePhoto(parseInt(req.params.id), photoUrl);
+      res.json(profile);
+    } catch (error) {
+      console.error("Photo upload error:", error);
+      res.status(500).json({ error: "Failed to upload photo" });
     }
   });
 

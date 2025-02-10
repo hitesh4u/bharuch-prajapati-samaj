@@ -1,12 +1,21 @@
 import { donors, type Donor, type InsertDonor, type SearchDonor } from "@shared/schema";
+import { matrimonialProfiles, type MatrimonialProfile, type InsertMatrimonialProfile, type SearchMatrimonialProfile } from "@shared/schema";
 import { db } from "./db";
-import { and, ilike, eq, between, or, sql } from "drizzle-orm";
+import { and, ilike, eq, between, or, sql, desc } from "drizzle-orm";
 
 export interface IStorage {
+  // Keep existing donor methods
   getDonors(): Promise<Donor[]>;
   searchDonors(criteria: SearchDonor): Promise<Donor[]>;
   createDonor(donor: InsertDonor): Promise<Donor>;
   createManyDonors(donors: InsertDonor[]): Promise<Donor[]>;
+
+  // Add matrimonial profile methods
+  getMatrimonialProfiles(): Promise<MatrimonialProfile[]>;
+  getMatrimonialProfile(id: number): Promise<MatrimonialProfile | undefined>;
+  createMatrimonialProfile(profile: InsertMatrimonialProfile): Promise<MatrimonialProfile>;
+  searchMatrimonialProfiles(criteria: SearchMatrimonialProfile): Promise<MatrimonialProfile[]>;
+  updateProfilePhoto(id: number, photoUrl: string): Promise<MatrimonialProfile>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -63,6 +72,80 @@ export class DatabaseStorage implements IStorage {
     if (insertDonors.length === 0) return [];
     const created = await db.insert(donors).values(insertDonors).returning();
     return created;
+  }
+
+  async getMatrimonialProfiles(): Promise<MatrimonialProfile[]> {
+    return await db
+      .select()
+      .from(matrimonialProfiles)
+      .where(eq(matrimonialProfiles.isActive, true))
+      .orderBy(desc(matrimonialProfiles.createdAt));
+  }
+
+  async getMatrimonialProfile(id: number): Promise<MatrimonialProfile | undefined> {
+    const [profile] = await db
+      .select()
+      .from(matrimonialProfiles)
+      .where(and(
+        eq(matrimonialProfiles.id, id),
+        eq(matrimonialProfiles.isActive, true)
+      ));
+    return profile;
+  }
+
+  async createMatrimonialProfile(profile: InsertMatrimonialProfile): Promise<MatrimonialProfile> {
+    const [created] = await db
+      .insert(matrimonialProfiles)
+      .values(profile)
+      .returning();
+    return created;
+  }
+
+  async searchMatrimonialProfiles(criteria: SearchMatrimonialProfile): Promise<MatrimonialProfile[]> {
+    const conditions = [eq(matrimonialProfiles.isActive, true)];
+
+    if (criteria.gender) {
+      conditions.push(eq(matrimonialProfiles.gender, criteria.gender));
+    }
+
+    if (criteria.location) {
+      conditions.push(ilike(matrimonialProfiles.location, `%${criteria.location}%`));
+    }
+
+    if (criteria.maritalStatus) {
+      conditions.push(eq(matrimonialProfiles.maritalStatus, criteria.maritalStatus));
+    }
+
+    if (criteria.education) {
+      conditions.push(ilike(matrimonialProfiles.education, `%${criteria.education}%`));
+    }
+
+    if (criteria.ageRange?.min !== undefined || criteria.ageRange?.max !== undefined) {
+      const today = new Date();
+      if (criteria.ageRange.min !== undefined) {
+        const maxDate = new Date(today.getFullYear() - criteria.ageRange.min, today.getMonth(), today.getDate());
+        conditions.push(sql`${matrimonialProfiles.birthDate} <= ${maxDate}`);
+      }
+      if (criteria.ageRange.max !== undefined) {
+        const minDate = new Date(today.getFullYear() - criteria.ageRange.max - 1, today.getMonth(), today.getDate());
+        conditions.push(sql`${matrimonialProfiles.birthDate} > ${minDate}`);
+      }
+    }
+
+    return await db
+      .select()
+      .from(matrimonialProfiles)
+      .where(and(...conditions))
+      .orderBy(desc(matrimonialProfiles.createdAt));
+  }
+
+  async updateProfilePhoto(id: number, photoUrl: string): Promise<MatrimonialProfile> {
+    const [updated] = await db
+      .update(matrimonialProfiles)
+      .set({ photoUrl })
+      .where(eq(matrimonialProfiles.id, id))
+      .returning();
+    return updated;
   }
 }
 
