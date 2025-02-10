@@ -10,12 +10,14 @@ export interface IStorage {
   createDonor(donor: InsertDonor): Promise<Donor>;
   createManyDonors(donors: InsertDonor[]): Promise<Donor[]>;
 
-  // Add matrimonial profile methods
+  // Update matrimonial profile methods
   getMatrimonialProfiles(): Promise<MatrimonialProfile[]>;
+  getPendingMatrimonialProfiles(): Promise<MatrimonialProfile[]>;
   getMatrimonialProfile(id: number): Promise<MatrimonialProfile | undefined>;
   createMatrimonialProfile(profile: InsertMatrimonialProfile): Promise<MatrimonialProfile>;
   searchMatrimonialProfiles(criteria: SearchMatrimonialProfile): Promise<MatrimonialProfile[]>;
   updateProfilePhoto(id: number, photoUrl: string): Promise<MatrimonialProfile>;
+  approveProfile(id: number, isApproved: boolean, adminComment?: string): Promise<MatrimonialProfile>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -27,7 +29,6 @@ export class DatabaseStorage implements IStorage {
     const conditions = [];
 
     if (criteria.bloodType) {
-      // Handle both formats: "O+" and "O + Ve"
       const searchBloodType = criteria.bloodType.replace("+", "+ Ve").replace("-", " Neg");
       conditions.push(or(
         eq(donors.bloodType, criteria.bloodType),
@@ -78,7 +79,21 @@ export class DatabaseStorage implements IStorage {
     return await db
       .select()
       .from(matrimonialProfiles)
-      .where(eq(matrimonialProfiles.isActive, true))
+      .where(and(
+        eq(matrimonialProfiles.isActive, true),
+        eq(matrimonialProfiles.isApproved, true)
+      ))
+      .orderBy(desc(matrimonialProfiles.createdAt));
+  }
+
+  async getPendingMatrimonialProfiles(): Promise<MatrimonialProfile[]> {
+    return await db
+      .select()
+      .from(matrimonialProfiles)
+      .where(and(
+        eq(matrimonialProfiles.isActive, true),
+        eq(matrimonialProfiles.isApproved, false)
+      ))
       .orderBy(desc(matrimonialProfiles.createdAt));
   }
 
@@ -96,13 +111,19 @@ export class DatabaseStorage implements IStorage {
   async createMatrimonialProfile(profile: InsertMatrimonialProfile): Promise<MatrimonialProfile> {
     const [created] = await db
       .insert(matrimonialProfiles)
-      .values(profile)
+      .values({
+        ...profile,
+        isApproved: false // New profiles are pending by default
+      })
       .returning();
     return created;
   }
 
   async searchMatrimonialProfiles(criteria: SearchMatrimonialProfile): Promise<MatrimonialProfile[]> {
-    const conditions = [eq(matrimonialProfiles.isActive, true)];
+    const conditions = [
+      eq(matrimonialProfiles.isActive, true),
+      eq(matrimonialProfiles.isApproved, true) // Only return approved profiles in search
+    ];
 
     if (criteria.gender) {
       conditions.push(eq(matrimonialProfiles.gender, criteria.gender));
@@ -143,6 +164,18 @@ export class DatabaseStorage implements IStorage {
     const [updated] = await db
       .update(matrimonialProfiles)
       .set({ photoUrl })
+      .where(eq(matrimonialProfiles.id, id))
+      .returning();
+    return updated;
+  }
+
+  async approveProfile(id: number, isApproved: boolean, adminComment?: string): Promise<MatrimonialProfile> {
+    const [updated] = await db
+      .update(matrimonialProfiles)
+      .set({ 
+        isApproved,
+        adminComment: adminComment || null
+      })
       .where(eq(matrimonialProfiles.id, id))
       .returning();
     return updated;

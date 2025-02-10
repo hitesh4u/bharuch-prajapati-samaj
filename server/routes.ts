@@ -1,6 +1,6 @@
 import type { Express } from "express";
 import { createServer } from "http";
-import { insertDonorSchema, searchDonorSchema, insertMatrimonialProfileSchema, searchMatrimonialProfileSchema } from "@shared/schema";
+import { insertDonorSchema, searchDonorSchema, insertMatrimonialProfileSchema, searchMatrimonialProfileSchema, approveProfileSchema } from "@shared/schema";
 import { storage } from "./storage";
 import multer from "multer";
 import * as XLSX from "xlsx";
@@ -27,20 +27,12 @@ function cleanName(name: string): string {
 }
 
 function standardizeBloodType(bloodType: string): string {
-  // Remove extra spaces and standardize format
   let cleaned = bloodType.trim().toUpperCase();
-
-  // Convert "Ve" format to "+" format
   if (cleaned.includes("+ VE")) cleaned = cleaned.replace("+ VE", "+");
   if (cleaned.includes("- VE")) cleaned = cleaned.replace("- VE", "-");
   if (cleaned.includes("NEG")) cleaned = cleaned.replace("NEG", "-");
-
-  // Remove any remaining spaces
   cleaned = cleaned.replace(/\s+/g, "");
-
-  // Handle special case where there might be double +
   if (cleaned.includes("++")) cleaned = cleaned.replace("++", "+");
-
   return cleaned;
 }
 
@@ -78,25 +70,15 @@ export function registerRoutes(app: Express) {
       const sheet = workbook.Sheets[workbook.SheetNames[0]];
       const rows = XLSX.utils.sheet_to_json(sheet);
 
-      const donors = rows.map((row: any) => {
-        console.log("Processing row:", {
-          rawBloodType: row["Blood Type"],
-          standardizedBloodType: standardizeBloodType(row["Blood Type"] || ""),
-          name: row["Name"],
-          age: row["Age"],
-          sex: row["Sex"]
-        });
-
-        return {
-          name: cleanName(row["Name"] || ""),
-          bloodType: standardizeBloodType(row["Blood Type"] || ""),
-          contact: row["Mobile"]?.toString() || "",
-          location: row["City"] || "",
-          age: row["Age"]?.toString() || "",
-          sex: (row["Sex"] || "").toString().toUpperCase(),
-          lastDonation: null, 
-        };
-      });
+      const donors = rows.map((row: any) => ({
+        name: cleanName(row["Name"] || ""),
+        bloodType: standardizeBloodType(row["Blood Type"] || ""),
+        contact: row["Mobile"]?.toString() || "",
+        location: row["City"] || "",
+        age: row["Age"]?.toString() || "",
+        sex: (row["Sex"] || "").toString().toUpperCase(),
+        lastDonation: null,
+      }));
 
       const result = await storage.createManyDonors(donors);
       res.json(result);
@@ -109,6 +91,12 @@ export function registerRoutes(app: Express) {
   // Matrimonial Profile Routes
   app.get("/api/matrimonial/profiles", async (req, res) => {
     const profiles = await storage.getMatrimonialProfiles();
+    res.json(profiles);
+  });
+
+  app.get("/api/matrimonial/profiles/pending", async (req, res) => {
+    // TODO: Add admin authentication middleware
+    const profiles = await storage.getPendingMatrimonialProfiles();
     res.json(profiles);
   });
 
@@ -127,6 +115,28 @@ export function registerRoutes(app: Express) {
     }
     const profile = await storage.createMatrimonialProfile(result.data);
     res.json(profile);
+  });
+
+  app.post("/api/matrimonial/profiles/:id/approve", async (req, res) => {
+    // TODO: Add admin authentication middleware
+    const { id } = req.params;
+    const result = approveProfileSchema.safeParse(req.body);
+
+    if (!result.success) {
+      return res.status(400).json({ error: "Invalid approval data" });
+    }
+
+    try {
+      const profile = await storage.approveProfile(
+        parseInt(id),
+        result.data.isApproved,
+        result.data.adminComment
+      );
+      res.json(profile);
+    } catch (error) {
+      console.error("Profile approval error:", error);
+      res.status(500).json({ error: "Failed to update profile approval status" });
+    }
   });
 
   app.post("/api/matrimonial/profiles/search", async (req, res) => {

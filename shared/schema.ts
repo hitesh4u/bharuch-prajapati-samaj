@@ -5,7 +5,7 @@ import { z } from "zod";
 export const donors = pgTable("donors", {
   id: serial("id").primaryKey(),
   name: text("name").notNull(),
-  bloodType: varchar("blood_type", { length: 10 }).notNull(), // Increased length to handle "+ Ve" format
+  bloodType: varchar("blood_type", { length: 10 }).notNull(),
   contact: varchar("contact", { length: 15 }).notNull(),
   location: text("location").notNull(),
   age: text("age").notNull(),
@@ -54,6 +54,8 @@ export const matrimonialProfiles = pgTable("matrimonial_profiles", {
   contact: varchar("contact", { length: 15 }).notNull(),
   email: text("email").notNull(),
   isActive: boolean("is_active").default(true),
+  isApproved: boolean("is_approved").default(false),
+  adminComment: text("admin_comment"),
   createdAt: timestamp("created_at").defaultNow(),
 });
 
@@ -64,6 +66,8 @@ export const insertMatrimonialProfileSchema = createInsertSchema(matrimonialProf
   .omit({ 
     id: true,
     isActive: true,
+    isApproved: true,
+    adminComment: true,
     createdAt: true,
     photoUrl: true 
   });
@@ -82,3 +86,8 @@ export const searchMatrimonialProfileSchema = z.object({
 export type InsertMatrimonialProfile = z.infer<typeof insertMatrimonialProfileSchema>;
 export type MatrimonialProfile = typeof matrimonialProfiles.$inferSelect;
 export type SearchMatrimonialProfile = z.infer<typeof searchMatrimonialProfileSchema>;
+
+export const approveProfileSchema = z.object({
+  isApproved: z.boolean(),
+  adminComment: z.string().optional(),
+});
