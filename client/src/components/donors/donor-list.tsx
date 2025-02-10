@@ -19,6 +19,23 @@ function maskPhoneNumber(phone: string): string {
   return `${firstTwo}${masked}${lastTwo}`;
 }
 
+interface BloodTypeDisplayProps {
+  bloodType: string;
+}
+
+function BloodTypeDisplay({ bloodType }: BloodTypeDisplayProps) {
+  return (
+    <motion.div
+      initial={{ scale: 0.9 }}
+      animate={{ scale: 1 }}
+      className="flex items-center gap-1.5 px-3 py-1.5 bg-red-50 rounded-full"
+    >
+      <Droplet className="h-4 w-4 text-red-500 fill-red-500" />
+      <span className="text-red-600 font-semibold text-sm">{bloodType}</span>
+    </motion.div>
+  );
+}
+
 export default function DonorList({ searchCriteria }: DonorListProps) {
   const { data: donors, isLoading } = useQuery<Donor[]>({
     queryKey: ["/api/donors/search", searchCriteria],
@@ -73,9 +90,7 @@ export default function DonorList({ searchCriteria }: DonorListProps) {
           <Card className="p-6 hover:shadow-lg transition-shadow">
             <div className="flex items-start justify-between mb-4">
               <h3 className="font-semibold text-lg">{donor.name}</h3>
-              <div className="px-3 py-1 rounded-full bg-red-100 text-red-600 font-medium text-sm">
-                {donor.bloodType}
-              </div>
+              <BloodTypeDisplay bloodType={donor.bloodType} />
             </div>
             <div className="space-y-3 text-sm text-muted-foreground">
               <div className="flex items-center gap-2">
