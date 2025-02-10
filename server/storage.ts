@@ -109,14 +109,27 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createMatrimonialProfile(profile: InsertMatrimonialProfile): Promise<MatrimonialProfile> {
-    const [created] = await db
-      .insert(matrimonialProfiles)
-      .values({
-        ...profile,
-        isApproved: false // New profiles are pending by default
-      })
-      .returning();
-    return created;
+    try {
+      const [created] = await db
+        .insert(matrimonialProfiles)
+        .values({
+          ...profile,
+          isApproved: false // New profiles are pending by default
+        })
+        .returning();
+      return created;
+    } catch (error: any) {
+      // Check for unique constraint violations
+      if (error.code === '23505') { // PostgreSQL unique violation code
+        if (error.constraint === 'matrimonial_profiles_email_key') {
+          throw new Error('Email address is already registered');
+        }
+        if (error.constraint === 'matrimonial_profiles_contact_key') {
+          throw new Error('Contact number is already registered');
+        }
+      }
+      throw error;
+    }
   }
 
   async searchMatrimonialProfiles(criteria: SearchMatrimonialProfile): Promise<MatrimonialProfile[]> {
@@ -172,7 +185,7 @@ export class DatabaseStorage implements IStorage {
   async approveProfile(id: number, isApproved: boolean, adminComment?: string): Promise<MatrimonialProfile> {
     const [updated] = await db
       .update(matrimonialProfiles)
-      .set({ 
+      .set({
         isApproved,
         adminComment: adminComment || null
       })

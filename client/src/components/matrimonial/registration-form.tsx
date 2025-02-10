@@ -179,9 +179,20 @@ export default function RegistrationForm() {
 
     } catch (error) {
       console.error("Profile creation error:", error);
+      let errorMessage = t("matrimonial.register.error.description");
+
+      // Handle specific duplicate entry errors
+      if (error instanceof Error) {
+        if (error.message.includes('Email address is already registered')) {
+          errorMessage = 'This email address is already registered. Please use a different email.';
+        } else if (error.message.includes('Contact number is already registered')) {
+          errorMessage = 'This contact number is already registered. Please use a different number.';
+        }
+      }
+
       toast({
         title: t("matrimonial.register.error.title"),
-        description: error instanceof Error ? error.message : t("matrimonial.register.error.description"),
+        description: errorMessage,
         variant: "destructive",
       });
     }
