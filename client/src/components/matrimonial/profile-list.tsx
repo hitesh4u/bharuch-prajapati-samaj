@@ -1,11 +1,14 @@
 import { useQuery } from "@tanstack/react-query";
 import type { MatrimonialProfile, SearchMatrimonialProfile } from "@shared/schema";
 import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import { apiRequest } from "@/lib/queryClient";
 import { User, MapPin, GraduationCap, Briefcase, Heart } from "lucide-react";
 import { motion } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import { Avatar } from "@/components/ui/avatar";
+import { useState } from "react";
+import ProfileDetailsModal from "./profile-details-modal";
 
 interface ProfileListProps {
   searchCriteria: SearchMatrimonialProfile;
@@ -16,11 +19,11 @@ function calculateAge(birthDate: Date): number {
   const birth = new Date(birthDate);
   let age = today.getFullYear() - birth.getFullYear();
   const monthDiff = today.getMonth() - birth.getMonth();
-  
+
   if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birth.getDate())) {
     age--;
   }
-  
+
   return age;
 }
 
@@ -44,6 +47,7 @@ export default function MatrimonialProfileList({ searchCriteria }: ProfileListPr
   });
 
   const { t } = useTranslation();
+  const [selectedProfile, setSelectedProfile] = useState<MatrimonialProfile | null>(null);
 
   if (isLoading) {
     return (
@@ -102,13 +106,19 @@ export default function MatrimonialProfileList({ searchCriteria }: ProfileListPr
                 )}
               </Avatar>
               <div>
-                <h3 className="font-semibold text-lg">{profile.name}</h3>
+                <Button
+                  variant="link"
+                  className="p-0 h-auto font-semibold text-lg hover:text-red-600"
+                  onClick={() => setSelectedProfile(profile)}
+                >
+                  {profile.name}
+                </Button>
                 <p className="text-sm text-muted-foreground">
-                  {calculateAge(profile.birthDate)} years | {profile.maritalStatus}
+                  {calculateAge(new Date(profile.birthDate))} years | {profile.maritalStatus}
                 </p>
               </div>
             </div>
-            
+
             <div className="space-y-3 text-sm text-muted-foreground">
               <div className="flex items-center gap-2">
                 <GraduationCap className="h-4 w-4 text-gray-500" />
@@ -135,6 +145,14 @@ export default function MatrimonialProfileList({ searchCriteria }: ProfileListPr
           </Card>
         </motion.div>
       ))}
+
+      {selectedProfile && (
+        <ProfileDetailsModal
+          profile={selectedProfile}
+          open={!!selectedProfile}
+          onOpenChange={(open) => !open && setSelectedProfile(null)}
+        />
+      )}
     </div>
   );
 }
