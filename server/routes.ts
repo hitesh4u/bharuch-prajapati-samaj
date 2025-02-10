@@ -7,6 +7,30 @@ import * as XLSX from "xlsx";
 
 const upload = multer({ storage: multer.memoryStorage() });
 
+function cleanName(name: string): string {
+  const suffixesToRemove = [
+    "PRAJAPATI SAMAJ BHARUCH",
+    "PRAJAPATI SAMAJ EDUCATION AND CHERITABLE TRUST BHARUCH"
+  ];
+
+  let cleanedName = name;
+  for (const suffix of suffixesToRemove) {
+    cleanedName = cleanedName.replace(suffix, "").trim();
+  }
+  return cleanedName;
+}
+
+function parseAgeSex(ageSex: string): { age: string; sex: string } {
+  const match = ageSex.match(/(\d+)\s*([MF])/i);
+  if (match) {
+    return {
+      age: match[1],
+      sex: match[2].toUpperCase()
+    };
+  }
+  return { age: "", sex: "" };
+}
+
 export function registerRoutes(app: Express) {
   app.get("/api/donors", async (req, res) => {
     const donors = await storage.getDonors();
@@ -41,18 +65,23 @@ export function registerRoutes(app: Express) {
       const sheet = workbook.Sheets[workbook.SheetNames[0]];
       const rows = XLSX.utils.sheet_to_json(sheet);
 
-      const donors = rows.map((row: any) => ({
-        name: row.Name || "",
-        bloodType: row["Blood Type"] || "",
-        contact: row.Contact?.toString() || "",
-        location: row.Location || "",
-        age: row.Age?.toString() || "",
-        lastDonation: row["Last Donation"] || "",
-      }));
+      const donors = rows.map((row: any) => {
+        const ageSexInfo = parseAgeSex(row["Age Sex"] || "");
+
+        return {
+          name: cleanName(row["Name"] || ""),
+          bloodType: row["ABO-RH"] || "",
+          contact: row["Mobile"]?.toString() || "",
+          location: row["City"] || "",
+          age: ageSexInfo.age,
+          lastDonation: row["Last Donation"] || "",
+        };
+      });
 
       const result = await storage.createManyDonors(donors);
       res.json(result);
     } catch (error) {
+      console.error("Excel parsing error:", error);
       res.status(400).json({ error: "Invalid Excel file" });
     }
   });
