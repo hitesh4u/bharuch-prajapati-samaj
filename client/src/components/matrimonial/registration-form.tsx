@@ -55,7 +55,7 @@ export default function RegistrationForm() {
     defaultValues: {
       name: "",
       gender: "M",
-      birthDate: format(new Date(), 'yyyy-MM-dd'),
+      birthDate: new Date().toISOString().split('T')[0],
       height: "",
       education: "",
       occupation: "",
@@ -188,12 +188,6 @@ export default function RegistrationForm() {
         }
       }
 
-      // Show success toast
-      toast({
-        title: t("matrimonial.register.success.title"),
-        description: t("matrimonial.register.success.description"),
-      });
-
       // Reset form and photos
       form.reset();
       setSelectedPhotos([]);
@@ -320,31 +314,7 @@ export default function RegistrationForm() {
                             date > new Date() || // Future dates
                             date >= eighteenYearsAgo // Less than 18 years old
                           }
-                          captionLayout="dropdown-buttons"
-                          fromYear={1920}
-                          toYear={new Date().getFullYear() - 18}
-                          classNames={{
-                            caption_dropdowns: "flex justify-center gap-2",
-                            dropdown: "cursor-pointer rounded-md border border-input bg-background p-2",
-                            dropdown_month: "w-32",
-                            dropdown_year: "w-24",
-                            head_cell: "text-muted-foreground font-medium",
-                            cell: cn(
-                              "relative p-0 text-center text-sm focus-within:relative focus-within:z-20",
-                              "hover:bg-accent hover:text-accent-foreground"
-                            ),
-                            day: cn(
-                              "h-9 w-9 p-0 font-normal",
-                              "hover:bg-accent hover:text-accent-foreground",
-                              "focus:bg-accent focus:text-accent-foreground focus:outline-none"
-                            ),
-                            day_selected: "bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground",
-                            day_today: "bg-accent text-accent-foreground",
-                            day_disabled: "text-muted-foreground opacity-50",
-                            day_range_middle:
-                              "aria-selected:bg-accent aria-selected:text-accent-foreground",
-                            day_hidden: "invisible",
-                          }}
+                          initialFocus
                         />
                       </PopoverContent>
                     </Popover>
