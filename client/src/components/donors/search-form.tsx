@@ -19,6 +19,8 @@ import {
 import { Input } from "@/components/ui/input";
 import { Slider } from "@/components/ui/slider";
 import { useState } from "react";
+import { motion } from "framer-motion";
+import { Search, Filter } from "lucide-react";
 
 const BLOOD_TYPES = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
 
@@ -55,96 +57,111 @@ export default function SearchForm({ onSearch }: SearchFormProps) {
   };
 
   return (
-    <Form {...form}>
-      <form
-        onSubmit={form.handleSubmit(handleSearch)}
-        className="space-y-4"
-      >
-        <div className="grid gap-4 md:grid-cols-2">
-          <FormField
-            control={form.control}
-            name="bloodType"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Blood Type</FormLabel>
-                <Select
-                  onValueChange={field.onChange}
-                  value={field.value || "any"}
-                >
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.5 }}
+    >
+      <Form {...form}>
+        <form
+          onSubmit={form.handleSubmit(handleSearch)}
+          className="bg-white rounded-lg shadow-lg p-6 space-y-6"
+        >
+          <div className="flex items-center gap-2 mb-6">
+            <Filter className="h-5 w-5 text-red-500" />
+            <h2 className="text-lg font-semibold">Search Filters</h2>
+          </div>
+
+          <div className="grid gap-6 md:grid-cols-2">
+            <FormField
+              control={form.control}
+              name="bloodType"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Blood Type</FormLabel>
+                  <Select
+                    onValueChange={field.onChange}
+                    value={field.value || "any"}
+                  >
+                    <FormControl>
+                      <SelectTrigger className="h-10">
+                        <SelectValue placeholder="Select blood type" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      <SelectItem value="any">Any blood type</SelectItem>
+                      {BLOOD_TYPES.map((type) => (
+                        <SelectItem key={type} value={type}>
+                          {type}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="location"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Location</FormLabel>
                   <FormControl>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select blood type" />
-                    </SelectTrigger>
+                    <Input placeholder="Enter location" className="h-10" {...field} />
                   </FormControl>
-                  <SelectContent>
-                    <SelectItem value="any">Any blood type</SelectItem>
-                    {BLOOD_TYPES.map((type) => (
-                      <SelectItem key={type} value={type}>
-                        {type}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </FormItem>
-            )}
-          />
+                </FormItem>
+              )}
+            />
 
-          <FormField
-            control={form.control}
-            name="location"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Location</FormLabel>
-                <FormControl>
-                  <Input placeholder="Enter location" {...field} />
-                </FormControl>
-              </FormItem>
-            )}
-          />
+            <FormField
+              control={form.control}
+              name="sex"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Gender</FormLabel>
+                  <Select
+                    onValueChange={field.onChange}
+                    value={field.value || "any"}
+                  >
+                    <FormControl>
+                      <SelectTrigger className="h-10">
+                        <SelectValue placeholder="Select gender" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      <SelectItem value="any">Any</SelectItem>
+                      <SelectItem value="M">Male</SelectItem>
+                      <SelectItem value="F">Female</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </FormItem>
+              )}
+            />
+          </div>
 
-          <FormField
-            control={form.control}
-            name="sex"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Gender</FormLabel>
-                <Select
-                  onValueChange={field.onChange}
-                  value={field.value || "any"}
-                >
-                  <FormControl>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select gender" />
-                    </SelectTrigger>
-                  </FormControl>
-                  <SelectContent>
-                    <SelectItem value="any">Any</SelectItem>
-                    <SelectItem value="M">Male</SelectItem>
-                    <SelectItem value="F">Female</SelectItem>
-                  </SelectContent>
-                </Select>
-              </FormItem>
-            )}
-          />
-        </div>
+          <div className="space-y-4">
+            <FormLabel>Age Range: {ageRange[0]} - {ageRange[1]} years</FormLabel>
+            <Slider
+              defaultValue={[0, 100]}
+              max={100}
+              min={0}
+              step={1}
+              value={ageRange}
+              onValueChange={(value) => setAgeRange(value as [number, number])}
+              className="my-6"
+            />
+          </div>
 
-        <div className="space-y-2">
-          <FormLabel>Age Range: {ageRange[0]} - {ageRange[1]}</FormLabel>
-          <Slider
-            defaultValue={[0, 100]}
-            max={100}
-            min={0}
-            step={1}
-            value={ageRange}
-            onValueChange={setAgeRange}
-            className="my-4"
-          />
-        </div>
-
-        <Button type="submit" className="w-full md:w-auto">
-          Search
-        </Button>
-      </form>
-    </Form>
+          <Button 
+            type="submit" 
+            className="w-full md:w-auto bg-red-600 hover:bg-red-700"
+          >
+            <Search className="mr-2 h-4 w-4" />
+            Search Donors
+          </Button>
+        </form>
+      </Form>
+    </motion.div>
   );
 }
