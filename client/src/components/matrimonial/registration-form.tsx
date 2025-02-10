@@ -154,6 +154,9 @@ export default function RegistrationForm() {
     }
   };
 
+  const eighteenYearsAgo = new Date();
+  eighteenYearsAgo.setFullYear(eighteenYearsAgo.getFullYear() - 18);
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
@@ -235,11 +238,10 @@ export default function RegistrationForm() {
                           mode="single"
                           selected={field.value ? new Date(field.value) : undefined}
                           onSelect={(date) => field.onChange(date ? format(date, 'yyyy-MM-dd') : '')}
-                          disabled={(date) => {
-                            const eighteenYearsAgo = new Date();
-                            eighteenYearsAgo.setFullYear(eighteenYearsAgo.getFullYear() - 18);
-                            return date > new Date() || date < eighteenYearsAgo;
-                          }}
+                          disabled={(date) =>
+                            date > new Date() || // Future dates
+                            date >= eighteenYearsAgo // Less than 18 years old
+                          }
                           captionLayout="dropdown-buttons"
                           fromYear={1920}
                           toYear={new Date().getFullYear() - 18}
@@ -261,12 +263,9 @@ export default function RegistrationForm() {
                             day_selected: "bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground",
                             day_today: "bg-accent text-accent-foreground",
                             day_disabled: "text-muted-foreground opacity-50",
-                            nav_button: cn(
-                              "inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors",
-                              "focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
-                              "disabled:pointer-events-none disabled:opacity-50",
-                              "hover:bg-accent hover:text-accent-foreground h-7 w-7 bg-transparent p-0"
-                            ),
+                            day_range_middle:
+                              "aria-selected:bg-accent aria-selected:text-accent-foreground",
+                            day_hidden: "invisible",
                           }}
                         />
                       </PopoverContent>
@@ -457,16 +456,16 @@ export default function RegistrationForm() {
             </div>
 
             <Button
-              type="submit"
-              className="w-full md:w-auto bg-red-600 hover:bg-red-700"
-              disabled={registerProfile.isPending}
-            >
-              {registerProfile.isPending ? (
-                t("matrimonial.register.form.submitting")
-              ) : (
-                t("matrimonial.register.form.submit")
-              )}
-            </Button>
+                type="submit"
+                className="w-full md:w-auto bg-red-600 hover:bg-red-700"
+                disabled={registerProfile.isPending}
+              >
+                {registerProfile.isPending ? (
+                  t("matrimonial.register.form.submitting")
+                ) : (
+                  t("matrimonial.register.form.submit")
+                )}
+              </Button>
           </form>
         </Form>
       </Card>
