@@ -19,12 +19,12 @@ export default function Nav() {
           <div className="flex items-center gap-6">
             <Link href="/">
               <span className={`cursor-pointer ${location === "/" ? "text-red-600" : ""}`}>
-                {t("home")}
+                {t("nav.home")}
               </span>
             </Link>
             <Link href="/donors">
               <span className={`cursor-pointer ${location === "/donors" ? "text-red-600" : ""}`}>
-                {t("donors.title")}
+                {t("nav.donors")}
               </span>
             </Link>
             <LanguageSwitcher />

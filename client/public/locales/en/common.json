@@ -1,4 +1,8 @@
 {
+  "nav": {
+    "home": "Home",
+    "donors": "Donors"
+  },
   "home": {
     "title": "Bharuch Prajapati Samaj",
     "subtitle": "Together in service of our community through blood donation. Making a difference, one donation at a time.",
