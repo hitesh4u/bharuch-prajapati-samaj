@@ -9,6 +9,7 @@ interface ProfileDetailsModalProps {
   profile: MatrimonialProfile;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  showFullContactInfo?: boolean;
 }
 
 function calculateAge(birthDate: Date): number {
@@ -16,15 +17,25 @@ function calculateAge(birthDate: Date): number {
   const birth = new Date(birthDate);
   let age = today.getFullYear() - birth.getFullYear();
   const monthDiff = today.getMonth() - birth.getMonth();
-  
+
   if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birth.getDate())) {
     age--;
   }
-  
+
   return age;
 }
 
-export default function ProfileDetailsModal({ profile, open, onOpenChange }: ProfileDetailsModalProps) {
+function maskContactInfo(value: string): string {
+  if (!value) return "";
+  const length = value.length;
+  const visiblePart = Math.min(4, Math.floor(length / 3));
+  const firstPart = value.slice(0, visiblePart);
+  const lastPart = value.slice(-visiblePart);
+  const maskLength = length - (2 * visiblePart);
+  return `${firstPart}${"*".repeat(maskLength)}${lastPart}`;
+}
+
+export default function ProfileDetailsModal({ profile, open, onOpenChange, showFullContactInfo = false }: ProfileDetailsModalProps) {
   const { t } = useTranslation();
 
   return (
@@ -33,7 +44,7 @@ export default function ProfileDetailsModal({ profile, open, onOpenChange }: Pro
         <DialogHeader>
           <DialogTitle className="text-2xl font-semibold">{profile.name}</DialogTitle>
         </DialogHeader>
-        
+
         <div className="space-y-6">
           {/* Profile Header */}
           <div className="flex items-start gap-4">
@@ -47,7 +58,7 @@ export default function ProfileDetailsModal({ profile, open, onOpenChange }: Pro
             <div>
               <h3 className="text-xl font-semibold">{profile.name}</h3>
               <p className="text-muted-foreground">
-                {calculateAge(profile.birthDate)} years | {profile.maritalStatus}
+                {calculateAge(new Date(profile.birthDate))} years | {profile.maritalStatus}
               </p>
               <p className="flex items-center gap-2 mt-2">
                 <MapPin className="h-4 w-4" />
@@ -92,11 +103,11 @@ export default function ProfileDetailsModal({ profile, open, onOpenChange }: Pro
             <h4 className="font-semibold">Contact Information</h4>
             <p className="flex items-center gap-2">
               <Phone className="h-4 w-4" />
-              {profile.contact}
+              {showFullContactInfo ? profile.contact : maskContactInfo(profile.contact)}
             </p>
             <p className="flex items-center gap-2">
               <Mail className="h-4 w-4" />
-              {profile.email}
+              {showFullContactInfo ? profile.email : maskContactInfo(profile.email)}
             </p>
           </div>
         </div>

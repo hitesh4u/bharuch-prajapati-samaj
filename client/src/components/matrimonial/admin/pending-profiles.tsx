@@ -10,17 +10,18 @@ import { useTranslation } from "react-i18next";
 import { Avatar } from "@/components/ui/avatar";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
+import ProfileDetailsModal from "../profile-details-modal";
 
 function calculateAge(birthDate: Date): number {
   const today = new Date();
   const birth = new Date(birthDate);
   let age = today.getFullYear() - birth.getFullYear();
   const monthDiff = today.getMonth() - birth.getMonth();
-  
+
   if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birth.getDate())) {
     age--;
   }
-  
+
   return age;
 }
 
@@ -36,6 +37,7 @@ export default function PendingProfiles() {
   const { t } = useTranslation();
   const { toast } = useToast();
   const [comments, setComments] = useState<Record<number, string>>({});
+  const [selectedProfile, setSelectedProfile] = useState<MatrimonialProfile | null>(null);
 
   const approvalMutation = useMutation({
     mutationFn: async ({ id, isApproved, comment }: { id: number; isApproved: boolean; comment?: string }) => {
@@ -111,13 +113,19 @@ export default function PendingProfiles() {
                 )}
               </Avatar>
               <div>
-                <h3 className="font-semibold text-lg">{profile.name}</h3>
+                <Button
+                  variant="link"
+                  className="p-0 h-auto font-semibold text-lg hover:text-red-600"
+                  onClick={() => setSelectedProfile(profile)}
+                >
+                  {profile.name}
+                </Button>
                 <p className="text-sm text-muted-foreground">
-                  {calculateAge(profile.birthDate)} years | {profile.maritalStatus}
+                  {calculateAge(new Date(profile.birthDate))} years | {profile.maritalStatus}
                 </p>
               </div>
             </div>
-            
+
             <div className="space-y-3 text-sm text-muted-foreground">
               <div className="flex items-center gap-2">
                 <GraduationCap className="h-4 w-4 text-gray-500" />
@@ -143,7 +151,7 @@ export default function PendingProfiles() {
                 value={comments[profile.id] || ""}
                 onChange={(e) => setComments(prev => ({ ...prev, [profile.id]: e.target.value }))}
               />
-              
+
               <div className="flex gap-2">
                 <Button
                   className="flex-1 bg-green-600 hover:bg-green-700"
@@ -175,6 +183,15 @@ export default function PendingProfiles() {
           </Card>
         </motion.div>
       ))}
+
+      {selectedProfile && (
+        <ProfileDetailsModal
+          profile={selectedProfile}
+          open={!!selectedProfile}
+          onOpenChange={(open) => !open && setSelectedProfile(null)}
+          showFullContactInfo={true} // Admin can see full contact info
+        />
+      )}
     </div>
   );
 }
