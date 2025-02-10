@@ -9,6 +9,16 @@ interface DonorListProps {
   searchCriteria: SearchDonor;
 }
 
+function maskPhoneNumber(phone: string): string {
+  if (!phone) return "";
+  if (phone.length <= 4) return phone;
+  const firstTwo = phone.slice(0, 2);
+  const lastTwo = phone.slice(-2);
+  const maskedLength = phone.length - 4;
+  const masked = "X".repeat(maskedLength);
+  return `${firstTwo}${masked}${lastTwo}`;
+}
+
 export default function DonorList({ searchCriteria }: DonorListProps) {
   const { data: donors, isLoading } = useQuery<Donor[]>({
     queryKey: ["/api/donors/search", searchCriteria],
@@ -74,7 +84,7 @@ export default function DonorList({ searchCriteria }: DonorListProps) {
               </div>
               <div className="flex items-center gap-2">
                 <Phone className="h-4 w-4 text-gray-500" />
-                <span>{donor.contact}</span>
+                <span>{maskPhoneNumber(donor.contact)}</span>
               </div>
               <div className="flex items-center gap-2">
                 <MapPin className="h-4 w-4 text-gray-500" />
