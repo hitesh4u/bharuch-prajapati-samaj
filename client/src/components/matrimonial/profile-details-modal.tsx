@@ -1,9 +1,9 @@
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Avatar } from "@/components/ui/avatar";
-import { User, MapPin, GraduationCap, Briefcase, Mail, Phone } from "lucide-react";
+import { User, MapPin, GraduationCap, Briefcase, Mail, Phone, Calendar, Clock } from "lucide-react";
 import type { MatrimonialProfile } from "@shared/schema";
 import { useTranslation } from "react-i18next";
+import { format } from "date-fns";
 
 interface ProfileDetailsModalProps {
   profile: MatrimonialProfile;
@@ -49,8 +49,8 @@ export default function ProfileDetailsModal({ profile, open, onOpenChange, showF
           {/* Profile Header */}
           <div className="flex items-start gap-4">
             <Avatar className="h-24 w-24">
-              {profile.photoUrl ? (
-                <img src={profile.photoUrl} alt={profile.name} className="rounded-full" />
+              {profile.profilePhoto ? (
+                <img src={profile.profilePhoto} alt={profile.name} className="rounded-full" />
               ) : (
                 <User className="h-12 w-12" />
               )}
@@ -60,6 +60,19 @@ export default function ProfileDetailsModal({ profile, open, onOpenChange, showF
               <p className="text-muted-foreground">
                 {calculateAge(new Date(profile.birthDate))} years | {profile.maritalStatus}
               </p>
+              {/* Birth Date and Time */}
+              <div className="flex flex-col gap-1 mt-2 text-sm">
+                <p className="flex items-center gap-2">
+                  <Calendar className="h-4 w-4" />
+                  Birth Date: {format(new Date(profile.birthDate), 'MMMM d, yyyy')}
+                </p>
+                {profile.birthTime && (
+                  <p className="flex items-center gap-2">
+                    <Clock className="h-4 w-4" />
+                    Birth Time: {profile.birthTime}
+                  </p>
+                )}
+              </div>
               <p className="flex items-center gap-2 mt-2">
                 <MapPin className="h-4 w-4" />
                 {profile.location}
