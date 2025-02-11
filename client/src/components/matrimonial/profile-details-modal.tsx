@@ -5,6 +5,7 @@ import type { MatrimonialProfile } from "@shared/schema";
 import { useTranslation } from "react-i18next";
 import { format } from "date-fns";
 import { Button } from "@/components/ui/button";
+import ProfilePhotoGallery from "./profile-photo-gallery";
 
 interface ProfileDetailsModalProps {
   profile: MatrimonialProfile;
@@ -55,6 +56,12 @@ export default function ProfileDetailsModal({ profile, open, onOpenChange, showF
         </DialogHeader>
 
         <div className="space-y-6 pb-6">
+          {/* Profile Photos */}
+          <ProfilePhotoGallery 
+            photos={profile.photos || []} 
+            profilePhoto={profile.profilePhoto}
+          />
+
           {/* Profile Header */}
           <div className="flex flex-col sm:flex-row items-start gap-4">
             <Avatar className="h-24 w-24">
