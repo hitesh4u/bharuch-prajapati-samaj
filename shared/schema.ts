@@ -1,4 +1,4 @@
-import { pgTable, text, serial, varchar, date, boolean, timestamp } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, varchar, date, boolean, timestamp, time } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -42,6 +42,7 @@ export const matrimonialProfiles = pgTable("matrimonial_profiles", {
   name: text("name").notNull(),
   gender: varchar("gender", { length: 1 }).notNull(),
   birthDate: date("birth_date").notNull(),
+  birthTime: time("birth_time"),
   height: text("height").notNull(),
   education: text("education").notNull(),
   occupation: text("occupation").notNull(),
@@ -56,6 +57,7 @@ export const matrimonialProfiles = pgTable("matrimonial_profiles", {
   email: text("email").notNull().unique("matrimonial_profiles_email_key"),
   isActive: boolean("is_active").default(true),
   isApproved: boolean("is_approved").default(false),
+  isRejected: boolean("is_rejected").default(false),
   adminComment: text("admin_comment"),
   createdAt: timestamp("created_at").defaultNow(),
 });
@@ -63,11 +65,13 @@ export const matrimonialProfiles = pgTable("matrimonial_profiles", {
 export const insertMatrimonialProfileSchema = createInsertSchema(matrimonialProfiles)
   .extend({
     birthDate: z.string().transform((str) => new Date(str)),
+    birthTime: z.string().optional(),
   })
   .omit({
     id: true,
     isActive: true,
     isApproved: true,
+    isRejected: true,
     adminComment: true,
     createdAt: true,
     profilePhoto: true,

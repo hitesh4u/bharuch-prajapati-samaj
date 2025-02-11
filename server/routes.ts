@@ -100,6 +100,12 @@ export function registerRoutes(app: Express) {
     res.json(profiles);
   });
 
+  app.get("/api/matrimonial/profiles/rejected", async (req, res) => {
+    // TODO: Add admin authentication middleware
+    const profiles = await storage.getRejectedMatrimonialProfiles();
+    res.json(profiles);
+  });
+
   app.get("/api/matrimonial/profiles/:id", async (req, res) => {
     const profile = await storage.getMatrimonialProfile(parseInt(req.params.id));
     if (!profile) {

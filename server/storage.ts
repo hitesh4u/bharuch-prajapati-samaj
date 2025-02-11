@@ -18,6 +18,7 @@ export interface IStorage {
   searchMatrimonialProfiles(criteria: SearchMatrimonialProfile): Promise<MatrimonialProfile[]>;
   updateProfilePhoto(id: number, photoUrl: string, isProfilePhoto?: boolean): Promise<MatrimonialProfile>;
   approveProfile(id: number, isApproved: boolean, adminComment?: string): Promise<MatrimonialProfile>;
+  getRejectedMatrimonialProfiles(): Promise<MatrimonialProfile[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -114,7 +115,8 @@ export class DatabaseStorage implements IStorage {
         .insert(matrimonialProfiles)
         .values({
           ...profile,
-          isApproved: false // New profiles are pending by default
+          isApproved: false, // New profiles are pending by default
+          isRejected: false //Added
         })
         .returning();
       return created;
@@ -191,11 +193,23 @@ export class DatabaseStorage implements IStorage {
       .update(matrimonialProfiles)
       .set({
         isApproved,
+        isRejected: !isApproved, // Set rejected status opposite to approved
         adminComment: adminComment || null
       })
       .where(eq(matrimonialProfiles.id, id))
       .returning();
     return updated;
+  }
+
+  async getRejectedMatrimonialProfiles(): Promise<MatrimonialProfile[]> {
+    return await db
+      .select()
+      .from(matrimonialProfiles)
+      .where(and(
+        eq(matrimonialProfiles.isActive, true),
+        eq(matrimonialProfiles.isRejected, true)
+      ))
+      .orderBy(desc(matrimonialProfiles.createdAt));
   }
 }
 

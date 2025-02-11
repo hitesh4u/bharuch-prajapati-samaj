@@ -33,7 +33,7 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { Calendar } from "@/components/ui/calendar";
 import { cn } from "@/lib/utils";
-import { format } from "date-fns";
+import { format, subYears } from "date-fns";
 import { Calendar as CalendarIcon, UserPlus, ChevronLeft, ChevronRight, X } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { motion } from "framer-motion";
@@ -43,6 +43,8 @@ import { useToast } from "@/hooks/use-toast";
 import { useTranslation } from "react-i18next";
 import { Input } from "@/components/ui/input";
 import { useState } from "react";
+import DatePicker from "react-datepicker";
+import "react-datepicker/dist/react-datepicker.css";
 
 const MARITAL_STATUS = ["single", "divorced", "widowed"];
 
@@ -50,12 +52,15 @@ export default function RegistrationForm() {
   const { toast } = useToast();
   const { t } = useTranslation();
 
+  const maxDate = subYears(new Date(), 18); // Date 18 years ago
+
   const form = useForm<InsertMatrimonialProfile>({
     resolver: zodResolver(insertMatrimonialProfileSchema),
     defaultValues: {
       name: "",
       gender: "M",
-      birthDate: new Date().toISOString().split('T')[0],
+      birthDate: "",
+      birthTime: "12:00",
       height: "",
       education: "",
       occupation: "",
@@ -196,8 +201,6 @@ export default function RegistrationForm() {
     }
   };
 
-  const eighteenYearsAgo = new Date();
-  eighteenYearsAgo.setFullYear(eighteenYearsAgo.getFullYear() - 18);
 
   const nextImage = () => {
     setPreviewIndex((prev) => (prev + 1) % photoPreviews.length);
@@ -264,43 +267,39 @@ export default function RegistrationForm() {
                 render={({ field }) => (
                   <FormItem className="flex flex-col">
                     <FormLabel>{t("matrimonial.register.form.birthDate")}</FormLabel>
-                    <Popover>
-                      <PopoverTrigger asChild>
-                        <FormControl>
-                          <Button
-                            variant="outline"
-                            className={cn(
-                              "w-full pl-3 text-left font-normal",
-                              !field.value && "text-muted-foreground"
-                            )}
-                          >
-                            {field.value ? (
-                              format(new Date(field.value), "PPP")
-                            ) : (
-                              <span>{t("matrimonial.register.form.birthDatePlaceholder")}</span>
-                            )}
-                            <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                          </Button>
-                        </FormControl>
-                      </PopoverTrigger>
-                      <PopoverContent className="w-auto p-0" align="start">
-                        <Calendar
-                          mode="single"
-                          selected={field.value ? new Date(field.value) : undefined}
-                          onSelect={(date) => {
-                            if (date) {
-                              const formattedDate = format(date, 'yyyy-MM-dd');
-                              form.setValue('birthDate', formattedDate);
-                            }
-                          }}
-                          disabled={(date) =>
-                            date > new Date() || // Future dates
-                            date >= eighteenYearsAgo // Less than 18 years old
+                    <FormControl>
+                      <DatePicker
+                        selected={field.value ? new Date(field.value) : null}
+                        onChange={(date: Date) => {
+                          if (date) {
+                            field.onChange(format(date, 'yyyy-MM-dd'));
                           }
-                          initialFocus
-                        />
-                      </PopoverContent>
-                    </Popover>
+                        }}
+                        maxDate={maxDate}
+                        showMonthDropdown
+                        showYearDropdown
+                        dropdownMode="select"
+                        placeholderText={t("matrimonial.register.form.birthDatePlaceholder")}
+                        className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="birthTime"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Birth Time</FormLabel>
+                    <FormControl>
+                      <input
+                        type="time"
+                        className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                        {...field}
+                      />
+                    </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
