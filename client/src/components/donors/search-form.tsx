@@ -50,7 +50,7 @@ export default function SearchForm({ onSearch }: SearchFormProps) {
     const searchData = {
       ...data,
       bloodType: data.bloodType === "any" ? undefined : data.bloodType,
-      name: data.name || undefined, 
+      name: data.name || undefined,
       ageRange: {
         min: ageRange[0],
         max: ageRange[1],
@@ -72,7 +72,7 @@ export default function SearchForm({ onSearch }: SearchFormProps) {
         >
           <div className="flex items-center gap-2 mb-6">
             <Filter className="h-5 w-5 text-red-500" />
-            <h2 className="text-lg font-semibold">{t("donors.search.title")}</h2>
+            <h2 className="text-lg font-semibold">Search Blood Donors</h2>
           </div>
 
           <div className="grid gap-6 md:grid-cols-2">
@@ -81,33 +81,34 @@ export default function SearchForm({ onSearch }: SearchFormProps) {
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>{t("donors.search.name")}</FormLabel>
+                  <FormLabel>Name</FormLabel>
                   <FormControl>
                     <Input 
-                      placeholder={t("donors.search.namePlaceholder")}
+                      placeholder="Enter donor name"
                       {...field} 
                     />
                   </FormControl>
                 </FormItem>
               )}
             />
+
             <FormField
               control={form.control}
               name="bloodType"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>{t("donors.search.bloodType")}</FormLabel>
+                  <FormLabel>Blood Type</FormLabel>
                   <Select
                     onValueChange={field.onChange}
                     value={field.value || "any"}
                   >
                     <FormControl>
                       <SelectTrigger className="h-10">
-                        <SelectValue placeholder={t("donors.search.selectBloodType")} />
+                        <SelectValue placeholder="Select blood type" />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      <SelectItem value="any">{t("donors.search.anyBloodType")}</SelectItem>
+                      <SelectItem value="any">Any Blood Type</SelectItem>
                       {BLOOD_TYPES.map((type) => (
                         <SelectItem key={type} value={type}>
                           {type}
@@ -124,20 +125,20 @@ export default function SearchForm({ onSearch }: SearchFormProps) {
               name="sex"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>{t("donors.search.gender")}</FormLabel>
+                  <FormLabel>Gender</FormLabel>
                   <Select
                     onValueChange={field.onChange}
                     value={field.value || "any"}
                   >
                     <FormControl>
                       <SelectTrigger className="h-10">
-                        <SelectValue placeholder={t("donors.search.selectGender")} />
+                        <SelectValue placeholder="Select gender" />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      <SelectItem value="any">{t("donors.search.anyGender")}</SelectItem>
-                      <SelectItem value="M">{t("donors.search.male")}</SelectItem>
-                      <SelectItem value="F">{t("donors.search.female")}</SelectItem>
+                      <SelectItem value="any">Any Gender</SelectItem>
+                      <SelectItem value="M">Male</SelectItem>
+                      <SelectItem value="F">Female</SelectItem>
                     </SelectContent>
                   </Select>
                 </FormItem>
@@ -147,7 +148,7 @@ export default function SearchForm({ onSearch }: SearchFormProps) {
 
           <div className="space-y-4">
             <FormLabel>
-              {t("donors.search.ageRange", { min: ageRange[0], max: ageRange[1] })}
+              Age Range: {ageRange[0]} - {ageRange[1]} years
             </FormLabel>
             <Slider
               defaultValue={[0, 100]}
@@ -165,7 +166,7 @@ export default function SearchForm({ onSearch }: SearchFormProps) {
             className="w-full md:w-auto bg-red-600 hover:bg-red-700"
           >
             <Search className="mr-2 h-4 w-4" />
-            {t("donors.search.searchButton")}
+            Search Donors
           </Button>
 
           {/* Contact message */}

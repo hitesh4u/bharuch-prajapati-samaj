@@ -24,6 +24,7 @@ export const insertDonorSchema = createInsertSchema(donors).pick({
 });
 
 export const searchDonorSchema = z.object({
+  name: z.string().optional(),
   bloodType: z.string().optional(),
   location: z.string().optional(),
   sex: z.string().optional(),
