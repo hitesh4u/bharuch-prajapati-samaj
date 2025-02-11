@@ -96,13 +96,13 @@ export default function AllProfiles() {
       queryClient.invalidateQueries({ queryKey: ["/api/matrimonial/profiles/search"] });
       toast({
         title: "Success",
-        description: "Profile deleted successfully",
+        description: "Profile archived successfully",
       });
     },
     onError: () => {
       toast({
         title: "Error",
-        description: "Failed to delete profile",
+        description: "Failed to archive profile",
         variant: "destructive",
       });
     },
@@ -295,10 +295,9 @@ export default function AllProfiles() {
                     </AlertDialogTrigger>
                     <AlertDialogContent>
                       <AlertDialogHeader>
-                        <AlertDialogTitle>Delete Profile</AlertDialogTitle>
+                        <AlertDialogTitle>Archive Profile</AlertDialogTitle>
                         <AlertDialogDescription>
-                          Are you sure you want to delete {profile.name}'s profile? This action cannot
-                          be undone.
+                          Are you sure you want to archive {profile.name}'s profile? The profile will be moved to the archived section and can be viewed there.
                         </AlertDialogDescription>
                       </AlertDialogHeader>
                       <AlertDialogFooter>
@@ -307,7 +306,7 @@ export default function AllProfiles() {
                           className="bg-red-600 hover:bg-red-700"
                           onClick={() => deleteMutation.mutate(profile.id)}
                         >
-                          Delete
+                          Archive Profile
                         </AlertDialogAction>
                       </AlertDialogFooter>
                     </AlertDialogContent>
