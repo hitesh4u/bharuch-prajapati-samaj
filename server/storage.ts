@@ -254,6 +254,11 @@ export class DatabaseStorage implements IStorage {
         .from(matrimonialProfiles)
         .where(eq(matrimonialProfiles.isActive, false))
         .orderBy(desc(matrimonialProfiles.createdAt));
+
+      if (!profiles) {
+        return [];
+      }
+
       return profiles;
     } catch (error) {
       console.error("Error fetching archived profiles:", error);
