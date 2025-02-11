@@ -89,20 +89,24 @@ export default function AllProfiles() {
 
   const deleteMutation = useMutation({
     mutationFn: async (id: number) => {
-      await apiRequest("DELETE", `/api/matrimonial/profiles/${id}`);
+      const res = await apiRequest("DELETE", `/api/matrimonial/profiles/${id}`);
+      if (!res.ok) {
+        throw new Error("Failed to archive profile");
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/matrimonial/profiles/admin/all"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/matrimonial/profiles/search"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/matrimonial/profiles/archived"] });
       toast({
         title: "Success",
         description: "Profile archived successfully",
       });
     },
-    onError: () => {
+    onError: (error: Error) => {
+      console.error("Archive error:", error);
       toast({
         title: "Error",
-        description: "Failed to archive profile",
+        description: error.message,
         variant: "destructive",
       });
     },
@@ -297,7 +301,7 @@ export default function AllProfiles() {
                       <AlertDialogHeader>
                         <AlertDialogTitle>Archive Profile</AlertDialogTitle>
                         <AlertDialogDescription>
-                          Are you sure you want to archive {profile.name}'s profile? The profile will be moved to the archived section and can be viewed there.
+                          Are you sure you want to archive {profile.name}'s profile? The profile will be moved to the archived section.
                         </AlertDialogDescription>
                       </AlertDialogHeader>
                       <AlertDialogFooter>

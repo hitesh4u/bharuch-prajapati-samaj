@@ -202,10 +202,9 @@ export function registerRoutes(app: Express) {
   // Add new route for getting archived profiles (admin only)
   app.get("/api/matrimonial/profiles/archived", async (req, res) => {
     try {
+      console.log("Fetching archived profiles...");
       const profiles = await storage.getArchivedProfiles();
-      if (!profiles || profiles.length === 0) {
-        return res.json([]);
-      }
+      console.log(`Found ${profiles.length} archived profiles`);
       res.json(profiles);
     } catch (error) {
       console.error("Error fetching archived profiles:", error);
