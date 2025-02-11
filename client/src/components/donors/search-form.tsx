@@ -149,6 +149,14 @@ export default function SearchForm({ onSearch }: SearchFormProps) {
             <Search className="mr-2 h-4 w-4" />
             {t("donors.search.searchButton")}
           </Button>
+
+          {/* Contact message */}
+          <div className="mt-4 p-4 bg-red-50 border border-red-100 rounded-lg shadow-sm text-center">
+            <p className="text-red-800">
+              <span className="font-medium">Contact for more details: </span>
+              <span className="text-red-900 font-bold">9429427319</span>
+            </p>
+          </div>
         </form>
       </Form>
     </motion.div>

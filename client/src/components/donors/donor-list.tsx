@@ -56,12 +56,13 @@ export default function DonorList({ searchCriteria }: DonorListProps) {
     return (
       <div className="grid gap-4 md:grid-cols-2">
         {[...Array(4)].map((_, i) => (
-          <Card key={i} className="p-4 animate-pulse">
-            <div className="h-6 bg-gray-200 rounded w-3/4 mb-4"></div>
-            <div className="space-y-3">
-              <div className="h-4 bg-gray-200 rounded w-1/2"></div>
-              <div className="h-4 bg-gray-200 rounded w-2/3"></div>
-              <div className="h-4 bg-gray-200 rounded w-1/2"></div>
+          <Card key={i} className="p-6 animate-pulse">
+            <div className="flex items-start gap-4">
+              <div className="h-16 w-16 rounded-full bg-gray-200"></div>
+              <div className="flex-1 space-y-3">
+                <div className="h-4 bg-gray-200 rounded w-3/4"></div>
+                <div className="h-4 bg-gray-200 rounded w-1/2"></div>
+              </div>
             </div>
           </Card>
         ))}
@@ -86,52 +87,42 @@ export default function DonorList({ searchCriteria }: DonorListProps) {
   }
 
   return (
-    <div className="space-y-6">
-      <div className="grid gap-4 md:grid-cols-2">
-        {donors.map((donor, index) => (
-          <motion.div
-            key={donor.id}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: index * 0.1 }}
-          >
-            <Card className="p-6 hover:shadow-lg transition-shadow">
-              <div className="flex items-start justify-between mb-4">
-                <h3 className="font-semibold text-lg">{donor.name}</h3>
-                <BloodTypeDisplay bloodType={donor.bloodType} />
+    <div className="grid gap-4 md:grid-cols-2">
+      {donors.map((donor, index) => (
+        <motion.div
+          key={donor.id}
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: index * 0.1 }}
+        >
+          <Card className="p-6 hover:shadow-lg transition-shadow">
+            <div className="flex items-start justify-between mb-4">
+              <h3 className="font-semibold text-lg">{donor.name}</h3>
+              <BloodTypeDisplay bloodType={donor.bloodType} />
+            </div>
+            <div className="space-y-3 text-sm text-muted-foreground">
+              <div className="flex items-center gap-2">
+                <User className="h-4 w-4 text-gray-500" />
+                <span>Age: {donor.age} | Sex: {donor.sex}</span>
               </div>
-              <div className="space-y-3 text-sm text-muted-foreground">
-                <div className="flex items-center gap-2">
-                  <User className="h-4 w-4 text-gray-500" />
-                  <span>Age: {donor.age} | Sex: {donor.sex}</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Phone className="h-4 w-4 text-gray-500" />
-                  <span>{maskPhoneNumber(donor.contact)}</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <MapPin className="h-4 w-4 text-gray-500" />
-                  <span>{donor.location}</span>
-                </div>
-                {donor.lastDonation && (
-                  <div className="flex items-center gap-2">
-                    <Calendar className="h-4 w-4 text-gray-500" />
-                    <span>Last Donation: {donor.lastDonation}</span>
-                  </div>
-                )}
+              <div className="flex items-center gap-2">
+                <Phone className="h-4 w-4 text-gray-500" />
+                <span>{maskPhoneNumber(donor.contact)}</span>
               </div>
-            </Card>
-          </motion.div>
-        ))}
-      </div>
-
-      {/* Contact message */}
-      <div className="mt-8 p-4 bg-red-50 border border-red-100 rounded-lg shadow-sm text-center">
-        <p className="text-red-800">
-          <span className="font-medium">Contact for more details: </span>
-          <span className="text-red-900 font-bold">9429427319</span>
-        </p>
-      </div>
+              <div className="flex items-center gap-2">
+                <MapPin className="h-4 w-4 text-gray-500" />
+                <span>{donor.location}</span>
+              </div>
+              {donor.lastDonation && (
+                <div className="flex items-center gap-2">
+                  <Calendar className="h-4 w-4 text-gray-500" />
+                  <span>Last Donation: {donor.lastDonation}</span>
+                </div>
+              )}
+            </div>
+          </Card>
+        </motion.div>
+      ))}
     </div>
   );
 }
