@@ -9,7 +9,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { User, MapPin, GraduationCap, Briefcase, Archive } from "lucide-react";
+import { User, MapPin, GraduationCap, Briefcase, Archive, Loader2 } from "lucide-react";
 import { motion } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import { Avatar } from "@/components/ui/avatar";
@@ -33,8 +33,9 @@ function calculateAge(birthDate: Date): number {
 }
 
 export default function ArchivedProfiles() {
-  const { data: profiles = [], isLoading } = useQuery<MatrimonialProfile[]>({
+  const { data: profiles, isLoading, isError, error } = useQuery<MatrimonialProfile[]>({
     queryKey: ["/api/matrimonial/profiles/archived"],
+    retry: 2
   });
 
   const { t } = useTranslation();
@@ -46,7 +47,7 @@ export default function ArchivedProfiles() {
     maritalStatus: "all",
   });
 
-  const filteredProfiles = profiles.filter(profile => {
+  const filteredProfiles = profiles?.filter(profile => {
     if (filters.name && !profile.name.toLowerCase().includes(filters.name.toLowerCase())) {
       return false;
     }
@@ -64,18 +65,20 @@ export default function ArchivedProfiles() {
 
   if (isLoading) {
     return (
-      <div className="grid gap-4 md:grid-cols-2">
-        {[...Array(4)].map((_, i) => (
-          <Card key={i} className="p-6 animate-pulse">
-            <div className="flex items-start gap-4">
-              <div className="h-16 w-16 rounded-full bg-gray-200"></div>
-              <div className="flex-1 space-y-3">
-                <div className="h-4 bg-gray-200 rounded w-3/4"></div>
-                <div className="h-4 bg-gray-200 rounded w-1/2"></div>
-              </div>
-            </div>
-          </Card>
-        ))}
+      <div className="flex items-center justify-center py-8">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  if (isError) {
+    return (
+      <div className="text-center py-12 bg-gray-50 rounded-lg">
+        <Archive className="mx-auto h-12 w-12 text-gray-400 mb-4" />
+        <h3 className="text-lg font-medium text-gray-900 mb-2">Error Loading Profiles</h3>
+        <p className="text-muted-foreground">
+          {error?.message || "Failed to load archived profiles"}
+        </p>
       </div>
     );
   }
