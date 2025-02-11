@@ -1,10 +1,18 @@
 import { useQuery, useMutation } from "@tanstack/react-query";
-import type { MatrimonialProfile } from "@shared/schema";
+import type { MatrimonialProfile, SearchMatrimonialProfile } from "@shared/schema";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import { User, MapPin, GraduationCap, Briefcase, Eye, EyeOff } from "lucide-react";
+import { User, MapPin, GraduationCap, Briefcase, Eye, EyeOff, Search } from "lucide-react";
 import { motion } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import { Avatar } from "@/components/ui/avatar";
@@ -13,16 +21,18 @@ import { useToast } from "@/hooks/use-toast";
 import ProfileDetailsModal from "../profile-details-modal";
 import AnimatedCountBadge from "@/components/ui/animated-count-badge";
 
+const MARITAL_STATUS = ["single", "divorced", "widowed"];
+
 function calculateAge(birthDate: Date): number {
   const today = new Date();
   const birth = new Date(birthDate);
   let age = today.getFullYear() - birth.getFullYear();
   const monthDiff = today.getMonth() - birth.getMonth();
-  
+
   if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birth.getDate())) {
     age--;
   }
-  
+
   return age;
 }
 
@@ -34,6 +44,13 @@ export default function AllProfiles() {
   const { t } = useTranslation();
   const { toast } = useToast();
   const [selectedProfile, setSelectedProfile] = useState<MatrimonialProfile | null>(null);
+  const [filters, setFilters] = useState({
+    name: "",
+    gender: "",
+    location: "",
+    maritalStatus: "",
+    visibilityStatus: "all", // "all", "visible", "hidden"
+  });
 
   const visibilityMutation = useMutation({
     mutationFn: async ({ id, isVisible }: { id: number; isVisible: boolean }) => {
@@ -57,6 +74,28 @@ export default function AllProfiles() {
         variant: "destructive",
       });
     },
+  });
+
+  const filteredProfiles = profiles?.filter(profile => {
+    if (filters.name && !profile.name.toLowerCase().includes(filters.name.toLowerCase())) {
+      return false;
+    }
+    if (filters.gender && profile.gender !== filters.gender) {
+      return false;
+    }
+    if (filters.location && !profile.location.toLowerCase().includes(filters.location.toLowerCase())) {
+      return false;
+    }
+    if (filters.maritalStatus && profile.maritalStatus !== filters.maritalStatus) {
+      return false;
+    }
+    if (filters.visibilityStatus === "visible" && !profile.isVisible) {
+      return false;
+    }
+    if (filters.visibilityStatus === "hidden" && profile.isVisible) {
+      return false;
+    }
+    return true;
   });
 
   if (isLoading) {
@@ -91,18 +130,88 @@ export default function AllProfiles() {
 
   return (
     <div>
+      {/* Filter Section */}
+      <Card className="p-4 mb-6">
+        <div className="grid gap-4 md:grid-cols-3">
+          <div>
+            <Input
+              placeholder="Search by name..."
+              value={filters.name}
+              onChange={(e) => setFilters(prev => ({ ...prev, name: e.target.value }))}
+              className="w-full"
+            />
+          </div>
+          <div>
+            <Select
+              value={filters.gender}
+              onValueChange={(value) => setFilters(prev => ({ ...prev, gender: value }))}>
+              <SelectTrigger>
+                <SelectValue placeholder="Select Gender" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="">All Genders</SelectItem>
+                <SelectItem value="M">Male</SelectItem>
+                <SelectItem value="F">Female</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div>
+            <Input
+              placeholder="Filter by location..."
+              value={filters.location}
+              onChange={(e) => setFilters(prev => ({ ...prev, location: e.target.value }))}
+              className="w-full"
+            />
+          </div>
+          <div>
+            <Select
+              value={filters.maritalStatus}
+              onValueChange={(value) => setFilters(prev => ({ ...prev, maritalStatus: value }))}>
+              <SelectTrigger>
+                <SelectValue placeholder="Marital Status" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="">All Status</SelectItem>
+                {MARITAL_STATUS.map((status) => (
+                  <SelectItem key={status} value={status}>
+                    {status.charAt(0).toUpperCase() + status.slice(1)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div>
+            <Select
+              value={filters.visibilityStatus}
+              onValueChange={(value) => setFilters(prev => ({ ...prev, visibilityStatus: value }))}>
+              <SelectTrigger>
+                <SelectValue placeholder="Visibility Status" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Profiles</SelectItem>
+                <SelectItem value="visible">Visible Only</SelectItem>
+                <SelectItem value="hidden">Hidden Only</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+      </Card>
+
+      {/* Header Section */}
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-2">
           <Eye className="h-5 w-5 text-orange-500" />
           <h2 className="text-lg font-semibold">All Profiles</h2>
         </div>
         <div className="flex items-center gap-2">
-          <span className="text-sm text-muted-foreground mr-2">Total:</span>
-          <AnimatedCountBadge count={profiles.length} maxCount={100} />
+          <span className="text-sm text-muted-foreground mr-2">Filtered Results:</span>
+          <AnimatedCountBadge count={filteredProfiles?.length || 0} maxCount={100} />
         </div>
       </div>
+
+      {/* Profiles Grid */}
       <div className="grid gap-4 md:grid-cols-2">
-        {profiles.map((profile, index) => (
+        {filteredProfiles?.map((profile, index) => (
           <motion.div
             key={profile.id}
             initial={{ opacity: 0, y: 20 }}
@@ -185,16 +294,16 @@ export default function AllProfiles() {
             </Card>
           </motion.div>
         ))}
-
-        {selectedProfile && (
-          <ProfileDetailsModal
-            profile={selectedProfile}
-            open={!!selectedProfile}
-            onOpenChange={(open) => !open && setSelectedProfile(null)}
-            showFullContactInfo={true}
-          />
-        )}
       </div>
+
+      {selectedProfile && (
+        <ProfileDetailsModal
+          profile={selectedProfile}
+          open={!!selectedProfile}
+          onOpenChange={(open) => !open && setSelectedProfile(null)}
+          showFullContactInfo={true}
+        />
+      )}
     </div>
   );
 }
