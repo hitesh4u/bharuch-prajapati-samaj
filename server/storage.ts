@@ -90,7 +90,8 @@ export class DatabaseStorage implements IStorage {
       .from(matrimonialProfiles)
       .where(and(
         eq(matrimonialProfiles.isActive, true),
-        eq(matrimonialProfiles.isApproved, true)
+        eq(matrimonialProfiles.isApproved, true),
+        eq(matrimonialProfiles.isVisible, true)
       ))
       .orderBy(desc(matrimonialProfiles.createdAt));
   }
@@ -110,10 +111,7 @@ export class DatabaseStorage implements IStorage {
     const [profile] = await db
       .select()
       .from(matrimonialProfiles)
-      .where(and(
-        eq(matrimonialProfiles.id, id),
-        eq(matrimonialProfiles.isActive, true)
-      ));
+      .where(eq(matrimonialProfiles.id, id));
     return profile;
   }
 
@@ -147,7 +145,7 @@ export class DatabaseStorage implements IStorage {
     const conditions = [
       eq(matrimonialProfiles.isActive, true),
       eq(matrimonialProfiles.isApproved, true),
-      eq(matrimonialProfiles.isVisible, true) // Only return visible profiles in search
+      eq(matrimonialProfiles.isVisible, true)
     ];
 
     if (criteria.gender) {
