@@ -253,12 +253,10 @@ export class DatabaseStorage implements IStorage {
       const profiles = await db
         .select()
         .from(matrimonialProfiles)
-        .where(and(
-          eq(matrimonialProfiles.isActive, false)
-        ))
+        .where(eq(matrimonialProfiles.isActive, false))
         .orderBy(desc(matrimonialProfiles.createdAt));
 
-      console.log(`Found ${profiles.length} archived profiles in database`);
+      console.log(`Found ${profiles.length} archived profiles`);
       return profiles;
     } catch (error) {
       console.error("Error in getArchivedProfiles:", error);
