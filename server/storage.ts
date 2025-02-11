@@ -254,8 +254,7 @@ export class DatabaseStorage implements IStorage {
         .select()
         .from(matrimonialProfiles)
         .where(and(
-          eq(matrimonialProfiles.isActive, false),
-          // No need to check isVisible as all archived profiles should be hidden
+          eq(matrimonialProfiles.isActive, false)
         ))
         .orderBy(desc(matrimonialProfiles.createdAt));
 
@@ -273,7 +272,7 @@ export class DatabaseStorage implements IStorage {
     }
 
     try {
-      // Always set both isActive and isVisible to false for archived profiles
+      // Set both isActive and isVisible to false for archived profiles
       await db
         .update(matrimonialProfiles)
         .set({ 
