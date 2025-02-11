@@ -12,7 +12,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import { User, MapPin, GraduationCap, Briefcase, Eye, EyeOff, Search } from "lucide-react";
+import { User, MapPin, GraduationCap, Briefcase, Eye, EyeOff, Search, Trash2 } from "lucide-react";
 import { motion } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import { Avatar } from "@/components/ui/avatar";
@@ -20,6 +20,17 @@ import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import ProfileDetailsModal from "../profile-details-modal";
 import AnimatedCountBadge from "@/components/ui/animated-count-badge";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 
 const MARITAL_STATUS = ["single", "divorced", "widowed"];
 
@@ -71,6 +82,27 @@ export default function AllProfiles() {
       toast({
         title: "Error",
         description: "Failed to update profile visibility",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: async (id: number) => {
+      await apiRequest("DELETE", `/api/matrimonial/profiles/${id}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/matrimonial/profiles/admin/all"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/matrimonial/profiles/search"] });
+      toast({
+        title: "Success",
+        description: "Profile deleted successfully",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to delete profile",
         variant: "destructive",
       });
     },
@@ -251,6 +283,35 @@ export default function AllProfiles() {
                       visibilityMutation.mutate({ id: profile.id, isVisible: checked })
                     }
                   />
+                  <AlertDialog>
+                    <AlertDialogTrigger asChild>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent>
+                      <AlertDialogHeader>
+                        <AlertDialogTitle>Delete Profile</AlertDialogTitle>
+                        <AlertDialogDescription>
+                          Are you sure you want to delete {profile.name}'s profile? This action cannot
+                          be undone.
+                        </AlertDialogDescription>
+                      </AlertDialogHeader>
+                      <AlertDialogFooter>
+                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                        <AlertDialogAction
+                          className="bg-red-600 hover:bg-red-700"
+                          onClick={() => deleteMutation.mutate(profile.id)}
+                        >
+                          Delete
+                        </AlertDialogAction>
+                      </AlertDialogFooter>
+                    </AlertDialogContent>
+                  </AlertDialog>
                 </div>
               </div>
 

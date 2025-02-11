@@ -21,6 +21,7 @@ export interface IStorage {
   getRejectedMatrimonialProfiles(): Promise<MatrimonialProfile[]>;
   toggleProfileVisibility(id: number, isVisible: boolean): Promise<MatrimonialProfile>;
   getAllMatrimonialProfiles(): Promise<MatrimonialProfile[]>; // New method for admin to see all profiles
+  deleteProfile(id: number): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -236,6 +237,13 @@ export class DatabaseStorage implements IStorage {
       .from(matrimonialProfiles)
       .where(eq(matrimonialProfiles.isActive, true))
       .orderBy(desc(matrimonialProfiles.createdAt));
+  }
+
+  async deleteProfile(id: number): Promise<void> {
+    await db
+      .update(matrimonialProfiles)
+      .set({ isActive: false })
+      .where(eq(matrimonialProfiles.id, id));
   }
 }
 

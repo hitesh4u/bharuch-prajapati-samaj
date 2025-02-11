@@ -199,6 +199,20 @@ export function registerRoutes(app: Express) {
     res.json(profiles);
   });
 
+  // Add new route for deleting profiles (admin only)
+  app.delete("/api/matrimonial/profiles/:id", async (req, res) => {
+    // TODO: Add admin authentication middleware
+    const { id } = req.params;
+
+    try {
+      await storage.deleteProfile(parseInt(id));
+      res.sendStatus(200);
+    } catch (error) {
+      console.error("Profile deletion error:", error);
+      res.status(500).json({ error: "Failed to delete profile" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
