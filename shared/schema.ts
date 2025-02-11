@@ -59,6 +59,7 @@ export const matrimonialProfiles = pgTable("matrimonial_profiles", {
   isActive: boolean("is_active").default(true),
   isApproved: boolean("is_approved").default(false),
   isRejected: boolean("is_rejected").default(false),
+  isVisible: boolean("is_visible").default(true), // New field for visibility
   adminComment: text("admin_comment"),
   createdAt: timestamp("created_at").defaultNow(),
 });
@@ -73,6 +74,7 @@ export const insertMatrimonialProfileSchema = createInsertSchema(matrimonialProf
     isActive: true,
     isApproved: true,
     isRejected: true,
+    isVisible: true,
     adminComment: true,
     createdAt: true,
     profilePhoto: true,
@@ -97,4 +99,5 @@ export type SearchMatrimonialProfile = z.infer<typeof searchMatrimonialProfileSc
 export const approveProfileSchema = z.object({
   isApproved: z.boolean(),
   adminComment: z.string().optional(),
+  isVisible: z.boolean().optional(),
 });

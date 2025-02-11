@@ -19,6 +19,8 @@ export interface IStorage {
   updateProfilePhoto(id: number, photoUrl: string, isProfilePhoto?: boolean): Promise<MatrimonialProfile>;
   approveProfile(id: number, isApproved: boolean, adminComment?: string): Promise<MatrimonialProfile>;
   getRejectedMatrimonialProfiles(): Promise<MatrimonialProfile[]>;
+  toggleProfileVisibility(id: number, isVisible: boolean): Promise<MatrimonialProfile>;
+  getAllMatrimonialProfiles(): Promise<MatrimonialProfile[]>; // New method for admin to see all profiles
 }
 
 export class DatabaseStorage implements IStorage {
@@ -120,7 +122,8 @@ export class DatabaseStorage implements IStorage {
         .values({
           ...profile,
           isApproved: false, // New profiles are pending by default
-          isRejected: false
+          isRejected: false,
+          isVisible: true // Added isVisible field
         })
         .returning();
       return created;
@@ -141,7 +144,8 @@ export class DatabaseStorage implements IStorage {
   async searchMatrimonialProfiles(criteria: SearchMatrimonialProfile): Promise<MatrimonialProfile[]> {
     const conditions = [
       eq(matrimonialProfiles.isActive, true),
-      eq(matrimonialProfiles.isApproved, true) // Only return approved profiles in search
+      eq(matrimonialProfiles.isApproved, true),
+      eq(matrimonialProfiles.isVisible, true) // Only return visible profiles in search
     ];
 
     if (criteria.gender) {
@@ -214,6 +218,23 @@ export class DatabaseStorage implements IStorage {
         eq(matrimonialProfiles.isRejected, true),
         eq(matrimonialProfiles.isApproved, false) // Ensure rejected profiles are not approved
       ))
+      .orderBy(desc(matrimonialProfiles.createdAt));
+  }
+
+  async toggleProfileVisibility(id: number, isVisible: boolean): Promise<MatrimonialProfile> {
+    const [updated] = await db
+      .update(matrimonialProfiles)
+      .set({ isVisible })
+      .where(eq(matrimonialProfiles.id, id))
+      .returning();
+    return updated;
+  }
+
+  async getAllMatrimonialProfiles(): Promise<MatrimonialProfile[]> {
+    return await db
+      .select()
+      .from(matrimonialProfiles)
+      .where(eq(matrimonialProfiles.isActive, true))
       .orderBy(desc(matrimonialProfiles.createdAt));
   }
 }

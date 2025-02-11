@@ -173,6 +173,32 @@ export function registerRoutes(app: Express) {
     }
   });
 
+  // Add new route for toggling visibility
+  app.post("/api/matrimonial/profiles/:id/visibility", async (req, res) => {
+    // TODO: Add admin authentication middleware
+    const { id } = req.params;
+    const { isVisible } = req.body;
+
+    if (typeof isVisible !== "boolean") {
+      return res.status(400).json({ error: "Invalid visibility value" });
+    }
+
+    try {
+      const profile = await storage.toggleProfileVisibility(parseInt(id), isVisible);
+      res.json(profile);
+    } catch (error) {
+      console.error("Profile visibility update error:", error);
+      res.status(500).json({ error: "Failed to update profile visibility" });
+    }
+  });
+
+  // Add new route for getting all profiles (admin only)
+  app.get("/api/matrimonial/profiles/admin/all", async (req, res) => {
+    // TODO: Add admin authentication middleware
+    const profiles = await storage.getAllMatrimonialProfiles();
+    res.json(profiles);
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
