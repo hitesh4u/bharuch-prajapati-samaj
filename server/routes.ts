@@ -199,7 +199,13 @@ export function registerRoutes(app: Express) {
     res.json(profiles);
   });
 
-  // Add new route for deleting profiles (admin only)
+  // Add new route for getting archived profiles (admin only)
+  app.get("/api/matrimonial/profiles/archived", async (req, res) => {
+    // TODO: Add admin authentication middleware
+    const profiles = await storage.getArchivedProfiles();
+    res.json(profiles);
+  });
+
   app.delete("/api/matrimonial/profiles/:id", async (req, res) => {
     // TODO: Add admin authentication middleware
     const { id } = req.params;

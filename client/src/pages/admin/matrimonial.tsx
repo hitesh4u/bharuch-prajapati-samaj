@@ -3,6 +3,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import PendingProfiles from "@/components/matrimonial/admin/pending-profiles";
 import RejectedProfiles from "@/components/matrimonial/admin/rejected-profiles";
 import AllProfiles from "@/components/matrimonial/admin/all-profiles";
+import ArchivedProfiles from "@/components/matrimonial/admin/archived-profiles";
 
 export default function AdminMatrimonial() {
   const { t } = useTranslation();
@@ -12,10 +13,11 @@ export default function AdminMatrimonial() {
       <h1 className="text-3xl font-bold mb-8">Matrimonial Profiles Management</h1>
 
       <Tabs defaultValue="all" className="space-y-6">
-        <TabsList className="grid w-full grid-cols-3">
+        <TabsList className="grid w-full grid-cols-4">
           <TabsTrigger value="all">All Profiles</TabsTrigger>
           <TabsTrigger value="pending">Pending Profiles</TabsTrigger>
           <TabsTrigger value="rejected">Rejected Profiles</TabsTrigger>
+          <TabsTrigger value="archived">Archived</TabsTrigger>
         </TabsList>
 
         <TabsContent value="all">
@@ -28,6 +30,10 @@ export default function AdminMatrimonial() {
 
         <TabsContent value="rejected">
           <RejectedProfiles />
+        </TabsContent>
+
+        <TabsContent value="archived">
+          <ArchivedProfiles />
         </TabsContent>
       </Tabs>
     </div>
