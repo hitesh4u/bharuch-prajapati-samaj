@@ -253,7 +253,10 @@ export class DatabaseStorage implements IStorage {
       const profiles = await db
         .select()
         .from(matrimonialProfiles)
-        .where(eq(matrimonialProfiles.isActive, false))
+        .where(and(
+          eq(matrimonialProfiles.isActive, false),
+          // No need to check isVisible as all archived profiles should be hidden
+        ))
         .orderBy(desc(matrimonialProfiles.createdAt));
 
       console.log(`Found ${profiles.length} archived profiles in database`);
@@ -270,6 +273,7 @@ export class DatabaseStorage implements IStorage {
     }
 
     try {
+      // Always set both isActive and isVisible to false for archived profiles
       await db
         .update(matrimonialProfiles)
         .set({ 
