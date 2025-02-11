@@ -203,11 +203,15 @@ export function registerRoutes(app: Express) {
   app.get("/api/matrimonial/profiles/archived", async (_req, res) => {
     try {
       const profiles = await storage.getArchivedProfiles();
+      if (!profiles) {
+        return res.status(200).json([]);
+      }
       return res.status(200).json(profiles);
-    } catch (error) {
-      console.error("Error in /api/matrimonial/profiles/archived:", error);
+    } catch (error: any) {
+      console.error("Error fetching archived profiles:", error);
       return res.status(500).json({ 
-        error: "Internal server error while fetching archived profiles" 
+        message: "Internal server error",
+        error: error.message 
       });
     }
   });
