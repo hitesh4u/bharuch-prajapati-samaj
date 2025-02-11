@@ -20,8 +20,8 @@ export interface IStorage {
   approveProfile(id: number, isApproved: boolean, adminComment?: string): Promise<MatrimonialProfile>;
   getRejectedMatrimonialProfiles(): Promise<MatrimonialProfile[]>;
   toggleProfileVisibility(id: number, isVisible: boolean): Promise<MatrimonialProfile>;
-  getAllMatrimonialProfiles(): Promise<MatrimonialProfile[]>; // New method for admin to see all profiles
-  getArchivedProfiles(): Promise<MatrimonialProfile[]>; // New method
+  getAllMatrimonialProfiles(): Promise<MatrimonialProfile[]>;
+  getArchivedProfiles(): Promise<MatrimonialProfile[]>;
   deleteProfile(id: number): Promise<void>;
 }
 
@@ -102,7 +102,8 @@ export class DatabaseStorage implements IStorage {
       .from(matrimonialProfiles)
       .where(and(
         eq(matrimonialProfiles.isActive, true),
-        eq(matrimonialProfiles.isApproved, false)
+        eq(matrimonialProfiles.isApproved, false),
+        eq(matrimonialProfiles.isRejected, false)
       ))
       .orderBy(desc(matrimonialProfiles.createdAt));
   }
@@ -130,15 +131,15 @@ export class DatabaseStorage implements IStorage {
         .insert(matrimonialProfiles)
         .values({
           ...profile,
-          isApproved: false, // New profiles are pending by default
+          isApproved: false,
           isRejected: false,
-          isVisible: true // Added isVisible field
+          isVisible: true,
+          isActive: true
         })
         .returning();
       return created;
     } catch (error: any) {
-      // Check for unique constraint violations
-      if (error.code === '23505') { // PostgreSQL unique violation code
+      if (error.code === '23505') {
         if (error.constraint === 'matrimonial_profiles_email_key') {
           throw new Error('Email address is already registered');
         }
@@ -210,7 +211,7 @@ export class DatabaseStorage implements IStorage {
       .update(matrimonialProfiles)
       .set({
         isApproved,
-        isRejected: !isApproved, // When approving, set rejected to false; when rejecting, set it to true
+        isRejected: !isApproved,
         adminComment: adminComment || null
       })
       .where(eq(matrimonialProfiles.id, id))
@@ -224,8 +225,7 @@ export class DatabaseStorage implements IStorage {
       .from(matrimonialProfiles)
       .where(and(
         eq(matrimonialProfiles.isActive, true),
-        eq(matrimonialProfiles.isRejected, true),
-        eq(matrimonialProfiles.isApproved, false) // Ensure rejected profiles are not approved
+        eq(matrimonialProfiles.isRejected, true)
       ))
       .orderBy(desc(matrimonialProfiles.createdAt));
   }
@@ -255,11 +255,7 @@ export class DatabaseStorage implements IStorage {
         .where(eq(matrimonialProfiles.isActive, false))
         .orderBy(desc(matrimonialProfiles.createdAt));
 
-      if (!profiles) {
-        return [];
-      }
-
-      return profiles;
+      return profiles || [];
     } catch (error) {
       console.error("Error fetching archived profiles:", error);
       return [];
@@ -274,11 +270,14 @@ export class DatabaseStorage implements IStorage {
     try {
       await db
         .update(matrimonialProfiles)
-        .set({ isActive: false })
+        .set({ 
+          isActive: false,
+          isVisible: false // Hide archived profiles
+        })
         .where(eq(matrimonialProfiles.id, id));
     } catch (error) {
-      console.error("Error deleting profile:", error);
-      throw new Error("Failed to delete profile");
+      console.error("Error archiving profile:", error);
+      throw new Error("Failed to archive profile");
     }
   }
 }

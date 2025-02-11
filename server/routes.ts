@@ -203,6 +203,9 @@ export function registerRoutes(app: Express) {
   app.get("/api/matrimonial/profiles/archived", async (req, res) => {
     try {
       const profiles = await storage.getArchivedProfiles();
+      if (!profiles || profiles.length === 0) {
+        return res.json([]);
+      }
       res.json(profiles);
     } catch (error) {
       console.error("Error fetching archived profiles:", error);

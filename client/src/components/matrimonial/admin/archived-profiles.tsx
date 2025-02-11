@@ -33,7 +33,7 @@ function calculateAge(birthDate: Date): number {
 }
 
 export default function ArchivedProfiles() {
-  const { data: profiles, isLoading } = useQuery<MatrimonialProfile[]>({
+  const { data: profiles = [], isLoading } = useQuery<MatrimonialProfile[]>({
     queryKey: ["/api/matrimonial/profiles/archived"],
   });
 
@@ -46,7 +46,7 @@ export default function ArchivedProfiles() {
     maritalStatus: "all",
   });
 
-  const filteredProfiles = profiles?.filter(profile => {
+  const filteredProfiles = profiles.filter(profile => {
     if (filters.name && !profile.name.toLowerCase().includes(filters.name.toLowerCase())) {
       return false;
     }
