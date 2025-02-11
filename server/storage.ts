@@ -249,15 +249,13 @@ export class DatabaseStorage implements IStorage {
 
   async getArchivedProfiles(): Promise<MatrimonialProfile[]> {
     try {
-      console.log("Querying archived profiles from database...");
       const profiles = await db
         .select()
         .from(matrimonialProfiles)
         .where(eq(matrimonialProfiles.isActive, false))
         .orderBy(desc(matrimonialProfiles.createdAt));
 
-      console.log(`Found ${profiles.length} archived profiles`);
-      return profiles;
+      return profiles || [];
     } catch (error) {
       console.error("Error in getArchivedProfiles:", error);
       throw error;
