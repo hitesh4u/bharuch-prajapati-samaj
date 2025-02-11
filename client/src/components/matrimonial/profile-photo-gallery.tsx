@@ -1,17 +1,29 @@
 import { useState } from "react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { ChevronLeft, ChevronRight, Expand, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Expand, X, Lock } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface ProfilePhotoGalleryProps {
   photos: string[];
   profilePhoto?: string | null;
+  showFullGallery?: boolean; // New prop to control visibility
 }
 
-export default function ProfilePhotoGallery({ photos, profilePhoto }: ProfilePhotoGalleryProps) {
+export default function ProfilePhotoGallery({ 
+  photos, 
+  profilePhoto,
+  showFullGallery = false 
+}: ProfilePhotoGalleryProps) {
   const [selectedPhotoIndex, setSelectedPhotoIndex] = useState<number | null>(null);
-  const allPhotos = [profilePhoto, ...(photos || [])].filter(Boolean) as string[];
+
+  // Show only profile photo plus one additional photo for non-admin users
+  const visiblePhotos = showFullGallery 
+    ? [profilePhoto, ...(photos || [])]
+    : [profilePhoto, ...(photos || []).slice(0, 1)];
+
+  const allPhotos = visiblePhotos.filter(Boolean) as string[];
+  const hasHiddenPhotos = !showFullGallery && (photos?.length || 0) > 1;
 
   const handlePrevious = () => {
     setSelectedPhotoIndex((prev) => 
@@ -52,6 +64,18 @@ export default function ProfilePhotoGallery({ photos, profilePhoto }: ProfilePho
             </Button>
           </div>
         ))}
+
+        {/* Placeholder for hidden photos */}
+        {hasHiddenPhotos && (
+          <div className="relative aspect-square rounded-lg bg-muted/50 flex items-center justify-center">
+            <div className="text-center space-y-2">
+              <Lock className="h-8 w-8 mx-auto text-muted-foreground" />
+              <p className="text-sm text-muted-foreground px-4">
+                {photos.length - 1} more {photos.length - 1 === 1 ? 'photo' : 'photos'} available
+              </p>
+            </div>
+          </div>
+        )}
       </div>
 
       <Dialog open={selectedPhotoIndex !== null} onOpenChange={() => setSelectedPhotoIndex(null)}>
@@ -65,7 +89,7 @@ export default function ProfilePhotoGallery({ photos, profilePhoto }: ProfilePho
             >
               <X className="h-4 w-4" />
             </Button>
-            
+
             <div className="flex items-center justify-center min-h-[300px] md:min-h-[500px]">
               {allPhotos[selectedPhotoIndex!] && (
                 <img

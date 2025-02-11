@@ -37,7 +37,12 @@ function maskContactInfo(value: string): string {
   return `${firstPart}${"*".repeat(maskLength)}${lastPart}`;
 }
 
-export default function ProfileDetailsModal({ profile, open, onOpenChange, showFullContactInfo = false }: ProfileDetailsModalProps) {
+export default function ProfileDetailsModal({ 
+  profile, 
+  open, 
+  onOpenChange, 
+  showFullContactInfo = false 
+}: ProfileDetailsModalProps) {
   const { t } = useTranslation();
 
   return (
@@ -56,10 +61,11 @@ export default function ProfileDetailsModal({ profile, open, onOpenChange, showF
         </DialogHeader>
 
         <div className="space-y-6 pb-6">
-          {/* Profile Photos */}
+          {/* Profile Photos - Now with controlled visibility */}
           <ProfilePhotoGallery 
             photos={profile.photos || []} 
             profilePhoto={profile.profilePhoto}
+            showFullGallery={showFullContactInfo} 
           />
 
           {/* Profile Header */}
