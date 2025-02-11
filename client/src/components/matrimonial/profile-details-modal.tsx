@@ -1,9 +1,10 @@
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogClose } from "@/components/ui/dialog";
 import { Avatar } from "@/components/ui/avatar";
-import { User, MapPin, GraduationCap, Briefcase, Mail, Phone, Calendar, Clock } from "lucide-react";
+import { User, MapPin, GraduationCap, Briefcase, Mail, Phone, Calendar, Clock, X } from "lucide-react";
 import type { MatrimonialProfile } from "@shared/schema";
 import { useTranslation } from "react-i18next";
 import { format } from "date-fns";
+import { Button } from "@/components/ui/button";
 
 interface ProfileDetailsModalProps {
   profile: MatrimonialProfile;
@@ -40,14 +41,22 @@ export default function ProfileDetailsModal({ profile, open, onOpenChange, showF
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl">
-        <DialogHeader>
+      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+        <div className="fixed top-4 right-4 z-50">
+          <DialogClose asChild>
+            <Button variant="ghost" className="h-6 w-6 p-0 rounded-full bg-background/80 backdrop-blur-sm hover:bg-background/90">
+              <X className="h-4 w-4" />
+            </Button>
+          </DialogClose>
+        </div>
+
+        <DialogHeader className="pt-6 sm:pt-8">
           <DialogTitle className="text-2xl font-semibold">{profile.name}</DialogTitle>
         </DialogHeader>
 
-        <div className="space-y-6">
+        <div className="space-y-6 pb-6">
           {/* Profile Header */}
-          <div className="flex items-start gap-4">
+          <div className="flex flex-col sm:flex-row items-start gap-4">
             <Avatar className="h-24 w-24">
               {profile.profilePhoto ? (
                 <img src={profile.profilePhoto} alt={profile.name} className="rounded-full" />
@@ -55,13 +64,13 @@ export default function ProfileDetailsModal({ profile, open, onOpenChange, showF
                 <User className="h-12 w-12" />
               )}
             </Avatar>
-            <div>
+            <div className="space-y-2">
               <h3 className="text-xl font-semibold">{profile.name}</h3>
               <p className="text-muted-foreground">
                 {calculateAge(new Date(profile.birthDate))} years | {profile.maritalStatus}
               </p>
               {/* Birth Date and Time */}
-              <div className="flex flex-col gap-1 mt-2 text-sm">
+              <div className="flex flex-col gap-1 text-sm">
                 <p className="flex items-center gap-2">
                   <Calendar className="h-4 w-4" />
                   Birth Date: {format(new Date(profile.birthDate), 'MMMM d, yyyy')}
@@ -73,7 +82,7 @@ export default function ProfileDetailsModal({ profile, open, onOpenChange, showF
                   </p>
                 )}
               </div>
-              <p className="flex items-center gap-2 mt-2">
+              <p className="flex items-center gap-2">
                 <MapPin className="h-4 w-4" />
                 {profile.location}
               </p>
@@ -81,7 +90,7 @@ export default function ProfileDetailsModal({ profile, open, onOpenChange, showF
           </div>
 
           {/* Education & Career */}
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
               <h4 className="font-semibold">Education</h4>
               <p className="flex items-center gap-2">
