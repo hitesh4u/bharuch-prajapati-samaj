@@ -29,6 +29,10 @@ export class DatabaseStorage implements IStorage {
   async searchDonors(criteria: SearchDonor): Promise<Donor[]> {
     const conditions = [];
 
+    if (criteria.name) {
+      conditions.push(ilike(donors.name, `%${criteria.name}%`));
+    }
+
     if (criteria.bloodType) {
       const searchBloodType = criteria.bloodType.replace("+", "+ Ve").replace("-", " Neg");
       conditions.push(or(

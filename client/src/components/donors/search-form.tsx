@@ -16,6 +16,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Input } from "@/components/ui/input";
 import { Slider } from "@/components/ui/slider";
 import { useState } from "react";
 import { motion } from "framer-motion";
@@ -35,6 +36,7 @@ export default function SearchForm({ onSearch }: SearchFormProps) {
   const form = useForm<SearchDonor>({
     resolver: zodResolver(searchDonorSchema),
     defaultValues: {
+      name: "",
       bloodType: undefined,
       sex: undefined,
       ageRange: {
@@ -48,6 +50,7 @@ export default function SearchForm({ onSearch }: SearchFormProps) {
     const searchData = {
       ...data,
       bloodType: data.bloodType === "any" ? undefined : data.bloodType,
+      name: data.name || undefined, 
       ageRange: {
         min: ageRange[0],
         max: ageRange[1],
@@ -73,6 +76,21 @@ export default function SearchForm({ onSearch }: SearchFormProps) {
           </div>
 
           <div className="grid gap-6 md:grid-cols-2">
+            <FormField
+              control={form.control}
+              name="name"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t("donors.search.name")}</FormLabel>
+                  <FormControl>
+                    <Input 
+                      placeholder={t("donors.search.namePlaceholder")}
+                      {...field} 
+                    />
+                  </FormControl>
+                </FormItem>
+              )}
+            />
             <FormField
               control={form.control}
               name="bloodType"
