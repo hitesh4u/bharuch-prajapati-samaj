@@ -23,6 +23,7 @@ export interface IStorage {
   getAllMatrimonialProfiles(): Promise<MatrimonialProfile[]>;
   getArchivedProfiles(): Promise<MatrimonialProfile[]>;
   deleteProfile(id: number): Promise<void>;
+  updateMatrimonialProfile(id: number, profile: InsertMatrimonialProfile): Promise<MatrimonialProfile>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -278,6 +279,29 @@ export class DatabaseStorage implements IStorage {
     } catch (error) {
       console.error("Error archiving profile:", error);
       throw new Error("Failed to archive profile");
+    }
+  }
+  async updateMatrimonialProfile(id: number, profile: InsertMatrimonialProfile): Promise<MatrimonialProfile> {
+    try {
+      const [updated] = await db
+        .update(matrimonialProfiles)
+        .set({
+          ...profile,
+          updatedAt: new Date()
+        })
+        .where(eq(matrimonialProfiles.id, id))
+        .returning();
+      return updated;
+    } catch (error: any) {
+      if (error.code === '23505') {
+        if (error.constraint === 'matrimonial_profiles_email_key') {
+          throw new Error('Email address is already registered with another profile');
+        }
+        if (error.constraint === 'matrimonial_profiles_contact_key') {
+          throw new Error('Contact number is already registered with another profile');
+        }
+      }
+      throw error;
     }
   }
 }

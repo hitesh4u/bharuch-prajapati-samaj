@@ -216,6 +216,31 @@ export function registerRoutes(app: Express) {
     }
   });
 
+  // Add this route after the existing matrimonial profile routes
+  app.patch("/api/matrimonial/profiles/:id", async (req, res) => {
+    const { id } = req.params;
+    const profileId = parseInt(id);
+
+    if (isNaN(profileId)) {
+      return res.status(400).json({ error: "Invalid profile ID" });
+    }
+
+    const result = insertMatrimonialProfileSchema.safeParse(req.body);
+    if (!result.success) {
+      return res.status(400).json({ error: "Invalid profile data" });
+    }
+
+    try {
+      const profile = await storage.updateMatrimonialProfile(profileId, result.data);
+      res.json(profile);
+    } catch (error: any) {
+      console.error("Profile update error:", error);
+      res.status(500).json({ 
+        message: error.message || "Failed to update profile" 
+      });
+    }
+  });
+
   app.delete("/api/matrimonial/profiles/:id", async (req, res) => {
     const { id } = req.params;
     const profileId = parseInt(id);

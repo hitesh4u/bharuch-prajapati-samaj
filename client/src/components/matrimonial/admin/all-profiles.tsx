@@ -31,6 +31,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import EditProfileModal from "./edit-profile-modal";
 
 const MARITAL_STATUS = ["single", "divorced", "widowed"];
 
@@ -55,6 +56,7 @@ export default function AllProfiles() {
   const { t } = useTranslation();
   const { toast } = useToast();
   const [selectedProfile, setSelectedProfile] = useState<MatrimonialProfile | null>(null);
+  const [editingProfile, setEditingProfile] = useState<MatrimonialProfile | null>(null);
   const [filters, setFilters] = useState({
     name: "",
     gender: "all",
@@ -278,6 +280,14 @@ export default function AllProfiles() {
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setEditingProfile(profile)}
+                    className="text-blue-600 hover:text-blue-700 hover:bg-blue-50"
+                  >
+                    Edit
+                  </Button>
                   <span className="text-sm text-muted-foreground">
                     {profile.isVisible ? 'Visible' : 'Hidden'}
                   </span>
@@ -366,6 +376,13 @@ export default function AllProfiles() {
           open={!!selectedProfile}
           onOpenChange={(open) => !open && setSelectedProfile(null)}
           showFullContactInfo={true}
+        />
+      )}
+      {editingProfile && (
+        <EditProfileModal
+          profile={editingProfile}
+          open={!!editingProfile}
+          onOpenChange={(open) => !open && setEditingProfile(null)}
         />
       )}
     </div>
