@@ -258,7 +258,7 @@ export class DatabaseStorage implements IStorage {
       return profiles;
     } catch (error) {
       console.error("Error in getArchivedProfiles:", error);
-      throw new Error("Failed to fetch archived profiles");
+      return []; // Return empty array instead of throwing error
     }
   }
 
@@ -268,7 +268,6 @@ export class DatabaseStorage implements IStorage {
     }
 
     try {
-      // Set both isActive and isVisible to false for archived profiles
       await db
         .update(matrimonialProfiles)
         .set({
