@@ -46,10 +46,10 @@ export default function AllProfiles() {
   const [selectedProfile, setSelectedProfile] = useState<MatrimonialProfile | null>(null);
   const [filters, setFilters] = useState({
     name: "",
-    gender: "",
+    gender: "all",
     location: "",
-    maritalStatus: "",
-    visibilityStatus: "all", // "all", "visible", "hidden"
+    maritalStatus: "all",
+    visibilityStatus: "all",
   });
 
   const visibilityMutation = useMutation({
@@ -80,13 +80,13 @@ export default function AllProfiles() {
     if (filters.name && !profile.name.toLowerCase().includes(filters.name.toLowerCase())) {
       return false;
     }
-    if (filters.gender && profile.gender !== filters.gender) {
+    if (filters.gender !== "all" && profile.gender !== filters.gender) {
       return false;
     }
     if (filters.location && !profile.location.toLowerCase().includes(filters.location.toLowerCase())) {
       return false;
     }
-    if (filters.maritalStatus && profile.maritalStatus !== filters.maritalStatus) {
+    if (filters.maritalStatus !== "all" && profile.maritalStatus !== filters.maritalStatus) {
       return false;
     }
     if (filters.visibilityStatus === "visible" && !profile.isVisible) {
@@ -149,7 +149,7 @@ export default function AllProfiles() {
                 <SelectValue placeholder="Select Gender" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="">All Genders</SelectItem>
+                <SelectItem value="all">All Genders</SelectItem>
                 <SelectItem value="M">Male</SelectItem>
                 <SelectItem value="F">Female</SelectItem>
               </SelectContent>
@@ -171,7 +171,7 @@ export default function AllProfiles() {
                 <SelectValue placeholder="Marital Status" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="">All Status</SelectItem>
+                <SelectItem value="all">All Status</SelectItem>
                 {MARITAL_STATUS.map((status) => (
                   <SelectItem key={status} value={status}>
                     {status.charAt(0).toUpperCase() + status.slice(1)}
@@ -272,13 +272,13 @@ export default function AllProfiles() {
               <div className="mt-4 pt-4 border-t">
                 <div className="flex items-center gap-2 text-sm">
                   <span className={`px-2 py-1 rounded-full ${
-                    profile.isApproved 
-                      ? 'bg-green-100 text-green-800' 
+                    profile.isApproved
+                      ? 'bg-green-100 text-green-800'
                       : profile.isRejected
                       ? 'bg-red-100 text-red-800'
                       : 'bg-yellow-100 text-yellow-800'
                   }`}>
-                    {profile.isApproved 
+                    {profile.isApproved
                       ? 'Approved'
                       : profile.isRejected
                       ? 'Rejected'
