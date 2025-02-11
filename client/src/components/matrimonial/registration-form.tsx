@@ -289,7 +289,8 @@ export default function RegistrationForm() {
                           selected={field.value ? new Date(field.value) : undefined}
                           onSelect={(date) => {
                             if (date) {
-                              field.onChange(format(date, 'yyyy-MM-dd'));
+                              const formattedDate = format(date, 'yyyy-MM-dd');
+                              form.setValue('birthDate', formattedDate);
                             }
                           }}
                           disabled={(date) =>
@@ -476,78 +477,20 @@ export default function RegistrationForm() {
                     {photoPreviews.length > 0 && (
                       <div className="mt-4 grid grid-cols-2 md:grid-cols-3 gap-4">
                         {photoPreviews.map((preview, index) => (
-                          <div key={index} className="relative group">
-                            <Dialog open={isPreviewOpen && previewIndex === index} onOpenChange={(open) => {
-                              setIsPreviewOpen(open);
-                              if (open) setPreviewIndex(index);
-                            }}>
-                              <DialogTrigger asChild>
-                                <div className="cursor-pointer relative">
-                                  <img
-                                    src={preview}
-                                    alt={`Preview ${index + 1}`}
-                                    className={cn(
-                                      "w-full h-40 object-cover rounded-md transition-opacity group-hover:opacity-75",
-                                      index === 0 && "ring-2 ring-primary ring-offset-2"
-                                    )}
-                                  />
-                                  {index === 0 && (
-                                    <div className="absolute top-2 left-2 bg-primary text-primary-foreground text-xs px-2 py-1 rounded-full">
-                                      Profile Photo
-                                    </div>
-                                  )}
-                                  <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-30 transition-opacity flex items-center justify-center">
-                                    <svg
-                                      xmlns="http://www.w3.org/2000/svg"
-                                      className="h-8 w-8 text-white opacity-0 group-hover:opacity-100 transition-opacity"
-                                      fill="none"
-                                      viewBox="0 0 24 24"
-                                      stroke="currentColor"
-                                    >
-                                      <path
-                                        strokeLinecap="round"
-                                        strokeLinejoin="round"
-                                        strokeWidth={2}
-                                        d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-                                      />
-                                    </svg>
-                                  </div>
-                                </div>
-                              </DialogTrigger>
-                              <DialogContent className="max-w-4xl">
-                                <DialogHeader>
-                                  <DialogTitle>
-                                    {index === 0 ? "Profile Photo" : `Photo ${index + 1}`}
-                                  </DialogTitle>
-                                  <DialogDescription>
-                                    Photo {previewIndex + 1} of {photoPreviews.length}
-                                  </DialogDescription>
-                                </DialogHeader>
-                                <div className="relative">
-                                  <img
-                                    src={photoPreviews[previewIndex]}
-                                    alt={`Full Preview ${previewIndex + 1}`}
-                                    className="w-full rounded-lg"
-                                  />
-                                  {photoPreviews.length > 1 && (
-                                    <>
-                                      <button
-                                        onClick={previousImage}
-                                        className="absolute left-2 top-1/2 -translate-y-1/2 bg-black/50 text-white p-2 rounded-full hover:bg-black/70 transition-colors"
-                                      >
-                                        <ChevronLeft className="h-6 w-6" />
-                                      </button>
-                                      <button
-                                        onClick={nextImage}
-                                        className="absolute right-2 top-1/2 -translate-y-1/2 bg-black/50 text-white p-2 rounded-full hover:bg-black/70 transition-colors"
-                                      >
-                                        <ChevronRight className="h-6 w-6" />
-                                      </button>
-                                    </>
-                                  )}
-                                </div>
-                              </DialogContent>
-                            </Dialog>
+                          <div key={preview} className="relative group">
+                            <img
+                              src={preview}
+                              alt={`Preview ${index + 1}`}
+                              className={cn(
+                                "w-full h-40 object-cover rounded-md transition-opacity group-hover:opacity-75",
+                                index === 0 && "ring-2 ring-primary ring-offset-2"
+                              )}
+                            />
+                            {index === 0 && (
+                              <div className="absolute top-2 left-2 bg-primary text-primary-foreground text-xs px-2 py-1 rounded-full">
+                                Profile Photo
+                              </div>
+                            )}
                             <button
                               type="button"
                               onClick={() => removePhoto(index)}
