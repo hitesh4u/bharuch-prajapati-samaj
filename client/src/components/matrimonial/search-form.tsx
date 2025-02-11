@@ -20,16 +20,17 @@ import { Input } from "@/components/ui/input";
 import { Slider } from "@/components/ui/slider";
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { Search, Filter } from "lucide-react";
+import { Search, Filter, RefreshCw } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 interface SearchFormProps {
   onSearch: (criteria: SearchMatrimonialProfile) => void;
+  isSearching?: boolean;
 }
 
 const MARITAL_STATUS = ["single", "divorced", "widowed"];
 
-export default function MatrimonialSearchForm({ onSearch }: SearchFormProps) {
+export default function MatrimonialSearchForm({ onSearch, isSearching = false }: SearchFormProps) {
   const [ageRange, setAgeRange] = useState<[number, number]>([18, 60]);
   const { t } = useTranslation();
 
@@ -58,6 +59,11 @@ export default function MatrimonialSearchForm({ onSearch }: SearchFormProps) {
     onSearch(searchData);
   };
 
+  const resetForm = () => {
+    form.reset();
+    setAgeRange([18, 60]);
+  };
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
@@ -69,9 +75,21 @@ export default function MatrimonialSearchForm({ onSearch }: SearchFormProps) {
           onSubmit={form.handleSubmit(handleSearch)}
           className="bg-white rounded-lg shadow-lg p-6 space-y-6"
         >
-          <div className="flex items-center gap-2 mb-6">
-            <Filter className="h-5 w-5 text-red-500" />
-            <h2 className="text-lg font-semibold">{t("matrimonial.search.title")}</h2>
+          <div className="flex items-center justify-between mb-6">
+            <div className="flex items-center gap-2">
+              <Filter className="h-5 w-5 text-red-500" />
+              <h2 className="text-lg font-semibold">{t("matrimonial.search.title")}</h2>
+            </div>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={resetForm}
+              className="text-muted-foreground hover:text-primary"
+            >
+              <RefreshCw className="h-4 w-4 mr-2" />
+              Reset Filters
+            </Button>
           </div>
 
           <div className="grid gap-6 md:grid-cols-2">
@@ -165,9 +183,19 @@ export default function MatrimonialSearchForm({ onSearch }: SearchFormProps) {
           <Button 
             type="submit" 
             className="w-full md:w-auto bg-red-600 hover:bg-red-700"
+            disabled={isSearching}
           >
-            <Search className="mr-2 h-4 w-4" />
-            {t("matrimonial.search.searchButton")}
+            {isSearching ? (
+              <>
+                <RefreshCw className="mr-2 h-4 w-4 animate-spin" />
+                {t("matrimonial.search.searching")}
+              </>
+            ) : (
+              <>
+                <Search className="mr-2 h-4 w-4" />
+                {t("matrimonial.search.searchButton")}
+              </>
+            )}
           </Button>
         </form>
       </Form>

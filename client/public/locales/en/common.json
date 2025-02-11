@@ -94,7 +94,11 @@
       "locationPlaceholder": "Enter location",
       "education": "Education",
       "educationPlaceholder": "Enter education",
-      "searchButton": "Search Profiles"
+      "searchButton": "Search Profiles",
+      "searching": "Searching...",
+      "noResults": "No profiles found matching your criteria",
+      "tryAdjusting": "Try adjusting your search filters",
+      "resetFilters": "Reset Filters"
     },
     "register": {
       "title": "Create Matrimonial Profile",
