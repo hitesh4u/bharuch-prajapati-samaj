@@ -255,10 +255,10 @@ export class DatabaseStorage implements IStorage {
         .where(eq(matrimonialProfiles.isActive, false))
         .orderBy(desc(matrimonialProfiles.createdAt));
 
-      return profiles || [];
+      return profiles;
     } catch (error) {
       console.error("Error in getArchivedProfiles:", error);
-      throw error;
+      throw new Error("Failed to fetch archived profiles");
     }
   }
 
@@ -271,9 +271,9 @@ export class DatabaseStorage implements IStorage {
       // Set both isActive and isVisible to false for archived profiles
       await db
         .update(matrimonialProfiles)
-        .set({ 
+        .set({
           isActive: false,
-          isVisible: false 
+          isVisible: false
         })
         .where(eq(matrimonialProfiles.id, id));
     } catch (error) {
