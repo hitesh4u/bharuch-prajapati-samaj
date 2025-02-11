@@ -71,7 +71,7 @@ export default function DonorList({ searchCriteria }: DonorListProps) {
 
   if (!donors?.length) {
     return (
-      <motion.div 
+      <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         className="text-center py-12 bg-gray-50 rounded-lg"
@@ -126,8 +126,11 @@ export default function DonorList({ searchCriteria }: DonorListProps) {
       </div>
 
       {/* Contact message */}
-      <div className="text-center text-sm text-muted-foreground">
-        {data?.message || "For more details about blood donors, please contact: 9429427319"}
+      <div className="mt-8 p-4 bg-red-50 border border-red-100 rounded-lg shadow-sm text-center">
+        <p className="text-red-800">
+          <span className="font-medium">Contact for more details: </span>
+          <span className="text-red-900 font-bold">9429427319</span>
+        </p>
       </div>
     </div>
   );
