@@ -95,103 +95,114 @@ export default function PendingProfiles() {
   }
 
   return (
-    <div className="grid gap-4 md:grid-cols-2">
-      {profiles.map((profile, index) => (
-        <motion.div
-          key={profile.id}
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: index * 0.1 }}
-        >
-          <Card className="p-6">
-            <div className="flex items-start gap-4 mb-4">
-              <Avatar className="h-16 w-16">
-                {profile.photoUrl ? (
-                  <img src={profile.photoUrl} alt={profile.name} className="rounded-full" />
-                ) : (
-                  <User className="h-8 w-8" />
-                )}
-              </Avatar>
-              <div>
-                <Button
-                  variant="link"
-                  className="p-0 h-auto font-semibold text-lg hover:text-red-600"
-                  onClick={() => setSelectedProfile(profile)}
-                >
-                  {profile.name}
-                </Button>
-                <p className="text-sm text-muted-foreground">
-                  {calculateAge(new Date(profile.birthDate))} years | {profile.maritalStatus}
-                </p>
+    <div>
+      <div className="flex items-center justify-between mb-6">
+        <div className="flex items-center gap-2">
+          <Check className="h-5 w-5 text-orange-500" />
+          <h2 className="text-lg font-semibold">Pending Profiles</h2>
+        </div>
+        <div className="text-sm text-muted-foreground">
+          Total: {profiles.length} profiles awaiting review
+        </div>
+      </div>
+      <div className="grid gap-4 md:grid-cols-2">
+        {profiles.map((profile, index) => (
+          <motion.div
+            key={profile.id}
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: index * 0.1 }}
+          >
+            <Card className="p-6">
+              <div className="flex items-start gap-4 mb-4">
+                <Avatar className="h-16 w-16">
+                  {profile.photoUrl ? (
+                    <img src={profile.photoUrl} alt={profile.name} className="rounded-full" />
+                  ) : (
+                    <User className="h-8 w-8" />
+                  )}
+                </Avatar>
+                <div>
+                  <Button
+                    variant="link"
+                    className="p-0 h-auto font-semibold text-lg hover:text-red-600"
+                    onClick={() => setSelectedProfile(profile)}
+                  >
+                    {profile.name}
+                  </Button>
+                  <p className="text-sm text-muted-foreground">
+                    {calculateAge(new Date(profile.birthDate))} years | {profile.maritalStatus}
+                  </p>
+                </div>
               </div>
-            </div>
 
-            <div className="space-y-3 text-sm text-muted-foreground">
-              <div className="flex items-center gap-2">
-                <GraduationCap className="h-4 w-4 text-gray-500" />
-                <span>{profile.education}</span>
+              <div className="space-y-3 text-sm text-muted-foreground">
+                <div className="flex items-center gap-2">
+                  <GraduationCap className="h-4 w-4 text-gray-500" />
+                  <span>{profile.education}</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Briefcase className="h-4 w-4 text-gray-500" />
+                  <span>{profile.occupation} | {profile.income}</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <MapPin className="h-4 w-4 text-gray-500" />
+                  <span>{profile.location}</span>
+                </div>
               </div>
-              <div className="flex items-center gap-2">
-                <Briefcase className="h-4 w-4 text-gray-500" />
-                <span>{profile.occupation} | {profile.income}</span>
+
+              <div className="mt-4 pt-4 border-t">
+                <p className="text-sm line-clamp-2">{profile.about}</p>
               </div>
-              <div className="flex items-center gap-2">
-                <MapPin className="h-4 w-4 text-gray-500" />
-                <span>{profile.location}</span>
+
+              <div className="mt-4 space-y-4">
+                <Textarea
+                  placeholder="Add admin comments (optional)"
+                  value={comments[profile.id] || ""}
+                  onChange={(e) => setComments(prev => ({ ...prev, [profile.id]: e.target.value }))}
+                />
+
+                <div className="flex gap-2">
+                  <Button
+                    className="flex-1 bg-green-600 hover:bg-green-700"
+                    onClick={() => approvalMutation.mutate({
+                      id: profile.id,
+                      isApproved: true,
+                      comment: comments[profile.id]
+                    })}
+                    disabled={approvalMutation.isPending}
+                  >
+                    <Check className="mr-2 h-4 w-4" />
+                    Approve
+                  </Button>
+                  <Button
+                    variant="destructive"
+                    className="flex-1"
+                    onClick={() => approvalMutation.mutate({
+                      id: profile.id,
+                      isApproved: false,
+                      comment: comments[profile.id]
+                    })}
+                    disabled={approvalMutation.isPending}
+                  >
+                    <X className="mr-2 h-4 w-4" />
+                    Reject
+                  </Button>
+                </div>
               </div>
-            </div>
+            </Card>
+          </motion.div>
+        ))}
 
-            <div className="mt-4 pt-4 border-t">
-              <p className="text-sm line-clamp-2">{profile.about}</p>
-            </div>
-
-            <div className="mt-4 space-y-4">
-              <Textarea
-                placeholder="Add admin comments (optional)"
-                value={comments[profile.id] || ""}
-                onChange={(e) => setComments(prev => ({ ...prev, [profile.id]: e.target.value }))}
-              />
-
-              <div className="flex gap-2">
-                <Button
-                  className="flex-1 bg-green-600 hover:bg-green-700"
-                  onClick={() => approvalMutation.mutate({
-                    id: profile.id,
-                    isApproved: true,
-                    comment: comments[profile.id]
-                  })}
-                  disabled={approvalMutation.isPending}
-                >
-                  <Check className="mr-2 h-4 w-4" />
-                  Approve
-                </Button>
-                <Button
-                  variant="destructive"
-                  className="flex-1"
-                  onClick={() => approvalMutation.mutate({
-                    id: profile.id,
-                    isApproved: false,
-                    comment: comments[profile.id]
-                  })}
-                  disabled={approvalMutation.isPending}
-                >
-                  <X className="mr-2 h-4 w-4" />
-                  Reject
-                </Button>
-              </div>
-            </div>
-          </Card>
-        </motion.div>
-      ))}
-
-      {selectedProfile && (
-        <ProfileDetailsModal
-          profile={selectedProfile}
-          open={!!selectedProfile}
-          onOpenChange={(open) => !open && setSelectedProfile(null)}
-          showFullContactInfo={true} // Admin can see full contact info
-        />
-      )}
+        {selectedProfile && (
+          <ProfileDetailsModal
+            profile={selectedProfile}
+            open={!!selectedProfile}
+            onOpenChange={(open) => !open && setSelectedProfile(null)}
+            showFullContactInfo={true} // Admin can see full contact info
+          />
+        )}
+      </div>
     </div>
   );
 }

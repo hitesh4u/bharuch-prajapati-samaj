@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next";
 
 export default function RejectedProfiles() {
   const { t } = useTranslation();
-  
+
   const { data: rejectedProfiles, isLoading } = useQuery({
     queryKey: ["/api/matrimonial/profiles/rejected"],
     queryFn: async () => {
@@ -25,9 +25,14 @@ export default function RejectedProfiles() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center gap-2">
-        <X className="h-5 w-5 text-red-500" />
-        <h2 className="text-lg font-semibold">Rejected Profiles</h2>
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <X className="h-5 w-5 text-red-500" />
+          <h2 className="text-lg font-semibold">Rejected Profiles</h2>
+        </div>
+        <div className="text-sm text-muted-foreground">
+          Total: {rejectedProfiles?.length || 0} profiles
+        </div>
       </div>
 
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -54,7 +59,7 @@ export default function RejectedProfiles() {
                 </div>
               </div>
             </div>
-            
+
             <div className="mt-4">
               <div className="text-sm">
                 <span className="font-medium">Rejection Reason: </span>
