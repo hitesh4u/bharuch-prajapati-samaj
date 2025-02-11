@@ -122,6 +122,11 @@ export default function ProfileDetailsModal({ profile, open, onOpenChange, showF
               <Mail className="h-4 w-4" />
               {showFullContactInfo ? profile.email : maskContactInfo(profile.email)}
             </p>
+            {!showFullContactInfo && (
+              <p className="mt-2 text-sm text-muted-foreground">
+                For more details, please contact: <span className="font-medium">9429427319</span>
+              </p>
+            )}
           </div>
         </div>
       </DialogContent>

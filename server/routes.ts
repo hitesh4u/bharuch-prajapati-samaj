@@ -48,7 +48,10 @@ export function registerRoutes(app: Express) {
       return res.status(400).json({ error: "Invalid search criteria" });
     }
     const donors = await storage.searchDonors(result.data);
-    res.json(donors);
+    res.json({
+      donors,
+      message: "For more details about blood donors, please contact: 9429427319"
+    });
   });
 
   app.post("/api/donors", async (req, res) => {
