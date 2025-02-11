@@ -6,7 +6,7 @@ i18n
   .use(HttpBackend)
   .use(initReactI18next)
   .init({
-    lng: "en", // default language
+    lng: "gu", // changed default language to Gujarati
     fallbackLng: "en",
     interpolation: {
       escapeValue: false,
