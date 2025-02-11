@@ -108,11 +108,20 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getMatrimonialProfile(id: number): Promise<MatrimonialProfile | undefined> {
-    const [profile] = await db
-      .select()
-      .from(matrimonialProfiles)
-      .where(eq(matrimonialProfiles.id, id));
-    return profile;
+    if (isNaN(id)) {
+      return undefined;
+    }
+
+    try {
+      const [profile] = await db
+        .select()
+        .from(matrimonialProfiles)
+        .where(eq(matrimonialProfiles.id, id));
+      return profile;
+    } catch (error) {
+      console.error("Error fetching profile:", error);
+      return undefined;
+    }
   }
 
   async createMatrimonialProfile(profile: InsertMatrimonialProfile): Promise<MatrimonialProfile> {
@@ -239,18 +248,33 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getArchivedProfiles(): Promise<MatrimonialProfile[]> {
-    return await db
-      .select()
-      .from(matrimonialProfiles)
-      .where(eq(matrimonialProfiles.isActive, false))
-      .orderBy(desc(matrimonialProfiles.createdAt));
+    try {
+      const profiles = await db
+        .select()
+        .from(matrimonialProfiles)
+        .where(eq(matrimonialProfiles.isActive, false))
+        .orderBy(desc(matrimonialProfiles.createdAt));
+      return profiles;
+    } catch (error) {
+      console.error("Error fetching archived profiles:", error);
+      return [];
+    }
   }
 
   async deleteProfile(id: number): Promise<void> {
-    await db
-      .update(matrimonialProfiles)
-      .set({ isActive: false })
-      .where(eq(matrimonialProfiles.id, id));
+    if (isNaN(id)) {
+      throw new Error("Invalid profile ID");
+    }
+
+    try {
+      await db
+        .update(matrimonialProfiles)
+        .set({ isActive: false })
+        .where(eq(matrimonialProfiles.id, id));
+    } catch (error) {
+      console.error("Error deleting profile:", error);
+      throw new Error("Failed to delete profile");
+    }
   }
 }
 

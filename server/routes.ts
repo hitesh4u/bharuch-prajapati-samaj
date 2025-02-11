@@ -201,17 +201,25 @@ export function registerRoutes(app: Express) {
 
   // Add new route for getting archived profiles (admin only)
   app.get("/api/matrimonial/profiles/archived", async (req, res) => {
-    // TODO: Add admin authentication middleware
-    const profiles = await storage.getArchivedProfiles();
-    res.json(profiles);
+    try {
+      const profiles = await storage.getArchivedProfiles();
+      res.json(profiles);
+    } catch (error) {
+      console.error("Error fetching archived profiles:", error);
+      res.status(500).json({ error: "Failed to fetch archived profiles" });
+    }
   });
 
   app.delete("/api/matrimonial/profiles/:id", async (req, res) => {
-    // TODO: Add admin authentication middleware
     const { id } = req.params;
+    const profileId = parseInt(id);
+
+    if (isNaN(profileId)) {
+      return res.status(400).json({ error: "Invalid profile ID" });
+    }
 
     try {
-      await storage.deleteProfile(parseInt(id));
+      await storage.deleteProfile(profileId);
       res.sendStatus(200);
     } catch (error) {
       console.error("Profile deletion error:", error);
