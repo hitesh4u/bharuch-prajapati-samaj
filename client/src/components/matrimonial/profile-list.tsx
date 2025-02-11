@@ -9,6 +9,7 @@ import { useTranslation } from "react-i18next";
 import { Avatar } from "@/components/ui/avatar";
 import { useState } from "react";
 import ProfileDetailsModal from "./profile-details-modal";
+import AnimatedCountBadge from "@/components/ui/animated-count-badge";
 
 interface ProfileListProps {
   searchCriteria: SearchMatrimonialProfile;
@@ -84,7 +85,7 @@ export default function MatrimonialProfileList({ searchCriteria }: ProfileListPr
 
   if (!profiles?.length) {
     return (
-      <motion.div 
+      <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         className="text-center py-12 bg-gray-50 rounded-lg"
@@ -105,8 +106,10 @@ export default function MatrimonialProfileList({ searchCriteria }: ProfileListPr
           <Search className="h-5 w-5 text-gray-500" />
           <h2 className="text-lg font-semibold">Search Results</h2>
         </div>
-        <div className="text-sm text-muted-foreground">
-          Found: {profiles.length} matching profiles
+        <div className="flex items-center gap-2">
+          <span className="text-sm text-muted-foreground mr-2">Found:</span>
+          <AnimatedCountBadge count={profiles.length} maxCount={100} />
+          <span className="text-sm text-muted-foreground ml-1">matching profiles</span>
         </div>
       </div>
 

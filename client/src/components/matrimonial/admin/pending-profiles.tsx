@@ -11,6 +11,7 @@ import { Avatar } from "@/components/ui/avatar";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import ProfileDetailsModal from "../profile-details-modal";
+import AnimatedCountBadge from "@/components/ui/animated-count-badge";
 
 function calculateAge(birthDate: Date): number {
   const today = new Date();
@@ -101,8 +102,10 @@ export default function PendingProfiles() {
           <Check className="h-5 w-5 text-orange-500" />
           <h2 className="text-lg font-semibold">Pending Profiles</h2>
         </div>
-        <div className="text-sm text-muted-foreground">
-          Total: {profiles.length} profiles awaiting review
+        <div className="flex items-center gap-2">
+          <span className="text-sm text-muted-foreground mr-2">Total:</span>
+          <AnimatedCountBadge count={profiles.length} maxCount={50} />
+          <span className="text-sm text-muted-foreground ml-1">profiles awaiting review</span>
         </div>
       </div>
       <div className="grid gap-4 md:grid-cols-2">

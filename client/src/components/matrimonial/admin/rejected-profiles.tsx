@@ -3,6 +3,7 @@ import { Card } from "@/components/ui/card";
 import { format } from "date-fns";
 import { User, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import AnimatedCountBadge from "@/components/ui/animated-count-badge";
 
 export default function RejectedProfiles() {
   const { t } = useTranslation();
@@ -30,8 +31,10 @@ export default function RejectedProfiles() {
           <X className="h-5 w-5 text-red-500" />
           <h2 className="text-lg font-semibold">Rejected Profiles</h2>
         </div>
-        <div className="text-sm text-muted-foreground">
-          Total: {rejectedProfiles?.length || 0} profiles
+        <div className="flex items-center gap-2">
+          <span className="text-sm text-muted-foreground mr-2">Total:</span>
+          <AnimatedCountBadge count={rejectedProfiles?.length || 0} maxCount={50} />
+          <span className="text-sm text-muted-foreground ml-1">profiles</span>
         </div>
       </div>
 
