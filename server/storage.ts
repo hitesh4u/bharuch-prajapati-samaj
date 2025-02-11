@@ -116,7 +116,7 @@ export class DatabaseStorage implements IStorage {
         .values({
           ...profile,
           isApproved: false, // New profiles are pending by default
-          isRejected: false //Added
+          isRejected: false
         })
         .returning();
       return created;
@@ -193,7 +193,7 @@ export class DatabaseStorage implements IStorage {
       .update(matrimonialProfiles)
       .set({
         isApproved,
-        isRejected: !isApproved, // Set rejected status opposite to approved
+        isRejected: !isApproved, // When approving, set rejected to false; when rejecting, set it to true
         adminComment: adminComment || null
       })
       .where(eq(matrimonialProfiles.id, id))
@@ -207,7 +207,8 @@ export class DatabaseStorage implements IStorage {
       .from(matrimonialProfiles)
       .where(and(
         eq(matrimonialProfiles.isActive, true),
-        eq(matrimonialProfiles.isRejected, true)
+        eq(matrimonialProfiles.isRejected, true),
+        eq(matrimonialProfiles.isApproved, false) // Ensure rejected profiles are not approved
       ))
       .orderBy(desc(matrimonialProfiles.createdAt));
   }
