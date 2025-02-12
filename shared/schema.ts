@@ -38,6 +38,13 @@ export type InsertDonor = z.infer<typeof insertDonorSchema>;
 export type Donor = typeof donors.$inferSelect;
 export type SearchDonor = z.infer<typeof searchDonorSchema>;
 
+// Define sibling schema for validation
+export const siblingSchema = z.object({
+  name: z.string(),
+  occupation: z.string(),
+  isMarried: z.boolean(),
+});
+
 export const matrimonialProfiles = pgTable("matrimonial_profiles", {
   id: serial("id").primaryKey(),
   name: text("name").notNull(),
@@ -45,9 +52,9 @@ export const matrimonialProfiles = pgTable("matrimonial_profiles", {
   birthDate: date("birth_date").notNull(),
   birthTime: time("birth_time"),
   height: text("height").notNull(),
-  weight: text("weight"),  // New field
-  bloodGroup: varchar("blood_group", { length: 10 }), // New field
-  isVegetarian: boolean("is_vegetarian").default(false), // New field
+  weight: text("weight"),
+  bloodGroup: varchar("blood_group", { length: 10 }),
+  isVegetarian: boolean("is_vegetarian").default(false),
   education: text("education").notNull(),
   occupation: text("occupation").notNull(),
   income: text("income").notNull(),
@@ -62,7 +69,7 @@ export const matrimonialProfiles = pgTable("matrimonial_profiles", {
   motherName: text("mother_name"),
   motherOccupation: text("mother_occupation"),
 
-  // Siblings Information (stored as JSON array)
+  // Siblings Information
   siblings: jsonb("siblings").array(),
 
   profilePhoto: text("profile_photo"),
@@ -75,13 +82,7 @@ export const matrimonialProfiles = pgTable("matrimonial_profiles", {
   isVisible: boolean("is_visible").default(true),
   adminComment: text("admin_comment"),
   createdAt: timestamp("created_at").defaultNow(),
-});
-
-// Define sibling schema for validation
-const siblingSchema = z.object({
-  name: z.string(),
-  occupation: z.string(),
-  isMarried: z.boolean(),
+  updatedAt: timestamp("updated_at").defaultNow(),
 });
 
 export const insertMatrimonialProfileSchema = createInsertSchema(matrimonialProfiles)
@@ -105,6 +106,7 @@ export const insertMatrimonialProfileSchema = createInsertSchema(matrimonialProf
     isVisible: true,
     adminComment: true,
     createdAt: true,
+    updatedAt: true,
     profilePhoto: true,
     photos: true
   });
