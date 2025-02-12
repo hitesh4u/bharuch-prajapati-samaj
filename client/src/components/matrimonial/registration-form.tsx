@@ -51,6 +51,13 @@ import ProfileCompletionProgress from "./profile-completion-progress";
 
 const MARITAL_STATUS = ["single", "divorced", "widowed"];
 
+const RequiredLabel = ({ children }: { children: React.ReactNode }) => (
+  <div className="flex items-center gap-1">
+    {children}
+    <span className="text-red-500">*</span>
+  </div>
+);
+
 export default function RegistrationForm() {
   const { toast } = useToast();
   const { t } = useTranslation();
@@ -241,6 +248,10 @@ export default function RegistrationForm() {
           <h2 className="text-lg font-semibold">{t("matrimonial.register.title")}</h2>
         </div>
 
+        <div className="text-sm text-muted-foreground mb-6">
+          Fields marked with <span className="text-red-500">*</span> are required
+        </div>
+
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
             <div className="space-y-4">
@@ -251,7 +262,9 @@ export default function RegistrationForm() {
                   name="name"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>{t("matrimonial.register.form.name")}</FormLabel>
+                      <FormLabel>
+                        <RequiredLabel>{t("matrimonial.register.form.name")}</RequiredLabel>
+                      </FormLabel>
                       <FormControl>
                         <Input placeholder={t("matrimonial.register.form.namePlaceholder")} {...field} />
                       </FormControl>
@@ -264,7 +277,9 @@ export default function RegistrationForm() {
                   name="gender"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>{t("matrimonial.register.form.gender")}</FormLabel>
+                      <FormLabel>
+                        <RequiredLabel>{t("matrimonial.register.form.gender")}</RequiredLabel>
+                      </FormLabel>
                       <Select onValueChange={field.onChange} value={field.value}>
                         <FormControl>
                           <SelectTrigger>
@@ -285,7 +300,9 @@ export default function RegistrationForm() {
                   name="birthDate"
                   render={({ field }) => (
                     <FormItem className="flex flex-col">
-                      <FormLabel>{t("matrimonial.register.form.birthDate")}</FormLabel>
+                      <FormLabel>
+                        <RequiredLabel>{t("matrimonial.register.form.birthDate")}</RequiredLabel>
+                      </FormLabel>
                       <FormControl>
                         <DatePicker
                           selected={field.value ? new Date(field.value) : null}
@@ -311,7 +328,9 @@ export default function RegistrationForm() {
                   name="birthTime"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Birth Time</FormLabel>
+                      <FormLabel>
+                        <RequiredLabel>Birth Time</RequiredLabel>
+                      </FormLabel>
                       <FormControl>
                         <input
                           type="time"
@@ -328,7 +347,9 @@ export default function RegistrationForm() {
                   name="height"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>{t("matrimonial.register.form.height")}</FormLabel>
+                      <FormLabel>
+                        <RequiredLabel>{t("matrimonial.register.form.height")}</RequiredLabel>
+                      </FormLabel>
                       <FormControl>
                         <Input placeholder={t("matrimonial.register.form.heightPlaceholder")} {...field} />
                       </FormControl>
@@ -341,7 +362,9 @@ export default function RegistrationForm() {
                   name="weight"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Weight</FormLabel>
+                      <FormLabel>
+                        <RequiredLabel>Weight</RequiredLabel>
+                      </FormLabel>
                       <FormControl>
                         <Input placeholder="e.g., 65 kg" {...field} />
                       </FormControl>
@@ -354,7 +377,9 @@ export default function RegistrationForm() {
                   name="bloodGroup"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Blood Group</FormLabel>
+                      <FormLabel>
+                        <RequiredLabel>Blood Group</RequiredLabel>
+                      </FormLabel>
                       <Select onValueChange={field.onChange} value={field.value}>
                         <FormControl>
                           <SelectTrigger>
@@ -402,7 +427,9 @@ export default function RegistrationForm() {
                   name="fatherName"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Father's Name</FormLabel>
+                      <FormLabel>
+                        <RequiredLabel>Father's Name</RequiredLabel>
+                      </FormLabel>
                       <FormControl>
                         <Input {...field} />
                       </FormControl>
@@ -415,7 +442,9 @@ export default function RegistrationForm() {
                   name="fatherOccupation"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Father's Occupation</FormLabel>
+                      <FormLabel>
+                        <RequiredLabel>Father's Occupation</RequiredLabel>
+                      </FormLabel>
                       <FormControl>
                         <Input {...field} />
                       </FormControl>
@@ -428,7 +457,9 @@ export default function RegistrationForm() {
                   name="motherName"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Mother's Name</FormLabel>
+                      <FormLabel>
+                        <RequiredLabel>Mother's Name</RequiredLabel>
+                      </FormLabel>
                       <FormControl>
                         <Input {...field} />
                       </FormControl>
@@ -441,7 +472,9 @@ export default function RegistrationForm() {
                   name="motherOccupation"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Mother's Occupation</FormLabel>
+                      <FormLabel>
+                        <RequiredLabel>Mother's Occupation</RequiredLabel>
+                      </FormLabel>
                       <FormControl>
                         <Input {...field} />
                       </FormControl>
@@ -472,7 +505,9 @@ export default function RegistrationForm() {
                           name={`siblings.${index}.name`}
                           render={({ field }) => (
                             <FormItem>
-                              <FormLabel>Name</FormLabel>
+                              <FormLabel>
+                                <RequiredLabel>Name</RequiredLabel>
+                              </FormLabel>
                               <FormControl>
                                 <Input {...field} />
                               </FormControl>
@@ -485,7 +520,9 @@ export default function RegistrationForm() {
                           name={`siblings.${index}.occupation`}
                           render={({ field }) => (
                             <FormItem>
-                              <FormLabel>Occupation</FormLabel>
+                              <FormLabel>
+                                <RequiredLabel>Occupation</RequiredLabel>
+                              </FormLabel>
                               <FormControl>
                                 <Input {...field} />
                               </FormControl>
@@ -536,7 +573,9 @@ export default function RegistrationForm() {
               name="education"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>{t("matrimonial.register.form.education")}</FormLabel>
+                  <FormLabel>
+                    <RequiredLabel>{t("matrimonial.register.form.education")}</RequiredLabel>
+                  </FormLabel>
                   <FormControl>
                     <Input placeholder={t("matrimonial.register.form.educationPlaceholder")} {...field} />
                   </FormControl>
@@ -549,7 +588,9 @@ export default function RegistrationForm() {
               name="occupation"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>{t("matrimonial.register.form.occupation")}</FormLabel>
+                  <FormLabel>
+                    <RequiredLabel>{t("matrimonial.register.form.occupation")}</RequiredLabel>
+                  </FormLabel>
                   <FormControl>
                     <Input placeholder={t("matrimonial.register.form.occupationPlaceholder")} {...field} />
                   </FormControl>
@@ -562,7 +603,9 @@ export default function RegistrationForm() {
               name="income"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>{t("matrimonial.register.form.income")}</FormLabel>
+                  <FormLabel>
+                    <RequiredLabel>{t("matrimonial.register.form.income")}</RequiredLabel>
+                  </FormLabel>
                   <FormControl>
                     <Input placeholder={t("matrimonial.register.form.incomePlaceholder")} {...field} />
                   </FormControl>
@@ -575,7 +618,9 @@ export default function RegistrationForm() {
               name="location"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>{t("matrimonial.register.form.location")}</FormLabel>
+                  <FormLabel>
+                    <RequiredLabel>{t("matrimonial.register.form.location")}</RequiredLabel>
+                  </FormLabel>
                   <FormControl>
                     <Input placeholder={t("matrimonial.register.form.locationPlaceholder")} {...field} />
                   </FormControl>
@@ -588,7 +633,9 @@ export default function RegistrationForm() {
               name="maritalStatus"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>{t("matrimonial.register.form.maritalStatus")}</FormLabel>
+                  <FormLabel>
+                    <RequiredLabel>{t("matrimonial.register.form.maritalStatus")}</RequiredLabel>
+                  </FormLabel>
                   <Select onValueChange={field.onChange} value={field.value}>
                     <FormControl>
                       <SelectTrigger>
@@ -612,7 +659,9 @@ export default function RegistrationForm() {
               name="contact"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>{t("matrimonial.register.form.contact")}</FormLabel>
+                  <FormLabel>
+                    <RequiredLabel>{t("matrimonial.register.form.contact")}</RequiredLabel>
+                  </FormLabel>
                   <FormControl>
                     <Input placeholder={t("matrimonial.register.form.contactPlaceholder")} {...field} />
                   </FormControl>
@@ -625,7 +674,9 @@ export default function RegistrationForm() {
               name="email"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>{t("matrimonial.register.form.email")}</FormLabel>
+                  <FormLabel>
+                    <RequiredLabel>{t("matrimonial.register.form.email")}</RequiredLabel>
+                  </FormLabel>
                   <FormControl>
                     <Input placeholder={t("matrimonial.register.form.emailPlaceholder")} {...field} />
                   </FormControl>
@@ -639,7 +690,9 @@ export default function RegistrationForm() {
                 name="about"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>{t("matrimonial.register.form.about")}</FormLabel>
+                    <FormLabel>
+                      <RequiredLabel>{t("matrimonial.register.form.about")}</RequiredLabel>
+                    </FormLabel>
                     <FormControl>
                       <Textarea
                         placeholder={t("matrimonial.register.form.aboutPlaceholder")}
@@ -656,7 +709,9 @@ export default function RegistrationForm() {
                 name="expectations"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>{t("matrimonial.register.form.expectations")}</FormLabel>
+                    <FormLabel>
+                      <RequiredLabel>{t("matrimonial.register.form.expectations")}</RequiredLabel>
+                    </FormLabel>
                     <FormControl>
                       <Textarea
                         placeholder={t("matrimonial.register.form.expectationsPlaceholder")}
@@ -669,7 +724,9 @@ export default function RegistrationForm() {
                 )}
               />
               <FormItem>
-                <FormLabel>{t("matrimonial.register.form.photo")}</FormLabel>
+                <FormLabel>
+                  <RequiredLabel>{t("matrimonial.register.form.photo")}</RequiredLabel>
+                </FormLabel>
                 <FormControl>
                   <div className="space-y-4">
                     <Input
