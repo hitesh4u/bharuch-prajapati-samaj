@@ -9,7 +9,8 @@ interface ProfileCompletionProps {
   profile: Partial<InsertMatrimonialProfile>;
 }
 
-const sections = [
+// Required sections that must be filled
+const requiredSections = [
   {
     name: "Basic Info",
     fields: ["name", "gender", "birthDate", "birthTime", "height", "weight", "bloodGroup"],
@@ -23,12 +24,6 @@ const sections = [
     Icon: Star,
   },
   {
-    name: "Family Info",
-    fields: ["fatherName", "fatherOccupation", "motherName", "motherOccupation", "siblings"],
-    badge: "Family Bond",
-    Icon: Trophy,
-  },
-  {
     name: "About & Expectations",
     fields: ["about", "expectations", "contact", "email"],
     badge: "Self Explorer",
@@ -36,25 +31,64 @@ const sections = [
   },
 ] as const;
 
+// Optional section for family info
+const familySection = {
+  name: "Family Info",
+  fields: ["fatherName", "fatherOccupation", "motherName", "motherOccupation"],
+  optionalFields: ["siblings"], // siblings is optional
+  badge: "Family Bond",
+  Icon: Trophy,
+} as const;
+
 export default function ProfileCompletionProgress({ profile }: ProfileCompletionProps) {
-  const calculateSectionCompletion = (fields: (keyof InsertMatrimonialProfile)[]) => {
-    const filledFields = fields.filter(
+  const calculateSectionCompletion = (
+    fields: readonly (keyof InsertMatrimonialProfile)[],
+    optionalFields: readonly (keyof InsertMatrimonialProfile)[] = []
+  ) => {
+    const requiredFieldsCompletion = fields.filter(
       field => profile[field] && 
-      (Array.isArray(profile[field]) ? profile[field].length > 0 : true)
-    );
-    return (filledFields.length / fields.length) * 100;
+      (typeof profile[field] === 'string' ? profile[field].trim().length > 0 : true)
+    ).length;
+
+    const optionalFieldsCompletion = optionalFields.filter(
+      field => {
+        if (field === 'siblings') {
+          // Consider siblings field complete if it's either undefined/empty (no siblings)
+          // or if it has valid entries
+          return !profile[field] || 
+            (Array.isArray(profile[field]) && profile[field].length > 0 && 
+             profile[field].every(sibling => 
+               sibling.name && sibling.occupation !== undefined && 
+               sibling.isMarried !== undefined
+             ));
+        }
+        return true; // Other optional fields are considered complete by default
+      }
+    ).length;
+
+    const totalFields = fields.length;
+    const completedFields = requiredFieldsCompletion + optionalFieldsCompletion;
+
+    return (completedFields / totalFields) * 100;
   };
 
   const calculateTotalCompletion = () => {
-    const allFields = sections.flatMap(section => section.fields);
-    const filledFields = allFields.filter(
-      field => profile[field] && 
-      (Array.isArray(profile[field]) ? profile[field].length > 0 : true)
+    const requiredSectionsCompletion = requiredSections.reduce((total, section) => {
+      return total + calculateSectionCompletion(section.fields);
+    }, 0);
+
+    const familySectionCompletion = calculateSectionCompletion(
+      familySection.fields,
+      familySection.optionalFields
     );
-    return Math.round((filledFields.length / allFields.length) * 100);
+
+    const totalSections = requiredSections.length + 1; // +1 for family section
+    return Math.round((requiredSectionsCompletion + familySectionCompletion) / totalSections);
   };
 
   const totalCompletion = calculateTotalCompletion();
+
+  const allSections = [...requiredSections, familySection];
 
   return (
     <div className="space-y-6 p-6 bg-white rounded-lg shadow-lg">
@@ -72,8 +106,11 @@ export default function ProfileCompletionProgress({ profile }: ProfileCompletion
       <Progress value={totalCompletion} className="h-2" />
 
       <div className="grid gap-4 mt-4">
-        {sections.map((section, index) => {
-          const completion = calculateSectionCompletion(section.fields);
+        {allSections.map((section, index) => {
+          const completion = calculateSectionCompletion(
+            section.fields,
+            'optionalFields' in section ? section.optionalFields : []
+          );
           const isComplete = completion === 100;
 
           return (
