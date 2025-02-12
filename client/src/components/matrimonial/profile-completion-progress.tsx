@@ -9,39 +9,32 @@ interface ProfileCompletionProps {
   profile: Partial<InsertMatrimonialProfile>;
 }
 
-interface Section {
-  name: string;
-  fields: (keyof InsertMatrimonialProfile)[];
-  badge: string;
-  icon: React.ComponentType;
-}
-
-const sections: Section[] = [
+const sections = [
   {
     name: "Basic Info",
     fields: ["name", "gender", "birthDate", "birthTime", "height", "weight", "bloodGroup"],
     badge: "Identity Master",
-    icon: CheckCircle2,
+    Icon: CheckCircle2,
   },
   {
     name: "Personal Details",
     fields: ["education", "occupation", "income", "location", "maritalStatus"],
     badge: "Life Achiever",
-    icon: Star,
+    Icon: Star,
   },
   {
     name: "Family Info",
     fields: ["fatherName", "fatherOccupation", "motherName", "motherOccupation", "siblings"],
     badge: "Family Bond",
-    icon: Trophy,
+    Icon: Trophy,
   },
   {
     name: "About & Expectations",
     fields: ["about", "expectations", "contact", "email"],
     badge: "Self Explorer",
-    icon: CircleDashed,
+    Icon: CircleDashed,
   },
-];
+] as const;
 
 export default function ProfileCompletionProgress({ profile }: ProfileCompletionProps) {
   const calculateSectionCompletion = (fields: (keyof InsertMatrimonialProfile)[]) => {
@@ -81,7 +74,6 @@ export default function ProfileCompletionProgress({ profile }: ProfileCompletion
       <div className="grid gap-4 mt-4">
         {sections.map((section, index) => {
           const completion = calculateSectionCompletion(section.fields);
-          const Icon = section.icon;
           const isComplete = completion === 100;
 
           return (
@@ -94,7 +86,7 @@ export default function ProfileCompletionProgress({ profile }: ProfileCompletion
             >
               <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
                 <div className="flex items-center gap-3">
-                  <Icon className={cn(
+                  <section.Icon className={cn(
                     "h-5 w-5",
                     isComplete ? "text-green-500" : "text-gray-400"
                   )} />
