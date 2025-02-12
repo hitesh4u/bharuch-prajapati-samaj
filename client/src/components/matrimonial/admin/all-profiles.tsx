@@ -329,6 +329,19 @@ export default function AllProfiles() {
               </div>
 
               <div className="space-y-3 text-sm text-muted-foreground">
+                <div className="flex items-center gap-4">
+                  <span className="px-2 py-1 rounded-full bg-blue-100 text-blue-800">
+                    {profile.bloodGroup || 'Blood Group: N/A'}
+                  </span>
+                  <span className="px-2 py-1 rounded-full bg-green-100 text-green-800">
+                    {profile.weight || 'Weight: N/A'}
+                  </span>
+                  {profile.isVegetarian && (
+                    <span className="px-2 py-1 rounded-full bg-emerald-100 text-emerald-800">
+                      Vegetarian
+                    </span>
+                  )}
+                </div>
                 <div className="flex items-center gap-2">
                   <GraduationCap className="h-4 w-4 text-gray-500" />
                   <span>{profile.education}</span>
@@ -341,8 +354,37 @@ export default function AllProfiles() {
                   <MapPin className="h-4 w-4 text-gray-500" />
                   <span>{profile.location}</span>
                 </div>
+                <div className="mt-4 pt-4 border-t">
+                  <h4 className="font-medium mb-2">Family Information</h4>
+                  <div className="grid gap-2">
+                    {profile.fatherName && (
+                      <div>
+                        <span className="font-medium">Father:</span> {profile.fatherName}
+                        {profile.fatherOccupation && ` (${profile.fatherOccupation})`}
+                      </div>
+                    )}
+                    {profile.motherName && (
+                      <div>
+                        <span className="font-medium">Mother:</span> {profile.motherName}
+                        {profile.motherOccupation && ` (${profile.motherOccupation})`}
+                      </div>
+                    )}
+                    {profile.siblings && profile.siblings.length > 0 && (
+                      <div>
+                        <span className="font-medium">Siblings:</span>
+                        <div className="ml-4 space-y-1">
+                          {profile.siblings.map((sibling, idx) => (
+                            <div key={idx}>
+                              {sibling.name} - {sibling.occupation}
+                              {sibling.isMarried ? ' (Married)' : ' (Single)'}
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
               </div>
-
               <div className="mt-4 pt-4 border-t">
                 <div className="flex items-center gap-2 text-sm">
                   <span className={`px-2 py-1 rounded-full ${
