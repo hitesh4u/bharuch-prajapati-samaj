@@ -36,50 +36,32 @@ export default function HomePage() {
   return (
     <div className="min-h-screen">
       {/* Hero Section */}
-      <div className="relative bg-gradient-to-b from-red-50 to-white">
-        <Carousel className="w-full max-w-5xl mx-auto">
+      <div className="bg-gradient-to-b from-red-50 to-white">
+        <Carousel className="w-full">
           <CarouselContent>
             {slides.map((slide, index) => (
               <CarouselItem key={index}>
-                <div className="relative h-[500px] flex items-center justify-center p-6">
-                  <div 
-                    className="absolute inset-0 bg-cover bg-center"
-                    style={{ backgroundImage: `url(${slide.image})` }}
+                <div className="relative h-[500px]">
+                  <img 
+                    src={slide.image}
+                    alt={slide.title}
+                    className="w-full h-full object-cover"
                   />
-                  <div className="absolute inset-0 bg-black/40" />
-                  <div className="relative z-10 text-center max-w-3xl mx-auto">
-                    <motion.h1
-                      className="text-4xl font-bold text-white mb-4"
-                      initial={{ y: 20, opacity: 0 }}
-                      animate={{ y: 0, opacity: 1 }}
-                      transition={{ delay: 0.2, duration: 0.5 }}
-                    >
-                      {slide.title}
-                    </motion.h1>
-                    <motion.p
-                      className="text-xl text-white/90 mb-8"
-                      initial={{ y: 20, opacity: 0 }}
-                      animate={{ y: 0, opacity: 1 }}
-                      transition={{ delay: 0.4, duration: 0.5 }}
-                    >
-                      {slide.description}
-                    </motion.p>
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
+                  <div className="absolute bottom-0 left-0 right-0 p-8 text-white">
+                    <h2 className="text-4xl font-bold mb-4">{slide.title}</h2>
+                    <p className="text-xl text-white/90">{slide.description}</p>
                   </div>
                 </div>
               </CarouselItem>
             ))}
           </CarouselContent>
-          <CarouselPrevious className="left-4 bg-white/20 hover:bg-white/40 border-none text-white" />
-          <CarouselNext className="right-4 bg-white/20 hover:bg-white/40 border-none text-white" />
+          <CarouselPrevious className="left-4" />
+          <CarouselNext className="right-4" />
         </Carousel>
 
-        <div className="relative z-10 text-center max-w-3xl mx-auto px-4 py-8">
-          <motion.div
-            className="flex gap-4 justify-center"
-            initial={{ y: 20, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            transition={{ delay: 0.6, duration: 0.5 }}
-          >
+        <div className="max-w-3xl mx-auto px-4 py-8 text-center">
+          <div className="flex gap-4 justify-center">
             <Link href="/matrimonial">
               <Button size="lg" className="bg-red-600 hover:bg-red-700">
                 {t("home.cta.search", "Find Matches")}
@@ -90,7 +72,7 @@ export default function HomePage() {
                 {t("home.cta.register", "Create Profile")}
               </Button>
             </Link>
-          </motion.div>
+          </div>
         </div>
       </div>
 
