@@ -47,7 +47,7 @@ import { useState } from "react";
 import DatePicker from "react-datepicker";
 import { Switch } from "@/components/ui/switch";
 import "react-datepicker/dist/react-datepicker.css";
-import ProfileCompletionProgress from "./profile-completion-progress"; // Added import
+import ProfileCompletionProgress from "./profile-completion-progress";
 
 const MARITAL_STATUS = ["single", "divorced", "widowed"];
 
@@ -55,7 +55,7 @@ export default function RegistrationForm() {
   const { toast } = useToast();
   const { t } = useTranslation();
 
-  const maxDate = subYears(new Date(), 18); // Date 18 years ago
+  const maxDate = subYears(new Date(), 18);
 
   const form = useForm<InsertMatrimonialProfile>({
     resolver: zodResolver(insertMatrimonialProfileSchema),
@@ -120,7 +120,6 @@ export default function RegistrationForm() {
   const handlePhotoChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(event.target.files || []);
 
-    // Validate total number of images (including existing ones)
     if (files.length + selectedPhotos.length > 5) {
       toast({
         title: "Error",
@@ -131,9 +130,7 @@ export default function RegistrationForm() {
       return;
     }
 
-    // Validate each file
     const validFiles = files.filter(file => {
-      // Check file size (5MB limit)
       if (file.size > 5 * 1024 * 1024) {
         toast({
           title: "Error",
@@ -146,10 +143,7 @@ export default function RegistrationForm() {
     });
 
     if (validFiles.length > 0) {
-      // Create preview URLs for new files
       const newPreviews = validFiles.map(file => URL.createObjectURL(file));
-
-      // Update state with new files and previews
       setSelectedPhotos(prev => [...prev, ...validFiles]);
       setPhotoPreviews(prev => [...prev, ...newPreviews]);
     }
@@ -162,7 +156,6 @@ export default function RegistrationForm() {
 
   const onSubmit = async (data: InsertMatrimonialProfile) => {
     try {
-      // Validate minimum photo requirement
       if (selectedPhotos.length < 3) {
         toast({
           title: "Error",
@@ -172,11 +165,16 @@ export default function RegistrationForm() {
         return;
       }
 
-      // First create the profile
-      const profile = await registerProfile.mutateAsync(data);
+      const profile = await registerProfile.mutateAsync({
+        ...data,
+        isActive: true,
+        isApproved: false,
+        isRejected: false,
+        isVisible: true,
+        createdAt: new Date().toISOString(),
+      });
 
       if (profile.id) {
-        // Upload profile photo (first photo)
         const profilePhotoFormData = new FormData();
         profilePhotoFormData.append('photo', selectedPhotos[0]);
         profilePhotoFormData.append('isProfilePhoto', 'true');
@@ -188,7 +186,6 @@ export default function RegistrationForm() {
 
         if (!profilePhotoRes.ok) throw new Error('Failed to upload profile photo');
 
-        // Upload additional photos
         for (let i = 1; i < selectedPhotos.length; i++) {
           const photoFormData = new FormData();
           photoFormData.append('photo', selectedPhotos[i]);
@@ -202,10 +199,14 @@ export default function RegistrationForm() {
           if (!photoRes.ok) throw new Error('Failed to upload additional photos');
         }
 
-        // Clear form and photos after successful upload
         form.reset();
         setSelectedPhotos([]);
         setPhotoPreviews([]);
+
+        toast({
+          title: "Success",
+          description: "Profile created successfully!",
+        });
       }
     } catch (error) {
       console.error("Profile creation error:", error);
@@ -729,9 +730,9 @@ export default function RegistrationForm() {
             </Button>
           </form>
         </Form>
-        <div className="mt-6"> {/* Added div for progress bar */}
+        <div className="mt-6">
           <ProfileCompletionProgress profile={form.getValues()} />
-        </div> {/* Added closing div */}
+        </div>
       </Card>
     </motion.div>
   );
