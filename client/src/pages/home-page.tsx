@@ -43,7 +43,7 @@ export default function HomePage() {
               <CarouselItem key={index}>
                 <div className="relative h-[500px] flex items-center justify-center p-6">
                   <div 
-                    className="absolute inset-0 bg-center bg-no-repeat bg-contain"
+                    className="absolute inset-0 bg-center bg-no-repeat bg-cover opacity-25"
                     style={{ backgroundImage: `url(${slide.image})` }} 
                   />
                   <div className="relative z-10 text-center max-w-3xl mx-auto bg-white/80 p-8 rounded-lg backdrop-blur-sm">
