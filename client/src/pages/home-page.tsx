@@ -35,20 +35,21 @@ export default function HomePage() {
 
   return (
     <div className="min-h-screen">
-      {/* Hero Section with Carousel */}
-      <div className="relative bg-gradient-to-b from-red-50 to-white py-12">
+      {/* Hero Section */}
+      <div className="relative bg-gradient-to-b from-red-50 to-white">
         <Carousel className="w-full max-w-5xl mx-auto">
           <CarouselContent>
             {slides.map((slide, index) => (
               <CarouselItem key={index}>
                 <div className="relative h-[500px] flex items-center justify-center p-6">
                   <div 
-                    className="absolute inset-0 bg-center bg-no-repeat bg-cover opacity-25"
-                    style={{ backgroundImage: `url(${slide.image})` }} 
+                    className="absolute inset-0 bg-cover bg-center"
+                    style={{ backgroundImage: `url(${slide.image})` }}
                   />
-                  <div className="relative z-10 text-center max-w-3xl mx-auto bg-white/80 p-8 rounded-lg backdrop-blur-sm">
+                  <div className="absolute inset-0 bg-black/40" />
+                  <div className="relative z-10 text-center max-w-3xl mx-auto">
                     <motion.h1
-                      className="text-4xl font-bold text-gray-900 mb-4"
+                      className="text-4xl font-bold text-white mb-4"
                       initial={{ y: 20, opacity: 0 }}
                       animate={{ y: 0, opacity: 1 }}
                       transition={{ delay: 0.2, duration: 0.5 }}
@@ -56,7 +57,7 @@ export default function HomePage() {
                       {slide.title}
                     </motion.h1>
                     <motion.p
-                      className="text-xl text-gray-600 mb-8"
+                      className="text-xl text-white/90 mb-8"
                       initial={{ y: 20, opacity: 0 }}
                       animate={{ y: 0, opacity: 1 }}
                       transition={{ delay: 0.4, duration: 0.5 }}
@@ -68,11 +69,11 @@ export default function HomePage() {
               </CarouselItem>
             ))}
           </CarouselContent>
-          <CarouselPrevious className="left-4" />
-          <CarouselNext className="right-4" />
+          <CarouselPrevious className="left-4 bg-white/20 hover:bg-white/40 border-none text-white" />
+          <CarouselNext className="right-4 bg-white/20 hover:bg-white/40 border-none text-white" />
         </Carousel>
 
-        <div className="relative z-10 text-center max-w-3xl mx-auto px-4 mt-8">
+        <div className="relative z-10 text-center max-w-3xl mx-auto px-4 py-8">
           <motion.div
             className="flex gap-4 justify-center"
             initial={{ y: 20, opacity: 0 }}
