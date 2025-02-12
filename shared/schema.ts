@@ -1,4 +1,4 @@
-import { pgTable, text, serial, varchar, date, boolean, timestamp, time } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, varchar, date, boolean, timestamp, time, jsonb } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -45,6 +45,9 @@ export const matrimonialProfiles = pgTable("matrimonial_profiles", {
   birthDate: date("birth_date").notNull(),
   birthTime: time("birth_time"),
   height: text("height").notNull(),
+  weight: text("weight"),  // New field
+  bloodGroup: varchar("blood_group", { length: 10 }), // New field
+  isVegetarian: boolean("is_vegetarian").default(false), // New field
   education: text("education").notNull(),
   occupation: text("occupation").notNull(),
   income: text("income").notNull(),
@@ -52,6 +55,16 @@ export const matrimonialProfiles = pgTable("matrimonial_profiles", {
   maritalStatus: text("marital_status").notNull(),
   about: text("about").notNull(),
   expectations: text("expectations"),
+
+  // Parent Information
+  fatherName: text("father_name"),
+  fatherOccupation: text("father_occupation"),
+  motherName: text("mother_name"),
+  motherOccupation: text("mother_occupation"),
+
+  // Siblings Information (stored as JSON array)
+  siblings: jsonb("siblings").array(),
+
   profilePhoto: text("profile_photo"),
   photos: text("photos").array(),
   contact: varchar("contact", { length: 15 }).notNull().unique("matrimonial_profiles_contact_key"),
@@ -59,15 +72,30 @@ export const matrimonialProfiles = pgTable("matrimonial_profiles", {
   isActive: boolean("is_active").default(true),
   isApproved: boolean("is_approved").default(false),
   isRejected: boolean("is_rejected").default(false),
-  isVisible: boolean("is_visible").default(true), // New field for visibility
+  isVisible: boolean("is_visible").default(true),
   adminComment: text("admin_comment"),
   createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Define sibling schema for validation
+const siblingSchema = z.object({
+  name: z.string(),
+  occupation: z.string(),
+  isMarried: z.boolean(),
 });
 
 export const insertMatrimonialProfileSchema = createInsertSchema(matrimonialProfiles)
   .extend({
     birthDate: z.string().transform((str) => new Date(str)),
     birthTime: z.string().optional(),
+    weight: z.string().optional(),
+    bloodGroup: z.string().optional(),
+    isVegetarian: z.boolean().optional(),
+    fatherName: z.string().optional(),
+    fatherOccupation: z.string().optional(),
+    motherName: z.string().optional(),
+    motherOccupation: z.string().optional(),
+    siblings: z.array(siblingSchema).optional(),
   })
   .omit({
     id: true,
@@ -95,6 +123,7 @@ export const searchMatrimonialProfileSchema = z.object({
 export type InsertMatrimonialProfile = z.infer<typeof insertMatrimonialProfileSchema>;
 export type MatrimonialProfile = typeof matrimonialProfiles.$inferSelect;
 export type SearchMatrimonialProfile = z.infer<typeof searchMatrimonialProfileSchema>;
+export type Sibling = z.infer<typeof siblingSchema>;
 
 export const approveProfileSchema = z.object({
   isApproved: z.boolean(),
