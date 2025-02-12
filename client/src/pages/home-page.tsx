@@ -90,7 +90,7 @@ export default function HomePage() {
                 {t("home.cta.search", "Find Matches")}
               </Button>
             </Link>
-            <Link href="/matrimonial">
+            <Link href="/matrimonial?register=true">
               <Button size="lg" variant="outline">
                 {t("home.cta.register", "Create Profile")}
               </Button>
@@ -130,7 +130,7 @@ export default function HomePage() {
                 </p>
               </Card>
             </Link>
-            <Link href="/matrimonial">
+            <Link href="/matrimonial?register=true">
               <Card className="p-6 hover:shadow-lg transition-shadow cursor-pointer">
                 <Award className="h-12 w-12 text-red-600 mb-4" />
                 <h3 className="text-xl font-semibold mb-2">
@@ -157,7 +157,7 @@ export default function HomePage() {
             {t("home.cta.description", 
               "Join our growing community of Prajapati families and start your journey today.")}
           </p>
-          <Link href="/matrimonial">
+          <Link href="/matrimonial?register=true">
             <Button size="lg" className="bg-red-600 hover:bg-red-700">
               {t("home.cta.button", "Create Your Profile")}
             </Button>
