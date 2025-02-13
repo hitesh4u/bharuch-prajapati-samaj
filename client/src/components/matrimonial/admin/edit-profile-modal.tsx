@@ -5,7 +5,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useForm, useFieldArray } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormDescription } from "@/components/ui/form";
-import { MatrimonialProfile, insertMatrimonialProfileSchema, type Sibling } from "@shared/schema";
+import { MatrimonialProfile, insertMatrimonialProfileSchema, Sibling } from "@shared/schema";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -20,55 +20,46 @@ interface EditProfileModalProps {
   onOpenChange: (open: boolean) => void;
 }
 
-// Extend MatrimonialProfile type to ensure all fields are strings for form handling
-type FormMatrimonialProfile = Omit<MatrimonialProfile, 'siblings'> & {
-  siblings: Array<Sibling>;
-};
-
 export default function EditProfileModal({ profile, open, onOpenChange }: EditProfileModalProps) {
   const { toast } = useToast();
-
-  const form = useForm<FormMatrimonialProfile>({
+  const form = useForm({
     resolver: zodResolver(insertMatrimonialProfileSchema),
     defaultValues: {
       name: profile.name,
       gender: profile.gender,
       birthDate: new Date(profile.birthDate).toISOString().split('T')[0],
-      birthTime: profile.birthTime ?? '',
+      birthTime: profile.birthTime || undefined,
       height: profile.height,
-      weight: profile.weight ?? '',
-      bloodGroup: profile.bloodGroup ?? '',
-      isVegetarian: profile.isVegetarian ?? false,
+      weight: profile.weight || '',
+      bloodGroup: profile.bloodGroup || '',
+      isVegetarian: profile.isVegetarian || false,
       education: profile.education,
       occupation: profile.occupation,
       income: profile.income,
       location: profile.location,
       maritalStatus: profile.maritalStatus,
       about: profile.about,
-      expectations: profile.expectations ?? '',
+      expectations: profile.expectations || undefined,
       contact: profile.contact,
       email: profile.email,
-      fatherName: profile.fatherName ?? '',
-      fatherOccupation: profile.fatherOccupation ?? '',
-      motherName: profile.motherName ?? '',
-      motherOccupation: profile.motherOccupation ?? '',
-      siblings: profile.siblings ?? [],
-      profilePhoto: profile.profilePhoto ?? '',
-      photos: profile.photos ?? [],
-      isActive: profile.isActive,
-      isApproved: profile.isApproved,
-      isRejected: profile.isRejected,
-      isVisible: profile.isVisible,
+      // Parent Information
+      fatherName: profile.fatherName || '',
+      fatherOccupation: profile.fatherOccupation || '',
+      motherName: profile.motherName || '',
+      motherOccupation: profile.motherOccupation || '',
+      // Siblings
+      siblings: profile.siblings || [],
     },
   });
 
+  // Set up field array for siblings
   const { fields, append, remove } = useFieldArray({
     control: form.control,
     name: "siblings",
   });
 
   const updateMutation = useMutation({
-    mutationFn: async (data: FormMatrimonialProfile) => {
+    mutationFn: async (data: any) => {
       const res = await apiRequest("PATCH", `/api/matrimonial/profiles/${profile.id}`, data);
       if (!res.ok) {
         const error = await res.json();
@@ -93,7 +84,7 @@ export default function EditProfileModal({ profile, open, onOpenChange }: EditPr
     },
   });
 
-  const onSubmit = (data: FormMatrimonialProfile) => {
+  const onSubmit = (data: any) => {
     updateMutation.mutate(data);
   };
 
@@ -164,7 +155,7 @@ export default function EditProfileModal({ profile, open, onOpenChange }: EditPr
                     <FormItem>
                       <FormLabel>Birth Time</FormLabel>
                       <FormControl>
-                        <Input type="time" {...field} value={field.value || ''} />
+                        <Input type="time" {...field} />
                       </FormControl>
                     </FormItem>
                   )}
@@ -190,7 +181,7 @@ export default function EditProfileModal({ profile, open, onOpenChange }: EditPr
                     <FormItem>
                       <FormLabel>Weight</FormLabel>
                       <FormControl>
-                        <Input {...field} value={field.value || ''} placeholder="e.g., 65 kg" />
+                        <Input {...field} placeholder="e.g., 65 kg" />
                       </FormControl>
                     </FormItem>
                   )}
@@ -202,7 +193,7 @@ export default function EditProfileModal({ profile, open, onOpenChange }: EditPr
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Blood Group</FormLabel>
-                      <Select onValueChange={field.onChange} value={field.value || ''}>
+                      <Select onValueChange={field.onChange} value={field.value}>
                         <FormControl>
                           <SelectTrigger>
                             <SelectValue placeholder="Select blood group" />
@@ -231,7 +222,7 @@ export default function EditProfileModal({ profile, open, onOpenChange }: EditPr
                       </div>
                       <FormControl>
                         <Switch
-                          checked={field.value || false}
+                          checked={field.value}
                           onCheckedChange={field.onChange}
                         />
                       </FormControl>
@@ -334,7 +325,7 @@ export default function EditProfileModal({ profile, open, onOpenChange }: EditPr
                     <FormItem>
                       <FormLabel>Father's Name</FormLabel>
                       <FormControl>
-                        <Input {...field} value={field.value || ''} />
+                        <Input {...field} />
                       </FormControl>
                     </FormItem>
                   )}
@@ -347,7 +338,7 @@ export default function EditProfileModal({ profile, open, onOpenChange }: EditPr
                     <FormItem>
                       <FormLabel>Father's Occupation</FormLabel>
                       <FormControl>
-                        <Input {...field} value={field.value || ''} />
+                        <Input {...field} />
                       </FormControl>
                     </FormItem>
                   )}
@@ -360,7 +351,7 @@ export default function EditProfileModal({ profile, open, onOpenChange }: EditPr
                     <FormItem>
                       <FormLabel>Mother's Name</FormLabel>
                       <FormControl>
-                        <Input {...field} value={field.value || ''} />
+                        <Input {...field} />
                       </FormControl>
                     </FormItem>
                   )}
@@ -373,7 +364,7 @@ export default function EditProfileModal({ profile, open, onOpenChange }: EditPr
                     <FormItem>
                       <FormLabel>Mother's Occupation</FormLabel>
                       <FormControl>
-                        <Input {...field} value={field.value || ''} />
+                        <Input {...field} />
                       </FormControl>
                     </FormItem>
                   )}
@@ -406,7 +397,7 @@ export default function EditProfileModal({ profile, open, onOpenChange }: EditPr
                             <FormItem>
                               <FormLabel>Name</FormLabel>
                               <FormControl>
-                                <Input {...field} value={field.value || ''} />
+                                <Input {...field} />
                               </FormControl>
                             </FormItem>
                           )}
@@ -419,7 +410,7 @@ export default function EditProfileModal({ profile, open, onOpenChange }: EditPr
                             <FormItem>
                               <FormLabel>Occupation</FormLabel>
                               <FormControl>
-                                <Input {...field} value={field.value || ''} />
+                                <Input {...field} />
                               </FormControl>
                             </FormItem>
                           )}
@@ -438,7 +429,7 @@ export default function EditProfileModal({ profile, open, onOpenChange }: EditPr
                               </div>
                               <FormControl>
                                 <Switch
-                                  checked={field.value || false}
+                                  checked={field.value}
                                   onCheckedChange={field.onChange}
                                 />
                               </FormControl>
@@ -487,7 +478,7 @@ export default function EditProfileModal({ profile, open, onOpenChange }: EditPr
                   <FormItem>
                     <FormLabel>Partner Expectations</FormLabel>
                     <FormControl>
-                      <Textarea {...field} value={field.value || ''} rows={4} />
+                      <Textarea {...field} rows={4} />
                     </FormControl>
                   </FormItem>
                 )}
@@ -534,7 +525,7 @@ export default function EditProfileModal({ profile, open, onOpenChange }: EditPr
               >
                 Cancel
               </Button>
-              <Button
+              <Button 
                 type="submit"
                 disabled={updateMutation.isPending}
                 className="bg-red-600 hover:bg-red-700"

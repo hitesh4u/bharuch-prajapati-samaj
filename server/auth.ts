@@ -5,25 +5,18 @@ import session from "express-session";
 import { scrypt, randomBytes, timingSafeEqual } from "crypto";
 import { promisify } from "util";
 import { db } from "./db";
-import { users } from "@shared/schema";
+import { users, type User } from "@shared/schema";
 import { eq } from "drizzle-orm";
 import MemoryStore from "memorystore";
 
 const MemoryStoreSession = MemoryStore(session);
 const scryptAsync = promisify(scrypt);
 
-// Extend Express.User interface properly without recursion
+// Fix the type declaration to avoid recursion
 declare global {
   namespace Express {
-    interface User {
-      id: number;
-      username: string;
-      role: string;
-      email: string | null;
-      createdAt: Date;
-      updatedAt: Date | null;
-      password?: string;
-    }
+    // Use type instead of interface to avoid recursion
+    type User = import("@shared/schema").User;
   }
 }
 
@@ -42,15 +35,14 @@ async function comparePasswords(supplied: string, stored: string) {
 
 export function setupAuth(app: Express) {
   const sessionSettings: session.SessionOptions = {
-    secret: process.env.SESSION_SECRET || "your-secret-key",
+    secret: "your-secret-key",
     resave: false,
     saveUninitialized: false,
     store: new MemoryStoreSession({
       checkPeriod: 86400000 // prune expired entries every 24h
     }),
     cookie: {
-      maxAge: 24 * 60 * 60 * 1000, // 24 hours
-      secure: process.env.NODE_ENV === "production"
+      maxAge: 24 * 60 * 60 * 1000 // 24 hours
     }
   };
 
@@ -65,9 +57,7 @@ export function setupAuth(app: Express) {
         if (!user || !(await comparePasswords(password, user.password))) {
           return done(null, false);
         }
-        // Omit password from user object before serializing
-        const { password: _, ...userWithoutPassword } = user;
-        return done(null, userWithoutPassword);
+        return done(null, user);
       } catch (err) {
         return done(err);
       }
@@ -81,12 +71,7 @@ export function setupAuth(app: Express) {
   passport.deserializeUser(async (id: number, done) => {
     try {
       const [user] = await db.select().from(users).where(eq(users.id, id));
-      if (!user) {
-        return done(null, false);
-      }
-      // Omit password from user object
-      const { password: _, ...userWithoutPassword } = user;
-      done(null, userWithoutPassword);
+      done(null, user);
     } catch (err) {
       done(err);
     }
@@ -104,11 +89,9 @@ export function setupAuth(app: Express) {
         })
         .returning();
 
-      // Omit password from user object before login
-      const { password: _, ...userWithoutPassword } = user;
-      req.login(userWithoutPassword, (err) => {
+      req.login(user, (err) => {
         if (err) throw err;
-        res.json(userWithoutPassword);
+        res.json(user);
       });
     } catch (err) {
       res.status(400).json({ error: "Registration failed" });
@@ -133,22 +116,17 @@ export function setupAuth(app: Express) {
     }
   });
 
+  // Add this new route after the existing auth routes
   app.post("/api/change-password", async (req, res) => {
-    if (!req.isAuthenticated() || !req.user) {
+    if (!req.isAuthenticated()) {
       return res.status(401).json({ message: "Not authenticated" });
     }
 
     const { currentPassword, newPassword } = req.body;
 
     try {
-      // Get the user with password from database
-      const [user] = await db.select().from(users).where(eq(users.id, req.user.id));
-      if (!user) {
-        return res.status(404).json({ message: "User not found" });
-      }
-
       // Verify current password
-      if (!(await comparePasswords(currentPassword, user.password))) {
+      if (!(await comparePasswords(currentPassword, req.user.password))) {
         return res.status(400).json({ message: "Current password is incorrect" });
       }
 
