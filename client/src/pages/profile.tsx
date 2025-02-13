@@ -15,6 +15,7 @@ import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
 import { useTranslation } from "react-i18next";
 import { ProtectedRoute } from "@/components/auth/protected-route";
+import { Loader2 } from "lucide-react";
 
 const changePasswordSchema = z.object({
   currentPassword: z.string().min(1, "Current password is required"),
@@ -49,87 +50,100 @@ export default function ProfilePage() {
     }
   };
 
-  return (
-    <ProtectedRoute>
-      <div className="max-w-4xl mx-auto p-8">
-        <h1 className="text-3xl font-bold mb-8">{t("profile.title", "My Profile")}</h1>
-        
-        <div className="grid gap-8 md:grid-cols-2">
-          {/* User Info Card */}
-          <Card className="p-6">
-            <h2 className="text-xl font-semibold mb-4">
-              {t("profile.info.title", "Account Information")}
-            </h2>
-            <div className="space-y-4">
-              <div>
-                <label className="text-sm font-medium text-gray-500">
-                  {t("profile.info.username", "Username")}
-                </label>
-                <p className="mt-1">{user?.username}</p>
-              </div>
-              <div>
-                <label className="text-sm font-medium text-gray-500">
-                  {t("profile.info.email", "Email")}
-                </label>
-                <p className="mt-1">{user?.email}</p>
-              </div>
-            </div>
-          </Card>
+  if (!user) {
+    return null;
+  }
 
-          {/* Change Password Card */}
-          <Card className="p-6">
-            <h2 className="text-xl font-semibold mb-4">
-              {t("profile.password.title", "Change Password")}
-            </h2>
-            <Form {...form}>
-              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-                <FormField
-                  control={form.control}
-                  name="currentPassword"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>{t("profile.password.current", "Current Password")}</FormLabel>
-                      <FormControl>
-                        <Input type="password" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="newPassword"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>{t("profile.password.new", "New Password")}</FormLabel>
-                      <FormControl>
-                        <Input type="password" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="confirmPassword"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>{t("profile.password.confirm", "Confirm New Password")}</FormLabel>
-                      <FormControl>
-                        <Input type="password" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <Button type="submit" className="w-full bg-red-600 hover:bg-red-700">
-                  {t("profile.password.submit", "Change Password")}
-                </Button>
-              </form>
-            </Form>
-          </Card>
-        </div>
+  return (
+    <div className="max-w-4xl mx-auto p-8">
+      <h1 className="text-3xl font-bold mb-8">{t("profile.title", "My Profile")}</h1>
+
+      <div className="grid gap-8 md:grid-cols-2">
+        {/* User Info Card */}
+        <Card className="p-6">
+          <h2 className="text-xl font-semibold mb-4">
+            {t("profile.info.title", "Account Information")}
+          </h2>
+          <div className="space-y-4">
+            <div>
+              <label className="text-sm font-medium text-gray-500">
+                {t("profile.info.username", "Username")}
+              </label>
+              <p className="mt-1">{user?.username}</p>
+            </div>
+            <div>
+              <label className="text-sm font-medium text-gray-500">
+                {t("profile.info.email", "Email")}
+              </label>
+              <p className="mt-1">{user?.email}</p>
+            </div>
+          </div>
+        </Card>
+
+        {/* Change Password Card */}
+        <Card className="p-6">
+          <h2 className="text-xl font-semibold mb-4">
+            {t("profile.password.title", "Change Password")}
+          </h2>
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+              <FormField
+                control={form.control}
+                name="currentPassword"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>{t("profile.password.current", "Current Password")}</FormLabel>
+                    <FormControl>
+                      <Input type="password" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="newPassword"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>{t("profile.password.new", "New Password")}</FormLabel>
+                    <FormControl>
+                      <Input type="password" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="confirmPassword"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>{t("profile.password.confirm", "Confirm New Password")}</FormLabel>
+                    <FormControl>
+                      <Input type="password" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <Button 
+                type="submit" 
+                className="w-full bg-red-600 hover:bg-red-700"
+                disabled={form.formState.isSubmitting}
+              >
+                {form.formState.isSubmitting ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    {t("profile.password.submitting", "Changing Password...")}
+                  </>
+                ) : (
+                  t("profile.password.submit", "Change Password")
+                )}
+              </Button>
+            </form>
+          </Form>
+        </Card>
       </div>
-    </ProtectedRoute>
+    </div>
   );
 }
