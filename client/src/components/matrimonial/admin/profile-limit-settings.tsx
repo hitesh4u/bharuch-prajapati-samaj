@@ -8,11 +8,15 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 import { RefreshCw } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
+interface ProfileViewLimitResponse {
+  limit: number;
+}
+
 export default function ProfileLimitSettings() {
   const { toast } = useToast();
   const [newLimit, setNewLimit] = useState<string>("");
 
-  const { data: currentLimit, isLoading } = useQuery({
+  const { data, isLoading } = useQuery<ProfileViewLimitResponse>({
     queryKey: ["/api/settings/profile-view-limit"],
     refetchInterval: 30000, // Refresh every 30 seconds
   });
@@ -30,10 +34,10 @@ export default function ProfileLimitSettings() {
       });
       setNewLimit("");
     },
-    onError: () => {
+    onError: (error: Error) => {
       toast({
         title: "Error",
-        description: "Failed to update profile view limit",
+        description: error.message || "Failed to update profile view limit",
         variant: "destructive",
       });
     },
@@ -68,9 +72,9 @@ export default function ProfileLimitSettings() {
     <Card className="p-6">
       <h3 className="text-lg font-semibold mb-4">Profile View Limit Settings</h3>
       <p className="text-sm text-muted-foreground mb-4">
-        Set the maximum number of profiles a user can view. Current limit: {currentLimit?.limit || 3} profiles
+        Set the maximum number of profiles a user can view. Current limit: {data?.limit || 3} profiles
       </p>
-      
+
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="flex flex-col space-y-1.5">
           <Label htmlFor="limit">New Profile View Limit</Label>
@@ -83,7 +87,7 @@ export default function ProfileLimitSettings() {
             placeholder="Enter new limit"
           />
         </div>
-        
+
         <Button 
           type="submit"
           disabled={updateLimitMutation.isPending}

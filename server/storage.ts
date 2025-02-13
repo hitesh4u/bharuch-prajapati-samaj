@@ -307,7 +307,7 @@ export class DatabaseStorage implements IStorage {
         birthDate: profile.birthDate instanceof Date
           ? profile.birthDate.toISOString().split('T')[0]
           : profile.birthDate,
-        updatedAt: new Date().toISOString()
+        updatedAt: new Date()
       };
 
       const [updated] = await db

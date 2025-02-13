@@ -291,14 +291,15 @@ export function registerRoutes(app: Express) {
   });
 
 
-  // System Settings Routes
+  // Fix the profile view limit routes
   app.get("/api/settings/profile-view-limit", async (req, res) => {
     const limit = await storage.getSetting("profile_view_limit");
-    res.json({ limit: limit ? parseInt(limit) : 3 }); // Default to 3 if not set
+    res.json({ limit: parseInt(limit ?? "3") }); // Default to 3 if not set
   });
 
   app.post("/api/settings/profile-view-limit", async (req, res) => {
-    if (!req.user?.role === "admin") {
+    // Check if user is authenticated and is admin
+    if (!req.user || req.user.role !== "admin") {
       return res.status(403).json({ error: "Only admins can update settings" });
     }
 
@@ -307,14 +308,18 @@ export function registerRoutes(app: Express) {
       return res.status(400).json({ error: "Invalid limit value" });
     }
 
-    const setting = await storage.updateSetting(
-      "profile_view-limit",
-      limit.toString(),
-      req.user.id
-    );
-    res.json(setting);
+    try {
+      const setting = await storage.updateSetting(
+        "profile_view_limit",
+        limit.toString(),
+        req.user.id
+      );
+      res.json(setting);
+    } catch (error) {
+      console.error("Error updating profile view limit:", error);
+      res.status(500).json({ error: "Failed to update profile view limit" });
+    }
   });
-
 
   // Add a route to get user's view statistics
   app.get("/api/matrimonial/profile-views/stats", async (req, res) => {
