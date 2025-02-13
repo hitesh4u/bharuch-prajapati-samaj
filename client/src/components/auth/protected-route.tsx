@@ -12,13 +12,13 @@ export function ProtectedRoute({ children, allowSearch = false }: ProtectedRoute
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center min-h-screen">
+      <div className="flex items-center justify-center min-h-[200px]">
         <Loader2 className="h-8 w-8 animate-spin" />
       </div>
     );
   }
 
-  // Allow access to search functionality without authentication if allowSearch is true
+  // If not authenticated and this is not a public search page
   if (!user && !allowSearch) {
     return <Redirect to="/auth" />;
   }

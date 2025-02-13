@@ -7,20 +7,22 @@ import MatrimonialSearchForm from "@/components/matrimonial/search-form";
 import MatrimonialProfileList from "@/components/matrimonial/profile-list";
 import RegistrationForm from "@/components/matrimonial/registration-form";
 import { ProtectedRoute } from "@/components/auth/protected-route";
+import { useAuth } from "@/hooks/use-auth";
 
 export default function Matrimonial() {
   const [searchCriteria, setSearchCriteria] = useState<SearchMatrimonialProfile>({});
   const { t } = useTranslation();
   const [location] = useLocation();
   const [activeTab, setActiveTab] = useState<string>("search");
+  const { user } = useAuth();
 
   useEffect(() => {
     // Check URL parameters when component mounts
     const params = new URLSearchParams(location.split('?')[1]);
-    if (params.get('register') === 'true') {
+    if (params.get('register') === 'true' && user) {
       setActiveTab("register");
     }
-  }, [location]);
+  }, [location, user]);
 
   return (
     <div className="max-w-4xl mx-auto px-4">
@@ -34,13 +36,15 @@ export default function Matrimonial() {
 
         <TabsContent value="search" className="space-y-6">
           {/* Allow public access to search */}
-          <MatrimonialSearchForm onSearch={setSearchCriteria} />
-          <MatrimonialProfileList searchCriteria={searchCriteria} />
+          <ProtectedRoute allowSearch={true}>
+            <MatrimonialSearchForm onSearch={setSearchCriteria} />
+            <MatrimonialProfileList searchCriteria={searchCriteria} />
+          </ProtectedRoute>
         </TabsContent>
 
         <TabsContent value="register">
           {/* Protect registration form */}
-          <ProtectedRoute>
+          <ProtectedRoute allowSearch={false}>
             <RegistrationForm />
           </ProtectedRoute>
         </TabsContent>
