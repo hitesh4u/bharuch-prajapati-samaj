@@ -10,69 +10,144 @@ import {
   CarouselItem,
   CarouselNext,
   CarouselPrevious,
+  type CarouselApi,
 } from "@/components/ui/carousel";
+import { useEffect, useState } from "react";
 
 export default function HomePage() {
   const { t } = useTranslation();
+  const [api, setApi] = useState<CarouselApi>();
+  const [current, setCurrent] = useState(0);
 
   const slides = [
     {
-      image: "/assets/image_1739367035303.png",
-      title: t("home.slider.welcome", "Welcome to Bharuch Prajapati Samaj"),
-      description: t("home.slider.description1", "Building stronger community bonds through unity and tradition"),
+      image: "/assets/1735710800413.jpg",
+      title: "Young Leaders of Tomorrow",
+      description: "Empowering our youth with knowledge and opportunities",
     },
     {
-      image: "/assets/image_1739185819951.png",
-      title: t("home.slider.matrimonial", "Find Your Perfect Match"),
-      description: t("home.slider.description2", "Connect with compatible partners from our community"),
+      image: "/assets/1735710800017.jpg",
+      title: "Cultural Heritage",
+      description: "Preserving and celebrating our rich traditions",
     },
     {
-      image: "/assets/image_1739186791268.png",
-      title: t("home.slider.community", "Community Support"),
-      description: t("home.slider.description3", "Join our growing network of families and professionals"),
+      image: "/assets/1735710799665.jpg",
+      title: "Community Crafts",
+      description: "Showcasing the artistry of our community members",
+    },
+    {
+      image: "/assets/1735710799494.jpg",
+      title: "Community Leadership",
+      description: "Working together for a stronger Prajapati Samaj",
+    },
+    {
+      image: "/assets/1735710799441.jpg",
+      title: "Community Events",
+      description: "Bringing our community together through cultural celebrations",
     },
   ];
+
+  useEffect(() => {
+    if (!api) return;
+
+    api.on("select", () => {
+      setCurrent(api.selectedScrollSnap());
+    });
+
+    // Auto-advance slides every 5 seconds
+    const autoAdvance = setInterval(() => {
+      api.next();
+    }, 5000);
+
+    return () => clearInterval(autoAdvance);
+  }, [api]);
 
   return (
     <div className="min-h-screen">
       {/* Hero Section */}
-      <div className="bg-gradient-to-b from-red-50 to-white">
-        <Carousel className="w-full">
+      <div className="relative bg-gradient-to-b from-red-50 to-white">
+        <Carousel 
+          className="w-full max-w-5xl mx-auto"
+          setApi={setApi}
+          opts={{
+            loop: true,
+            align: "start",
+          }}
+        >
           <CarouselContent>
             {slides.map((slide, index) => (
               <CarouselItem key={index}>
-                <div className="relative h-[500px]">
-                  <img 
-                    src={slide.image}
-                    alt={slide.title}
-                    className="w-full h-full object-cover"
+                <motion.div 
+                  className="relative h-[500px] flex items-center justify-center p-6"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.5 }}
+                >
+                  <div 
+                    className="absolute inset-0 bg-cover bg-center transition-transform duration-500 hover:scale-105"
+                    style={{ backgroundImage: `url(${slide.image})` }}
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
-                  <div className="absolute bottom-0 left-0 right-0 p-8 text-white">
-                    <h2 className="text-4xl font-bold mb-4">{slide.title}</h2>
-                    <p className="text-xl text-white/90">{slide.description}</p>
+                  <div className="absolute inset-0 bg-black/40" />
+                  <div className="relative z-10 text-center max-w-3xl mx-auto">
+                    <motion.h1
+                      className="text-4xl md:text-5xl font-bold text-white mb-4"
+                      initial={{ y: 20, opacity: 0 }}
+                      animate={{ y: 0, opacity: 1 }}
+                      transition={{ delay: 0.2, duration: 0.5 }}
+                    >
+                      {slide.title}
+                    </motion.h1>
+                    <motion.p
+                      className="text-xl text-white/90 mb-8"
+                      initial={{ y: 20, opacity: 0 }}
+                      animate={{ y: 0, opacity: 1 }}
+                      transition={{ delay: 0.4, duration: 0.5 }}
+                    >
+                      {slide.description}
+                    </motion.p>
                   </div>
-                </div>
+                </motion.div>
               </CarouselItem>
             ))}
           </CarouselContent>
-          <CarouselPrevious className="left-4" />
-          <CarouselNext className="right-4" />
+          <CarouselPrevious className="left-4 bg-white/20 hover:bg-white/40 border-none text-white" />
+          <CarouselNext className="right-4 bg-white/20 hover:bg-white/40 border-none text-white" />
+
+          {/* Slide indicators */}
+          <div className="absolute bottom-4 left-0 right-0 flex justify-center gap-2">
+            {slides.map((_, index) => (
+              <button
+                key={index}
+                className={`w-2 h-2 rounded-full transition-all ${
+                  current === index ? "bg-white w-4" : "bg-white/50"
+                }`}
+                onClick={() => api?.scrollTo(index)}
+              />
+            ))}
+          </div>
         </Carousel>
 
-        <div className="max-w-3xl mx-auto px-4 py-8 text-center">
-          <div className="flex gap-4 justify-center">
+        <div className="relative z-10 text-center max-w-3xl mx-auto px-4 py-8">
+          <motion.div
+            className="flex flex-col sm:flex-row gap-4 justify-center"
+            initial={{ y: 20, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            transition={{ delay: 0.6, duration: 0.5 }}
+          >
             <Link href="/matrimonial">
-              <Button size="lg" className="bg-red-600 hover:bg-red-700">
+              <Button size="lg" className="bg-red-600 hover:bg-red-700 w-full sm:w-auto">
+                <Search className="mr-2 h-4 w-4" />
                 {t("home.cta.search", "Find Matches")}
               </Button>
             </Link>
             <Link href="/matrimonial?register=true">
-              <Button size="lg" variant="outline">
+              <Button size="lg" variant="outline" className="w-full sm:w-auto">
+                <Heart className="mr-2 h-4 w-4" />
                 {t("home.cta.register", "Create Profile")}
               </Button>
             </Link>
-          </div>
+          </motion.div>
         </div>
       </div>
 
