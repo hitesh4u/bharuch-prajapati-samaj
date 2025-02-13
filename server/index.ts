@@ -1,26 +1,10 @@
 import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
-import { setupAuth } from "./auth";
-import { backupTasks } from "./schedule-backups";
 
 const app = express();
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
-
-// Authentication middleware for matrimonial routes
-const protectMatrimonialRoutes = (req: Request, res: Response, next: NextFunction) => {
-  // Allow public access to matrimonial search
-  if (req.path === '/api/matrimonial/profiles/search') {
-    return next();
-  }
-
-  // Require authentication for other matrimonial routes
-  if (req.path.startsWith('/api/matrimonial') && !req.isAuthenticated()) {
-    return res.status(401).json({ message: 'Authentication required' });
-  }
-  next();
-};
 
 app.use((req, res, next) => {
   const start = Date.now();
@@ -53,12 +37,6 @@ app.use((req, res, next) => {
 });
 
 (async () => {
-  // Setup authentication
-  setupAuth(app);
-
-  // Add matrimonial route protection
-  app.use(protectMatrimonialRoutes);
-
   const server = registerRoutes(app);
 
   app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
@@ -74,11 +52,6 @@ app.use((req, res, next) => {
   } else {
     serveStatic(app);
   }
-
-  // Start backup tasks
-  backupTasks.daily.start();
-  backupTasks.safeguard.start();
-  log("Backup scheduler started. Running daily at midnight and every 6 hours.");
 
   const PORT = 5000;
   server.listen(PORT, "0.0.0.0", () => {
