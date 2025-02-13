@@ -1,10 +1,10 @@
-import { pgTable, text, serial, varchar, date, boolean, timestamp, time, jsonb } from "drizzle-orm/pg-core";
+import { pgTable, text, integer, varchar, date, boolean, timestamp, time, jsonb } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
 // Add users table for authentication
 export const users = pgTable("users", {
-  id: serial("id").primaryKey(),
+  id: integer("id").primaryKey().notNull(),
   username: text("username").notNull().unique("users_username_key"),
   password: text("password").notNull(),
   email: text("email").notNull().unique("users_email_key"),
@@ -22,7 +22,7 @@ export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
 
 export const donors = pgTable("donors", {
-  id: serial("id").primaryKey(),
+  id: integer("id").primaryKey().notNull(),
   name: text("name").notNull(),
   bloodType: varchar("blood_type", { length: 10 }).notNull(),
   contact: varchar("contact", { length: 15 }).notNull(),
@@ -65,7 +65,7 @@ export const siblingSchema = z.object({
 });
 
 export const matrimonialProfiles = pgTable("matrimonial_profiles", {
-  id: serial("id").primaryKey(),
+  id: integer("id").primaryKey().notNull(),
   name: text("name").notNull(),
   gender: varchar("gender", { length: 1 }).notNull(),
   birthDate: date("birth_date").notNull(),
@@ -102,7 +102,7 @@ export const matrimonialProfiles = pgTable("matrimonial_profiles", {
   adminComment: text("admin_comment"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
-  userId: serial("user_id").references(() => users.id),
+  userId: integer("user_id").references(() => users.id),
 });
 
 export const insertMatrimonialProfileSchema = createInsertSchema(matrimonialProfiles)

@@ -71,7 +71,7 @@ export default function Nav() {
             ) : (
               <Link href="/auth">
                 <Button variant="default" className="bg-red-600 hover:bg-red-700">
-                  {t("nav.login")}
+                  {t("auth.loginButton", "Sign In")}
                 </Button>
               </Link>
             )}
