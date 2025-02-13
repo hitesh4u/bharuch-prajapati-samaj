@@ -1,12 +1,22 @@
 import type { Express } from "express";
 import { createServer } from "http";
-import { insertDonorSchema, searchDonorSchema, insertMatrimonialProfileSchema, searchMatrimonialProfileSchema, approveProfileSchema } from "@shared/schema";
+import { insertDonorSchema, searchDonorSchema, insertMatrimonialProfileSchema, searchMatrimonialProfileSchema, approveProfileSchema, User } from "@shared/schema";
 import { storage } from "./storage";
 import multer from "multer";
 import * as XLSX from "xlsx";
 import { promises as fs } from "fs";
 import path from "path";
 import { backupDatabase, restoreDatabase } from "./restore-data";
+
+// Add Express.User interface extension
+declare global {
+  namespace Express {
+    interface User extends User {
+      id: number;
+      role: string;
+    }
+  }
+}
 
 const upload = multer({ 
   storage: multer.memoryStorage(),

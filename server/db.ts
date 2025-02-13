@@ -4,6 +4,7 @@ import ws from "ws";
 import * as schema from "@shared/schema";
 import { log } from "./vite";
 
+// Configure WebSocket for Neon
 neonConfig.webSocketConstructor = ws;
 
 if (!process.env.DATABASE_URL) {
@@ -12,12 +13,15 @@ if (!process.env.DATABASE_URL) {
   );
 }
 
-// Initialize connection pool with logging
+// Initialize connection pool with improved configuration and error handling
 export const pool = new Pool({ 
   connectionString: process.env.DATABASE_URL,
-  connectionTimeoutMillis: 5000,
-  idleTimeoutMillis: 30000,
-  max: 20
+  connectionTimeoutMillis: 5000, // 5 seconds timeout
+  idleTimeoutMillis: 30000, // Close idle connections after 30 seconds
+  max: 20, // Maximum number of clients in the pool
+  maxUses: 7500, // Number of times a client can be used before being recycled
+  keepAlive: true, // Keep connections alive
+  keepAliveInitialDelayMillis: 10000 // Initial delay before sending keepalive packets
 });
 
 // Add event listeners for connection lifecycle
@@ -27,24 +31,28 @@ pool.on('connect', () => {
 
 pool.on('error', (err) => {
   log(`Database error: ${err.message}`, 'db');
+  // Attempt to reconnect on error
+  setTimeout(() => {
+    log('Attempting to reconnect to database...', 'db');
+    pool.connect();
+  }, 5000);
 });
 
-// Initialize Drizzle with logging wrapper
-const logQuery = (sql: string, params: any[]) => {
-  log(`Executing query: ${sql}`, 'db');
-  if (params.length) {
-    log(`Parameters: ${JSON.stringify(params)}`, 'db');
-  }
-};
+pool.on('remove', () => {
+  log('Client removed from pool', 'db');
+});
 
-export const db = drizzle(
-  { client: pool, schema },
-  {
-    logger: {
-      logQuery
+// Initialize Drizzle with improved error handling
+export const db = drizzle(pool, { 
+  schema,
+  // Add logger for development debugging
+  logger: process.env.NODE_ENV === 'development' ? {
+    logQuery: (query: string, params: unknown[]) => {
+      log(`Query: ${query}`, 'db');
+      if (params.length) log(`Params: ${JSON.stringify(params)}`, 'db');
     }
-  }
-);
+  } : undefined
+});
 
 // Helper function for controlled schema updates
 export async function performSafeMigration(migrationFn: () => Promise<void>) {
