@@ -142,6 +142,36 @@ export const searchMatrimonialProfileSchema = z.object({
   education: z.string().optional(),
 });
 
+// System settings table for admin configurable values
+export const systemSettings = pgTable("system_settings", {
+  id: serial("id").primaryKey(),
+  key: text("key").notNull().unique(),
+  value: text("value").notNull(),
+  description: text("description"),
+  updatedAt: timestamp("updated_at").defaultNow(),
+  updatedBy: integer("updated_by").references(() => users.id),
+});
+
+export const insertSystemSettingSchema = createInsertSchema(systemSettings)
+  .omit({ 
+    id: true,
+    updatedAt: true
+  });
+
+// Profile views tracking table
+export const profileViews = pgTable("profile_views", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => users.id),
+  profileId: integer("profile_id").notNull().references(() => matrimonialProfiles.id),
+  viewedAt: timestamp("viewed_at").defaultNow(),
+});
+
+export const insertProfileViewSchema = createInsertSchema(profileViews)
+  .omit({ 
+    id: true,
+    viewedAt: true
+  });
+
 export type InsertMatrimonialProfile = z.infer<typeof insertMatrimonialProfileSchema>;
 export type MatrimonialProfile = typeof matrimonialProfiles.$inferSelect;
 export type SearchMatrimonialProfile = z.infer<typeof searchMatrimonialProfileSchema>;
@@ -152,3 +182,8 @@ export const approveProfileSchema = z.object({
   adminComment: z.string().optional(),
   isVisible: z.boolean().optional(),
 });
+
+export type SystemSetting = typeof systemSettings.$inferSelect;
+export type InsertSystemSetting = z.infer<typeof insertSystemSettingSchema>;
+export type ProfileView = typeof profileViews.$inferSelect;
+export type InsertProfileView = z.infer<typeof insertProfileViewSchema>;

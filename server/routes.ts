@@ -119,6 +119,36 @@ export function registerRoutes(app: Express) {
     if (!profile) {
       return res.status(404).json({ error: "Profile not found" });
     }
+
+    // If user is admin or viewing their own profile, allow access
+    if (req.user?.role === "admin" || profile.userId === req.user?.id) {
+      return res.json(profile);
+    }
+
+    // Check if user has already viewed this profile
+    const viewedProfiles = await storage.getViewedProfiles(req.user.id);
+    if (viewedProfiles.includes(profile.id)) {
+      return res.json(profile);
+    }
+
+    // Check view limit
+    const viewLimit = parseInt(await storage.getSetting("profile_view_limit") ?? "3");
+    const viewCount = await storage.getProfileViewCount(req.user.id);
+
+    if (viewCount >= viewLimit) {
+      return res.status(403).json({
+        error: "Profile view limit reached",
+        limit: viewLimit,
+        viewCount
+      });
+    }
+
+    // Track the new view
+    await storage.trackProfileView({
+      userId: req.user.id,
+      profileId: profile.id
+    });
+
     res.json(profile);
   });
 
@@ -260,6 +290,47 @@ export function registerRoutes(app: Express) {
     }
   });
 
+
+  // System Settings Routes
+  app.get("/api/settings/profile-view-limit", async (req, res) => {
+    const limit = await storage.getSetting("profile_view_limit");
+    res.json({ limit: limit ? parseInt(limit) : 3 }); // Default to 3 if not set
+  });
+
+  app.post("/api/settings/profile-view-limit", async (req, res) => {
+    if (!req.user?.role === "admin") {
+      return res.status(403).json({ error: "Only admins can update settings" });
+    }
+
+    const { limit } = req.body;
+    if (typeof limit !== "number" || limit < 0) {
+      return res.status(400).json({ error: "Invalid limit value" });
+    }
+
+    const setting = await storage.updateSetting(
+      "profile_view-limit",
+      limit.toString(),
+      req.user.id
+    );
+    res.json(setting);
+  });
+
+
+  // Add a route to get user's view statistics
+  app.get("/api/matrimonial/profile-views/stats", async (req, res) => {
+    if (!req.user) {
+      return res.status(401).json({ error: "Authentication required" });
+    }
+
+    const viewLimit = parseInt(await storage.getSetting("profile_view-limit") ?? "3");
+    const viewCount = await storage.getProfileViewCount(req.user.id);
+
+    res.json({
+      limit: viewLimit,
+      used: viewCount,
+      remaining: Math.max(0, viewLimit - viewCount)
+    });
+  });
 
   // Backup Management Routes
   app.get("/api/backups", async (_req, res) => {

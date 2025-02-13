@@ -2,6 +2,7 @@ import { donors, type Donor, type InsertDonor, type SearchDonor } from "@shared/
 import { matrimonialProfiles, type MatrimonialProfile, type InsertMatrimonialProfile, type SearchMatrimonialProfile } from "@shared/schema";
 import { db } from "./db";
 import { and, ilike, eq, between, or, sql, desc } from "drizzle-orm";
+import { systemSettings, profileViews, type SystemSetting, type InsertSystemSetting, type ProfileView, type InsertProfileView } from "@shared/schema";
 
 export interface IStorage {
   // Keep existing donor methods
@@ -24,6 +25,15 @@ export interface IStorage {
   getArchivedProfiles(): Promise<MatrimonialProfile[]>;
   deleteProfile(id: number): Promise<void>;
   updateMatrimonialProfile(id: number, profile: InsertMatrimonialProfile): Promise<MatrimonialProfile>;
+
+  // System Settings methods
+  getSetting(key: string): Promise<string | null>;
+  updateSetting(key: string, value: string, userId: number): Promise<SystemSetting>;
+
+  // Profile Views methods
+  getProfileViewCount(userId: number): Promise<number>;
+  trackProfileView(data: InsertProfileView): Promise<ProfileView>;
+  getViewedProfiles(userId: number): Promise<number[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -131,7 +141,7 @@ export class DatabaseStorage implements IStorage {
       // Convert birthDate to ISO string format if it's a Date object
       const formattedProfile = {
         ...profile,
-        birthDate: profile.birthDate instanceof Date 
+        birthDate: profile.birthDate instanceof Date
           ? profile.birthDate.toISOString().split('T')[0]
           : profile.birthDate,
         isApproved: false,
@@ -294,7 +304,7 @@ export class DatabaseStorage implements IStorage {
       // Convert birthDate to ISO string format if it's a Date object
       const formattedProfile = {
         ...profile,
-        birthDate: profile.birthDate instanceof Date 
+        birthDate: profile.birthDate instanceof Date
           ? profile.birthDate.toISOString().split('T')[0]
           : profile.birthDate,
         updatedAt: new Date().toISOString()
@@ -317,6 +327,60 @@ export class DatabaseStorage implements IStorage {
       }
       throw error;
     }
+  }
+
+  // System Settings Implementation
+  async getSetting(key: string): Promise<string | null> {
+    const [setting] = await db
+      .select()
+      .from(systemSettings)
+      .where(eq(systemSettings.key, key));
+    return setting?.value ?? null;
+  }
+
+  async updateSetting(key: string, value: string, userId: number): Promise<SystemSetting> {
+    const [setting] = await db
+      .insert(systemSettings)
+      .values({
+        key,
+        value,
+        updatedBy: userId
+      })
+      .onConflictDoUpdate({
+        target: systemSettings.key,
+        set: {
+          value,
+          updatedBy: userId,
+          updatedAt: new Date().toISOString()
+        }
+      })
+      .returning();
+    return setting;
+  }
+
+  // Profile Views Implementation
+  async getProfileViewCount(userId: number): Promise<number> {
+    const result = await db
+      .select({ count: sql<number>`count(*)` })
+      .from(profileViews)
+      .where(eq(profileViews.userId, userId));
+    return Number(result[0]?.count) || 0;
+  }
+
+  async trackProfileView(data: InsertProfileView): Promise<ProfileView> {
+    const [view] = await db
+      .insert(profileViews)
+      .values(data)
+      .returning();
+    return view;
+  }
+
+  async getViewedProfiles(userId: number): Promise<number[]> {
+    const views = await db
+      .select({ profileId: profileViews.profileId })
+      .from(profileViews)
+      .where(eq(profileViews.userId, userId));
+    return views.map(v => v.profileId);
   }
 }
 
