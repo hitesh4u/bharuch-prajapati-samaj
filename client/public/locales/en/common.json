@@ -2,7 +2,8 @@
   "nav": {
     "home": "Home",
     "donors": "Donors",
-    "matrimonial": "Matrimonial"
+    "matrimonial": "Matrimonial",
+    "login": "Login"
   },
   "home": {
     "title": "Bharuch Prajapati Samaj",
