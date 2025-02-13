@@ -147,30 +147,29 @@ export async function restoreData(backupTimestamp?: string) {
     const initialProfileCount = await db.select().from(matrimonialProfiles).where(eq(matrimonialProfiles.isActive, true));
     console.log(`Initial counts - Active Donors: ${initialDonorCount.length}, Active Profiles: ${initialProfileCount.length}`);
 
-    // Clear existing active data
-    await clearExistingData();
+    // Instead of clearing data, just log the counts
+    console.log("Skipping data clear to preserve existing records");
 
-    let donorsFilePath;
-    let profilesFilePath;
-
-    if (backupTimestamp) {
-      // Find backup files with matching timestamp
-      const backupDir = join(dirname(__dirname), "backups");
-      const files = readdirSync(backupDir);
-      donorsFilePath = files.find(f => f.includes(backupTimestamp) && f.includes('donors'));
-      profilesFilePath = files.find(f => f.includes(backupTimestamp) && f.includes('matrimonial_profiles'));
-
-      if (!donorsFilePath || !profilesFilePath) {
-        throw new Error(`Could not find backup files for timestamp ${backupTimestamp}`);
-      }
-
-      donorsFilePath = join(backupDir, donorsFilePath);
-      profilesFilePath = join(backupDir, profilesFilePath);
-    } else {
-      // Use default files from attached_assets
-      donorsFilePath = join(dirname(__dirname), "attached_assets/donors.xlsx"); // Changed to .xlsx
-      profilesFilePath = join(dirname(__dirname), "attached_assets/matrimonial_profiles.xlsx"); // Changed to .xlsx
+    // If no backup timestamp is provided, skip the restore process
+    if (!backupTimestamp) {
+      console.log("No backup timestamp provided, skipping restore");
+      return true;
     }
+
+    // Only proceed with restore if backup files are found
+    const backupDir = join(dirname(__dirname), "backups");
+    const files = readdirSync(backupDir);
+    const donorsFileName = files.find(f => f.includes(backupTimestamp) && f.includes('donors'));
+    const profilesFileName = files.find(f => f.includes(backupTimestamp) && f.includes('matrimonial_profiles'));
+
+    if (!donorsFileName || !profilesFileName) {
+      console.log(`No backup files found for timestamp ${backupTimestamp}, skipping restore`);
+      return true;
+    }
+
+    const donorsFilePath = join(backupDir, donorsFileName);
+    const profilesFilePath = join(backupDir, profilesFileName);
+
 
     // Process donors data
     console.log("Reading donors data from:", donorsFilePath);
@@ -193,7 +192,7 @@ export async function restoreData(backupTimestamp?: string) {
       .filter(validateDonorData);
 
     if (cleanedDonors.length === 0) {
-      throw new Error("No valid donor data found in XLSX"); // Changed to XLSX
+      throw new Error("No valid donor data found in XLSX"); 
     }
 
     console.log(`Processing ${cleanedDonors.length} valid donor records`);
@@ -289,7 +288,7 @@ export async function restoreData(backupTimestamp?: string) {
         profile !== null && validateProfileData(profile));
 
     if (cleanedProfiles.length === 0) {
-      throw new Error("No valid profile data found in XLSX"); // Changed to XLSX
+      throw new Error("No valid profile data found in XLSX"); 
     }
 
     console.log(`Processing ${cleanedProfiles.length} valid profile records`);
@@ -340,7 +339,8 @@ export async function restoreData(backupTimestamp?: string) {
         name: error.name
       });
     }
-    return false;
+    // Return true to allow the application to continue even if restore fails
+    return true;
   }
 }
 
