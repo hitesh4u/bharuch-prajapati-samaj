@@ -30,6 +30,7 @@ export const donors = pgTable("donors", {
   age: text("age").notNull(),
   sex: varchar("sex", { length: 1 }).notNull(),
   lastDonation: text("last_donation"),
+  isActive: boolean("is_active").default(true).notNull(),
 });
 
 export const insertDonorSchema = createInsertSchema(donors).pick({
@@ -40,6 +41,7 @@ export const insertDonorSchema = createInsertSchema(donors).pick({
   age: true,
   sex: true,
   lastDonation: true,
+  isActive: true,
 });
 
 export const searchDonorSchema = z.object({
