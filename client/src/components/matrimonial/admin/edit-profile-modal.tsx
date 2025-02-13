@@ -5,7 +5,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useForm, useFieldArray } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormDescription } from "@/components/ui/form";
-import { MatrimonialProfile, insertMatrimonialProfileSchema, Sibling } from "@shared/schema";
+import { MatrimonialProfile, insertMatrimonialProfileSchema, type Sibling } from "@shared/schema";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -20,15 +20,25 @@ interface EditProfileModalProps {
   onOpenChange: (open: boolean) => void;
 }
 
+// Extend MatrimonialProfile type to ensure all fields are strings for form handling
+type FormMatrimonialProfile = Omit<MatrimonialProfile, 'siblings'> & {
+  siblings: Array<{
+    name: string;
+    occupation: string;
+    isMarried: boolean;
+  }>;
+};
+
 export default function EditProfileModal({ profile, open, onOpenChange }: EditProfileModalProps) {
   const { toast } = useToast();
-  const form = useForm({
+
+  const form = useForm<FormMatrimonialProfile>({
     resolver: zodResolver(insertMatrimonialProfileSchema),
     defaultValues: {
       name: profile.name,
       gender: profile.gender,
       birthDate: new Date(profile.birthDate).toISOString().split('T')[0],
-      birthTime: profile.birthTime || undefined,
+      birthTime: profile.birthTime || '',
       height: profile.height,
       weight: profile.weight || '',
       bloodGroup: profile.bloodGroup || '',
@@ -39,27 +49,34 @@ export default function EditProfileModal({ profile, open, onOpenChange }: EditPr
       location: profile.location,
       maritalStatus: profile.maritalStatus,
       about: profile.about,
-      expectations: profile.expectations || undefined,
+      expectations: profile.expectations || '',
       contact: profile.contact,
       email: profile.email,
-      // Parent Information
       fatherName: profile.fatherName || '',
       fatherOccupation: profile.fatherOccupation || '',
       motherName: profile.motherName || '',
       motherOccupation: profile.motherOccupation || '',
-      // Siblings
-      siblings: profile.siblings || [],
+      siblings: profile.siblings?.map(s => ({
+        name: s.name || '',
+        occupation: s.occupation || '',
+        isMarried: s.isMarried || false
+      })) || [],
+      profilePhoto: profile.profilePhoto || '',
+      photos: profile.photos || [],
+      isActive: profile.isActive,
+      isApproved: profile.isApproved,
+      isRejected: profile.isRejected,
+      isVisible: profile.isVisible,
     },
   });
 
-  // Set up field array for siblings
   const { fields, append, remove } = useFieldArray({
     control: form.control,
-    name: "siblings",
+    name: "siblings" as const,
   });
 
   const updateMutation = useMutation({
-    mutationFn: async (data: any) => {
+    mutationFn: async (data: FormMatrimonialProfile) => {
       const res = await apiRequest("PATCH", `/api/matrimonial/profiles/${profile.id}`, data);
       if (!res.ok) {
         const error = await res.json();
@@ -84,7 +101,7 @@ export default function EditProfileModal({ profile, open, onOpenChange }: EditPr
     },
   });
 
-  const onSubmit = (data: any) => {
+  const onSubmit = (data: FormMatrimonialProfile) => {
     updateMutation.mutate(data);
   };
 
@@ -392,12 +409,12 @@ export default function EditProfileModal({ profile, open, onOpenChange }: EditPr
                       <div className="grid gap-4 md:grid-cols-2">
                         <FormField
                           control={form.control}
-                          name={`siblings.${index}.name`}
+                          name={`siblings.${index}.name` as const}
                           render={({ field }) => (
                             <FormItem>
                               <FormLabel>Name</FormLabel>
                               <FormControl>
-                                <Input {...field} />
+                                <Input {...field} value={field.value || ''} />
                               </FormControl>
                             </FormItem>
                           )}
@@ -405,12 +422,12 @@ export default function EditProfileModal({ profile, open, onOpenChange }: EditPr
 
                         <FormField
                           control={form.control}
-                          name={`siblings.${index}.occupation`}
+                          name={`siblings.${index}.occupation` as const}
                           render={({ field }) => (
                             <FormItem>
                               <FormLabel>Occupation</FormLabel>
                               <FormControl>
-                                <Input {...field} />
+                                <Input {...field} value={field.value || ''} />
                               </FormControl>
                             </FormItem>
                           )}
@@ -418,7 +435,7 @@ export default function EditProfileModal({ profile, open, onOpenChange }: EditPr
 
                         <FormField
                           control={form.control}
-                          name={`siblings.${index}.isMarried`}
+                          name={`siblings.${index}.isMarried` as const}
                           render={({ field }) => (
                             <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
                               <div className="space-y-0.5">
@@ -525,7 +542,7 @@ export default function EditProfileModal({ profile, open, onOpenChange }: EditPr
               >
                 Cancel
               </Button>
-              <Button 
+              <Button
                 type="submit"
                 disabled={updateMutation.isPending}
                 className="bg-red-600 hover:bg-red-700"
