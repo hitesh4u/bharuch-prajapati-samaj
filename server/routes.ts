@@ -67,12 +67,13 @@ export function registerRoutes(app: Express) {
   });
 
   app.post("/api/donors/upload", upload.single("file"), async (req, res) => {
-    if (!req.file) {
+    const uploadedFile = req.file;
+    if (!uploadedFile) {
       return res.status(400).json({ error: "No file uploaded" });
     }
 
     try {
-      const workbook = XLSX.read(req.file.buffer);
+      const workbook = XLSX.read(uploadedFile.buffer);
       const sheet = workbook.Sheets[workbook.SheetNames[0]];
       const rows = XLSX.utils.sheet_to_json(sheet);
 
@@ -84,6 +85,7 @@ export function registerRoutes(app: Express) {
         age: row["Age"]?.toString() || "",
         sex: (row["Sex"] || "").toString().toUpperCase(),
         lastDonation: null,
+        isActive: true
       }));
 
       const result = await storage.createManyDonors(donors);
@@ -161,12 +163,13 @@ export function registerRoutes(app: Express) {
   });
 
   app.post("/api/matrimonial/profiles/:id/photo", upload.single("photo"), async (req, res) => {
-    if (!req.file) {
+    const uploadedFile = req.file;
+    if (!uploadedFile) {
       return res.status(400).json({ error: "No photo uploaded" });
     }
 
     try {
-      const photoUrl = `data:${req.file.mimetype};base64,${req.file.buffer.toString("base64")}`;
+      const photoUrl = `data:${uploadedFile.mimetype};base64,${uploadedFile.buffer.toString("base64")}`;
       const isProfilePhoto = req.body.isProfilePhoto === 'true';
       const profile = await storage.updateProfilePhoto(parseInt(req.params.id), photoUrl, isProfilePhoto);
       res.json(profile);

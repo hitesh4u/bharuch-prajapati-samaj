@@ -10,7 +10,11 @@ import type { Sibling } from "@shared/schema";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
-// Add backup functionality
+function truncateForExcel(text: string | null, maxLength = 32000): string {
+  if (!text) return "";
+  return text.length > maxLength ? text.substring(0, maxLength) + "..." : text;
+}
+
 export async function backupDatabase() {
   try {
     console.log("Starting database backup...");
@@ -24,21 +28,48 @@ export async function backupDatabase() {
 
     // Backup donors
     const donorsData = await db.select().from(donors);
+    const truncatedDonorsData = donorsData.map(donor => ({
+      ...donor,
+      name: truncateForExcel(donor.name),
+      location: truncateForExcel(donor.location),
+      contact: truncateForExcel(donor.contact),
+      bloodType: truncateForExcel(donor.bloodType),
+      age: truncateForExcel(donor.age?.toString())
+    }));
+
     const donorsWorkbook = XLSX.utils.book_new();
-    const donorsWorksheet = XLSX.utils.json_to_sheet(donorsData);
+    const donorsWorksheet = XLSX.utils.json_to_sheet(truncatedDonorsData);
     XLSX.utils.book_append_sheet(donorsWorkbook, donorsWorksheet, "Donors");
 
     const donorsBackupPath = join(backupsDir, `donors_${timestamp}.xlsx`);
-    await XLSX.writeFile(donorsWorkbook, donorsBackupPath);
+    XLSX.writeFile(donorsWorkbook, donorsBackupPath);
+    console.log("Donors backup created at:", donorsBackupPath);
 
     // Backup matrimonial profiles
     const profilesData = await db.select().from(matrimonialProfiles);
+    const truncatedProfilesData = profilesData.map(profile => ({
+      ...profile,
+      name: truncateForExcel(profile.name),
+      location: truncateForExcel(profile.location),
+      education: truncateForExcel(profile.education),
+      occupation: truncateForExcel(profile.occupation),
+      about: truncateForExcel(profile.about),
+      expectations: truncateForExcel(profile.expectations),
+      contact: truncateForExcel(profile.contact),
+      email: truncateForExcel(profile.email),
+      adminComment: truncateForExcel(profile.adminComment),
+      profilePhoto: truncateForExcel(profile.profilePhoto),
+      photos: profile.photos?.slice(0, 5), // Limit number of photos to prevent overflow
+      siblings: profile.siblings?.slice(0, 10) // Limit number of siblings to prevent overflow
+    }));
+
     const profilesWorkbook = XLSX.utils.book_new();
-    const profilesWorksheet = XLSX.utils.json_to_sheet(profilesData);
+    const profilesWorksheet = XLSX.utils.json_to_sheet(truncatedProfilesData);
     XLSX.utils.book_append_sheet(profilesWorkbook, profilesWorksheet, "Profiles");
 
     const profilesBackupPath = join(backupsDir, `matrimonial_profiles_${timestamp}.xlsx`);
-    await XLSX.writeFile(profilesWorkbook, profilesBackupPath);
+    XLSX.writeFile(profilesWorkbook, profilesBackupPath);
+    console.log("Matrimonial profiles backup created at:", profilesBackupPath);
 
     console.log("Database backup completed successfully");
     return timestamp;
@@ -137,11 +168,11 @@ export async function restoreData(backupTimestamp?: string) {
       profilesFilePath = join(backupDir, profilesFilePath);
     } else {
       // Use default files from attached_assets
-      donorsFilePath = join(dirname(__dirname), "attached_assets/donors.csv");
-      profilesFilePath = join(dirname(__dirname), "attached_assets/matrimonial_profiles.csv");
+      donorsFilePath = join(dirname(__dirname), "attached_assets/donors.xlsx"); // Changed to .xlsx
+      profilesFilePath = join(dirname(__dirname), "attached_assets/matrimonial_profiles.xlsx"); // Changed to .xlsx
     }
 
-    // Restore donors data
+    // Process donors data
     console.log("Reading donors data from:", donorsFilePath);
     const donorsBuffer = readFileSync(donorsFilePath);
     const donorsWorkbook = XLSX.read(donorsBuffer);
@@ -162,12 +193,12 @@ export async function restoreData(backupTimestamp?: string) {
       .filter(validateDonorData);
 
     if (cleanedDonors.length === 0) {
-      throw new Error("No valid donor data found in CSV");
+      throw new Error("No valid donor data found in XLSX"); // Changed to XLSX
     }
 
     console.log(`Processing ${cleanedDonors.length} valid donor records`);
 
-    // Insert donors in batches to handle large datasets
+    // Insert donors in batches
     const BATCH_SIZE = 50;
     for (let i = 0; i < cleanedDonors.length; i += BATCH_SIZE) {
       const batch = cleanedDonors.slice(i, i + BATCH_SIZE);
@@ -175,7 +206,7 @@ export async function restoreData(backupTimestamp?: string) {
       console.log(`Restored donors batch ${Math.floor(i/BATCH_SIZE) + 1}/${Math.ceil(cleanedDonors.length/BATCH_SIZE)}`);
     }
 
-    // Restore matrimonial profiles data
+    // Process matrimonial profiles data
     console.log("Reading matrimonial profiles data from:", profilesFilePath);
     const profilesBuffer = readFileSync(profilesFilePath);
     const profilesWorkbook = XLSX.read(profilesBuffer);
@@ -185,12 +216,13 @@ export async function restoreData(backupTimestamp?: string) {
     const cleanedProfiles = profilesRows
       .map((row: any) => {
         try {
-          // Convert birth_date to SQL date format
-          let birthDate: Date | null = null;
+          // Parse the birth date and convert to ISO string for storage
+          let birthDateStr: string | null = null;
           try {
-            birthDate = new Date(row["birth_date"]);
-            // Check if date is valid
-            if (isNaN(birthDate.getTime())) {
+            const birthDate = new Date(row["birth_date"]);
+            if (!isNaN(birthDate.getTime())) {
+              birthDateStr = birthDate.toISOString().split('T')[0];
+            } else {
               console.warn(`Invalid birth date for profile ${row["name"]}: ${row["birth_date"]}`);
               return null;
             }
@@ -199,7 +231,7 @@ export async function restoreData(backupTimestamp?: string) {
             return null;
           }
 
-          // Parse siblings data if present
+          // Parse siblings data
           let siblings: Sibling[] = [];
           if (row["siblings"]) {
             try {
@@ -225,7 +257,7 @@ export async function restoreData(backupTimestamp?: string) {
           return {
             name: row["name"] || "",
             gender: row["gender"] || "",
-            birthDate,
+            birthDate: birthDateStr,
             birthTime: row["birth_time"] || null,
             height: row["height"] || "",
             education: row["education"] || "",
@@ -257,12 +289,12 @@ export async function restoreData(backupTimestamp?: string) {
         profile !== null && validateProfileData(profile));
 
     if (cleanedProfiles.length === 0) {
-      throw new Error("No valid profile data found in CSV");
+      throw new Error("No valid profile data found in XLSX"); // Changed to XLSX
     }
 
     console.log(`Processing ${cleanedProfiles.length} valid profile records`);
 
-    // Insert profiles in batches with better error handling
+    // Insert profiles in batches
     for (let i = 0; i < cleanedProfiles.length; i += BATCH_SIZE) {
       const batch = cleanedProfiles.slice(i, i + BATCH_SIZE);
       try {
@@ -301,7 +333,6 @@ export async function restoreData(backupTimestamp?: string) {
     return true;
   } catch (error) {
     console.error("Error restoring data:", error);
-    // Log detailed error information
     if (error instanceof Error) {
       console.error("Error details:", {
         message: error.message,

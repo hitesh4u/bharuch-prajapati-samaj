@@ -128,15 +128,23 @@ export class DatabaseStorage implements IStorage {
 
   async createMatrimonialProfile(profile: InsertMatrimonialProfile): Promise<MatrimonialProfile> {
     try {
+      // Convert birthDate to ISO string format if it's a Date object
+      const formattedProfile = {
+        ...profile,
+        birthDate: profile.birthDate instanceof Date 
+          ? profile.birthDate.toISOString().split('T')[0]
+          : profile.birthDate,
+        isApproved: false,
+        isRejected: false,
+        isVisible: true,
+        isActive: true,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      };
+
       const [created] = await db
         .insert(matrimonialProfiles)
-        .values({
-          ...profile,
-          isApproved: false,
-          isRejected: false,
-          isVisible: true,
-          isActive: true
-        })
+        .values(formattedProfile)
         .returning();
       return created;
     } catch (error: any) {
@@ -283,12 +291,18 @@ export class DatabaseStorage implements IStorage {
   }
   async updateMatrimonialProfile(id: number, profile: InsertMatrimonialProfile): Promise<MatrimonialProfile> {
     try {
+      // Convert birthDate to ISO string format if it's a Date object
+      const formattedProfile = {
+        ...profile,
+        birthDate: profile.birthDate instanceof Date 
+          ? profile.birthDate.toISOString().split('T')[0]
+          : profile.birthDate,
+        updatedAt: new Date().toISOString()
+      };
+
       const [updated] = await db
         .update(matrimonialProfiles)
-        .set({
-          ...profile,
-          updatedAt: new Date()
-        })
+        .set(formattedProfile)
         .where(eq(matrimonialProfiles.id, id))
         .returning();
       return updated;
