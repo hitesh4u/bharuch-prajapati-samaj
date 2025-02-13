@@ -15,8 +15,14 @@ const scryptAsync = promisify(scrypt);
 // Fix the type declaration to avoid recursion
 declare global {
   namespace Express {
-    // Use type instead of interface to avoid recursion
-    type User = import("@shared/schema").User;
+    interface User {
+      id: number;
+      username: string;
+      email: string;
+      role: string;
+      createdAt: Date;
+      updatedAt: Date;
+    }
   }
 }
 
@@ -57,7 +63,9 @@ export function setupAuth(app: Express) {
         if (!user || !(await comparePasswords(password, user.password))) {
           return done(null, false);
         }
-        return done(null, user);
+        // Omit password from user object before passing to done
+        const { password: _, ...userWithoutPassword } = user;
+        return done(null, userWithoutPassword);
       } catch (err) {
         return done(err);
       }
@@ -71,7 +79,12 @@ export function setupAuth(app: Express) {
   passport.deserializeUser(async (id: number, done) => {
     try {
       const [user] = await db.select().from(users).where(eq(users.id, id));
-      done(null, user);
+      if (!user) {
+        return done(null, false);
+      }
+      // Omit password from user object before passing to done
+      const { password: _, ...userWithoutPassword } = user;
+      done(null, userWithoutPassword);
     } catch (err) {
       done(err);
     }
@@ -86,12 +99,16 @@ export function setupAuth(app: Express) {
         .values({
           ...req.body,
           password: hashedPassword,
+          updatedAt: new Date(),
+          createdAt: new Date()
         })
         .returning();
 
-      req.login(user, (err) => {
+      // Omit password from user object before sending response
+      const { password: _, ...userWithoutPassword } = user;
+      req.login(userWithoutPassword, (err) => {
         if (err) throw err;
-        res.json(user);
+        res.json(userWithoutPassword);
       });
     } catch (err) {
       res.status(400).json({ error: "Registration failed" });
@@ -99,6 +116,7 @@ export function setupAuth(app: Express) {
   });
 
   app.post("/api/login", passport.authenticate("local"), (req, res) => {
+    // User object in req.user already has password omitted
     res.json(req.user);
   });
 
@@ -116,17 +134,26 @@ export function setupAuth(app: Express) {
     }
   });
 
-  // Add this new route after the existing auth routes
   app.post("/api/change-password", async (req, res) => {
-    if (!req.isAuthenticated()) {
+    if (!req.isAuthenticated() || !req.user) {
       return res.status(401).json({ message: "Not authenticated" });
     }
 
     const { currentPassword, newPassword } = req.body;
 
     try {
+      // Fetch full user record including password
+      const [userWithPassword] = await db
+        .select()
+        .from(users)
+        .where(eq(users.id, req.user.id));
+
+      if (!userWithPassword) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
       // Verify current password
-      if (!(await comparePasswords(currentPassword, req.user.password))) {
+      if (!(await comparePasswords(currentPassword, userWithPassword.password))) {
         return res.status(400).json({ message: "Current password is incorrect" });
       }
 
@@ -134,13 +161,22 @@ export function setupAuth(app: Express) {
       const hashedPassword = await hashPassword(newPassword);
 
       // Update password in database
-      await db
+      const [updated] = await db
         .update(users)
-        .set({ password: hashedPassword })
-        .where(eq(users.id, req.user.id));
+        .set({ 
+          password: hashedPassword,
+          updatedAt: new Date()
+        })
+        .where(eq(users.id, req.user.id))
+        .returning();
+
+      if (!updated) {
+        throw new Error("Failed to update password");
+      }
 
       res.json({ message: "Password updated successfully" });
     } catch (err) {
+      console.error("Password update error:", err);
       res.status(500).json({ message: "Failed to update password" });
     }
   });

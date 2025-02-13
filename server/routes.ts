@@ -130,36 +130,46 @@ export function registerRoutes(app: Express) {
       return res.status(404).json({ error: "Profile not found" });
     }
 
+    // Check authentication
+    if (!req.isAuthenticated() || !req.user) {
+      return res.status(401).json({ error: "Authentication required" });
+    }
+
     // If user is admin or viewing their own profile, allow access
-    if (req.user?.role === "admin" || profile.userId === req.user?.id) {
+    if (req.user.role === "admin" || profile.userId === req.user.id) {
       return res.json(profile);
     }
 
-    // Check if user has already viewed this profile
-    const viewedProfiles = await storage.getViewedProfiles(req.user.id);
-    if (viewedProfiles.includes(profile.id)) {
-      return res.json(profile);
-    }
+    try {
+      // Check if user has already viewed this profile
+      const viewedProfiles = await storage.getViewedProfiles(req.user.id);
+      if (viewedProfiles.includes(profile.id)) {
+        return res.json(profile);
+      }
 
-    // Check view limit
-    const viewLimit = parseInt(await storage.getSetting("profile_view_limit") ?? "3");
-    const viewCount = await storage.getProfileViewCount(req.user.id);
+      // Check view limit
+      const viewLimit = parseInt(await storage.getSetting("profile_view_limit") ?? "3");
+      const viewCount = await storage.getProfileViewCount(req.user.id);
 
-    if (viewCount >= viewLimit) {
-      return res.status(403).json({
-        error: "Profile view limit reached",
-        limit: viewLimit,
-        viewCount
+      if (viewCount >= viewLimit) {
+        return res.status(403).json({
+          error: "Profile view limit reached",
+          limit: viewLimit,
+          viewCount
+        });
+      }
+
+      // Track the new view
+      await storage.trackProfileView({
+        userId: req.user.id,
+        profileId: profile.id
       });
+
+      res.json(profile);
+    } catch (error) {
+      console.error("Error processing profile view:", error);
+      res.status(500).json({ error: "Failed to process profile view" });
     }
-
-    // Track the new view
-    await storage.trackProfileView({
-      userId: req.user.id,
-      profileId: profile.id
-    });
-
-    res.json(profile);
   });
 
   app.post("/api/matrimonial/profiles", async (req, res) => {

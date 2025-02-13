@@ -148,13 +148,14 @@ export class DatabaseStorage implements IStorage {
         isRejected: false,
         isVisible: true,
         isActive: true,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString()
+        createdAt: new Date(),
+        updatedAt: new Date()
       };
 
+      // Use type assertion to handle the array values correctly
       const [created] = await db
         .insert(matrimonialProfiles)
-        .values(formattedProfile)
+        .values([formattedProfile] as any)
         .returning();
       return created;
     } catch (error: any) {
@@ -344,14 +345,15 @@ export class DatabaseStorage implements IStorage {
       .values({
         key,
         value,
-        updatedBy: userId
+        updatedBy: userId,
+        updatedAt: new Date()
       })
       .onConflictDoUpdate({
         target: systemSettings.key,
         set: {
           value,
           updatedBy: userId,
-          updatedAt: new Date().toISOString()
+          updatedAt: new Date()
         }
       })
       .returning();
