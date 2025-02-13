@@ -63,12 +63,13 @@ export default function AuthPage() {
 
   return (
     <div className="min-h-screen grid md:grid-cols-2">
+      {/* Left column with forms */}
       <div className="flex items-center justify-center p-8">
         <Card className="w-full max-w-md p-6">
           <Tabs defaultValue="login" className="space-y-6">
             <TabsList className="grid w-full grid-cols-2">
-              <TabsTrigger value="login">{t("auth.login")}</TabsTrigger>
-              <TabsTrigger value="register">{t("auth.register")}</TabsTrigger>
+              <TabsTrigger value="login">{t("auth.login", "Login")}</TabsTrigger>
+              <TabsTrigger value="register">{t("auth.register", "Register")}</TabsTrigger>
             </TabsList>
 
             <TabsContent value="login">
@@ -79,9 +80,9 @@ export default function AuthPage() {
                     name="username"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>{t("auth.username")}</FormLabel>
+                        <FormLabel>{t("auth.username", "Username")}</FormLabel>
                         <FormControl>
-                          <Input {...field} />
+                          <Input placeholder="Enter your username" {...field} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -92,16 +93,16 @@ export default function AuthPage() {
                     name="password"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>{t("auth.password")}</FormLabel>
+                        <FormLabel>{t("auth.password", "Password")}</FormLabel>
                         <FormControl>
-                          <Input type="password" {...field} />
+                          <Input type="password" placeholder="Enter your password" {...field} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
                     )}
                   />
-                  <Button type="submit" className="w-full">
-                    {t("auth.loginButton")}
+                  <Button type="submit" className="w-full bg-red-600 hover:bg-red-700">
+                    {t("auth.loginButton", "Sign In")}
                   </Button>
                 </form>
               </Form>
@@ -115,9 +116,9 @@ export default function AuthPage() {
                     name="username"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>{t("auth.username")}</FormLabel>
+                        <FormLabel>{t("auth.username", "Username")}</FormLabel>
                         <FormControl>
-                          <Input {...field} />
+                          <Input placeholder="Choose a username" {...field} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -128,9 +129,9 @@ export default function AuthPage() {
                     name="email"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>{t("auth.email")}</FormLabel>
+                        <FormLabel>{t("auth.email", "Email")}</FormLabel>
                         <FormControl>
-                          <Input type="email" {...field} />
+                          <Input type="email" placeholder="Enter your email" {...field} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -141,16 +142,16 @@ export default function AuthPage() {
                     name="password"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>{t("auth.password")}</FormLabel>
+                        <FormLabel>{t("auth.password", "Password")}</FormLabel>
                         <FormControl>
-                          <Input type="password" {...field} />
+                          <Input type="password" placeholder="Choose a password" {...field} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
                     )}
                   />
-                  <Button type="submit" className="w-full">
-                    {t("auth.registerButton")}
+                  <Button type="submit" className="w-full bg-red-600 hover:bg-red-700">
+                    {t("auth.registerButton", "Create Account")}
                   </Button>
                 </form>
               </Form>
@@ -159,11 +160,14 @@ export default function AuthPage() {
         </Card>
       </div>
 
+      {/* Right column with welcome message */}
       <div className="hidden md:flex flex-col justify-center p-8 bg-gradient-to-br from-red-50 to-red-100">
         <div className="max-w-md mx-auto">
-          <h1 className="text-4xl font-bold mb-4">{t("auth.welcome")}</h1>
+          <h1 className="text-4xl font-bold mb-4">
+            {t("auth.welcome", "Welcome to Prajapati Samaj")}
+          </h1>
           <p className="text-lg text-gray-600">
-            {t("auth.description")}
+            {t("auth.description", "Join our community to connect with fellow members and explore matrimonial opportunities.")}
           </p>
         </div>
       </div>
