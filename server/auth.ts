@@ -12,9 +12,11 @@ import MemoryStore from "memorystore";
 const MemoryStoreSession = MemoryStore(session);
 const scryptAsync = promisify(scrypt);
 
+// Fix the type declaration to avoid recursion
 declare global {
   namespace Express {
-    interface User extends User {}
+    // Use type instead of interface to avoid recursion
+    type User = import("@shared/schema").User;
   }
 }
 
@@ -86,7 +88,7 @@ export function setupAuth(app: Express) {
           password: hashedPassword,
         })
         .returning();
-      
+
       req.login(user, (err) => {
         if (err) throw err;
         res.json(user);
