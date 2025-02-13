@@ -56,7 +56,7 @@ export default function HomePage() {
 
     // Auto-advance slides every 5 seconds
     const autoAdvance = setInterval(() => {
-      api.next();
+      api.scrollNext();
     }, 5000);
 
     return () => clearInterval(autoAdvance);
