@@ -2,6 +2,7 @@ import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
 import { setupAuth } from "./auth";
+import { backupTasks } from "./schedule-backups";
 
 const app = express();
 app.use(express.json());
@@ -73,6 +74,11 @@ app.use((req, res, next) => {
   } else {
     serveStatic(app);
   }
+
+  // Start backup tasks
+  backupTasks.daily.start();
+  backupTasks.safeguard.start();
+  log("Backup scheduler started. Running daily at midnight and every 6 hours.");
 
   const PORT = 5000;
   server.listen(PORT, "0.0.0.0", () => {

@@ -1,10 +1,10 @@
-import { pgTable, text, integer, varchar, date, boolean, timestamp, time, jsonb } from "drizzle-orm/pg-core";
+import { pgTable, text, integer, varchar, date, boolean, timestamp, time, jsonb, serial } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
 // Add users table for authentication
 export const users = pgTable("users", {
-  id: integer("id").primaryKey().notNull(),
+  id: serial("id").primaryKey(),
   username: text("username").notNull().unique("users_username_key"),
   password: text("password").notNull(),
   email: text("email").notNull().unique("users_email_key"),
@@ -22,7 +22,7 @@ export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
 
 export const donors = pgTable("donors", {
-  id: integer("id").primaryKey().notNull(),
+  id: serial("id").primaryKey(),
   name: text("name").notNull(),
   bloodType: varchar("blood_type", { length: 10 }).notNull(),
   contact: varchar("contact", { length: 15 }).notNull(),
@@ -33,16 +33,13 @@ export const donors = pgTable("donors", {
   isActive: boolean("is_active").default(true).notNull(),
 });
 
-export const insertDonorSchema = createInsertSchema(donors).pick({
-  name: true,
-  bloodType: true,
-  contact: true,
-  location: true,
-  age: true,
-  sex: true,
-  lastDonation: true,
-  isActive: true,
-});
+export const insertDonorSchema = createInsertSchema(donors)
+  .omit({ 
+    id: true 
+  })
+  .extend({
+    isActive: z.boolean().optional().default(true),
+  });
 
 export const searchDonorSchema = z.object({
   name: z.string().optional(),
@@ -67,7 +64,7 @@ export const siblingSchema = z.object({
 });
 
 export const matrimonialProfiles = pgTable("matrimonial_profiles", {
-  id: integer("id").primaryKey().notNull(),
+  id: serial("id").primaryKey(),
   name: text("name").notNull(),
   gender: varchar("gender", { length: 1 }).notNull(),
   birthDate: date("birth_date").notNull(),
