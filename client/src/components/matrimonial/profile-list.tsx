@@ -1,7 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import type { MatrimonialProfile, SearchMatrimonialProfile } from "@shared/schema";
 import { Card } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { apiRequest } from "@/lib/queryClient";
 import { User, MapPin, GraduationCap, Briefcase, Heart, Search } from "lucide-react";
 import { motion } from "framer-motion";
@@ -26,16 +25,6 @@ function calculateAge(birthDate: Date): number {
   }
 
   return age;
-}
-
-function maskContactInfo(value: string): string {
-  if (!value) return "";
-  const length = value.length;
-  const visiblePart = Math.min(4, Math.floor(length / 3));
-  const firstPart = value.slice(0, visiblePart);
-  const lastPart = value.slice(-visiblePart);
-  const maskLength = length - (2 * visiblePart);
-  return `${firstPart}${"*".repeat(maskLength)}${lastPart}`;
 }
 
 export default function MatrimonialProfileList({ searchCriteria }: ProfileListProps) {
@@ -131,13 +120,12 @@ export default function MatrimonialProfileList({ searchCriteria }: ProfileListPr
                   )}
                 </Avatar>
                 <div>
-                  <Button
-                    variant="link"
-                    className="p-0 h-auto font-semibold text-lg hover:text-red-600"
+                  <button
+                    className="font-semibold text-lg hover:text-red-600"
                     onClick={() => setSelectedProfile(profile)}
                   >
                     {profile.name}
-                  </Button>
+                  </button>
                   <p className="text-sm text-muted-foreground">
                     {calculateAge(new Date(profile.birthDate))} years | {profile.maritalStatus}
                   </p>
@@ -163,9 +151,10 @@ export default function MatrimonialProfileList({ searchCriteria }: ProfileListPr
                 <p className="text-sm line-clamp-2">{profile.about}</p>
               </div>
 
-              <div className="mt-4 text-sm text-muted-foreground">
-                <p>Contact: {maskContactInfo(profile.contact)}</p>
-                <p>Email: {maskContactInfo(profile.email)}</p>
+              {/* Display full contact information since we removed authentication */}
+              <div className="mt-4 text-sm">
+                <p>Contact: {profile.contact}</p>
+                <p>Email: {profile.email}</p>
               </div>
             </Card>
           </motion.div>
@@ -176,6 +165,7 @@ export default function MatrimonialProfileList({ searchCriteria }: ProfileListPr
             profile={selectedProfile}
             open={!!selectedProfile}
             onOpenChange={(open) => !open && setSelectedProfile(null)}
+            showFullContactInfo={true}
           />
         )}
       </div>

@@ -5,7 +5,6 @@ import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { Download, RefreshCw, Upload, AlertTriangle } from "lucide-react";
-import { ProtectedRoute } from "@/components/auth/protected-route";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -26,7 +25,7 @@ interface BackupFile {
   size: number;
 }
 
-function BackupsManagement() {
+export default function BackupsManagement() {
   const { toast } = useToast();
   const [selectedBackup, setSelectedBackup] = useState<string | null>(null);
 
@@ -173,14 +172,5 @@ function BackupsManagement() {
         </ScrollArea>
       </Card>
     </div>
-  );
-}
-
-// Wrap the component with ProtectedRoute
-export default function AdminBackups() {
-  return (
-    <ProtectedRoute allowSearch={false}>
-      <BackupsManagement />
-    </ProtectedRoute>
   );
 }

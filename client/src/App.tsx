@@ -8,10 +8,8 @@ import Donors from "@/pages/donors";
 import Matrimonial from "@/pages/matrimonial";
 import AdminMatrimonial from "@/pages/admin/matrimonial";
 import AdminBackups from "@/pages/admin/backups";
-import Auth from "@/pages/auth";
 import Profile from "@/pages/profile";
 import Nav from "@/components/layout/nav";
-import { AuthProvider } from "@/hooks/use-auth";
 import "./lib/i18n";
 
 function Router() {
@@ -25,7 +23,6 @@ function Router() {
           <Route path="/matrimonial" component={Matrimonial} />
           <Route path="/admin/matrimonial" component={AdminMatrimonial} />
           <Route path="/admin/backups" component={AdminBackups} />
-          <Route path="/auth" component={Auth} />
           <Route path="/profile" component={Profile} />
           <Route component={NotFound} />
         </Switch>
@@ -37,10 +34,8 @@ function Router() {
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <Router />
-        <Toaster />
-      </AuthProvider>
+      <Router />
+      <Toaster />
     </QueryClientProvider>
   );
 }
