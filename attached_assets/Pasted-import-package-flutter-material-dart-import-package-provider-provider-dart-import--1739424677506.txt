@@ -1,0 +1,79 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../../../core/providers/order_provider.dart';
+import 'package:intl/intl.dart';
+
+class OrderSummaryScreen extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final orderProvider = Provider.of<OrderProvider>(context);
+
+    return Scaffold(
+      appBar: AppBar(title: Text("Order Summary")),
+      body: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Card(
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
+          elevation: 5,
+          child: Padding(
+            padding: const EdgeInsets.all(16.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Center(
+                  child: Text(
+                    "Order submitted successfully! 🎉",
+                    style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Colors.green),
+                  ),
+                ),
+                SizedBox(height: 20),
+                buildSummaryTile("Description", orderProvider.description),
+                buildSummaryTile("Dose", "${orderProvider.dose} ${orderProvider.uom}"),
+                buildSummaryTile("Route", orderProvider.route),
+                buildSummaryTile("Frequency", orderProvider.frequency),
+                buildSummaryTile("Prescribed by", orderProvider.physician),
+                buildSummaryTile("Instructions", orderProvider.instructions),
+                buildSummaryTile("PRN", orderProvider.prn ? "Yes" : "No"),
+                buildSummaryTile("Order Date/Time", DateFormat.yMd().format(orderProvider.orderDateTime)),
+                buildSummaryTile("Stop Date", orderProvider.stopDate != null ? DateFormat.yMd().format(orderProvider.stopDate!) : "N/A"),
+                buildSummaryTile("STAT", orderProvider.stat ? "Yes" : "No"),
+                buildSummaryTile("Next Scheduled Time", orderProvider.nextScheduledTime ? "Yes" : "No"),
+                buildSummaryTile("Patient’s Own Medication", orderProvider.patientOwnMedication ? "Yes" : "No"),
+                buildSummaryTile("Dose Limit", orderProvider.doseLimit ?? "N/A"),
+                buildSummaryTile("Note to RPh", orderProvider.noteToRph),
+                buildSummaryTile("Read Back", orderProvider.readBack ? "Yes" : "No"),
+                SizedBox(height: 20),
+                Center(
+                  child: ElevatedButton.icon(
+                    onPressed: () {},
+                    icon: Icon(Icons.picture_as_pdf),
+                    label: Text("Generate Report"),
+                    style: ElevatedButton.styleFrom(
+                      padding: EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                      textStyle: TextStyle(fontSize: 18),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget buildSummaryTile(String title, String value) {
+    return ListTile(
+      title: Text(
+        title,
+        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+      ),
+      subtitle: Text(
+        value,
+        style: TextStyle(fontSize: 14, color: Colors.black87),
+      ),
+      leading: Icon(Icons.check_circle, color: Colors.green),
+    );
+  }
+}
