@@ -6,6 +6,7 @@ import type { SearchMatrimonialProfile } from "@shared/schema";
 import MatrimonialSearchForm from "@/components/matrimonial/search-form";
 import MatrimonialProfileList from "@/components/matrimonial/profile-list";
 import RegistrationForm from "@/components/matrimonial/registration-form";
+import { ProtectedRoute } from "@/components/auth/protected-route";
 
 export default function Matrimonial() {
   const [searchCriteria, setSearchCriteria] = useState<SearchMatrimonialProfile>({});
@@ -32,12 +33,16 @@ export default function Matrimonial() {
         </TabsList>
 
         <TabsContent value="search" className="space-y-6">
+          {/* Allow public access to search */}
           <MatrimonialSearchForm onSearch={setSearchCriteria} />
           <MatrimonialProfileList searchCriteria={searchCriteria} />
         </TabsContent>
 
         <TabsContent value="register">
-          <RegistrationForm />
+          {/* Protect registration form */}
+          <ProtectedRoute>
+            <RegistrationForm />
+          </ProtectedRoute>
         </TabsContent>
       </Tabs>
     </div>

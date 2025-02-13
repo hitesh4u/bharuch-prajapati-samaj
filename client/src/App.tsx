@@ -7,7 +7,9 @@ import HomePage from "@/pages/home-page";
 import Donors from "@/pages/donors";
 import Matrimonial from "@/pages/matrimonial";
 import AdminMatrimonial from "@/pages/admin/matrimonial";
+import Auth from "@/pages/auth";
 import Nav from "@/components/layout/nav";
+import { AuthProvider } from "@/hooks/use-auth";
 import "./lib/i18n";
 
 function Router() {
@@ -20,6 +22,7 @@ function Router() {
           <Route path="/donors" component={Donors} />
           <Route path="/matrimonial" component={Matrimonial} />
           <Route path="/admin/matrimonial" component={AdminMatrimonial} />
+          <Route path="/auth" component={Auth} />
           <Route component={NotFound} />
         </Switch>
       </main>
@@ -30,8 +33,10 @@ function Router() {
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <Router />
-      <Toaster />
+      <AuthProvider>
+        <Router />
+        <Toaster />
+      </AuthProvider>
     </QueryClientProvider>
   );
 }
