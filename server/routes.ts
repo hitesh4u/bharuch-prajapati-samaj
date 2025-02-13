@@ -4,6 +4,9 @@ import { insertDonorSchema, searchDonorSchema, insertMatrimonialProfileSchema, s
 import { storage } from "./storage";
 import multer from "multer";
 import * as XLSX from "xlsx";
+import { promises as fs } from "fs";
+import path from "path";
+import { backupDatabase, restoreDatabase } from "./restore-data";
 
 const upload = multer({ 
   storage: multer.memoryStorage(),
@@ -173,7 +176,6 @@ export function registerRoutes(app: Express) {
     }
   });
 
-  // Add new route for toggling visibility
   app.post("/api/matrimonial/profiles/:id/visibility", async (req, res) => {
     // TODO: Add admin authentication middleware
     const { id } = req.params;
@@ -192,14 +194,12 @@ export function registerRoutes(app: Express) {
     }
   });
 
-  // Add new route for getting all profiles (admin only)
   app.get("/api/matrimonial/profiles/admin/all", async (req, res) => {
     // TODO: Add admin authentication middleware
     const profiles = await storage.getAllMatrimonialProfiles();
     res.json(profiles);
   });
 
-  // Add new route for getting archived profiles (admin only)
   app.get("/api/matrimonial/profiles/archived", async (_req, res) => {
     try {
       const profiles = await storage.getArchivedProfiles();
@@ -216,7 +216,6 @@ export function registerRoutes(app: Express) {
     }
   });
 
-  // Add this route after the existing matrimonial profile routes
   app.patch("/api/matrimonial/profiles/:id", async (req, res) => {
     const { id } = req.params;
     const profileId = parseInt(id);
@@ -255,6 +254,57 @@ export function registerRoutes(app: Express) {
     } catch (error) {
       console.error("Profile deletion error:", error);
       res.status(500).json({ error: "Failed to delete profile" });
+    }
+  });
+
+
+  // Backup Management Routes
+  app.get("/api/backups", async (_req, res) => {
+    try {
+      const backupsDir = path.join(process.cwd(), "backups");
+      const files = await fs.readdir(backupsDir);
+
+      const backups = await Promise.all(
+        files.map(async (filename) => {
+          const filePath = path.join(backupsDir, filename);
+          const stats = await fs.stat(filePath);
+          return {
+            filename,
+            createdAt: stats.birthtime.toISOString(),
+            size: stats.size,
+          };
+        })
+      );
+
+      // Sort backups by creation date (newest first)
+      backups.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+
+      res.json(backups);
+    } catch (error) {
+      console.error("Error listing backups:", error);
+      res.status(500).json({ error: "Failed to list backups" });
+    }
+  });
+
+  app.post("/api/backups", async (_req, res) => {
+    try {
+      await backupDatabase();
+      res.json({ message: "Backup created successfully" });
+    } catch (error) {
+      console.error("Backup creation error:", error);
+      res.status(500).json({ error: "Failed to create backup" });
+    }
+  });
+
+  app.post("/api/backups/:filename/restore", async (req, res) => {
+    const { filename } = req.params;
+
+    try {
+      await restoreDatabase(filename);
+      res.json({ message: "Database restored successfully" });
+    } catch (error) {
+      console.error("Database restoration error:", error);
+      res.status(500).json({ error: "Failed to restore database" });
     }
   });
 

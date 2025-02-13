@@ -1,15 +1,57 @@
 import { donors, matrimonialProfiles } from "@shared/schema";
 import { db } from "./db";
 import * as XLSX from "xlsx";
-import { readFileSync, readdirSync } from "fs";
+import { readFileSync, readdirSync, promises as fs } from "fs";
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
 import { eq } from "drizzle-orm";
-import { createPreOperationBackup } from "./backup";
 import type { Sibling } from "@shared/schema";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
+
+// Add backup functionality
+export async function backupDatabase() {
+  try {
+    console.log("Starting database backup...");
+
+    // Create backups directory if it doesn't exist
+    const backupsDir = join(dirname(__dirname), "backups");
+    await fs.mkdir(backupsDir, { recursive: true });
+
+    // Generate timestamp for backup files
+    const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
+
+    // Backup donors
+    const donorsData = await db.select().from(donors);
+    const donorsWorkbook = XLSX.utils.book_new();
+    const donorsWorksheet = XLSX.utils.json_to_sheet(donorsData);
+    XLSX.utils.book_append_sheet(donorsWorkbook, donorsWorksheet, "Donors");
+
+    const donorsBackupPath = join(backupsDir, `donors_${timestamp}.xlsx`);
+    await XLSX.writeFile(donorsWorkbook, donorsBackupPath);
+
+    // Backup matrimonial profiles
+    const profilesData = await db.select().from(matrimonialProfiles);
+    const profilesWorkbook = XLSX.utils.book_new();
+    const profilesWorksheet = XLSX.utils.json_to_sheet(profilesData);
+    XLSX.utils.book_append_sheet(profilesWorkbook, profilesWorksheet, "Profiles");
+
+    const profilesBackupPath = join(backupsDir, `matrimonial_profiles_${timestamp}.xlsx`);
+    await XLSX.writeFile(profilesWorkbook, profilesBackupPath);
+
+    console.log("Database backup completed successfully");
+    return timestamp;
+  } catch (error) {
+    console.error("Error creating backup:", error);
+    throw error;
+  }
+}
+
+// Rename restoreData to restoreDatabase and export it
+export async function restoreDatabase(backupTimestamp?: string) {
+  return await restoreData(backupTimestamp);
+}
 
 function validateDonorData(donor: any): boolean {
   return (
@@ -50,7 +92,7 @@ function validateProfileData(profile: any): boolean {
 async function clearExistingData() {
   try {
     // Create a backup before clearing data
-    await createPreOperationBackup('clear_data');
+    await backupDatabase();
 
     // Set all records as inactive instead of deleting
     await db.update(donors).set({ isActive: false });
@@ -67,7 +109,7 @@ export async function restoreData(backupTimestamp?: string) {
     console.log("Starting data restoration...");
 
     // Create a backup before restoration
-    await createPreOperationBackup('restore');
+    await backupDatabase();
 
     // First, get current data counts for verification
     const initialDonorCount = await db.select().from(donors).where(eq(donors.isActive, true));

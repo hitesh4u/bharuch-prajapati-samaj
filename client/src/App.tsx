@@ -7,6 +7,7 @@ import HomePage from "@/pages/home-page";
 import Donors from "@/pages/donors";
 import Matrimonial from "@/pages/matrimonial";
 import AdminMatrimonial from "@/pages/admin/matrimonial";
+import AdminBackups from "@/pages/admin/backups";
 import Auth from "@/pages/auth";
 import Profile from "@/pages/profile";
 import Nav from "@/components/layout/nav";
@@ -23,6 +24,7 @@ function Router() {
           <Route path="/donors" component={Donors} />
           <Route path="/matrimonial" component={Matrimonial} />
           <Route path="/admin/matrimonial" component={AdminMatrimonial} />
+          <Route path="/admin/backups" component={AdminBackups} />
           <Route path="/auth" component={Auth} />
           <Route path="/profile" component={Profile} />
           <Route component={NotFound} />
