@@ -100,7 +100,7 @@ export function registerRoutes(app: Express) {
   app.get("/api/matrimonial/profiles", async (req, res) => {
     // Only return approved and visible profiles for regular users
     const profiles = await storage.getMatrimonialProfiles();
-    const visibleProfiles = profiles.filter(p => p.isApproved && p.isVisible);
+    const visibleProfiles = profiles.filter(p => p.isApproved && p.isVisible && p.isActive);
     res.json(visibleProfiles);
   });
 
@@ -135,7 +135,7 @@ export function registerRoutes(app: Express) {
       const profile = await storage.updateProfileStatus(profileId, {
         isApproved: true,
         isRejected: false,
-        isVisible: isVisible
+        isVisible
       });
       res.json(profile);
     } catch (error: any) {
