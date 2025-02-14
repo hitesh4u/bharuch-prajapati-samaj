@@ -21,11 +21,11 @@ export interface IStorage {
 
 export class DatabaseStorage implements IStorage {
   async getDonors(): Promise<Donor[]> {
-    return await db.select().from(donors);
+    return await db.select().from(donors).where(eq(donors.isActive, true));
   }
 
   async searchDonors(criteria: SearchDonor): Promise<Donor[]> {
-    const conditions = [];
+    const conditions = [eq(donors.isActive, true)];
 
     if (criteria.name) {
       conditions.push(ilike(donors.name, `%${criteria.name}%`));
@@ -55,10 +55,6 @@ export class DatabaseStorage implements IStorage {
           criteria.ageRange.max
         )
       );
-    }
-
-    if (conditions.length === 0) {
-      return this.getDonors();
     }
 
     return await db
