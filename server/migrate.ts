@@ -6,28 +6,13 @@ async function runMigration() {
   try {
     log("Starting database migration...", "db");
 
-    // Add isPending column and set initial states
+    // Update all profiles to use simplified visibility system
     await db.execute(`
-      -- Add isPending column if it doesn't exist
-      DO $$ 
-      BEGIN 
-        IF NOT EXISTS (
-          SELECT 1 FROM information_schema.columns 
-          WHERE table_name = 'matrimonial_profiles' 
-          AND column_name = 'is_pending'
-        ) THEN
-          ALTER TABLE matrimonial_profiles 
-          ADD COLUMN is_pending BOOLEAN NOT NULL DEFAULT true;
-        END IF;
-      END $$;
-
-      -- Update existing profiles to have correct workflow states
+      -- Set all profiles to hidden by default
       UPDATE matrimonial_profiles 
-      SET is_pending = CASE 
-        WHEN is_approved = false AND is_rejected = false THEN true
-        ELSE false
-      END;
+      SET is_visible = false;
 
+      -- Create or update tables with simplified structure
       CREATE TABLE IF NOT EXISTS users (
         id SERIAL PRIMARY KEY,
         username TEXT NOT NULL UNIQUE,
@@ -76,30 +61,11 @@ async function runMigration() {
         contact VARCHAR(15) NOT NULL UNIQUE,
         email TEXT NOT NULL UNIQUE,
         is_active BOOLEAN DEFAULT true,
-        is_approved BOOLEAN DEFAULT false,
-        is_rejected BOOLEAN DEFAULT false,
-        is_visible BOOLEAN DEFAULT true,
+        is_visible BOOLEAN DEFAULT false,
         admin_comment TEXT,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
         updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-        user_id INTEGER REFERENCES users(id),
-        is_pending BOOLEAN NOT NULL DEFAULT true
-      );
-
-      CREATE TABLE IF NOT EXISTS system_settings (
-        id SERIAL PRIMARY KEY,
-        key TEXT NOT NULL UNIQUE,
-        value TEXT NOT NULL,
-        description TEXT,
-        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-        updated_by INTEGER REFERENCES users(id)
-      );
-
-      CREATE TABLE IF NOT EXISTS profile_views (
-        id SERIAL PRIMARY KEY,
-        user_id INTEGER NOT NULL REFERENCES users(id),
-        profile_id INTEGER NOT NULL REFERENCES matrimonial_profiles(id),
-        viewed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        user_id INTEGER REFERENCES users(id)
       );
     `);
 
