@@ -3,11 +3,8 @@ import { matrimonialProfiles, type MatrimonialProfile, type InsertMatrimonialPro
 import { db } from "./db";
 import { and, ilike, eq, between, or, sql, desc } from "drizzle-orm";
 
-interface UpdateProfileStatus {
-  isApproved: boolean;
-  isRejected: boolean;
-  adminComment?: string;
-  isVisible?: boolean;
+interface UpdateProfileVisibility {
+  isVisible: boolean;
 }
 
 export interface IStorage {
@@ -28,7 +25,7 @@ export interface IStorage {
   // New methods for profile workflow
   getPendingProfiles(): Promise<MatrimonialProfile[]>;
   getRejectedProfiles(): Promise<MatrimonialProfile[]>;
-  updateProfileStatus(id: number, status: UpdateProfileStatus): Promise<MatrimonialProfile>;
+  updateProfileVisibility(id: number, status: UpdateProfileVisibility): Promise<MatrimonialProfile>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -119,9 +116,7 @@ export class DatabaseStorage implements IStorage {
           ? profile.birthDate.toISOString().split('T')[0]
           : profile.birthDate,
         isActive: true,
-        isPending: true,
-        isApproved: false,
-        isRejected: false,
+        isVisible: false, // New profiles are hidden by default
         createdAt: new Date(),
         updatedAt: new Date()
       };
@@ -246,15 +241,11 @@ export class DatabaseStorage implements IStorage {
       .orderBy(desc(matrimonialProfiles.createdAt));
   }
 
-  async updateProfileStatus(id: number, status: UpdateProfileStatus): Promise<MatrimonialProfile> {
+  async updateProfileVisibility(id: number, status: UpdateProfileVisibility): Promise<MatrimonialProfile> {
     try {
       const [updated] = await db
         .update(matrimonialProfiles)
         .set({
-          isApproved: status.isApproved,
-          isRejected: status.isRejected,
-          isPending: false,
-          adminComment: status.adminComment,
           isVisible: status.isVisible,
           updatedAt: new Date()
         })
@@ -267,7 +258,7 @@ export class DatabaseStorage implements IStorage {
 
       return updated;
     } catch (error) {
-      console.error("Error updating profile status:", error);
+      console.error("Error updating profile visibility:", error);
       throw error;
     }
   }

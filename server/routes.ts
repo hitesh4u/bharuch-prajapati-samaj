@@ -1,6 +1,6 @@
 import type { Express } from "express";
 import { createServer } from "http";
-import { insertDonorSchema, searchDonorSchema, insertMatrimonialProfileSchema, searchMatrimonialProfileSchema, updateProfileStatusSchema } from "@shared/schema";
+import { insertDonorSchema, searchDonorSchema, insertMatrimonialProfileSchema, searchMatrimonialProfileSchema } from "@shared/schema";
 import { storage } from "./storage";
 import multer from "multer";
 import * as XLSX from "xlsx";
@@ -96,15 +96,14 @@ export function registerRoutes(app: Express) {
   });
 
   // Matrimonial Profile Routes
-  // Modified and new Matrimonial Profile Routes
   app.get("/api/matrimonial/profiles", async (req, res) => {
-    // Only return approved and visible profiles for regular users
+    // Only return visible profiles for regular users
     const profiles = await storage.getMatrimonialProfiles();
-    const visibleProfiles = profiles.filter(p => p.isApproved && p.isVisible && p.isActive);
+    const visibleProfiles = profiles.filter(p => p.isVisible && p.isActive);
     res.json(visibleProfiles);
   });
 
-  // New route for admin to get all profiles
+  // Admin route to get all profiles
   app.get("/api/matrimonial/profiles/admin/all", async (req, res) => {
     const profiles = await storage.getMatrimonialProfiles();
     res.json(profiles);
@@ -132,11 +131,7 @@ export function registerRoutes(app: Express) {
     }
 
     try {
-      const profile = await storage.updateProfileStatus(profileId, {
-        isApproved: true,
-        isRejected: false,
-        isVisible
-      });
+      const profile = await storage.updateProfileVisibility(profileId, isVisible);
       res.json(profile);
     } catch (error: any) {
       console.error("Profile visibility update error:", error);
