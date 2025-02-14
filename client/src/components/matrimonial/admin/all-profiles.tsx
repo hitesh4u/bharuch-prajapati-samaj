@@ -51,6 +51,10 @@ function calculateAge(birthDate: Date): number {
 export default function AllProfiles() {
   const { data: profiles, isLoading } = useQuery<MatrimonialProfile[]>({
     queryKey: ["/api/matrimonial/profiles/admin/all"],
+    queryFn: async () => {
+      const res = await apiRequest("GET", "/api/matrimonial/profiles/admin/all");
+      return res.json();
+    },
   });
 
   const { t } = useTranslation();
@@ -242,7 +246,7 @@ export default function AllProfiles() {
           <h2 className="text-lg font-semibold">All Profiles</h2>
         </div>
         <div className="flex items-center gap-2">
-          <span className="text-sm text-muted-foreground mr-2">Filtered Results:</span>
+          <span className="text-sm text-muted-foreground mr-2">Total Profiles:</span>
           <AnimatedCountBadge count={filteredProfiles?.length || 0} maxCount={100} />
         </div>
       </div>
@@ -280,14 +284,6 @@ export default function AllProfiles() {
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => setEditingProfile(profile)}
-                    className="text-blue-600 hover:text-blue-700 hover:bg-blue-50"
-                  >
-                    Edit
-                  </Button>
                   <span className="text-sm text-muted-foreground">
                     {profile.isVisible ? 'Visible' : 'Hidden'}
                   </span>

@@ -26,6 +26,7 @@ export interface IStorage {
   getPendingProfiles(): Promise<MatrimonialProfile[]>;
   getRejectedProfiles(): Promise<MatrimonialProfile[]>;
   updateProfileVisibility(id: number, status: UpdateProfileVisibility): Promise<MatrimonialProfile>;
+  getAllProfiles(): Promise<MatrimonialProfile[]>; // Added
 }
 
 export class DatabaseStorage implements IStorage {
@@ -264,6 +265,13 @@ export class DatabaseStorage implements IStorage {
       console.error("Error updating profile visibility:", error);
       throw error;
     }
+  }
+  async getAllProfiles(): Promise<MatrimonialProfile[]> { // Added
+    return await db
+      .select()
+      .from(matrimonialProfiles)
+      .where(eq(matrimonialProfiles.isActive, true))
+      .orderBy(desc(matrimonialProfiles.createdAt));
   }
 }
 
