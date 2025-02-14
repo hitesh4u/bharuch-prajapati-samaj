@@ -97,10 +97,16 @@ export function registerRoutes(app: Express) {
 
   // Matrimonial Profile Routes
   app.get("/api/matrimonial/profiles", async (req, res) => {
-    // Only return visible profiles for regular users
-    const profiles = await storage.getMatrimonialProfiles();
-    const visibleProfiles = profiles.filter(p => p.isVisible && p.isActive);
-    res.json(visibleProfiles);
+    try {
+      // Only return visible profiles for regular users
+      const profiles = await storage.getMatrimonialProfiles();
+      const visibleProfiles = profiles.filter(p => p.isVisible === true && p.isActive === true);
+      console.log(`Filtering profiles: Total ${profiles.length}, Visible ${visibleProfiles.length}`);
+      res.json(visibleProfiles);
+    } catch (error) {
+      console.error("Error fetching matrimonial profiles:", error);
+      res.status(500).json({ error: "Failed to fetch profiles" });
+    }
   });
 
   // Admin route to get all profiles

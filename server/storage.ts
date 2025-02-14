@@ -87,7 +87,10 @@ export class DatabaseStorage implements IStorage {
     return await db
       .select()
       .from(matrimonialProfiles)
-      .where(eq(matrimonialProfiles.isActive, true))
+      .where(and(
+        eq(matrimonialProfiles.isActive, true),
+        eq(matrimonialProfiles.isVisible, true)
+      ))
       .orderBy(desc(matrimonialProfiles.createdAt));
   }
 
