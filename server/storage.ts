@@ -3,6 +3,13 @@ import { matrimonialProfiles, type MatrimonialProfile, type InsertMatrimonialPro
 import { db } from "./db";
 import { and, ilike, eq, between, or, sql, desc } from "drizzle-orm";
 
+interface UpdateProfileStatus {
+  isApproved: boolean;
+  isRejected: boolean;
+  adminComment?: string;
+  isVisible?: boolean;
+}
+
 export interface IStorage {
   // Blood Donor methods
   getDonors(): Promise<Donor[]>;
@@ -17,6 +24,11 @@ export interface IStorage {
   searchMatrimonialProfiles(criteria: SearchMatrimonialProfile): Promise<MatrimonialProfile[]>;
   updateProfilePhoto(id: number, photoUrl: string, isProfilePhoto?: boolean): Promise<MatrimonialProfile>;
   updateMatrimonialProfile(id: number, profile: InsertMatrimonialProfile): Promise<MatrimonialProfile>;
+
+  // New methods for profile workflow
+  getPendingProfiles(): Promise<MatrimonialProfile[]>;
+  getRejectedProfiles(): Promise<MatrimonialProfile[]>;
+  updateProfileStatus(id: number, status: UpdateProfileStatus): Promise<MatrimonialProfile>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -107,6 +119,9 @@ export class DatabaseStorage implements IStorage {
           ? profile.birthDate.toISOString().split('T')[0]
           : profile.birthDate,
         isActive: true,
+        isPending: true,
+        isApproved: false,
+        isRejected: false,
         createdAt: new Date(),
         updatedAt: new Date()
       };
@@ -207,6 +222,44 @@ export class DatabaseStorage implements IStorage {
       }
       throw error;
     }
+  }
+
+  async getPendingProfiles(): Promise<MatrimonialProfile[]> {
+    return await db
+      .select()
+      .from(matrimonialProfiles)
+      .where(and(
+        eq(matrimonialProfiles.isPending, true),
+        eq(matrimonialProfiles.isActive, true)
+      ))
+      .orderBy(desc(matrimonialProfiles.createdAt));
+  }
+
+  async getRejectedProfiles(): Promise<MatrimonialProfile[]> {
+    return await db
+      .select()
+      .from(matrimonialProfiles)
+      .where(and(
+        eq(matrimonialProfiles.isRejected, true),
+        eq(matrimonialProfiles.isActive, true)
+      ))
+      .orderBy(desc(matrimonialProfiles.createdAt));
+  }
+
+  async updateProfileStatus(id: number, status: UpdateProfileStatus): Promise<MatrimonialProfile> {
+    const [updated] = await db
+      .update(matrimonialProfiles)
+      .set({
+        isApproved: status.isApproved,
+        isRejected: status.isRejected,
+        isPending: false,
+        adminComment: status.adminComment,
+        isVisible: status.isVisible ?? true,
+        updatedAt: new Date()
+      })
+      .where(eq(matrimonialProfiles.id, id))
+      .returning();
+    return updated;
   }
 }
 

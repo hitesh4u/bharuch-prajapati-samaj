@@ -5,9 +5,29 @@ import { log } from "./vite";
 async function runMigration() {
   try {
     log("Starting database migration...", "db");
-    
-    // Push all schema changes
+
+    // Add isPending column and set initial states
     await db.execute(`
+      -- Add isPending column if it doesn't exist
+      DO $$ 
+      BEGIN 
+        IF NOT EXISTS (
+          SELECT 1 FROM information_schema.columns 
+          WHERE table_name = 'matrimonial_profiles' 
+          AND column_name = 'is_pending'
+        ) THEN
+          ALTER TABLE matrimonial_profiles 
+          ADD COLUMN is_pending BOOLEAN NOT NULL DEFAULT true;
+        END IF;
+      END $$;
+
+      -- Update existing profiles to have correct workflow states
+      UPDATE matrimonial_profiles 
+      SET is_pending = CASE 
+        WHEN is_approved = false AND is_rejected = false THEN true
+        ELSE false
+      END;
+
       CREATE TABLE IF NOT EXISTS users (
         id SERIAL PRIMARY KEY,
         username TEXT NOT NULL UNIQUE,
@@ -62,7 +82,8 @@ async function runMigration() {
         admin_comment TEXT,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
         updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-        user_id INTEGER REFERENCES users(id)
+        user_id INTEGER REFERENCES users(id),
+        is_pending BOOLEAN NOT NULL DEFAULT true
       );
 
       CREATE TABLE IF NOT EXISTS system_settings (

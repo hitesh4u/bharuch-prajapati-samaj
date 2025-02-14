@@ -34,8 +34,8 @@ export const donors = pgTable("donors", {
 });
 
 export const insertDonorSchema = createInsertSchema(donors)
-  .omit({ 
-    id: true 
+  .omit({
+    id: true,
   })
   .extend({
     isActive: z.boolean().optional().default(true),
@@ -80,16 +80,11 @@ export const matrimonialProfiles = pgTable("matrimonial_profiles", {
   maritalStatus: text("marital_status").notNull(),
   about: text("about").notNull(),
   expectations: text("expectations"),
-
-  // Parent Information
   fatherName: text("father_name"),
   fatherOccupation: text("father_occupation"),
   motherName: text("mother_name"),
   motherOccupation: text("mother_occupation"),
-
-  // Siblings Information
   siblings: jsonb("siblings").array(),
-
   profilePhoto: text("profile_photo"),
   photos: text("photos").array(),
   contact: varchar("contact", { length: 15 }).notNull().unique("matrimonial_profiles_contact_key"),
@@ -97,6 +92,7 @@ export const matrimonialProfiles = pgTable("matrimonial_profiles", {
   isActive: boolean("is_active").default(true),
   isApproved: boolean("is_approved").default(false),
   isRejected: boolean("is_rejected").default(false),
+  isPending: boolean("is_pending").default(true), // New field
   isVisible: boolean("is_visible").default(true),
   adminComment: text("admin_comment"),
   createdAt: timestamp("created_at").defaultNow(),
@@ -123,12 +119,13 @@ export const insertMatrimonialProfileSchema = createInsertSchema(matrimonialProf
     isActive: true,
     isApproved: true,
     isRejected: true,
+    isPending: true,
     isVisible: true,
     adminComment: true,
     createdAt: true,
     updatedAt: true,
     profilePhoto: true,
-    photos: true
+    photos: true,
   });
 
 export const searchMatrimonialProfileSchema = z.object({
@@ -153,9 +150,9 @@ export const systemSettings = pgTable("system_settings", {
 });
 
 export const insertSystemSettingSchema = createInsertSchema(systemSettings)
-  .omit({ 
+  .omit({
     id: true,
-    updatedAt: true
+    updatedAt: true,
   });
 
 // Profile views tracking table
@@ -167,9 +164,9 @@ export const profileViews = pgTable("profile_views", {
 });
 
 export const insertProfileViewSchema = createInsertSchema(profileViews)
-  .omit({ 
+  .omit({
     id: true,
-    viewedAt: true
+    viewedAt: true,
   });
 
 export type InsertMatrimonialProfile = z.infer<typeof insertMatrimonialProfileSchema>;
@@ -183,7 +180,16 @@ export const approveProfileSchema = z.object({
   isVisible: z.boolean().optional(),
 });
 
+// Schema for admin to approve/reject profiles
+export const updateProfileStatusSchema = z.object({
+  isApproved: z.boolean(),
+  isRejected: z.boolean(),
+  adminComment: z.string().optional(),
+  isVisible: z.boolean().optional(),
+});
+
 export type SystemSetting = typeof systemSettings.$inferSelect;
 export type InsertSystemSetting = z.infer<typeof insertSystemSettingSchema>;
 export type ProfileView = typeof profileViews.$inferSelect;
 export type InsertProfileView = z.infer<typeof insertProfileViewSchema>;
+export type UpdateProfileStatus = z.infer<typeof updateProfileStatusSchema>;
