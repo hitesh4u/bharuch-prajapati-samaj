@@ -6,12 +6,7 @@ async function runMigration() {
   try {
     log("Starting database migration...", "db");
 
-    // Update all profiles to use simplified visibility system
     await db.execute(`
-      -- Set all profiles to hidden by default
-      UPDATE matrimonial_profiles 
-      SET is_visible = false;
-
       -- Create or update tables with simplified structure
       CREATE TABLE IF NOT EXISTS users (
         id SERIAL PRIMARY KEY,
@@ -60,20 +55,12 @@ async function runMigration() {
         photos TEXT[],
         contact VARCHAR(15) NOT NULL UNIQUE,
         email TEXT NOT NULL UNIQUE,
-        is_active BOOLEAN DEFAULT true,
         is_visible BOOLEAN DEFAULT false,
         admin_comment TEXT,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
         updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
         user_id INTEGER REFERENCES users(id)
       );
-    `);
-
-    // Insert default profile view limit if it doesn't exist
-    await db.execute(`
-      INSERT INTO system_settings (key, value, description)
-      VALUES ('profile_view_limit', '3', 'Maximum number of profiles a user can view')
-      ON CONFLICT (key) DO NOTHING;
     `);
 
     log("Database migration completed successfully", "db");

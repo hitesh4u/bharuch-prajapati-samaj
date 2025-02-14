@@ -21,12 +21,8 @@ export interface IStorage {
   searchMatrimonialProfiles(criteria: SearchMatrimonialProfile): Promise<MatrimonialProfile[]>;
   updateProfilePhoto(id: number, photoUrl: string, isProfilePhoto?: boolean): Promise<MatrimonialProfile>;
   updateMatrimonialProfile(id: number, profile: InsertMatrimonialProfile): Promise<MatrimonialProfile>;
-
-  // New methods for profile workflow
-  getPendingProfiles(): Promise<MatrimonialProfile[]>;
-  getRejectedProfiles(): Promise<MatrimonialProfile[]>;
   updateProfileVisibility(id: number, status: UpdateProfileVisibility): Promise<MatrimonialProfile>;
-  getAllProfiles(): Promise<MatrimonialProfile[]>; // Added
+  getAllProfiles(): Promise<MatrimonialProfile[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -88,10 +84,7 @@ export class DatabaseStorage implements IStorage {
     return await db
       .select()
       .from(matrimonialProfiles)
-      .where(and(
-        eq(matrimonialProfiles.isActive, true),
-        eq(matrimonialProfiles.isVisible, true)
-      ))
+      .where(eq(matrimonialProfiles.isVisible, true))
       .orderBy(desc(matrimonialProfiles.createdAt));
   }
 
@@ -119,8 +112,7 @@ export class DatabaseStorage implements IStorage {
         birthDate: profile.birthDate instanceof Date
           ? profile.birthDate.toISOString().split('T')[0]
           : profile.birthDate,
-        isActive: true,
-        isVisible: false, // New profiles are hidden by default
+        isVisible: false, // All new profiles start as hidden
         createdAt: new Date(),
         updatedAt: new Date()
       };
@@ -144,7 +136,7 @@ export class DatabaseStorage implements IStorage {
   }
 
   async searchMatrimonialProfiles(criteria: SearchMatrimonialProfile): Promise<MatrimonialProfile[]> {
-    const conditions = [eq(matrimonialProfiles.isActive, true)];
+    const conditions = [eq(matrimonialProfiles.isVisible, true)];
 
     if (criteria.gender) {
       conditions.push(eq(matrimonialProfiles.gender, criteria.gender));
@@ -194,57 +186,6 @@ export class DatabaseStorage implements IStorage {
     return updated;
   }
 
-  async updateMatrimonialProfile(id: number, profile: InsertMatrimonialProfile): Promise<MatrimonialProfile> {
-    try {
-      const formattedProfile = {
-        ...profile,
-        birthDate: profile.birthDate instanceof Date
-          ? profile.birthDate.toISOString().split('T')[0]
-          : profile.birthDate,
-        updatedAt: new Date()
-      };
-
-      const [updated] = await db
-        .update(matrimonialProfiles)
-        .set(formattedProfile)
-        .where(eq(matrimonialProfiles.id, id))
-        .returning();
-      return updated;
-    } catch (error: any) {
-      if (error.code === '23505') {
-        if (error.constraint === 'matrimonial_profiles_email_key') {
-          throw new Error('Email address is already registered with another profile');
-        }
-        if (error.constraint === 'matrimonial_profiles_contact_key') {
-          throw new Error('Contact number is already registered with another profile');
-        }
-      }
-      throw error;
-    }
-  }
-
-  async getPendingProfiles(): Promise<MatrimonialProfile[]> {
-    return await db
-      .select()
-      .from(matrimonialProfiles)
-      .where(and(
-        eq(matrimonialProfiles.isPending, true),
-        eq(matrimonialProfiles.isActive, true)
-      ))
-      .orderBy(desc(matrimonialProfiles.createdAt));
-  }
-
-  async getRejectedProfiles(): Promise<MatrimonialProfile[]> {
-    return await db
-      .select()
-      .from(matrimonialProfiles)
-      .where(and(
-        eq(matrimonialProfiles.isRejected, true),
-        eq(matrimonialProfiles.isActive, true)
-      ))
-      .orderBy(desc(matrimonialProfiles.createdAt));
-  }
-
   async updateProfileVisibility(id: number, status: UpdateProfileVisibility): Promise<MatrimonialProfile> {
     try {
       const [updated] = await db
@@ -266,11 +207,10 @@ export class DatabaseStorage implements IStorage {
       throw error;
     }
   }
-  async getAllProfiles(): Promise<MatrimonialProfile[]> { // Added
+  async getAllProfiles(): Promise<MatrimonialProfile[]> {
     return await db
       .select()
       .from(matrimonialProfiles)
-      .where(eq(matrimonialProfiles.isActive, true))
       .orderBy(desc(matrimonialProfiles.createdAt));
   }
 }

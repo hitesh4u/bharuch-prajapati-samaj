@@ -1,7 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import AllProfiles from "@/components/matrimonial/admin/all-profiles";
-import ArchivedProfiles from "@/components/matrimonial/admin/archived-profiles";
 import ProfileLimitSettings from "@/components/matrimonial/admin/profile-limit-settings";
 
 export default function AdminMatrimonial() {
@@ -15,20 +13,7 @@ export default function AdminMatrimonial() {
         <ProfileLimitSettings />
       </div>
 
-      <Tabs defaultValue="all" className="space-y-6">
-        <TabsList className="grid w-full grid-cols-2">
-          <TabsTrigger value="all">All Profiles</TabsTrigger>
-          <TabsTrigger value="archived">Archived</TabsTrigger>
-        </TabsList>
-
-        <TabsContent value="all">
-          <AllProfiles />
-        </TabsContent>
-
-        <TabsContent value="archived">
-          <ArchivedProfiles />
-        </TabsContent>
-      </Tabs>
+      <AllProfiles />
     </div>
   );
 }
