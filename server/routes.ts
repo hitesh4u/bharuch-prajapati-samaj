@@ -122,6 +122,30 @@ export function registerRoutes(app: Express) {
     res.json(profiles);
   });
 
+  app.post("/api/matrimonial/profiles/:id/visibility", async (req, res) => {
+    const { id } = req.params;
+    const profileId = parseInt(id);
+    const { isVisible } = req.body;
+
+    if (isNaN(profileId)) {
+      return res.status(400).json({ error: "Invalid profile ID" });
+    }
+
+    try {
+      const profile = await storage.updateProfileStatus(profileId, {
+        isApproved: true,
+        isRejected: false,
+        isVisible: isVisible
+      });
+      res.json(profile);
+    } catch (error: any) {
+      console.error("Profile visibility update error:", error);
+      res.status(500).json({
+        error: error.message || "Failed to update profile visibility"
+      });
+    }
+  });
+
   app.post("/api/matrimonial/profiles/:id/status", async (req, res) => {
     const { id } = req.params;
     const profileId = parseInt(id);

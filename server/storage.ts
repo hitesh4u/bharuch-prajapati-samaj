@@ -247,19 +247,29 @@ export class DatabaseStorage implements IStorage {
   }
 
   async updateProfileStatus(id: number, status: UpdateProfileStatus): Promise<MatrimonialProfile> {
-    const [updated] = await db
-      .update(matrimonialProfiles)
-      .set({
-        isApproved: status.isApproved,
-        isRejected: status.isRejected,
-        isPending: false,
-        adminComment: status.adminComment,
-        isVisible: status.isVisible ?? true,
-        updatedAt: new Date()
-      })
-      .where(eq(matrimonialProfiles.id, id))
-      .returning();
-    return updated;
+    try {
+      const [updated] = await db
+        .update(matrimonialProfiles)
+        .set({
+          isApproved: status.isApproved,
+          isRejected: status.isRejected,
+          isPending: false,
+          adminComment: status.adminComment,
+          isVisible: status.isVisible,
+          updatedAt: new Date()
+        })
+        .where(eq(matrimonialProfiles.id, id))
+        .returning();
+
+      if (!updated) {
+        throw new Error(`Profile with ID ${id} not found`);
+      }
+
+      return updated;
+    } catch (error) {
+      console.error("Error updating profile status:", error);
+      throw error;
+    }
   }
 }
 
