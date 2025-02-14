@@ -1,6 +1,6 @@
 import type { Express } from "express";
 import { createServer } from "http";
-import { insertDonorSchema, searchDonorSchema, insertMatrimonialProfileSchema, searchMatrimonialProfileSchema } from "@shared/schema";
+import { insertDonorSchema, searchDonorSchema, insertMatrimonialProfileSchema, searchMatrimonialProfileSchema, updateProfileStatusSchema } from "@shared/schema";
 import { storage } from "./storage";
 import multer from "multer";
 import * as XLSX from "xlsx";
@@ -96,9 +96,54 @@ export function registerRoutes(app: Express) {
   });
 
   // Matrimonial Profile Routes
+  // Modified and new Matrimonial Profile Routes
   app.get("/api/matrimonial/profiles", async (req, res) => {
+    // Only return approved and visible profiles for regular users
+    const profiles = await storage.getMatrimonialProfiles();
+    const visibleProfiles = profiles.filter(p => p.isApproved && p.isVisible);
+    res.json(visibleProfiles);
+  });
+
+  // New route for admin to get all profiles
+  app.get("/api/matrimonial/profiles/admin/all", async (req, res) => {
     const profiles = await storage.getMatrimonialProfiles();
     res.json(profiles);
+  });
+
+  // New route for pending profiles
+  app.get("/api/matrimonial/profiles/pending", async (req, res) => {
+    const profiles = await storage.getPendingProfiles();
+    res.json(profiles);
+  });
+
+  // New route for rejected profiles
+  app.get("/api/matrimonial/profiles/rejected", async (req, res) => {
+    const profiles = await storage.getRejectedProfiles();
+    res.json(profiles);
+  });
+
+  app.post("/api/matrimonial/profiles/:id/status", async (req, res) => {
+    const { id } = req.params;
+    const profileId = parseInt(id);
+
+    if (isNaN(profileId)) {
+      return res.status(400).json({ error: "Invalid profile ID" });
+    }
+
+    const result = updateProfileStatusSchema.safeParse(req.body);
+    if (!result.success) {
+      return res.status(400).json({ error: "Invalid status update data" });
+    }
+
+    try {
+      const profile = await storage.updateProfileStatus(profileId, result.data);
+      res.json(profile);
+    } catch (error: any) {
+      console.error("Profile status update error:", error);
+      res.status(500).json({
+        message: error.message || "Failed to update profile status"
+      });
+    }
   });
 
   app.get("/api/matrimonial/profiles/:id", async (req, res) => {
