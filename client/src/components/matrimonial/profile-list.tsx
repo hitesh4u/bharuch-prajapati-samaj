@@ -61,10 +61,6 @@ export default function MatrimonialProfileList({ searchCriteria }: ProfileListPr
                   <div className="h-4 bg-gray-200 rounded w-1/2"></div>
                 </div>
               </div>
-              <div className="mt-4 space-y-3">
-                <div className="h-4 bg-gray-200 rounded w-2/3"></div>
-                <div className="h-4 bg-gray-200 rounded w-3/4"></div>
-              </div>
             </Card>
           ))}
         </div>
@@ -72,7 +68,10 @@ export default function MatrimonialProfileList({ searchCriteria }: ProfileListPr
     );
   }
 
-  if (!profiles?.length) {
+  // Filter out hidden profiles
+  const visibleProfiles = profiles?.filter(profile => profile.isVisible) || [];
+
+  if (!visibleProfiles.length) {
     return (
       <motion.div
         initial={{ opacity: 0 }}
@@ -80,9 +79,9 @@ export default function MatrimonialProfileList({ searchCriteria }: ProfileListPr
         className="text-center py-12 bg-gray-50 rounded-lg"
       >
         <Heart className="mx-auto h-12 w-12 text-gray-400 mb-4" />
-        <h3 className="text-lg font-medium text-gray-900 mb-2">No Matches Found</h3>
+        <h3 className="text-lg font-medium text-gray-900 mb-2">No Profiles Available</h3>
         <p className="text-muted-foreground">
-          Try adjusting your search criteria to find more profiles
+          There are no visible profiles matching your criteria at the moment
         </p>
       </motion.div>
     );
@@ -97,13 +96,13 @@ export default function MatrimonialProfileList({ searchCriteria }: ProfileListPr
         </div>
         <div className="flex items-center gap-2">
           <span className="text-sm text-muted-foreground mr-2">Found:</span>
-          <AnimatedCountBadge count={profiles.length} maxCount={100} />
+          <AnimatedCountBadge count={visibleProfiles.length} maxCount={100} />
           <span className="text-sm text-muted-foreground ml-1">matching profiles</span>
         </div>
       </div>
 
       <div className="grid gap-4 md:grid-cols-2">
-        {profiles.map((profile, index) => (
+        {visibleProfiles.map((profile, index) => (
           <motion.div
             key={profile.id}
             initial={{ opacity: 0, y: 20 }}
@@ -151,7 +150,7 @@ export default function MatrimonialProfileList({ searchCriteria }: ProfileListPr
                 <p className="text-sm line-clamp-2">{profile.about}</p>
               </div>
 
-              {/* Display full contact information since we removed authentication */}
+              {/* Display contact information */}
               <div className="mt-4 text-sm">
                 <p>Contact: {profile.contact}</p>
                 <p>Email: {profile.email}</p>
