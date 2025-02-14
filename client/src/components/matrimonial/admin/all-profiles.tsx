@@ -1,5 +1,5 @@
 import { useQuery, useMutation } from "@tanstack/react-query";
-import type { MatrimonialProfile, SearchMatrimonialProfile } from "@shared/schema";
+import type { MatrimonialProfile } from "@shared/schema";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
@@ -12,7 +12,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import { User, MapPin, GraduationCap, Briefcase, Eye, EyeOff, Search, Trash2 } from "lucide-react";
+import { User, MapPin, GraduationCap, Briefcase, Eye, Search, Trash2 } from "lucide-react";
 import { motion } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import { Avatar } from "@/components/ui/avatar";
@@ -31,7 +31,6 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import EditProfileModal from "./edit-profile-modal";
 
 const MARITAL_STATUS = ["single", "divorced", "widowed"];
 
@@ -60,7 +59,6 @@ export default function AllProfiles() {
   const { t } = useTranslation();
   const { toast } = useToast();
   const [selectedProfile, setSelectedProfile] = useState<MatrimonialProfile | null>(null);
-  const [editingProfile, setEditingProfile] = useState<MatrimonialProfile | null>(null);
   const [filters, setFilters] = useState({
     name: "",
     gender: "all",
@@ -93,9 +91,9 @@ export default function AllProfiles() {
     },
   });
 
-  const deleteMutation = useMutation({
+  const archiveMutation = useMutation({
     mutationFn: async (id: number) => {
-      const res = await apiRequest("DELETE", `/api/matrimonial/profiles/${id}`);
+      const res = await apiRequest("POST", `/api/matrimonial/profiles/${id}/archive`);
       if (!res.ok) {
         throw new Error("Failed to archive profile");
       }
@@ -307,14 +305,14 @@ export default function AllProfiles() {
                       <AlertDialogHeader>
                         <AlertDialogTitle>Archive Profile</AlertDialogTitle>
                         <AlertDialogDescription>
-                          Are you sure you want to archive {profile.name}'s profile? The profile will be moved to the archived section.
+                          Are you sure you want to archive {profile.name}'s profile? This will hide it from all searches.
                         </AlertDialogDescription>
                       </AlertDialogHeader>
                       <AlertDialogFooter>
                         <AlertDialogCancel>Cancel</AlertDialogCancel>
                         <AlertDialogAction
                           className="bg-red-600 hover:bg-red-700"
-                          onClick={() => deleteMutation.mutate(profile.id)}
+                          onClick={() => archiveMutation.mutate(profile.id)}
                         >
                           Archive Profile
                         </AlertDialogAction>
@@ -325,19 +323,6 @@ export default function AllProfiles() {
               </div>
 
               <div className="space-y-3 text-sm text-muted-foreground">
-                <div className="flex items-center gap-4">
-                  <span className="px-2 py-1 rounded-full bg-blue-100 text-blue-800">
-                    {profile.bloodGroup || 'Blood Group: N/A'}
-                  </span>
-                  <span className="px-2 py-1 rounded-full bg-green-100 text-green-800">
-                    {profile.weight || 'Weight: N/A'}
-                  </span>
-                  {profile.isVegetarian && (
-                    <span className="px-2 py-1 rounded-full bg-emerald-100 text-emerald-800">
-                      Vegetarian
-                    </span>
-                  )}
-                </div>
                 <div className="flex items-center gap-2">
                   <GraduationCap className="h-4 w-4 text-gray-500" />
                   <span>{profile.education}</span>
@@ -350,58 +335,10 @@ export default function AllProfiles() {
                   <MapPin className="h-4 w-4 text-gray-500" />
                   <span>{profile.location}</span>
                 </div>
-                <div className="mt-4 pt-4 border-t">
-                  <h4 className="font-medium mb-2">Family Information</h4>
-                  <div className="grid gap-2">
-                    {profile.fatherName && (
-                      <div>
-                        <span className="font-medium">Father:</span> {profile.fatherName}
-                        {profile.fatherOccupation && ` (${profile.fatherOccupation})`}
-                      </div>
-                    )}
-                    {profile.motherName && (
-                      <div>
-                        <span className="font-medium">Mother:</span> {profile.motherName}
-                        {profile.motherOccupation && ` (${profile.motherOccupation})`}
-                      </div>
-                    )}
-                    {profile.siblings && profile.siblings.length > 0 && (
-                      <div>
-                        <span className="font-medium">Siblings:</span>
-                        <div className="ml-4 space-y-1">
-                          {profile.siblings.map((sibling, idx) => (
-                            <div key={idx}>
-                              {sibling.name} - {sibling.occupation}
-                              {sibling.isMarried ? ' (Married)' : ' (Single)'}
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                </div>
               </div>
+
               <div className="mt-4 pt-4 border-t">
-                <div className="flex items-center gap-2 text-sm">
-                  <span className={`px-2 py-1 rounded-full ${
-                    profile.isApproved
-                      ? 'bg-green-100 text-green-800'
-                      : profile.isRejected
-                      ? 'bg-red-100 text-red-800'
-                      : 'bg-yellow-100 text-yellow-800'
-                  }`}>
-                    {profile.isApproved
-                      ? 'Approved'
-                      : profile.isRejected
-                      ? 'Rejected'
-                      : 'Pending'}
-                  </span>
-                  {profile.adminComment && (
-                    <span className="text-muted-foreground">
-                      Comment: {profile.adminComment}
-                    </span>
-                  )}
-                </div>
+                <p className="text-sm line-clamp-2">{profile.about}</p>
               </div>
             </Card>
           </motion.div>
@@ -414,13 +351,6 @@ export default function AllProfiles() {
           open={!!selectedProfile}
           onOpenChange={(open) => !open && setSelectedProfile(null)}
           showFullContactInfo={true}
-        />
-      )}
-      {editingProfile && (
-        <EditProfileModal
-          profile={editingProfile}
-          open={!!editingProfile}
-          onOpenChange={(open) => !open && setEditingProfile(null)}
         />
       )}
     </div>
