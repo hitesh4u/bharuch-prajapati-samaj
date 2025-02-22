@@ -193,3 +193,10 @@ export type InsertSystemSetting = z.infer<typeof insertSystemSettingSchema>;
 export type ProfileView = typeof profileViews.$inferSelect;
 export type InsertProfileView = z.infer<typeof insertProfileViewSchema>;
 export type UpdateProfileStatus = z.infer<typeof updateProfileStatusSchema>;
+
+// Add UpdateProfileVisibility type definition after other types
+export const updateProfileVisibilitySchema = z.object({
+  isVisible: z.boolean(),
+});
+
+export type UpdateProfileVisibility = z.infer<typeof updateProfileVisibilitySchema>;

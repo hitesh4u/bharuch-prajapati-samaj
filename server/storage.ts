@@ -114,26 +114,28 @@ export class DatabaseStorage implements IStorage {
 
   async updateProfileVisibility(id: number, status: UpdateProfileVisibility): Promise<MatrimonialProfile> {
     try {
-      // Begin transaction to ensure atomicity
-      const [updated] = await db.transaction(async (tx) => {
-        const result = await tx
-          .update(matrimonialProfiles)
-          .set({
-            isVisible: status.isVisible,
-            updatedAt: new Date()
-          })
-          .where(eq(matrimonialProfiles.id, id))
-          .returning();
+      // First check if the profile exists
+      const [existingProfile] = await db
+        .select()
+        .from(matrimonialProfiles)
+        .where(eq(matrimonialProfiles.id, id));
 
-        if (!result || result.length === 0) {
-          throw new Error(`Profile with ID ${id} not found`);
-        }
+      if (!existingProfile) {
+        throw new Error(`Profile with ID ${id} not found`);
+      }
 
-        return result;
-      });
+      // Update the profile
+      const [updated] = await db
+        .update(matrimonialProfiles)
+        .set({
+          isVisible: status.isVisible,
+          updatedAt: new Date()
+        })
+        .where(eq(matrimonialProfiles.id, id))
+        .returning();
 
       console.log(`Updated profile ${id} visibility to: ${status.isVisible}`);
-      return updated[0];
+      return updated;
     } catch (error) {
       console.error('Error updating profile visibility:', error);
       throw error;

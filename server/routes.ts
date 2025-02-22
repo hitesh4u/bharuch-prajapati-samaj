@@ -1,6 +1,12 @@
 import type { Express } from "express";
 import { createServer } from "http";
-import { insertDonorSchema, searchDonorSchema, insertMatrimonialProfileSchema, searchMatrimonialProfileSchema } from "@shared/schema";
+import { 
+  insertDonorSchema, 
+  searchDonorSchema, 
+  insertMatrimonialProfileSchema, 
+  searchMatrimonialProfileSchema,
+  updateProfileVisibilitySchema 
+} from "@shared/schema";
 import { storage } from "./storage";
 import multer from "multer";
 import * as XLSX from "xlsx";
@@ -131,18 +137,18 @@ export function registerRoutes(app: Express) {
   app.post("/api/matrimonial/profiles/:id/visibility", async (req, res) => {
     const { id } = req.params;
     const profileId = parseInt(id);
-    const { isVisible } = req.body;
 
     if (isNaN(profileId)) {
       return res.status(400).json({ error: "Invalid profile ID" });
     }
 
-    if (typeof isVisible !== 'boolean') {
-      return res.status(400).json({ error: "isVisible must be a boolean" });
+    const result = updateProfileVisibilitySchema.safeParse(req.body);
+    if (!result.success) {
+      return res.status(400).json({ error: "Invalid visibility update data" });
     }
 
     try {
-      const profile = await storage.updateProfileVisibility(profileId, { isVisible });
+      const profile = await storage.updateProfileVisibility(profileId, result.data);
       if (!profile) {
         return res.status(404).json({ error: "Profile not found" });
       }
