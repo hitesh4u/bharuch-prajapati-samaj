@@ -1,10 +1,6 @@
-import { matrimonialProfiles, type MatrimonialProfile, type InsertMatrimonialProfile, type SearchMatrimonialProfile } from "@shared/schema";
+import { matrimonialProfiles, type MatrimonialProfile, type InsertMatrimonialProfile, type SearchMatrimonialProfile, type UpdateProfileVisibility } from "@shared/schema";
 import { db } from "./db";
 import { and, ilike, eq, between, or, sql, desc } from "drizzle-orm";
-
-interface UpdateProfileVisibility {
-  isVisible: boolean;
-}
 
 export interface IStorage {
   // Matrimonial Profile methods
@@ -118,20 +114,26 @@ export class DatabaseStorage implements IStorage {
 
   async updateProfileVisibility(id: number, status: UpdateProfileVisibility): Promise<MatrimonialProfile> {
     try {
-      const [updated] = await db
-        .update(matrimonialProfiles)
-        .set({
-          isVisible: status.isVisible,
-          updatedAt: new Date()
-        })
-        .where(eq(matrimonialProfiles.id, id))
-        .returning();
+      // Begin transaction to ensure atomicity
+      const [updated] = await db.transaction(async (tx) => {
+        const result = await tx
+          .update(matrimonialProfiles)
+          .set({
+            isVisible: status.isVisible,
+            updatedAt: new Date()
+          })
+          .where(eq(matrimonialProfiles.id, id))
+          .returning();
 
-      if (!updated) {
-        throw new Error(`Profile with ID ${id} not found`);
-      }
+        if (!result || result.length === 0) {
+          throw new Error(`Profile with ID ${id} not found`);
+        }
 
-      return updated;
+        return result;
+      });
+
+      console.log(`Updated profile ${id} visibility to: ${status.isVisible}`);
+      return updated[0];
     } catch (error) {
       console.error('Error updating profile visibility:', error);
       throw error;

@@ -4,6 +4,7 @@ import { insertDonorSchema, searchDonorSchema, insertMatrimonialProfileSchema, s
 import { storage } from "./storage";
 import multer from "multer";
 import * as XLSX from "xlsx";
+import { z } from "zod";
 
 const upload = multer({ 
   storage: multer.memoryStorage(),
@@ -136,8 +137,15 @@ export function registerRoutes(app: Express) {
       return res.status(400).json({ error: "Invalid profile ID" });
     }
 
+    if (typeof isVisible !== 'boolean') {
+      return res.status(400).json({ error: "isVisible must be a boolean" });
+    }
+
     try {
-      const profile = await storage.updateProfileVisibility(profileId, isVisible);
+      const profile = await storage.updateProfileVisibility(profileId, { isVisible });
+      if (!profile) {
+        return res.status(404).json({ error: "Profile not found" });
+      }
       res.json(profile);
     } catch (error: any) {
       console.error("Profile visibility update error:", error);
