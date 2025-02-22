@@ -45,6 +45,10 @@ export default function ProfileDetailsModal({
 }: ProfileDetailsModalProps) {
   const { t } = useTranslation();
 
+  // For regular users, only show profile photo
+  const displayPhotos = showFullContactInfo ? profile.photos || [] : [];
+  const displayProfilePhoto = profile.profilePhoto || null;
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
@@ -62,11 +66,32 @@ export default function ProfileDetailsModal({
 
         <div className="space-y-6 pb-6">
           {/* Profile Photos - Now with controlled visibility */}
-          <ProfilePhotoGallery 
-            photos={profile.photos || []} 
-            profilePhoto={profile.profilePhoto}
-            showFullGallery={showFullContactInfo} 
-          />
+          {showFullContactInfo ? (
+            <ProfilePhotoGallery 
+              photos={displayPhotos} 
+              profilePhoto={displayProfilePhoto}
+              showFullGallery={true} 
+            />
+          ) : (
+            <div className="relative">
+              <div className="aspect-video rounded-lg overflow-hidden bg-gray-100">
+                {displayProfilePhoto ? (
+                  <img 
+                    src={displayProfilePhoto} 
+                    alt={profile.name} 
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center">
+                    <User className="h-16 w-16 text-gray-400" />
+                  </div>
+                )}
+              </div>
+              <p className="text-sm text-muted-foreground mt-2 italic">
+                Contact admin to view full photo gallery
+              </p>
+            </div>
+          )}
 
           {/* Profile Header */}
           <div className="flex flex-col sm:flex-row items-start gap-4">
@@ -127,10 +152,12 @@ export default function ProfileDetailsModal({
               <h4 className="font-semibold mb-2">About</h4>
               <p className="text-muted-foreground">{profile.about}</p>
             </div>
-            <div>
-              <h4 className="font-semibold mb-2">Partner Expectations</h4>
-              <p className="text-muted-foreground">{profile.expectations}</p>
-            </div>
+            {profile.expectations && (
+              <div>
+                <h4 className="font-semibold mb-2">Partner Expectations</h4>
+                <p className="text-muted-foreground">{profile.expectations}</p>
+              </div>
+            )}
           </div>
 
           {/* Contact Information */}
