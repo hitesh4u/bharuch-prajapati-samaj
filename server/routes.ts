@@ -118,8 +118,13 @@ export function registerRoutes(app: Express) {
 
   // Admin route to get all profiles
   app.get("/api/matrimonial/profiles/admin/all", async (req, res) => {
-    const profiles = await storage.getMatrimonialProfiles();
-    res.json(profiles);
+    try {
+      const profiles = await storage.getAllProfiles();
+      res.json(profiles);
+    } catch (error) {
+      console.error("Error fetching all profiles:", error);
+      res.status(500).json({ error: "Failed to fetch profiles" });
+    }
   });
 
   // New route for pending profiles
