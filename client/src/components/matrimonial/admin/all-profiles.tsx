@@ -72,21 +72,38 @@ export default function AllProfiles() {
       const res = await apiRequest("POST", `/api/matrimonial/profiles/${id}/visibility`, {
         isVisible,
       });
+      if (!res.ok) {
+        throw new Error("Failed to update visibility");
+      }
       return res.json();
     },
-    onSuccess: () => {
+    onMutate: async ({ id, isVisible }) => {
+      await queryClient.cancelQueries({ queryKey: ["/api/matrimonial/profiles/admin/all"] });
+      const previousProfiles = queryClient.getQueryData<MatrimonialProfile[]>(["/api/matrimonial/profiles/admin/all"]);
+      queryClient.setQueryData<MatrimonialProfile[]>(["/api/matrimonial/profiles/admin/all"], (old) => {
+        if (!old) return [];
+        return old.map((profile) =>
+          profile.id === id ? { ...profile, isVisible } : profile
+        );
+      });
+      return { previousProfiles };
+    },
+    onError: (err, variables, context) => {
+      if (context?.previousProfiles) {
+        queryClient.setQueryData(["/api/matrimonial/profiles/admin/all"], context.previousProfiles);
+      }
+      toast({
+        title: "Error",
+        description: "Failed to update profile visibility",
+        variant: "destructive",
+      });
+    },
+    onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ["/api/matrimonial/profiles/admin/all"] });
       queryClient.invalidateQueries({ queryKey: ["/api/matrimonial/profiles/search"] });
       toast({
         title: "Success",
         description: "Profile visibility updated successfully",
-      });
-    },
-    onError: () => {
-      toast({
-        title: "Error",
-        description: "Failed to update profile visibility",
-        variant: "destructive",
       });
     },
   });
@@ -129,7 +146,6 @@ export default function AllProfiles() {
     if (filters.maritalStatus !== "all" && profile.maritalStatus !== filters.maritalStatus) {
       return false;
     }
-    // Only filter by visibility if specifically selected
     if (filters.visibilityStatus === "visible" && !profile.isVisible) {
       return false;
     }
@@ -171,7 +187,6 @@ export default function AllProfiles() {
 
   return (
     <div>
-      {/* Filter Section */}
       <Card className="p-4 mb-6">
         <div className="grid gap-4 md:grid-cols-3">
           <div>
@@ -238,7 +253,6 @@ export default function AllProfiles() {
         </div>
       </Card>
 
-      {/* Header Section */}
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-2">
           <Eye className="h-5 w-5 text-orange-500" />
@@ -250,7 +264,6 @@ export default function AllProfiles() {
         </div>
       </div>
 
-      {/* Profiles Grid */}
       <div className="grid gap-4 md:grid-cols-2">
         {filteredProfiles?.map((profile, index) => (
           <motion.div
@@ -288,9 +301,10 @@ export default function AllProfiles() {
                   </span>
                   <Switch
                     checked={profile.isVisible}
-                    onCheckedChange={(checked) =>
+                    onCheckedChange={(checked: boolean) =>
                       visibilityMutation.mutate({ id: profile.id, isVisible: checked })
                     }
+                    disabled={visibilityMutation.isPending}
                   />
                   <AlertDialog>
                     <AlertDialogTrigger asChild>
