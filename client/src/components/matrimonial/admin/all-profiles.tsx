@@ -129,6 +129,7 @@ export default function AllProfiles() {
     if (filters.maritalStatus !== "all" && profile.maritalStatus !== filters.maritalStatus) {
       return false;
     }
+    // Only filter by visibility if specifically selected
     if (filters.visibilityStatus === "visible" && !profile.isVisible) {
       return false;
     }
