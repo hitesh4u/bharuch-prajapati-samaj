@@ -27,6 +27,16 @@ function calculateAge(birthDate: Date): number {
   return age;
 }
 
+function maskContact(contact: string): string {
+  return contact.replace(/(\d{2})\d{6}(\d{2})/, '$1******$2');
+}
+
+function maskEmail(email: string): string {
+  const [username, domain] = email.split('@');
+  const maskedUsername = username.charAt(0) + '*'.repeat(username.length - 2) + username.charAt(username.length - 1);
+  return `${maskedUsername}@${domain}`;
+}
+
 export default function MatrimonialProfileList({ searchCriteria }: ProfileListProps) {
   const { data: profiles, isLoading } = useQuery<MatrimonialProfile[]>({
     queryKey: ["/api/matrimonial/profiles/search", searchCriteria],
@@ -150,10 +160,13 @@ export default function MatrimonialProfileList({ searchCriteria }: ProfileListPr
                 <p className="text-sm line-clamp-2">{profile.about}</p>
               </div>
 
-              {/* Display contact information */}
-              <div className="mt-4 text-sm">
-                <p>Contact: {profile.contact}</p>
-                <p>Email: {profile.email}</p>
+              {/* Display masked contact information */}
+              <div className="mt-4 text-sm text-muted-foreground">
+                <p>Contact: {maskContact(profile.contact)}</p>
+                <p>Email: {maskEmail(profile.email)}</p>
+                <p className="text-xs mt-1 italic">
+                  Contact admin to view full details
+                </p>
               </div>
             </Card>
           </motion.div>
@@ -164,7 +177,7 @@ export default function MatrimonialProfileList({ searchCriteria }: ProfileListPr
             profile={selectedProfile}
             open={!!selectedProfile}
             onOpenChange={(open) => !open && setSelectedProfile(null)}
-            showFullContactInfo={true}
+            showFullContactInfo={false}
           />
         )}
       </div>
