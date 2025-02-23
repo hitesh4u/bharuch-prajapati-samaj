@@ -33,7 +33,10 @@ function maskContact(contact: string): string {
 
 function maskEmail(email: string): string {
   const [username, domain] = email.split('@');
-  const maskedUsername = username.charAt(0) + '*'.repeat(username.length - 2) + username.charAt(username.length - 1);
+  if (username.length <= 2) {
+    return `${username.charAt(0)}*@${domain}`;
+  }
+  const maskedUsername = username.charAt(0) + '*'.repeat(Math.max(1, username.length - 2)) + username.charAt(username.length - 1);
   return `${maskedUsername}@${domain}`;
 }
 
