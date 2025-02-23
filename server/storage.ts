@@ -1,4 +1,4 @@
-import { matrimonialProfiles, type MatrimonialProfile, type InsertMatrimonialProfile, type SearchMatrimonialProfile, type UpdateProfileVisibility } from "@shared/schema";
+import { matrimonialProfiles, type MatrimonialProfile, type InsertMatrimonialProfile, type SearchMatrimonialProfile, type UpdateProfileVisibility, donors, type Donor, type SearchDonor } from "@shared/schema";
 import { db } from "./db";
 import { and, ilike, eq, between, or, sql, desc } from "drizzle-orm";
 
@@ -12,6 +12,12 @@ export interface IStorage {
   updateMatrimonialProfile(id: number, profile: Partial<MatrimonialProfile>): Promise<MatrimonialProfile>;
   updateProfileVisibility(id: number, status: UpdateProfileVisibility): Promise<MatrimonialProfile>;
   getAllProfiles(): Promise<MatrimonialProfile[]>;
+
+  // Blood Donor methods
+  getDonors(): Promise<Donor[]>;
+  searchDonors(criteria: SearchDonor): Promise<Donor[]>;
+  createDonor(donor: Donor): Promise<Donor>;
+  createManyDonors(donors: Donor[]): Promise<{ count: number }>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -114,7 +120,6 @@ export class DatabaseStorage implements IStorage {
 
   async updateProfileVisibility(id: number, status: UpdateProfileVisibility): Promise<MatrimonialProfile> {
     try {
-      // First check if the profile exists
       const [existingProfile] = await db
         .select()
         .from(matrimonialProfiles)
@@ -124,7 +129,6 @@ export class DatabaseStorage implements IStorage {
         throw new Error(`Profile with ID ${id} not found`);
       }
 
-      // Update the profile
       const [updated] = await db
         .update(matrimonialProfiles)
         .set({
@@ -134,7 +138,6 @@ export class DatabaseStorage implements IStorage {
         .where(eq(matrimonialProfiles.id, id))
         .returning();
 
-      console.log(`Updated profile ${id} visibility to: ${status.isVisible}`);
       return updated;
     } catch (error) {
       console.error('Error updating profile visibility:', error);
@@ -143,11 +146,61 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getAllProfiles(): Promise<MatrimonialProfile[]> {
-    // Admin sees all profiles regardless of visibility
     return await db
       .select()
       .from(matrimonialProfiles)
       .orderBy(desc(matrimonialProfiles.createdAt));
+  }
+
+  // Adding blood donor methods
+  async getDonors(): Promise<Donor[]> {
+    return await db
+      .select()
+      .from(donors)
+      .where(eq(donors.isActive, true))
+      .orderBy(desc(donors.id));
+  }
+
+  async searchDonors(criteria: SearchDonor): Promise<Donor[]> {
+    const conditions = [eq(donors.isActive, true)];
+
+    if (criteria.bloodType) {
+      conditions.push(eq(donors.bloodType, criteria.bloodType));
+    }
+
+    if (criteria.location) {
+      conditions.push(ilike(donors.location, `%${criteria.location}%`));
+    }
+
+    if (criteria.name) {
+      conditions.push(ilike(donors.name, `%${criteria.name}%`));
+    }
+
+    if (criteria.sex) {
+      conditions.push(eq(donors.sex, criteria.sex));
+    }
+
+    return await db
+      .select()
+      .from(donors)
+      .where(and(...conditions))
+      .orderBy(desc(donors.id));
+  }
+
+  async createDonor(donor: Donor): Promise<Donor> {
+    const [created] = await db
+      .insert(donors)
+      .values(donor)
+      .returning();
+    return created;
+  }
+
+  async createManyDonors(donorsList: Donor[]): Promise<{ count: number }> {
+    const result = await db
+      .insert(donors)
+      .values(donorsList)
+      .returning();
+    return { count: result.length };
   }
 }
 
