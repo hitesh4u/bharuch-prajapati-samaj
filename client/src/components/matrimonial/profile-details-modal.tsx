@@ -65,7 +65,6 @@ export default function ProfileDetailsModal({
         </DialogHeader>
 
         <div className="space-y-6 pb-6">
-          {/* Profile Photos - Now with controlled visibility */}
           {showFullContactInfo ? (
             <ProfilePhotoGallery 
               photos={displayPhotos} 
@@ -93,7 +92,6 @@ export default function ProfileDetailsModal({
             </div>
           )}
 
-          {/* Profile Header */}
           <div className="flex flex-col sm:flex-row items-start gap-4">
             <Avatar className="h-24 w-24">
               {profile.profilePhoto ? (
@@ -107,7 +105,18 @@ export default function ProfileDetailsModal({
               <p className="text-muted-foreground">
                 {calculateAge(new Date(profile.birthDate))} years | {profile.maritalStatus}
               </p>
-              {/* Birth Date and Time */}
+              <div className="flex gap-2 text-sm">
+                {profile.isMangar && (
+                  <span className="px-2 py-1 bg-green-100 text-green-800 rounded">
+                    Mangar
+                  </span>
+                )}
+                {profile.isSani && (
+                  <span className="px-2 py-1 bg-blue-100 text-blue-800 rounded">
+                    Sani
+                  </span>
+                )}
+              </div>
               <div className="flex flex-col gap-1 text-sm">
                 <p className="flex items-center gap-2">
                   <Calendar className="h-4 w-4" />
@@ -127,7 +136,6 @@ export default function ProfileDetailsModal({
             </div>
           </div>
 
-          {/* Education & Career */}
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
               <h4 className="font-semibold">Education</h4>
@@ -146,7 +154,6 @@ export default function ProfileDetailsModal({
             </div>
           </div>
 
-          {/* About & Expectations */}
           <div className="space-y-4">
             <div>
               <h4 className="font-semibold mb-2">About</h4>
@@ -160,7 +167,6 @@ export default function ProfileDetailsModal({
             )}
           </div>
 
-          {/* Contact Information */}
           <div className="bg-accent/50 p-4 rounded-lg space-y-2">
             <h4 className="font-semibold">Contact Information</h4>
             <p className="flex items-center gap-2">

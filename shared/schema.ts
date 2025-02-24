@@ -73,6 +73,8 @@ export const matrimonialProfiles = pgTable("matrimonial_profiles", {
   weight: text("weight"),
   bloodGroup: varchar("blood_group", { length: 10 }),
   isVegetarian: boolean("is_vegetarian").default(false),
+  isMangar: boolean("is_mangar").default(false),  // New field
+  isSani: boolean("is_sani").default(false),      // New field
   education: text("education").notNull(),
   occupation: text("occupation").notNull(),
   income: text("income").notNull(),
@@ -92,7 +94,7 @@ export const matrimonialProfiles = pgTable("matrimonial_profiles", {
   isActive: boolean("is_active").default(true),
   isApproved: boolean("is_approved").default(false),
   isRejected: boolean("is_rejected").default(false),
-  isPending: boolean("is_pending").default(true), // New field
+  isPending: boolean("is_pending").default(true),
   isVisible: boolean("is_visible").default(true),
   adminComment: text("admin_comment"),
   createdAt: timestamp("created_at").defaultNow(),
@@ -107,6 +109,8 @@ export const insertMatrimonialProfileSchema = createInsertSchema(matrimonialProf
     weight: z.string().optional(),
     bloodGroup: z.string().optional(),
     isVegetarian: z.boolean().optional(),
+    isMangar: z.boolean().optional(),     // New field
+    isSani: z.boolean().optional(),       // New field
     fatherName: z.string().optional(),
     fatherOccupation: z.string().optional(),
     motherName: z.string().optional(),
@@ -200,3 +204,6 @@ export const updateProfileVisibilitySchema = z.object({
 });
 
 export type UpdateProfileVisibility = z.infer<typeof updateProfileVisibilitySchema>;
+export type InsertDonor = z.infer<typeof insertDonorSchema>;
+export type Donor = typeof donors.$inferSelect;
+export type SearchDonor = z.infer<typeof searchDonorSchema>;
