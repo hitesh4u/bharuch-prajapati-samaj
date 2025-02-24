@@ -23,10 +23,10 @@ const configs = {
     }
   },
   production: {
-    apiUrl: "/api", // Will be relative to the Replit URL
-    baseUrl: process.env.REPL_SLUG ? `https://${process.env.REPL_SLUG}.${process.env.REPL_OWNER}.repl.co` : "",
+    apiUrl: "https://bharuchprajapatisamaj.com/api", // Custom domain API URL
+    baseUrl: "https://bharuchprajapatisamaj.com", // Custom domain base URL
     enableLogs: false,
-    corsOrigin: process.env.CORS_ORIGIN || "*",
+    corsOrigin: process.env.CORS_ORIGIN || "https://bharuchprajapatisamaj.com",
     dbPoolSize: 50,
     cacheEnabled: true,
     maxUploadSize: "10mb",

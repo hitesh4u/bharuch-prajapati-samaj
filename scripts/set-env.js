@@ -18,8 +18,8 @@ const environments = {
     NODE_ENV: 'production',
     PORT: process.env.PORT || 5000,
     DATABASE_URL: process.env.PROD_DATABASE_URL,
-    API_URL: '/api',
-    BASE_URL: process.env.REPL_SLUG ? `https://${process.env.REPL_SLUG}.${process.env.REPL_OWNER}.repl.co` : '',
+    API_URL: 'https://bharuchprajapatisamaj.com/api',
+    BASE_URL: 'https://bharuchprajapatisamaj.com',
   }
 };
 
