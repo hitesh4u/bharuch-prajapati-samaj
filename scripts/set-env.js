@@ -11,8 +11,7 @@ const environments = {
     NODE_ENV: 'development',
     PORT: 5000,
     DATABASE_URL: process.env.DEV_DATABASE_URL,
-    API_URL: 'http://localhost:5000/api',
-    BASE_URL: 'http://localhost:5000',
+    API_URL: '/api',  // Use relative URL for Replit preview
   },
   production: {
     NODE_ENV: 'production',

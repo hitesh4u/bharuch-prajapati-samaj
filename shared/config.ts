@@ -10,8 +10,8 @@ const envSchema = z.object({
 // Environment specific configurations
 const configs = {
   development: {
-    apiUrl: "http://localhost:5000/api",
-    baseUrl: "http://localhost:5000",
+    apiUrl: "/api",  // Relative URL for Replit preview
+    baseUrl: "",     // Empty as we're using Replit preview URL
     enableLogs: true,
     corsOrigin: "*",
     dbPoolSize: 20,
