@@ -1,0 +1,34 @@
+const fs = require('fs');
+const path = require('path');
+
+// Environment configurations
+const environments = {
+  development: {
+    NODE_ENV: 'development',
+    PORT: 5000,
+    DATABASE_URL: process.env.DEV_DATABASE_URL,
+    API_URL: 'http://localhost:5000/api',
+  },
+  production: {
+    NODE_ENV: 'production',
+    PORT: process.env.PORT || 5000,
+    DATABASE_URL: process.env.PROD_DATABASE_URL,
+    API_URL: '/api',
+  }
+};
+
+// Get environment from command line argument
+const env = process.argv[2];
+
+if (!env || !environments[env]) {
+  console.error('Please specify environment: development or production');
+  process.exit(1);
+}
+
+// Create .env file with selected environment variables
+const envContent = Object.entries(environments[env])
+  .map(([key, value]) => `${key}=${value}`)
+  .join('\n');
+
+fs.writeFileSync(path.join(__dirname, '..', '.env'), envContent);
+console.log(`Environment set to ${env}`);
