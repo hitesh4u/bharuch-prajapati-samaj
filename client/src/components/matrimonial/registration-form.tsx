@@ -75,6 +75,8 @@ export default function RegistrationForm() {
       weight: "",
       bloodGroup: "",
       isVegetarian: false,
+      isMangar: false,
+      isSani: false,
       education: "",
       occupation: "",
       income: "",
@@ -405,6 +407,46 @@ export default function RegistrationForm() {
                         <FormLabel className="text-base">Vegetarian</FormLabel>
                         <FormDescription>
                           Dietary preference
+                        </FormDescription>
+                      </div>
+                      <FormControl>
+                        <Switch
+                          checked={field.value}
+                          onCheckedChange={field.onChange}
+                        />
+                      </FormControl>
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="isMangar"
+                  render={({ field }) => (
+                    <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
+                      <div className="space-y-0.5">
+                        <FormLabel className="text-base">Mangar</FormLabel>
+                        <FormDescription>
+                          Are you from Mangar community?
+                        </FormDescription>
+                      </div>
+                      <FormControl>
+                        <Switch
+                          checked={field.value}
+                          onCheckedChange={field.onChange}
+                        />
+                      </FormControl>
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="isSani"
+                  render={({ field }) => (
+                    <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
+                      <div className="space-y-0.5">
+                        <FormLabel className="text-base">Sani</FormLabel>
+                        <FormDescription>
+                          Are you from Sani community?
                         </FormDescription>
                       </div>
                       <FormControl>
