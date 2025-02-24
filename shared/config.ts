@@ -11,6 +11,7 @@ const envSchema = z.object({
 const configs = {
   development: {
     apiUrl: "http://localhost:5000/api",
+    baseUrl: "http://localhost:5000",
     enableLogs: true,
     corsOrigin: "*",
     dbPoolSize: 20,
@@ -22,7 +23,8 @@ const configs = {
     }
   },
   production: {
-    apiUrl: "/api",
+    apiUrl: "/api", // Will be relative to the Replit URL
+    baseUrl: process.env.REPL_SLUG ? `https://${process.env.REPL_SLUG}.${process.env.REPL_OWNER}.repl.co` : "",
     enableLogs: false,
     corsOrigin: process.env.CORS_ORIGIN || "*",
     dbPoolSize: 50,
