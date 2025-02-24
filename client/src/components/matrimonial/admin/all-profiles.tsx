@@ -306,6 +306,18 @@ export default function AllProfiles() {
                     }
                     disabled={visibilityMutation.isPending}
                   />
+                  <div className="flex items-center gap-2">
+                    {profile.isMangar && (
+                      <span className="px-2 py-1 bg-green-100 text-green-800 rounded text-xs">
+                        Mangar
+                      </span>
+                    )}
+                    {profile.isSani && (
+                      <span className="px-2 py-1 bg-blue-100 text-blue-800 rounded text-xs">
+                        Sani
+                      </span>
+                    )}
+                  </div>
                   <AlertDialog>
                     <AlertDialogTrigger asChild>
                       <Button
