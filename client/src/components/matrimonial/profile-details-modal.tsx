@@ -65,6 +65,17 @@ export default function ProfileDetailsModal({
         </DialogHeader>
 
         <div className="space-y-6 pb-6">
+          {!showFullContactInfo && (
+            <div className="bg-primary/10 p-4 rounded-lg mb-6">
+              <p className="text-sm font-medium flex items-center gap-2">
+                <span className="text-primary">Reference ID: {profile.uniqueId}</span>
+                <span className="text-muted-foreground">
+                  Please contact admin with this ID for full profile access
+                </span>
+              </p>
+            </div>
+          )}
+
           {showFullContactInfo ? (
             <ProfilePhotoGallery 
               photos={displayPhotos} 
@@ -86,9 +97,6 @@ export default function ProfileDetailsModal({
                   </div>
                 )}
               </div>
-              <p className="text-sm text-muted-foreground mt-2 italic">
-                Contact admin to view full photo gallery
-              </p>
             </div>
           )}
 
@@ -169,11 +177,6 @@ export default function ProfileDetailsModal({
 
           <div className="bg-accent/50 p-4 rounded-lg space-y-2">
             <h4 className="font-semibold">Contact Information</h4>
-            {showFullContactInfo && (
-              <p className="text-sm font-medium bg-primary/10 px-2 py-1 rounded inline-block mb-2">
-                Profile ID: {profile.uniqueId}
-              </p>
-            )}
             <p className="flex items-center gap-2">
               <Phone className="h-4 w-4" />
               {showFullContactInfo ? profile.contact : maskContactInfo(profile.contact)}
@@ -182,11 +185,6 @@ export default function ProfileDetailsModal({
               <Mail className="h-4 w-4" />
               {showFullContactInfo ? profile.email : maskContactInfo(profile.email)}
             </p>
-            {!showFullContactInfo && (
-              <p className="mt-2 text-sm text-muted-foreground">
-                For more details, please contact admin and reference ID: {profile.uniqueId}
-              </p>
-            )}
           </div>
         </div>
       </DialogContent>

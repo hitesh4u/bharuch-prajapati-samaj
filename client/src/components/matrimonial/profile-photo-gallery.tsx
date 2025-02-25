@@ -10,15 +10,15 @@ interface ProfilePhotoGalleryProps {
   showFullGallery?: boolean;
 }
 
-export default function ProfilePhotoGallery({ 
-  photos, 
+export default function ProfilePhotoGallery({
+  photos,
   profilePhoto,
-  showFullGallery = false 
+  showFullGallery = false
 }: ProfilePhotoGalleryProps) {
   const [selectedPhotoIndex, setSelectedPhotoIndex] = useState<number | null>(null);
 
-  // Show only profile photo plus one additional photo for non-admin users
-  const visiblePhotos = showFullGallery 
+  // Show only profile photo plus two additional photos for non-admin users
+  const visiblePhotos = showFullGallery
     ? [profilePhoto, ...(photos || [])]
     : [profilePhoto, ...(photos || []).slice(0, 2)]; // Show 2 additional photos
 
@@ -26,13 +26,13 @@ export default function ProfilePhotoGallery({
   const hasHiddenPhotos = !showFullGallery && (photos?.length || 0) > 2;
 
   const handlePrevious = () => {
-    setSelectedPhotoIndex((prev) => 
+    setSelectedPhotoIndex((prev) =>
       prev !== null ? (prev === 0 ? allPhotos.length - 1 : prev - 1) : null
     );
   };
 
   const handleNext = () => {
-    setSelectedPhotoIndex((prev) => 
+    setSelectedPhotoIndex((prev) =>
       prev !== null ? (prev === allPhotos.length - 1 ? 0 : prev + 1) : null
     );
   };
@@ -45,7 +45,7 @@ export default function ProfilePhotoGallery({
     <>
       <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mb-6">
         {allPhotos.map((photo, index) => (
-          <div 
+          <div
             key={index}
             className="relative group aspect-square overflow-hidden rounded-lg bg-muted"
           >
@@ -54,8 +54,7 @@ export default function ProfilePhotoGallery({
               alt={`Profile photo ${index + 1}`}
               className={cn(
                 "object-cover w-full h-full transition-transform group-hover:scale-105",
-                // Only blur additional photos for non-admin users
-                !showFullGallery && index > 0 && "blur-sm"
+                !showFullGallery && index > 0 && "blur-[8px]" // Increased blur
               )}
             />
             <Button
@@ -67,20 +66,24 @@ export default function ProfilePhotoGallery({
               <Expand className="h-4 w-4 text-white" />
             </Button>
             {!showFullGallery && index > 0 && (
-              <div className="absolute inset-0 flex items-center justify-center bg-black/30">
-                <Lock className="h-6 w-6 text-white/80" />
+              <div className="absolute inset-0 flex items-center justify-center bg-black/40">
+                <div className="text-center space-y-2">
+                  <Lock className="h-8 w-8 text-white" />
+                  <p className="text-white text-sm px-2 py-1 bg-black/50 rounded">
+                    Restricted Photo
+                  </p>
+                </div>
               </div>
             )}
           </div>
         ))}
 
-        {/* Placeholder for hidden photos */}
         {hasHiddenPhotos && (
           <div className="relative aspect-square rounded-lg bg-muted/50 flex items-center justify-center">
             <div className="text-center space-y-2">
               <Lock className="h-8 w-8 mx-auto text-muted-foreground" />
               <p className="text-sm text-muted-foreground px-4">
-                {photos.length - 2} more {photos.length - 2 === 1 ? 'photo' : 'photos'} available
+                {photos.length - 2} more {photos.length - 2 === 1 ? "photo" : "photos"} available
               </p>
             </div>
           </div>
@@ -106,16 +109,15 @@ export default function ProfilePhotoGallery({
                   alt={`Profile photo ${selectedPhotoIndex! + 1}`}
                   className={cn(
                     "max-h-[80vh] object-contain",
-                    // Blur expanded photos for non-admin users except profile photo
-                    !showFullGallery && selectedPhotoIndex! > 0 && "blur-sm"
+                    !showFullGallery && selectedPhotoIndex! > 0 && "blur-[8px]" // Increased blur
                   )}
                 />
               )}
               {!showFullGallery && selectedPhotoIndex! > 0 && (
                 <div className="absolute inset-0 flex items-center justify-center">
-                  <div className="text-center space-y-4 text-white">
-                    <Lock className="h-12 w-12 mx-auto" />
-                    <p>Contact admin to view full photos</p>
+                  <div className="text-center space-y-4 bg-black/60 p-6 rounded-lg">
+                    <Lock className="h-12 w-12 mx-auto text-white" />
+                    <p className="text-white text-lg">Contact admin to view full photos</p>
                   </div>
                 </div>
               )}
