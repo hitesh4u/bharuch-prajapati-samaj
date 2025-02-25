@@ -424,9 +424,9 @@ export default function RegistrationForm() {
                   render={({ field }) => (
                     <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
                       <div className="space-y-0.5">
-                        <FormLabel className="text-base">Mangar</FormLabel>
+                        <FormLabel className="text-base">Mangal</FormLabel>
                         <FormDescription>
-                          Are you from Mangar community?
+                          Have you Mangal?
                         </FormDescription>
                       </div>
                       <FormControl>
@@ -444,9 +444,9 @@ export default function RegistrationForm() {
                   render={({ field }) => (
                     <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
                       <div className="space-y-0.5">
-                        <FormLabel className="text-base">Sani</FormLabel>
+                        <FormLabel className="text-base">Shani</FormLabel>
                         <FormDescription>
-                          Are you from Sani community?
+                          Have you Shani?
                         </FormDescription>
                       </div>
                       <FormControl>

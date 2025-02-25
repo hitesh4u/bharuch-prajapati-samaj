@@ -108,12 +108,12 @@ export default function ProfileDetailsModal({
               <div className="flex gap-2 text-sm">
                 {profile.isMangar && (
                   <span className="px-2 py-1 bg-green-100 text-green-800 rounded">
-                    Mangar
+                    Mangal
                   </span>
                 )}
                 {profile.isSani && (
                   <span className="px-2 py-1 bg-blue-100 text-blue-800 rounded">
-                    Sani
+                    Shani
                   </span>
                 )}
               </div>
