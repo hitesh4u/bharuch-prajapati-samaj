@@ -169,6 +169,11 @@ export default function ProfileDetailsModal({
 
           <div className="bg-accent/50 p-4 rounded-lg space-y-2">
             <h4 className="font-semibold">Contact Information</h4>
+            {showFullContactInfo && (
+              <p className="text-sm font-medium bg-primary/10 px-2 py-1 rounded inline-block mb-2">
+                Profile ID: {profile.uniqueId}
+              </p>
+            )}
             <p className="flex items-center gap-2">
               <Phone className="h-4 w-4" />
               {showFullContactInfo ? profile.contact : maskContactInfo(profile.contact)}
@@ -179,7 +184,7 @@ export default function ProfileDetailsModal({
             </p>
             {!showFullContactInfo && (
               <p className="mt-2 text-sm text-muted-foreground">
-                For more details, please contact: <span className="font-medium">9429427319</span>
+                For more details, please contact admin and reference ID: {profile.uniqueId}
               </p>
             )}
           </div>

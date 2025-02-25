@@ -65,6 +65,7 @@ export const siblingSchema = z.object({
 
 export const matrimonialProfiles = pgTable("matrimonial_profiles", {
   id: serial("id").primaryKey(),
+  uniqueId: varchar("unique_id", { length: 10 }).notNull().unique("matrimonial_profiles_unique_id_key"), // New field
   name: text("name").notNull(),
   gender: varchar("gender", { length: 1 }).notNull(),
   birthDate: date("birth_date").notNull(),
@@ -72,9 +73,9 @@ export const matrimonialProfiles = pgTable("matrimonial_profiles", {
   height: text("height").notNull(),
   weight: text("weight"),
   bloodGroup: varchar("blood_group", { length: 10 }),
-  isVegetarian: boolean("is_vegetarian").default(false),
-  isMangar: boolean("is_mangar").default(false),  // New field
-  isSani: boolean("is_sani").default(false),      // New field
+  isVegetarian: boolean("is_vegetarian").default(true),  // Changed default to true
+  isMangar: boolean("is_mangar").default(false),
+  isSani: boolean("is_sani").default(false),
   education: text("education").notNull(),
   occupation: text("occupation").notNull(),
   income: text("income").notNull(),
@@ -109,8 +110,8 @@ export const insertMatrimonialProfileSchema = createInsertSchema(matrimonialProf
     weight: z.string().optional(),
     bloodGroup: z.string().optional(),
     isVegetarian: z.boolean().optional(),
-    isMangar: z.boolean().optional(),     // New field
-    isSani: z.boolean().optional(),       // New field
+    isMangar: z.boolean().optional(),
+    isSani: z.boolean().optional(),
     fatherName: z.string().optional(),
     fatherOccupation: z.string().optional(),
     motherName: z.string().optional(),
@@ -130,6 +131,7 @@ export const insertMatrimonialProfileSchema = createInsertSchema(matrimonialProf
     updatedAt: true,
     profilePhoto: true,
     photos: true,
+    uniqueId: true,
   });
 
 export const searchMatrimonialProfileSchema = z.object({
