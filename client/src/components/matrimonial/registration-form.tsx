@@ -74,7 +74,7 @@ export default function RegistrationForm() {
       height: "",
       weight: "",
       bloodGroup: "",
-      isVegetarian: false,
+      isVegetarian: true,  // Changed from false to true
       isMangar: false,
       isSani: false,
       education: "",
