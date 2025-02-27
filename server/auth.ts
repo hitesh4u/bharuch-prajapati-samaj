@@ -53,6 +53,7 @@ export function setupAuth(app: Express) {
         const { password: _, ...userWithoutPassword } = user;
         return done(null, userWithoutPassword);
       } catch (err) {
+        console.error("Login error:", err);
         return done(err);
       }
     }),
@@ -72,6 +73,7 @@ export function setupAuth(app: Express) {
       const { password: _, ...userWithoutPassword } = user;
       done(null, userWithoutPassword);
     } catch (err) {
+      console.error("Deserialize error:", err);
       done(err);
     }
   });
@@ -79,6 +81,14 @@ export function setupAuth(app: Express) {
   // Authentication routes
   app.post("/api/register", async (req, res) => {
     try {
+      console.log("Registration attempt:", { username: req.body.username, email: req.body.email });
+
+      // Validate required fields
+      if (!req.body.username || !req.body.password || !req.body.email) {
+        console.error("Missing required fields");
+        return res.status(400).json({ error: "Missing required fields" });
+      }
+
       // Check if username already exists
       const [existingUser] = await db
         .select()
@@ -86,6 +96,7 @@ export function setupAuth(app: Express) {
         .where(eq(users.username, req.body.username));
 
       if (existingUser) {
+        console.error("Username already exists:", req.body.username);
         return res.status(400).json({ error: "Username already exists" });
       }
 
@@ -105,8 +116,11 @@ export function setupAuth(app: Express) {
         .returning();
 
       if (!user) {
+        console.error("Failed to create user after insert");
         throw new Error("Failed to create user");
       }
+
+      console.log("User created successfully:", { id: user.id, username: user.username });
 
       // Omit password from response
       const { password: _, ...userWithoutPassword } = user;
@@ -117,6 +131,7 @@ export function setupAuth(app: Express) {
           console.error("Login after registration failed:", err);
           return res.status(500).json({ error: "Failed to login after registration" });
         }
+        console.log("User logged in after registration:", { id: user.id });
         res.status(201).json(userWithoutPassword);
       });
     } catch (err) {
@@ -126,7 +141,7 @@ export function setupAuth(app: Express) {
   });
 
   app.post("/api/login", passport.authenticate("local"), (req, res) => {
-    // User object in req.user already has password omitted
+    // User is already logged in if we reach here
     res.json(req.user);
   });
 
@@ -141,52 +156,6 @@ export function setupAuth(app: Express) {
       res.json(req.user);
     } else {
       res.sendStatus(401);
-    }
-  });
-  app.post("/api/change-password", async (req, res) => {
-    if (!req.isAuthenticated() || !req.user) {
-      return res.status(401).json({ message: "Not authenticated" });
-    }
-
-    const { currentPassword, newPassword } = req.body;
-
-    try {
-      // Fetch full user record including password
-      const [userWithPassword] = await db
-        .select()
-        .from(users)
-        .where(eq(users.id, req.user.id));
-
-      if (!userWithPassword) {
-        return res.status(404).json({ message: "User not found" });
-      }
-
-      // Verify current password
-      if (!(await comparePasswords(currentPassword, userWithPassword.password))) {
-        return res.status(400).json({ message: "Current password is incorrect" });
-      }
-
-      // Hash new password
-      const hashedPassword = await hashPassword(newPassword);
-
-      // Update password in database
-      const [updated] = await db
-        .update(users)
-        .set({ 
-          password: hashedPassword,
-          updatedAt: new Date()
-        })
-        .where(eq(users.id, req.user.id))
-        .returning();
-
-      if (!updated) {
-        throw new Error("Failed to update password");
-      }
-
-      res.json({ message: "Password updated successfully" });
-    } catch (err) {
-      console.error("Password update error:", err);
-      res.status(500).json({ message: "Failed to update password" });
     }
   });
 }

@@ -41,6 +41,24 @@ export default function AuthPage() {
     return <Redirect to="/" />;
   }
 
+  const handleRegister = async (data: InsertUser) => {
+    console.log("Registration form data:", { ...data, password: '[REDACTED]' });
+    try {
+      await register(data);
+    } catch (error) {
+      console.error("Registration error:", error);
+    }
+  };
+
+  const handleLogin = async (data: LoginData) => {
+    console.log("Login attempt for user:", data.username);
+    try {
+      await login(data);
+    } catch (error) {
+      console.error("Login error:", error);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-background flex">
       {/* Left side - Auth forms */}
@@ -54,7 +72,7 @@ export default function AuthPage() {
 
             <TabsContent value="login">
               <Form {...loginForm}>
-                <form onSubmit={loginForm.handleSubmit(login)} className="space-y-4">
+                <form onSubmit={loginForm.handleSubmit(handleLogin)} className="space-y-4">
                   <FormField
                     control={loginForm.control}
                     name="username"
@@ -96,7 +114,7 @@ export default function AuthPage() {
 
             <TabsContent value="register">
               <Form {...registerForm}>
-                <form onSubmit={registerForm.handleSubmit(register)} className="space-y-4">
+                <form onSubmit={registerForm.handleSubmit(handleRegister)} className="space-y-4">
                   <FormField
                     control={registerForm.control}
                     name="username"
