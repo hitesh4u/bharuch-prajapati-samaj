@@ -9,6 +9,7 @@ import Matrimonial from "@/pages/matrimonial";
 import AdminMatrimonial from "@/pages/admin/matrimonial";
 import AdminBackups from "@/pages/admin/backups";
 import Profile from "@/pages/profile";
+import AuthPage from "@/pages/auth-page";
 import Nav from "@/components/layout/nav";
 import "./lib/i18n";
 import { AuthProvider } from "@/hooks/use-auth";
@@ -22,6 +23,8 @@ function Router() {
         <Switch>
           <Route path="/" component={HomePage} />
           <Route path="/donors" component={Donors} />
+          <Route path="/auth" component={AuthPage} />
+
           {/* Protected matrimonial routes */}
           <Route path="/matrimonial">
             <ProtectedRoute>
