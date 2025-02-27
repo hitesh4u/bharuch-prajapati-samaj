@@ -53,18 +53,16 @@ export default function ProfilePhotoGallery({
               src={photo}
               alt={`Profile photo ${index + 1}`}
               className={cn(
-                "object-cover w-full h-full transition-transform group-hover:scale-105",
+                "w-full h-40 object-cover rounded-md transition-opacity group-hover:opacity-75",
+                index === 0 && "ring-2 ring-primary ring-offset-2",
                 !showFullGallery && index > 0 && "blur-[8px]" // Increased blur
               )}
             />
-            <Button
-              variant="secondary"
-              size="icon"
-              className="absolute hidden group-hover:flex right-2 top-2 bg-black/50 hover:bg-black/70"
-              onClick={() => setSelectedPhotoIndex(index)}
-            >
-              <Expand className="h-4 w-4 text-white" />
-            </Button>
+            {index === 0 && (
+              <div className="absolute top-2 left-2 bg-primary text-primary-foreground text-xs px-2 py-1 rounded-full">
+                Profile Photo
+              </div>
+            )}
             {!showFullGallery && index > 0 && (
               <div className="absolute inset-0 flex items-center justify-center bg-black/40">
                 <div className="text-center space-y-2">
@@ -75,6 +73,13 @@ export default function ProfilePhotoGallery({
                 </div>
               </div>
             )}
+            <button
+              type="button"
+              onClick={() => setSelectedPhotoIndex(index)}
+              className="absolute top-2 right-2 bg-black/50 text-white rounded-full p-1 hover:bg-black/70"
+            >
+              <Expand className="h-4 w-4" />
+            </button>
           </div>
         ))}
 
