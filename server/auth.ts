@@ -12,20 +12,6 @@ import MemoryStore from "memorystore";
 const MemoryStoreSession = MemoryStore(session);
 const scryptAsync = promisify(scrypt);
 
-// Fix the type declaration to avoid recursion
-declare global {
-  namespace Express {
-    interface User {
-      id: number;
-      username: string;
-      email: string;
-      role: string;
-      createdAt: Date;
-      updatedAt: Date;
-    }
-  }
-}
-
 async function hashPassword(password: string) {
   const salt = randomBytes(16).toString("hex");
   const buf = (await scryptAsync(password, salt, 64)) as Buffer;
@@ -93,24 +79,40 @@ export function setupAuth(app: Express) {
   // Authentication routes
   app.post("/api/register", async (req, res) => {
     try {
+      // Check if username already exists
+      const [existingUser] = await db
+        .select()
+        .from(users)
+        .where(eq(users.username, req.body.username));
+
+      if (existingUser) {
+        return res.status(400).json({ error: "Username already exists" });
+      }
+
       const hashedPassword = await hashPassword(req.body.password);
       const [user] = await db
         .insert(users)
         .values({
-          ...req.body,
+          username: req.body.username,
           password: hashedPassword,
-          updatedAt: new Date(),
+          email: req.body.email,
+          role: "user",
+          isApproved: false,
+          isBlocked: false,
           createdAt: new Date()
         })
         .returning();
 
       // Omit password from user object before sending response
       const { password: _, ...userWithoutPassword } = user;
+
+      // Auto-login after registration
       req.login(userWithoutPassword, (err) => {
         if (err) throw err;
         res.json(userWithoutPassword);
       });
     } catch (err) {
+      console.error("Registration error:", err);
       res.status(400).json({ error: "Registration failed" });
     }
   });
@@ -133,7 +135,6 @@ export function setupAuth(app: Express) {
       res.sendStatus(401);
     }
   });
-
   app.post("/api/change-password", async (req, res) => {
     if (!req.isAuthenticated() || !req.user) {
       return res.status(401).json({ message: "Not authenticated" });
