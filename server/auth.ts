@@ -81,6 +81,9 @@ export function setupAuth(app: Express) {
 
   // Authentication routes
   app.post("/api/register", async (req, res) => {
+    // Ensure JSON response
+    res.setHeader('Content-Type', 'application/json');
+
     try {
       console.log("Registration attempt with data:", {
         username: req.body.username,
@@ -148,11 +151,16 @@ export function setupAuth(app: Express) {
       });
     } catch (err: any) {
       console.error("Registration error:", err);
-      res.status(400).json({ error: err.message || "Registration failed. Please try again." });
+      // Ensure error response is also JSON
+      return res.status(400).json({ 
+        error: err.message || "Registration failed. Please try again." 
+      });
     }
   });
 
   app.post("/api/login", passport.authenticate("local"), (req, res) => {
+    // Ensure JSON response
+    res.setHeader('Content-Type', 'application/json');
     res.json(req.user);
   });
 
@@ -163,6 +171,8 @@ export function setupAuth(app: Express) {
   });
 
   app.get("/api/user", (req, res) => {
+    // Ensure JSON response
+    res.setHeader('Content-Type', 'application/json');
     if (req.isAuthenticated()) {
       res.json(req.user);
     } else {
