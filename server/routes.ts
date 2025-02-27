@@ -262,12 +262,19 @@ export function registerRoutes(app: Express) {
 
   // Admin User Management Routes
   app.get("/api/admin/users", async (req, res) => {
-    if (!req.isAuthenticated || req.user?.role !== "admin") { // Assuming req.isAuthenticated and req.user are available
+    if (!req.isAuthenticated || req.user?.role !== "admin") { 
+      console.log("Unauthorized access attempt to admin users:", req.user);
       return res.status(403).json({ error: "Unauthorized" });
     }
 
     try {
-      const allUsers = await db.select().from(users);
+      console.log("Fetching all users from database...");
+      const allUsers = await db
+        .select()
+        .from(users)
+        .orderBy(users.id);
+
+      console.log("Found users:", allUsers.length);
       res.json(allUsers);
     } catch (error) {
       console.error("Error fetching users:", error);
@@ -276,7 +283,7 @@ export function registerRoutes(app: Express) {
   });
 
   app.post("/api/admin/users/:id/:action", async (req, res) => {
-    if (!req.isAuthenticated || req.user?.role !== "admin") { // Assuming req.isAuthenticated and req.user are available
+    if (!req.isAuthenticated || req.user?.role !== "admin") { 
       return res.status(403).json({ error: "Unauthorized" });
     }
 
