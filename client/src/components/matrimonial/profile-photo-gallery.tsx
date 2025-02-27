@@ -51,7 +51,7 @@ export default function ProfilePhotoGallery({
               src={photo}
               alt={`Profile photo ${index + 1}`}
               className={cn(
-                "w-full h-40 object-cover rounded-md transition-all",
+                "w-full h-40 object-cover rounded-md transition-opacity group-hover:opacity-75",
                 index === 0 && "ring-2 ring-primary ring-offset-2",
                 !showFullGallery && index > 0 && "blur-[12px]" // Increased blur
               )}
