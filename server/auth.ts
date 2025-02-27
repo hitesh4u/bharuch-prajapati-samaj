@@ -47,10 +47,11 @@ export function setupAuth(app: Express) {
       try {
         const [user] = await db.select().from(users).where(eq(users.username, username));
         if (!user || !(await comparePasswords(password, user.password))) {
+          console.log("Login failed: Invalid credentials for user:", username);
           return done(null, false);
         }
-        // Omit password from user object before passing to done
         const { password: _, ...userWithoutPassword } = user;
+        console.log("Login successful for user:", username);
         return done(null, userWithoutPassword);
       } catch (err) {
         console.error("Login error:", err);
@@ -67,9 +68,9 @@ export function setupAuth(app: Express) {
     try {
       const [user] = await db.select().from(users).where(eq(users.id, id));
       if (!user) {
+        console.error("User not found during deserialization:", id);
         return done(null, false);
       }
-      // Omit password from user object before passing to done
       const { password: _, ...userWithoutPassword } = user;
       done(null, userWithoutPassword);
     } catch (err) {
@@ -81,12 +82,17 @@ export function setupAuth(app: Express) {
   // Authentication routes
   app.post("/api/register", async (req, res) => {
     try {
-      console.log("Registration attempt:", { username: req.body.username, email: req.body.email });
+      console.log("Registration attempt with data:", {
+        username: req.body.username,
+        email: req.body.email,
+        // omit password for security
+      });
 
       // Validate required fields
       if (!req.body.username || !req.body.password || !req.body.email) {
-        console.error("Missing required fields");
-        return res.status(400).json({ error: "Missing required fields" });
+        const error = "Missing required fields";
+        console.error("Registration error:", error);
+        return res.status(400).json({ error });
       }
 
       // Check if username already exists
@@ -96,8 +102,9 @@ export function setupAuth(app: Express) {
         .where(eq(users.username, req.body.username));
 
       if (existingUser) {
-        console.error("Username already exists:", req.body.username);
-        return res.status(400).json({ error: "Username already exists" });
+        const error = "Username already exists";
+        console.error("Registration error:", error);
+        return res.status(400).json({ error });
       }
 
       const hashedPassword = await hashPassword(req.body.password);
@@ -118,11 +125,14 @@ export function setupAuth(app: Express) {
         .returning();
 
       if (!user) {
-        console.error("Failed to create user after insert");
         throw new Error("Failed to create user");
       }
 
-      console.log("User created successfully:", { id: user.id, username: user.username });
+      console.log("User created successfully:", {
+        id: user.id,
+        username: user.username,
+        role: user.role,
+      });
 
       // Omit password from response
       const { password: _, ...userWithoutPassword } = user;
@@ -133,6 +143,7 @@ export function setupAuth(app: Express) {
           console.error("Login after registration failed:", err);
           return res.status(500).json({ error: "Failed to login after registration" });
         }
+        console.log("User logged in after registration:", { id: user.id });
         res.status(201).json(userWithoutPassword);
       });
     } catch (err: any) {
@@ -142,7 +153,6 @@ export function setupAuth(app: Express) {
   });
 
   app.post("/api/login", passport.authenticate("local"), (req, res) => {
-    // User is already logged in if we reach here
     res.json(req.user);
   });
 
