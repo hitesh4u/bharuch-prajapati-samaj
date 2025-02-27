@@ -9,17 +9,31 @@ export const users = pgTable("users", {
   password: text("password").notNull(),
   email: text("email").notNull().unique("users_email_key"),
   role: text("role").default("user").notNull(),
+  isApproved: boolean("is_approved").default(false),
+  isBlocked: boolean("is_blocked").default(false),
   createdAt: timestamp("created_at").defaultNow(),
+  adminComment: text("admin_comment"),
 });
 
 export const insertUserSchema = createInsertSchema(users).omit({
   id: true,
   role: true,
+  isApproved: true,
+  isBlocked: true,
   createdAt: true,
+  adminComment: true,
+});
+
+// Schema for admin to update user status
+export const updateUserStatusSchema = z.object({
+  isApproved: z.boolean(),
+  isBlocked: z.boolean(),
+  adminComment: z.string().optional(),
 });
 
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
+export type UpdateUserStatus = z.infer<typeof updateUserStatusSchema>;
 
 export const donors = pgTable("donors", {
   id: serial("id").primaryKey(),

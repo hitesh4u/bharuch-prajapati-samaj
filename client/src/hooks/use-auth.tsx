@@ -9,12 +9,6 @@ type LoginData = {
   password: string;
 };
 
-type ChangePasswordData = {
-  currentPassword: string;
-  newPassword: string;
-  confirmPassword: string;
-};
-
 type AuthContextType = {
   user: User | null;
   isLoading: boolean;
@@ -22,7 +16,6 @@ type AuthContextType = {
   login: (data: LoginData) => Promise<void>;
   logout: () => Promise<void>;
   register: (data: InsertUser) => Promise<void>;
-  changePassword: (data: ChangePasswordData) => Promise<void>;
 };
 
 const AuthContext = createContext<AuthContextType | null>(null);
@@ -36,7 +29,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       try {
         const res = await fetch("/api/user");
         if (res.status === 401) return null;
-        return res.json();
+        const data = await res.json();
+        return data;
       } catch (error) {
         return null;
       }
@@ -46,7 +40,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const loginMutation = useMutation({
     mutationFn: async (credentials: LoginData) => {
       const res = await apiRequest("POST", "/api/login", credentials);
-      return res.json();
+      const data = await res.json();
+
+      // Check if user is approved and not blocked
+      if (!data.isApproved) {
+        throw new Error("Your account is pending approval. Please wait for admin approval.");
+      }
+      if (data.isBlocked) {
+        throw new Error("Your account has been blocked. Please contact admin.");
+      }
+      return data;
     },
     onSuccess: (data) => {
       queryClient.setQueryData(["/api/user"], data);
@@ -58,7 +61,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     onError: (error: Error) => {
       toast({
         title: "Error",
-        description: "Login failed. Please check your credentials.",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  const registerMutation = useMutation({
+    mutationFn: async (data: InsertUser) => {
+      const res = await apiRequest("POST", "/api/register", data);
+      return res.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "Registration Successful",
+        description: "Your account is pending admin approval. You will be notified once approved.",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: "Registration failed. Please try again.",
         variant: "destructive",
       });
     },
@@ -77,50 +100,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     },
   });
 
-  const registerMutation = useMutation({
-    mutationFn: async (data: InsertUser) => {
-      const res = await apiRequest("POST", "/api/register", data);
-      return res.json();
-    },
-    onSuccess: (data) => {
-      queryClient.setQueryData(["/api/user"], data);
-      toast({
-        title: "Success",
-        description: "Successfully registered",
-      });
-    },
-    onError: (error: Error) => {
-      toast({
-        title: "Error",
-        description: "Registration failed. Please try again.",
-        variant: "destructive",
-      });
-    },
-  });
-
-  const changePasswordMutation = useMutation({
-    mutationFn: async (data: ChangePasswordData) => {
-      const res = await apiRequest("POST", "/api/change-password", {
-        currentPassword: data.currentPassword,
-        newPassword: data.newPassword,
-      });
-      return res.json();
-    },
-    onSuccess: () => {
-      toast({
-        title: "Success",
-        description: "Password changed successfully",
-      });
-    },
-    onError: (error: Error) => {
-      toast({
-        title: "Error",
-        description: "Failed to change password. Please check your current password.",
-        variant: "destructive",
-      });
-    },
-  });
-
   return (
     <AuthContext.Provider
       value={{
@@ -130,7 +109,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         login: loginMutation.mutateAsync,
         logout: logoutMutation.mutateAsync,
         register: registerMutation.mutateAsync,
-        changePassword: changePasswordMutation.mutateAsync,
       }}
     >
       {children}

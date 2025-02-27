@@ -11,6 +11,8 @@ import AdminBackups from "@/pages/admin/backups";
 import Profile from "@/pages/profile";
 import Nav from "@/components/layout/nav";
 import "./lib/i18n";
+import { AuthProvider } from "@/hooks/use-auth";
+import { ProtectedRoute } from "@/components/auth/protected-route";
 
 function Router() {
   return (
@@ -20,10 +22,27 @@ function Router() {
         <Switch>
           <Route path="/" component={HomePage} />
           <Route path="/donors" component={Donors} />
-          <Route path="/matrimonial" component={Matrimonial} />
-          <Route path="/admin/matrimonial" component={AdminMatrimonial} />
-          <Route path="/admin/backups" component={AdminBackups} />
-          <Route path="/profile" component={Profile} />
+          {/* Protected matrimonial routes */}
+          <Route path="/matrimonial">
+            <ProtectedRoute>
+              <Matrimonial />
+            </ProtectedRoute>
+          </Route>
+          <Route path="/admin/matrimonial">
+            <ProtectedRoute>
+              <AdminMatrimonial />
+            </ProtectedRoute>
+          </Route>
+          <Route path="/admin/backups">
+            <ProtectedRoute>
+              <AdminBackups />
+            </ProtectedRoute>
+          </Route>
+          <Route path="/profile">
+            <ProtectedRoute>
+              <Profile />
+            </ProtectedRoute>
+          </Route>
           <Route component={NotFound} />
         </Switch>
       </main>
@@ -34,8 +53,10 @@ function Router() {
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <Router />
-      <Toaster />
+      <AuthProvider>
+        <Router />
+        <Toaster />
+      </AuthProvider>
     </QueryClientProvider>
   );
 }
