@@ -16,14 +16,12 @@ export default function ProfilePhotoGallery({
   showFullGallery = false
 }: ProfilePhotoGalleryProps) {
   const [selectedPhotoIndex, setSelectedPhotoIndex] = useState<number | null>(null);
+  const [isPreviewOpen, setIsPreviewOpen] = useState(false);
 
-  // Show only profile photo plus two additional photos for non-admin users
-  const visiblePhotos = showFullGallery
-    ? [profilePhoto, ...(photos || [])]
-    : [profilePhoto, ...(photos || []).slice(0, 2)]; // Show 2 additional photos
-
+  // Always show profile photo and 2 additional photos for non-admin users
+  const visiblePhotos = [profilePhoto, ...(photos || []).slice(0, 2)];
   const allPhotos = visiblePhotos.filter(Boolean) as string[];
-  const hasHiddenPhotos = !showFullGallery && (photos?.length || 0) > 2;
+  const hasMorePhotos = !showFullGallery && (photos?.length || 0) > 2;
 
   const handlePrevious = () => {
     setSelectedPhotoIndex((prev) =>
@@ -43,7 +41,7 @@ export default function ProfilePhotoGallery({
 
   return (
     <>
-      <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mb-6">
+      <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
         {allPhotos.map((photo, index) => (
           <div
             key={index}
@@ -53,9 +51,9 @@ export default function ProfilePhotoGallery({
               src={photo}
               alt={`Profile photo ${index + 1}`}
               className={cn(
-                "w-full h-40 object-cover rounded-md transition-opacity group-hover:opacity-75",
+                "w-full h-40 object-cover rounded-md transition-all",
                 index === 0 && "ring-2 ring-primary ring-offset-2",
-                !showFullGallery && index > 0 && "blur-[8px]" // Increased blur
+                !showFullGallery && index > 0 && "blur-[12px]" // Increased blur
               )}
             />
             {index === 0 && (
@@ -83,7 +81,7 @@ export default function ProfilePhotoGallery({
           </div>
         ))}
 
-        {hasHiddenPhotos && (
+        {hasMorePhotos && (
           <div className="relative aspect-square rounded-lg bg-muted/50 flex items-center justify-center">
             <div className="text-center space-y-2">
               <Lock className="h-8 w-8 mx-auto text-muted-foreground" />
@@ -114,7 +112,7 @@ export default function ProfilePhotoGallery({
                   alt={`Profile photo ${selectedPhotoIndex! + 1}`}
                   className={cn(
                     "max-h-[80vh] object-contain",
-                    !showFullGallery && selectedPhotoIndex! > 0 && "blur-[8px]" // Increased blur
+                    !showFullGallery && selectedPhotoIndex! > 0 && "blur-[12px]" // Increased blur
                   )}
                 />
               )}
