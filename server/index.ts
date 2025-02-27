@@ -1,11 +1,24 @@
 import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
+import { setupAuth } from "./auth";
 
 const app = express();
+
+// Middleware order is crucial - add before any routes
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 
+// Set proper headers for all responses
+app.use((req, res, next) => {
+  res.setHeader('Content-Type', 'application/json');
+  next();
+});
+
+// Setup authentication - this adds auth routes and middleware
+setupAuth(app);
+
+// Logging middleware
 app.use((req, res, next) => {
   const start = Date.now();
   const path = req.path;
@@ -37,14 +50,17 @@ app.use((req, res, next) => {
 });
 
 (async () => {
+  // Register routes after all middleware is set up
   const server = registerRoutes(app);
 
+  // Global error handler must be last
   app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
+    console.error('Global error handler:', err);
     const status = err.status || err.statusCode || 500;
     const message = err.message || "Internal Server Error";
 
-    res.status(status).json({ message });
-    throw err;
+    // Always send JSON response
+    res.status(status).json({ error: message });
   });
 
   if (app.get("env") === "development") {
