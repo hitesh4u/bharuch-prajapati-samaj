@@ -51,7 +51,7 @@ export default function ProfilePhotoGallery({
               src={photo}
               alt={`Profile photo ${index + 1}`}
               className={cn(
-                "w-full h-40 object-cover rounded-md transition-opacity group-hover:opacity-75",
+                "w-full h-40 object-cover rounded-md transition-opacity",
                 index === 0 && "ring-2 ring-primary ring-offset-2",
                 !showFullGallery && index > 0 && "blur-[12px]" // Increased blur
               )}
@@ -106,17 +106,17 @@ export default function ProfilePhotoGallery({
             </Button>
 
             <div className="flex items-center justify-center min-h-[300px] md:min-h-[500px]">
-              {allPhotos[selectedPhotoIndex!] && (
+              {selectedPhotoIndex !== null && allPhotos[selectedPhotoIndex] && (
                 <img
-                  src={allPhotos[selectedPhotoIndex!]}
-                  alt={`Profile photo ${selectedPhotoIndex! + 1}`}
+                  src={allPhotos[selectedPhotoIndex]}
+                  alt={`Profile photo ${selectedPhotoIndex + 1}`}
                   className={cn(
                     "max-h-[80vh] object-contain",
-                    !showFullGallery && selectedPhotoIndex! > 0 && "blur-[12px]" // Increased blur
+                    !showFullGallery && selectedPhotoIndex > 0 && "blur-[12px]" // Increased blur
                   )}
                 />
               )}
-              {!showFullGallery && selectedPhotoIndex! > 0 && (
+              {!showFullGallery && selectedPhotoIndex !== null && selectedPhotoIndex > 0 && (
                 <div className="absolute inset-0 flex items-center justify-center">
                   <div className="text-center space-y-4 bg-black/60 p-6 rounded-lg">
                     <Lock className="h-12 w-12 mx-auto text-white" />
