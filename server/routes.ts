@@ -14,11 +14,6 @@ import { eq } from "drizzle-orm";
 import multer from "multer";
 import * as XLSX from "xlsx";
 import { z } from "zod";
-import { restoreData } from "./restore-data";
-import { fileURLToPath } from "url";
-import { dirname, join } from "path";
-import { readdirSync, statSync } from "fs";
-
 
 const upload = multer({
   storage: multer.memoryStorage(),
@@ -135,18 +130,6 @@ export function registerRoutes(app: Express) {
     }
   });
 
-  // New route for pending profiles
-  app.get("/api/matrimonial/profiles/pending", async (req, res) => {
-    const profiles = await storage.getPendingProfiles();
-    res.json(profiles);
-  });
-
-  // New route for rejected profiles
-  app.get("/api/matrimonial/profiles/rejected", async (req, res) => {
-    const profiles = await storage.getRejectedProfiles();
-    res.json(profiles);
-  });
-
   app.post("/api/matrimonial/profiles/:id/visibility", async (req, res) => {
     const { id } = req.params;
     const profileId = parseInt(id);
@@ -170,30 +153,6 @@ export function registerRoutes(app: Express) {
       console.error("Profile visibility update error:", error);
       res.status(500).json({
         error: error.message || "Failed to update profile visibility"
-      });
-    }
-  });
-
-  app.post("/api/matrimonial/profiles/:id/status", async (req, res) => {
-    const { id } = req.params;
-    const profileId = parseInt(id);
-
-    if (isNaN(profileId)) {
-      return res.status(400).json({ error: "Invalid profile ID" });
-    }
-
-    const result = updateProfileStatusSchema.safeParse(req.body); //updateProfileStatusSchema needs to be imported
-    if (!result.success) {
-      return res.status(400).json({ error: "Invalid status update data" });
-    }
-
-    try {
-      const profile = await storage.updateProfileStatus(profileId, result.data);
-      res.json(profile);
-    } catch (error: any) {
-      console.error("Profile status update error:", error);
-      res.status(500).json({
-        message: error.message || "Failed to update profile status"
       });
     }
   });
@@ -333,54 +292,6 @@ export function registerRoutes(app: Express) {
     } catch (error) {
       console.error(`Error ${action} user:`, error);
       res.status(500).json({ error: `Failed to ${action} user` });
-    }
-  });
-
-  // Add backup restore endpoint
-  app.post("/api/backups/:timestamp/restore", async (req, res) => {
-    if (!req.isAuthenticated || req.user?.role !== "admin") {
-      return res.status(403).json({ error: "Unauthorized" });
-    }
-
-    try {
-      const success = await restoreData(req.params.timestamp);
-      if (success) {
-        res.json({ message: "Database restored successfully" });
-      } else {
-        res.status(500).json({ error: "Failed to restore database" });
-      }
-    } catch (error) {
-      console.error("Error restoring database:", error);
-      res.status(500).json({ error: "Failed to restore database" });
-    }
-  });
-
-  app.get("/api/backups", async (req, res) => {
-    if (!req.isAuthenticated || req.user?.role !== "admin") {
-      return res.status(403).json({ error: "Unauthorized" });
-    }
-
-    try {
-      // List all backup files in the backups directory
-      const backupsDir = join(dirname(__dirname), "backups");
-      const files = readdirSync(backupsDir);
-
-      const backups = files
-        .filter(file => file.endsWith('.xlsx'))
-        .map(file => {
-          const stats = statSync(join(backupsDir, file));
-          return {
-            filename: file,
-            createdAt: stats.birthtime,
-            size: stats.size
-          };
-        })
-        .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
-
-      res.json(backups);
-    } catch (error) {
-      console.error("Error listing backups:", error);
-      res.status(500).json({ error: "Failed to list backups" });
     }
   });
 
