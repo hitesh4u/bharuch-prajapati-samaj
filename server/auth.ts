@@ -58,7 +58,7 @@ export function setupAuth(app: Express) {
     }),
   );
 
-  passport.serializeUser((user, done) => {
+  passport.serializeUser((user: any, done) => {
     done(null, user.id);
   });
 
@@ -90,6 +90,8 @@ export function setupAuth(app: Express) {
       }
 
       const hashedPassword = await hashPassword(req.body.password);
+
+      // Insert new user with default values
       const [user] = await db
         .insert(users)
         .values({
@@ -99,21 +101,27 @@ export function setupAuth(app: Express) {
           role: "user",
           isApproved: false,
           isBlocked: false,
-          createdAt: new Date()
         })
         .returning();
 
-      // Omit password from user object before sending response
+      if (!user) {
+        throw new Error("Failed to create user");
+      }
+
+      // Omit password from response
       const { password: _, ...userWithoutPassword } = user;
 
-      // Auto-login after registration
+      // Log the user in after registration
       req.login(userWithoutPassword, (err) => {
-        if (err) throw err;
-        res.json(userWithoutPassword);
+        if (err) {
+          console.error("Login after registration failed:", err);
+          return res.status(500).json({ error: "Failed to login after registration" });
+        }
+        res.status(201).json(userWithoutPassword);
       });
     } catch (err) {
       console.error("Registration error:", err);
-      res.status(400).json({ error: "Registration failed" });
+      res.status(400).json({ error: "Registration failed. Please try again." });
     }
   });
 
