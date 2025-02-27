@@ -8,6 +8,7 @@ import Donors from "@/pages/donors";
 import Matrimonial from "@/pages/matrimonial";
 import AdminMatrimonial from "@/pages/admin/matrimonial";
 import AdminBackups from "@/pages/admin/backups";
+import AdminUsers from "@/pages/admin/users";
 import Profile from "@/pages/profile";
 import AuthPage from "@/pages/auth-page";
 import Nav from "@/components/layout/nav";
@@ -34,6 +35,11 @@ function Router() {
           <Route path="/admin/matrimonial">
             <ProtectedRoute>
               <AdminMatrimonial />
+            </ProtectedRoute>
+          </Route>
+          <Route path="/admin/users">
+            <ProtectedRoute>
+              <AdminUsers />
             </ProtectedRoute>
           </Route>
           <Route path="/admin/backups">

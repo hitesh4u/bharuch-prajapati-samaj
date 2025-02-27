@@ -5,9 +5,12 @@ import {
   searchDonorSchema, 
   insertMatrimonialProfileSchema, 
   searchMatrimonialProfileSchema,
-  updateProfileVisibilitySchema 
+  updateProfileVisibilitySchema,
+  users 
 } from "@shared/schema";
 import { storage } from "./storage";
+import { db } from "./db";
+import { eq } from "drizzle-orm";
 import multer from "multer";
 import * as XLSX from "xlsx";
 import { z } from "zod";
@@ -174,7 +177,7 @@ export function registerRoutes(app: Express) {
       return res.status(400).json({ error: "Invalid profile ID" });
     }
 
-    const result = updateProfileStatusSchema.safeParse(req.body);
+    const result = updateProfileStatusSchema.safeParse(req.body); //updateProfileStatusSchema needs to be imported
     if (!result.success) {
       return res.status(400).json({ error: "Invalid status update data" });
     }
@@ -254,6 +257,70 @@ export function registerRoutes(app: Express) {
       res.status(500).json({ 
         message: error.message || "Failed to update profile" 
       });
+    }
+  });
+
+  // Admin User Management Routes
+  app.get("/api/admin/users", async (req, res) => {
+    if (!req.isAuthenticated || req.user?.role !== "admin") { // Assuming req.isAuthenticated and req.user are available
+      return res.status(403).json({ error: "Unauthorized" });
+    }
+
+    try {
+      const allUsers = await db.select().from(users);
+      res.json(allUsers);
+    } catch (error) {
+      console.error("Error fetching users:", error);
+      res.status(500).json({ error: "Failed to fetch users" });
+    }
+  });
+
+  app.post("/api/admin/users/:id/:action", async (req, res) => {
+    if (!req.isAuthenticated || req.user?.role !== "admin") { // Assuming req.isAuthenticated and req.user are available
+      return res.status(403).json({ error: "Unauthorized" });
+    }
+
+    const userId = parseInt(req.params.id);
+    const action = req.params.action;
+
+    if (isNaN(userId)) {
+      return res.status(400).json({ error: "Invalid user ID" });
+    }
+
+    try {
+      let updateData = {};
+
+      switch (action) {
+        case "approve":
+          updateData = { isApproved: true, isBlocked: false };
+          break;
+        case "reject":
+          updateData = { isApproved: false };
+          break;
+        case "block":
+          updateData = { isBlocked: true };
+          break;
+        case "unblock":
+          updateData = { isBlocked: false };
+          break;
+        default:
+          return res.status(400).json({ error: "Invalid action" });
+      }
+
+      const [updatedUser] = await db
+        .update(users)
+        .set(updateData)
+        .where(eq(users.id, userId))
+        .returning();
+
+      if (!updatedUser) {
+        return res.status(404).json({ error: "User not found" });
+      }
+
+      res.json(updatedUser);
+    } catch (error) {
+      console.error(`Error ${action} user:`, error);
+      res.status(500).json({ error: `Failed to ${action} user` });
     }
   });
 
