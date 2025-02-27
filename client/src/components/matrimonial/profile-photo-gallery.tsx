@@ -18,42 +18,42 @@ export default function ProfilePhotoGallery({
   const [selectedPhotoIndex, setSelectedPhotoIndex] = useState<number | null>(null);
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
 
-  // Always show profile photo and 2 additional photos for non-admin users
-  const visiblePhotos = [profilePhoto, ...(photos || []).slice(0, 2)];
-  const allPhotos = visiblePhotos.filter(Boolean) as string[];
-  const hasMorePhotos = !showFullGallery && (photos?.length || 0) > 2;
+  // For regular users: show profile photo clearly, plus 2 additional photos (blurred)
+  const allPhotos = [profilePhoto, ...photos].filter(Boolean) as string[];
+  const displayPhotos = allPhotos.slice(0, 3); // Show max 3 photos
+  const hasMorePhotos = allPhotos.length > 3;
 
   const handlePrevious = () => {
     setSelectedPhotoIndex((prev) =>
-      prev !== null ? (prev === 0 ? allPhotos.length - 1 : prev - 1) : null
+      prev !== null ? (prev === 0 ? displayPhotos.length - 1 : prev - 1) : null
     );
   };
 
   const handleNext = () => {
     setSelectedPhotoIndex((prev) =>
-      prev !== null ? (prev === allPhotos.length - 1 ? 0 : prev + 1) : null
+      prev !== null ? (prev === displayPhotos.length - 1 ? 0 : prev + 1) : null
     );
   };
 
-  if (!allPhotos.length) {
+  if (!displayPhotos.length) {
     return null;
   }
 
   return (
     <>
-      <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-        {allPhotos.map((photo, index) => (
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+        {displayPhotos.map((photo, index) => (
           <div
             key={index}
             className="relative group aspect-square overflow-hidden rounded-lg bg-muted"
           >
             <img
               src={photo}
-              alt={`Profile photo ${index + 1}`}
+              alt={`Photo ${index + 1}`}
               className={cn(
-                "w-full h-40 object-cover rounded-md transition-opacity",
+                "w-full h-full object-cover transition-opacity",
                 index === 0 && "ring-2 ring-primary ring-offset-2",
-                !showFullGallery && index > 0 && "blur-[12px]" // Increased blur
+                !showFullGallery && index > 0 && "blur-[12px]" // Stronger blur for non-profile photos
               )}
             />
             {index === 0 && (
@@ -81,12 +81,12 @@ export default function ProfilePhotoGallery({
           </div>
         ))}
 
-        {hasMorePhotos && (
+        {hasMorePhotos && !showFullGallery && (
           <div className="relative aspect-square rounded-lg bg-muted/50 flex items-center justify-center">
             <div className="text-center space-y-2">
               <Lock className="h-8 w-8 mx-auto text-muted-foreground" />
               <p className="text-sm text-muted-foreground px-4">
-                {photos.length - 2} more {photos.length - 2 === 1 ? "photo" : "photos"} available
+                {allPhotos.length - 3} more photos available
               </p>
             </div>
           </div>
@@ -106,13 +106,13 @@ export default function ProfilePhotoGallery({
             </Button>
 
             <div className="flex items-center justify-center min-h-[300px] md:min-h-[500px]">
-              {selectedPhotoIndex !== null && allPhotos[selectedPhotoIndex] && (
+              {selectedPhotoIndex !== null && displayPhotos[selectedPhotoIndex] && (
                 <img
-                  src={allPhotos[selectedPhotoIndex]}
-                  alt={`Profile photo ${selectedPhotoIndex + 1}`}
+                  src={displayPhotos[selectedPhotoIndex]}
+                  alt={`Photo ${selectedPhotoIndex + 1}`}
                   className={cn(
                     "max-h-[80vh] object-contain",
-                    !showFullGallery && selectedPhotoIndex > 0 && "blur-[12px]" // Increased blur
+                    !showFullGallery && selectedPhotoIndex > 0 && "blur-[12px]" // Stronger blur for non-profile photos
                   )}
                 />
               )}
@@ -126,7 +126,7 @@ export default function ProfilePhotoGallery({
               )}
             </div>
 
-            {allPhotos.length > 1 && (
+            {displayPhotos.length > 1 && (
               <>
                 <Button
                   variant="ghost"
@@ -148,7 +148,7 @@ export default function ProfilePhotoGallery({
             )}
 
             <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2">
-              {allPhotos.map((_, index) => (
+              {displayPhotos.map((_, index) => (
                 <button
                   key={index}
                   className={cn(

@@ -14,29 +14,6 @@ interface ProfileDetailsModalProps {
   showFullContactInfo?: boolean;
 }
 
-function calculateAge(birthDate: Date): number {
-  const today = new Date();
-  const birth = new Date(birthDate);
-  let age = today.getFullYear() - birth.getFullYear();
-  const monthDiff = today.getMonth() - birth.getMonth();
-
-  if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birth.getDate())) {
-    age--;
-  }
-
-  return age;
-}
-
-function maskContactInfo(value: string): string {
-  if (!value) return "";
-  const length = value.length;
-  const visiblePart = Math.min(4, Math.floor(length / 3));
-  const firstPart = value.slice(0, visiblePart);
-  const lastPart = value.slice(-visiblePart);
-  const maskLength = length - (2 * visiblePart);
-  return `${firstPart}${"*".repeat(maskLength)}${lastPart}`;
-}
-
 export default function ProfileDetailsModal({ 
   profile, 
   open, 
@@ -45,8 +22,8 @@ export default function ProfileDetailsModal({
 }: ProfileDetailsModalProps) {
   const { t } = useTranslation();
 
-  // For regular users, only show profile photo
-  const displayPhotos = showFullContactInfo ? profile.photos || [] : [];
+  // For regular users, show profile photo and 2 additional photos (blurred)
+  const displayPhotos = profile.photos || [];
   const displayProfilePhoto = profile.profilePhoto || null;
 
   return (
@@ -76,29 +53,12 @@ export default function ProfileDetailsModal({
             </div>
           )}
 
-          {showFullContactInfo ? (
-            <ProfilePhotoGallery 
-              photos={displayPhotos} 
-              profilePhoto={displayProfilePhoto}
-              showFullGallery={true} 
-            />
-          ) : (
-            <div className="relative">
-              <div className="aspect-video rounded-lg overflow-hidden bg-gray-100">
-                {displayProfilePhoto ? (
-                  <img 
-                    src={displayProfilePhoto} 
-                    alt={profile.name} 
-                    className="w-full h-full object-cover"
-                  />
-                ) : (
-                  <div className="w-full h-full flex items-center justify-center">
-                    <User className="h-16 w-16 text-gray-400" />
-                  </div>
-                )}
-              </div>
-            </div>
-          )}
+          {/* Always show photo gallery, but control visibility through showFullGallery prop */}
+          <ProfilePhotoGallery 
+            photos={displayPhotos} 
+            profilePhoto={displayProfilePhoto}
+            showFullGallery={showFullContactInfo} 
+          />
 
           <div className="flex flex-col sm:flex-row items-start gap-4">
             <Avatar className="h-24 w-24">
@@ -190,4 +150,27 @@ export default function ProfileDetailsModal({
       </DialogContent>
     </Dialog>
   );
+}
+
+function calculateAge(birthDate: Date): number {
+  const today = new Date();
+  const birth = new Date(birthDate);
+  let age = today.getFullYear() - birth.getFullYear();
+  const monthDiff = today.getMonth() - birth.getMonth();
+
+  if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birth.getDate())) {
+    age--;
+  }
+
+  return age;
+}
+
+function maskContactInfo(value: string): string {
+  if (!value) return "";
+  const length = value.length;
+  const visiblePart = Math.min(4, Math.floor(length / 3));
+  const firstPart = value.slice(0, visiblePart);
+  const lastPart = value.slice(-visiblePart);
+  const maskLength = length - (2 * visiblePart);
+  return `${firstPart}${"*".repeat(maskLength)}${lastPart}`;
 }
