@@ -102,6 +102,8 @@ export function setupAuth(app: Express) {
 
       const hashedPassword = await hashPassword(req.body.password);
 
+      console.log("Attempting to insert new user into database...");
+
       // Insert new user with default values
       const [user] = await db
         .insert(users)
@@ -131,12 +133,11 @@ export function setupAuth(app: Express) {
           console.error("Login after registration failed:", err);
           return res.status(500).json({ error: "Failed to login after registration" });
         }
-        console.log("User logged in after registration:", { id: user.id });
         res.status(201).json(userWithoutPassword);
       });
-    } catch (err) {
+    } catch (err: any) {
       console.error("Registration error:", err);
-      res.status(400).json({ error: "Registration failed. Please try again." });
+      res.status(400).json({ error: err.message || "Registration failed. Please try again." });
     }
   });
 
