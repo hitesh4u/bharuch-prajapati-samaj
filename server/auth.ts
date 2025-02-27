@@ -204,4 +204,47 @@ export function setupAuth(app: Express) {
       res.sendStatus(401);
     }
   });
+  app.post("/api/change-password", async (req, res) => {
+    if (!req.isAuthenticated() || !req.user) {
+      return res.status(401).json({ message: "Not authenticated" });
+    }
+
+    const { currentPassword, newPassword } = req.body;
+
+    try {
+      // Fetch full user record including password
+      const [userWithPassword] = await db
+        .select()
+        .from(users)
+        .where(eq(users.id, req.user.id));
+
+      if (!userWithPassword) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      // Verify current password
+      if (!(await comparePasswords(currentPassword, userWithPassword.password))) {
+        return res.status(400).json({ message: "Current password is incorrect" });
+      }
+
+      // Hash new password
+      const hashedPassword = await hashPassword(newPassword);
+
+      // Update password in database
+      const [updated] = await db
+        .update(users)
+        .set({ password: hashedPassword })
+        .where(eq(users.id, req.user.id))
+        .returning();
+
+      if (!updated) {
+        throw new Error("Failed to update password");
+      }
+
+      res.json({ message: "Password updated successfully" });
+    } catch (err) {
+      console.error("Password update error:", err);
+      res.status(500).json({ message: "Failed to update password" });
+    }
+  });
 }

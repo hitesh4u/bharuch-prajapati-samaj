@@ -1,10 +1,13 @@
 import { Link, useLocation } from "wouter";
 import { useTranslation } from "react-i18next";
 import LanguageSwitcher from "./language-switcher";
+import { UserSettingsDropdown } from "./user-settings";
+import { useAuth } from "@/hooks/use-auth";
 
 export default function Nav() {
   const [location] = useLocation();
   const { t } = useTranslation();
+  const { user } = useAuth();
 
   return (
     <nav className="border-b">
@@ -32,7 +35,15 @@ export default function Nav() {
                 {t("nav.matrimonial")}
               </span>
             </Link>
+            {user?.role === 'admin' && (
+              <Link href="/admin/users">
+                <span className={`cursor-pointer ${location === "/admin/users" ? "text-red-600" : ""}`}>
+                  Admin
+                </span>
+              </Link>
+            )}
             <LanguageSwitcher />
+            <UserSettingsDropdown />
           </div>
         </div>
       </div>
