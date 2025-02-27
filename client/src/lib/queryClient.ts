@@ -7,9 +7,10 @@ async function throwIfResNotOk(res: Response) {
       const errorData = await res.json();
       errorMessage = errorData.error || errorMessage;
     } catch (e) {
-      // If response is not JSON, use text content
+      // If response is not JSON, log the actual response for debugging
       const textContent = await res.text();
-      errorMessage = textContent || errorMessage;
+      console.error("Non-JSON response:", textContent);
+      errorMessage = "Server returned an invalid response. Please try again.";
     }
     console.error(`API Error: ${res.status} - ${errorMessage}`);
     throw new Error(errorMessage);
@@ -27,7 +28,10 @@ export async function apiRequest(
 
   const res = await fetch(url, {
     method,
-    headers: data ? { "Content-Type": "application/json" } : {},
+    headers: {
+      'Content-Type': 'application/json',
+      'Accept': 'application/json'
+    },
     body: data ? JSON.stringify(data) : undefined,
     credentials: "include",
   });
@@ -44,6 +48,9 @@ export const getQueryFn: <T>(options: {
   async ({ queryKey }) => {
     console.log(`Making query request to ${queryKey[0]}`);
     const res = await fetch(queryKey[0] as string, {
+      headers: {
+        'Accept': 'application/json'
+      },
       credentials: "include",
     });
 

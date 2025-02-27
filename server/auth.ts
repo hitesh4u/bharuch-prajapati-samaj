@@ -1,6 +1,6 @@
 import passport from "passport";
 import { Strategy as LocalStrategy } from "passport-local";
-import { Express } from "express";
+import { Express, json as expressJson } from "express";
 import session from "express-session";
 import { scrypt, randomBytes, timingSafeEqual } from "crypto";
 import { promisify } from "util";
@@ -38,9 +38,20 @@ export function setupAuth(app: Express) {
     }
   };
 
+  // Add json middleware before session and passport
+  app.use(expressJson());
+
   app.use(session(sessionSettings));
   app.use(passport.initialize());
   app.use(passport.session());
+
+  // Error handling middleware to ensure JSON responses
+  app.use((err: any, req: any, res: any, next: any) => {
+    console.error('Error:', err);
+    res.status(err.status || 500).json({
+      error: err.message || 'Internal server error'
+    });
+  });
 
   passport.use(
     new LocalStrategy(async (username, password, done) => {
@@ -48,7 +59,7 @@ export function setupAuth(app: Express) {
         const [user] = await db.select().from(users).where(eq(users.username, username));
         if (!user || !(await comparePasswords(password, user.password))) {
           console.log("Login failed: Invalid credentials for user:", username);
-          return done(null, false);
+          return done(null, false, { message: "Invalid credentials" });
         }
         const { password: _, ...userWithoutPassword } = user;
         console.log("Login successful for user:", username);
@@ -57,7 +68,7 @@ export function setupAuth(app: Express) {
         console.error("Login error:", err);
         return done(err);
       }
-    }),
+    })
   );
 
   passport.serializeUser((user: any, done) => {
@@ -158,10 +169,24 @@ export function setupAuth(app: Express) {
     }
   });
 
-  app.post("/api/login", passport.authenticate("local"), (req, res) => {
+  app.post("/api/login", (req, res, next) => {
     // Ensure JSON response
     res.setHeader('Content-Type', 'application/json');
-    res.json(req.user);
+
+    passport.authenticate('local', (err, user, info) => {
+      if (err) {
+        return res.status(500).json({ error: err.message });
+      }
+      if (!user) {
+        return res.status(401).json({ error: info?.message || 'Invalid credentials' });
+      }
+      req.logIn(user, (err) => {
+        if (err) {
+          return res.status(500).json({ error: err.message });
+        }
+        return res.json(user);
+      });
+    })(req, res, next);
   });
 
   app.post("/api/logout", (req, res) => {
