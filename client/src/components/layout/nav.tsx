@@ -36,9 +36,9 @@ export default function Nav() {
               </span>
             </Link>
             {user?.role === 'admin' && (
-              <Link href="/admin/users">
-                <span className={`cursor-pointer ${location === "/admin/users" ? "text-red-600" : ""}`}>
-                  Admin
+              <Link href="/admin">
+                <span className={`cursor-pointer ${location.startsWith("/admin") ? "text-red-600" : ""}`}>
+                  Admin Panel
                 </span>
               </Link>
             )}
