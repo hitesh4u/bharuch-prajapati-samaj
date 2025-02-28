@@ -78,7 +78,7 @@ app.use((req, res, next) => {
       await setupVite(app, server);
     } else {
       // Serve static files
-      serveStatic(app);
+      app.use(express.static(path.join(__dirname, '../client/dist')));
 
       // Handle client-side routing - serve index.html for all non-API routes
       app.get('*', (req, res, next) => {
