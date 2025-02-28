@@ -6,8 +6,7 @@ import {
   insertMatrimonialProfileSchema,
   searchMatrimonialProfileSchema,
   updateProfileVisibilitySchema,
-  users,
-  matrimonialProfiles // Added import for matrimonialProfiles table
+  users
 } from "@shared/schema";
 import { storage } from "./storage";
 import { db } from "./db";
@@ -120,58 +119,12 @@ export function registerRoutes(app: Express) {
     }
   });
 
-  // Admin route to get all profiles
-  app.get("/api/matrimonial/profiles/admin/all", async (req, res) => {
-    try {
-      const profiles = await storage.getAllProfiles();
-      res.json(profiles);
-    } catch (error) {
-      console.error("Error fetching all profiles:", error);
-      res.status(500).json({ error: "Failed to fetch profiles" });
-    }
-  });
-
-  app.post("/api/matrimonial/profiles/:id/visibility", async (req, res) => {
-    const { id } = req.params;
-    const profileId = parseInt(id);
-
-    if (isNaN(profileId)) {
-      return res.status(400).json({ error: "Invalid profile ID" });
-    }
-
-    const result = updateProfileVisibilitySchema.safeParse(req.body);
-    if (!result.success) {
-      return res.status(400).json({ error: "Invalid visibility update data" });
-    }
-
-    try {
-      const profile = await storage.updateProfileVisibility(profileId, result.data);
-      if (!profile) {
-        return res.status(404).json({ error: "Profile not found" });
-      }
-      res.json(profile);
-    } catch (error: any) {
-      console.error("Profile visibility update error:", error);
-      res.status(500).json({
-        error: error.message || "Failed to update profile visibility"
-      });
-    }
-  });
 
   app.get("/api/matrimonial/profiles/:id", async (req, res) => {
     const profile = await storage.getMatrimonialProfile(parseInt(req.params.id));
     if (!profile) {
       return res.status(404).json({ error: "Profile not found" });
     }
-    res.json(profile);
-  });
-
-  app.post("/api/matrimonial/profiles", async (req, res) => {
-    const result = insertMatrimonialProfileSchema.safeParse(req.body);
-    if (!result.success) {
-      return res.status(400).json({ error: "Invalid profile data" });
-    }
-    const profile = await storage.createMatrimonialProfile(result.data);
     res.json(profile);
   });
 
@@ -293,56 +246,6 @@ export function registerRoutes(app: Express) {
     } catch (error) {
       console.error(`Error ${action} user:`, error);
       res.status(500).json({ error: `Failed to ${action} user` });
-    }
-  });
-
-  // Admin Matrimonial Profile Management Routes
-  app.post("/api/matrimonial/profiles/:id/:action", async (req, res) => {
-    if (!req.isAuthenticated() || req.user?.role !== "admin") {
-      return res.status(403).json({ error: "Unauthorized" });
-    }
-
-    const profileId = parseInt(req.params.id);
-    const action = req.params.action;
-
-    if (isNaN(profileId)) {
-      return res.status(400).json({ error: "Invalid profile ID" });
-    }
-
-    try {
-      let updateData = {};
-
-      switch (action) {
-        case "approve":
-          updateData = { isApproved: true, isRejected: false, isBlocked: false };
-          break;
-        case "reject":
-          updateData = { isRejected: true, isApproved: false };
-          break;
-        case "block":
-          updateData = { isBlocked: true };
-          break;
-        case "unblock":
-          updateData = { isBlocked: false };
-          break;
-        default:
-          return res.status(400).json({ error: "Invalid action" });
-      }
-
-      const [updatedProfile] = await db
-        .update(matrimonialProfiles)
-        .set(updateData)
-        .where(eq(matrimonialProfiles.id, profileId))
-        .returning();
-
-      if (!updatedProfile) {
-        return res.status(404).json({ error: "Profile not found" });
-      }
-
-      res.json(updatedProfile);
-    } catch (error) {
-      console.error(`Error ${action} profile:`, error);
-      res.status(500).json({ error: `Failed to ${action} profile` });
     }
   });
 
