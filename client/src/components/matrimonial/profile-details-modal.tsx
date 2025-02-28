@@ -25,10 +25,14 @@ export default function ProfileDetailsModal({
 }: ProfileDetailsModalProps) {
   const { t } = useTranslation();
 
-  const { data: profileData, error } = useQuery({
+  const { data: profileData, error: profileError } = useQuery({
     queryKey: ["/api/matrimonial/profiles", profile.id],
     queryFn: async () => {
       const res = await apiRequest("GET", `/api/matrimonial/profiles/${profile.id}`);
+      if (!res.ok) {
+        const errorData = await res.json();
+        throw new Error(errorData.message || errorData.error);
+      }
       return res.json();
     },
     enabled: open && !showFullContactInfo, // Only fetch if modal is open and not in admin view
@@ -39,7 +43,7 @@ export default function ProfileDetailsModal({
   const displayProfilePhoto = profile.profilePhoto || null;
 
   // Handle view limit error
-  if (error) {
+  if (profileError?.message?.includes("Profile view limit reached")) {
     return (
       <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogContent className="max-w-2xl">
@@ -77,11 +81,11 @@ export default function ProfileDetailsModal({
         </DialogHeader>
 
         <div className="space-y-6 pb-6">
-          {!showFullContactInfo && (
+          {!showFullContactInfo && profileData?.profile && (
             <div className="bg-primary/10 p-4 rounded-lg mb-6">
               <p className="text-sm font-medium flex items-center gap-2">
-                <span className="text-primary">Reference ID: {profile.uniqueId}</span>
-                {profileData?.viewsRemaining !== undefined && (
+                <span className="text-primary">Reference ID: {profileData.profile.uniqueId}</span>
+                {profileData.viewsRemaining !== undefined && (
                   <span className="text-muted-foreground">
                     ({profileData.viewsRemaining} views remaining)
                   </span>
@@ -93,7 +97,6 @@ export default function ProfileDetailsModal({
             </div>
           )}
 
-          {/* Always show photo gallery, but control visibility through showFullGallery prop */}
           <ProfilePhotoGallery 
             photos={displayPhotos} 
             profilePhoto={displayProfilePhoto}
