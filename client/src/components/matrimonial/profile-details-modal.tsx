@@ -35,7 +35,10 @@ export default function ProfileDetailsModal({
       }
       return res.json();
     },
-    enabled: open && !showFullContactInfo, // Only fetch if modal is open and not in admin view
+    enabled: open && !showFullContactInfo, 
+    staleTime: 0, 
+    cacheTime: 1000 * 60, 
+    retry: 1, 
   });
 
   // For regular users, show profile photo and 2 additional photos (blurred)

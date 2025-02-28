@@ -18,6 +18,8 @@ export default function ProfileLimitSettings() {
 
   const { data, isLoading } = useQuery<ProfileViewLimitResponse>({
     queryKey: ["/api/settings/profile-view-limit"],
+    staleTime: 0, // Consider data immediately stale
+    cacheTime: 1000 * 60, // Cache for 1 minute only
     refetchInterval: 30000, // Refresh every 30 seconds
   });
 
@@ -27,7 +29,17 @@ export default function ProfileLimitSettings() {
       return res.json();
     },
     onSuccess: () => {
+      // Invalidate all relevant queries
       queryClient.invalidateQueries({ queryKey: ["/api/settings/profile-view-limit"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/matrimonial/profiles"] });
+
+      // Force refetch for all profile-related queries
+      queryClient.refetchQueries({ 
+        queryKey: ["/api/matrimonial/profiles"],
+        exact: false,
+        type: 'all'
+      });
+
       toast({
         title: "Success",
         description: "Profile view limit updated successfully",
