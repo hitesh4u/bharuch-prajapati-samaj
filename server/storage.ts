@@ -1,6 +1,6 @@
-import { matrimonialProfiles, type MatrimonialProfile, type InsertMatrimonialProfile, type SearchMatrimonialProfile, type UpdateProfileVisibility, donors, type Donor, type SearchDonor } from "@shared/schema";
+import { matrimonialProfiles, type MatrimonialProfile, type InsertMatrimonialProfile, type SearchMatrimonialProfile, type UpdateProfileVisibility, donors, type Donor, type SearchDonor, profileViews, systemSettings } from "@shared/schema";
 import { db } from "./db";
-import { and, ilike, eq, between, or, sql, desc } from "drizzle-orm";
+import { and, ilike, eq, between, or, sql, desc, count } from "drizzle-orm";
 
 export interface IStorage {
   // Matrimonial Profile methods
@@ -18,6 +18,11 @@ export interface IStorage {
   searchDonors(criteria: SearchDonor): Promise<Donor[]>;
   createDonor(donor: Donor): Promise<Donor>;
   createManyDonors(donors: Donor[]): Promise<{ count: number }>;
+
+  // Profile view methods
+  getProfileViewCount(userId: number): Promise<number>;
+  trackProfileView(userId: number, profileId: number): Promise<void>;
+  getProfileViewLimit(): Promise<number>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -201,6 +206,31 @@ export class DatabaseStorage implements IStorage {
       .values(donorsList)
       .returning();
     return { count: result.length };
+  }
+
+  async getProfileViewCount(userId: number): Promise<number> {
+    const result = await db
+      .select({ count: count() })
+      .from(profileViews)
+      .where(eq(profileViews.userId, userId));
+    return Number(result[0].count) || 0;
+  }
+
+  async trackProfileView(userId: number, profileId: number): Promise<void> {
+    await db
+      .insert(profileViews)
+      .values({
+        userId,
+        profileId,
+      });
+  }
+
+  async getProfileViewLimit(): Promise<number> {
+    const [setting] = await db
+      .select()
+      .from(systemSettings)
+      .where(eq(systemSettings.key, 'profile_view_limit'));
+    return setting ? parseInt(setting.value) : 3; // Default limit is 3
   }
 }
 

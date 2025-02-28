@@ -6,6 +6,9 @@ import { useTranslation } from "react-i18next";
 import { format } from "date-fns";
 import { Button } from "@/components/ui/button";
 import ProfilePhotoGallery from "./profile-photo-gallery";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { useQuery } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
 
 interface ProfileDetailsModalProps {
   profile: MatrimonialProfile;
@@ -22,9 +25,41 @@ export default function ProfileDetailsModal({
 }: ProfileDetailsModalProps) {
   const { t } = useTranslation();
 
+  const { data: profileData, error } = useQuery({
+    queryKey: ["/api/matrimonial/profiles", profile.id],
+    queryFn: async () => {
+      const res = await apiRequest("GET", `/api/matrimonial/profiles/${profile.id}`);
+      return res.json();
+    },
+    enabled: open && !showFullContactInfo, // Only fetch if modal is open and not in admin view
+  });
+
   // For regular users, show profile photo and 2 additional photos (blurred)
   const displayPhotos = profile.photos || [];
   const displayProfilePhoto = profile.profilePhoto || null;
+
+  // Handle view limit error
+  if (error) {
+    return (
+      <Dialog open={open} onOpenChange={onOpenChange}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle className="text-red-600">View Limit Reached</DialogTitle>
+          </DialogHeader>
+          <Alert variant="destructive">
+            <AlertDescription>
+              You have reached your profile view limit. Please contact the admin for more access.
+            </AlertDescription>
+          </Alert>
+          <div className="flex justify-end">
+            <DialogClose asChild>
+              <Button variant="outline">Close</Button>
+            </DialogClose>
+          </div>
+        </DialogContent>
+      </Dialog>
+    );
+  }
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -46,9 +81,14 @@ export default function ProfileDetailsModal({
             <div className="bg-primary/10 p-4 rounded-lg mb-6">
               <p className="text-sm font-medium flex items-center gap-2">
                 <span className="text-primary">Reference ID: {profile.uniqueId}</span>
-                <span className="text-muted-foreground">
-                  Please contact admin with this ID for full profile access
-                </span>
+                {profileData?.viewsRemaining !== undefined && (
+                  <span className="text-muted-foreground">
+                    ({profileData.viewsRemaining} views remaining)
+                  </span>
+                )}
+              </p>
+              <p className="text-sm text-muted-foreground mt-1">
+                Please contact admin with this ID for full profile access
               </p>
             </div>
           )}

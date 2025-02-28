@@ -122,11 +122,49 @@ export function registerRoutes(app: Express) {
 
 
   app.get("/api/matrimonial/profiles/:id", async (req, res) => {
-    const profile = await storage.getMatrimonialProfile(parseInt(req.params.id));
-    if (!profile) {
-      return res.status(404).json({ error: "Profile not found" });
+    if (!req.isAuthenticated()) {
+      return res.status(401).json({ error: "You must be logged in to view profiles" });
     }
-    res.json(profile);
+
+    try {
+      const userId = req.user?.id;
+      const profileId = parseInt(req.params.id);
+
+      if (!userId) {
+        return res.status(401).json({ error: "Invalid user session" });
+      }
+
+      // Get current view count and limit
+      const viewCount = await storage.getProfileViewCount(userId);
+      const viewLimit = await storage.getProfileViewLimit();
+
+      // Check if user has reached their limit
+      if (viewCount >= viewLimit) {
+        return res.status(403).json({
+          error: "Profile view limit reached",
+          message: "You have reached your profile view limit. Please contact the admin for more access.",
+          viewCount,
+          viewLimit
+        });
+      }
+
+      const profile = await storage.getMatrimonialProfile(profileId);
+      if (!profile) {
+        return res.status(404).json({ error: "Profile not found" });
+      }
+
+      // Track this view
+      await storage.trackProfileView(userId, profileId);
+
+      // Return profile with view limit info
+      res.json({
+        profile,
+        viewsRemaining: viewLimit - (viewCount + 1)
+      });
+    } catch (error) {
+      console.error("Error fetching profile:", error);
+      res.status(500).json({ error: "Failed to fetch profile" });
+    }
   });
 
   app.post("/api/matrimonial/profiles/search", async (req, res) => {
