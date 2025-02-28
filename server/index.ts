@@ -82,25 +82,29 @@ app.use((req, res, next) => {
     if (app.get("env") === "development") {
       await setupVite(app, server);
     } else {
-      // Serve static files with proper absolute path
-      const staticPath = path.join(__dirname, '../client/dist');
-      console.log('Serving static files from:', staticPath);
-      app.use(express.static(staticPath));
+      // Calculate absolute paths for static files and index.html
+      const distPath = path.join(__dirname, '..', 'dist', 'public');
+      const indexPath = path.join(distPath, 'index.html');
 
-      // Handle client-side routing - serve index.html for all non-API routes
+      console.log('Production mode - serving static files from:', distPath);
+      console.log('Index.html path:', indexPath);
+
+      // Serve static files
+      app.use(express.static(distPath));
+
+      // Handle client-side routing
       app.get('*', (req, res, next) => {
         if (req.path.startsWith('/api')) {
           next();
         } else {
-          const indexPath = path.join(__dirname, '../client/dist/index.html');
-          console.log('Serving index.html from:', indexPath);
+          console.log(`Serving index.html for path: ${req.path}`);
           res.sendFile(indexPath);
         }
       });
     }
 
     const PORT = process.env.PORT || 5000;
-    server.listen(PORT, "0.0.0.0", () => {
+    server.listen(PORT, () => {
       log(`Server started and serving on port ${PORT}`);
     });
   } catch (error) {
