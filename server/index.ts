@@ -2,6 +2,7 @@ import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
 import { setupAuth } from "./auth";
+import path from "path";
 
 const app = express();
 
@@ -11,7 +12,9 @@ app.use(express.urlencoded({ extended: false }));
 
 // Set proper headers for all responses
 app.use((req, res, next) => {
-  res.setHeader('Content-Type', 'application/json');
+  if (req.path.startsWith('/api')) {
+    res.setHeader('Content-Type', 'application/json');
+  }
   next();
 });
 
@@ -62,14 +65,29 @@ app.use((req, res, next) => {
       const status = err.status || err.statusCode || 500;
       const message = err.message || "Internal Server Error";
 
-      // Always send JSON response
-      res.status(status).json({ error: message });
+      // Always send JSON response for API routes
+      if (_req.path.startsWith('/api')) {
+        res.status(status).json({ error: message });
+      } else {
+        // For non-API routes, send the error page
+        res.status(status).send(message);
+      }
     });
 
     if (app.get("env") === "development") {
       await setupVite(app, server);
     } else {
+      // Serve static files
       serveStatic(app);
+
+      // Handle client-side routing - serve index.html for all non-API routes
+      app.get('*', (req, res, next) => {
+        if (req.path.startsWith('/api')) {
+          next();
+        } else {
+          res.sendFile(path.join(__dirname, '../client/dist/index.html'));
+        }
+      });
     }
 
     const PORT = 5000;
