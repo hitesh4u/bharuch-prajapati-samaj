@@ -6,7 +6,8 @@ import {
   insertMatrimonialProfileSchema,
   searchMatrimonialProfileSchema,
   updateProfileVisibilitySchema,
-  users
+  users,
+  matrimonialProfiles // Added import for matrimonialProfiles table
 } from "@shared/schema";
 import { storage } from "./storage";
 import { db } from "./db";
@@ -294,6 +295,57 @@ export function registerRoutes(app: Express) {
       res.status(500).json({ error: `Failed to ${action} user` });
     }
   });
+
+  // Admin Matrimonial Profile Management Routes
+  app.post("/api/matrimonial/profiles/:id/:action", async (req, res) => {
+    if (!req.isAuthenticated() || req.user?.role !== "admin") {
+      return res.status(403).json({ error: "Unauthorized" });
+    }
+
+    const profileId = parseInt(req.params.id);
+    const action = req.params.action;
+
+    if (isNaN(profileId)) {
+      return res.status(400).json({ error: "Invalid profile ID" });
+    }
+
+    try {
+      let updateData = {};
+
+      switch (action) {
+        case "approve":
+          updateData = { isApproved: true, isRejected: false, isBlocked: false };
+          break;
+        case "reject":
+          updateData = { isRejected: true, isApproved: false };
+          break;
+        case "block":
+          updateData = { isBlocked: true };
+          break;
+        case "unblock":
+          updateData = { isBlocked: false };
+          break;
+        default:
+          return res.status(400).json({ error: "Invalid action" });
+      }
+
+      const [updatedProfile] = await db
+        .update(matrimonialProfiles)
+        .set(updateData)
+        .where(eq(matrimonialProfiles.id, profileId))
+        .returning();
+
+      if (!updatedProfile) {
+        return res.status(404).json({ error: "Profile not found" });
+      }
+
+      res.json(updatedProfile);
+    } catch (error) {
+      console.error(`Error ${action} profile:`, error);
+      res.status(500).json({ error: `Failed to ${action} profile` });
+    }
+  });
+
 
   const httpServer = createServer(app);
   return httpServer;
