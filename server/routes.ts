@@ -6,7 +6,8 @@ import {
   insertMatrimonialProfileSchema,
   searchMatrimonialProfileSchema,
   updateProfileVisibilitySchema,
-  users
+  users,
+  systemSettings
 } from "@shared/schema";
 import { storage } from "./storage";
 import { db } from "./db";
@@ -292,6 +293,59 @@ export function registerRoutes(app: Express) {
       res.status(500).json({
         error: error.message || "Failed to update profile visibility"
       });
+    }
+  });
+
+  // Profile View Limit Settings routes
+  app.get("/api/settings/profile-view-limit", async (req, res) => {
+    try {
+      const [setting] = await db
+        .select()
+        .from(systemSettings)
+        .where(eq(systemSettings.key, 'profile_view_limit'));
+
+      const limit = setting ? parseInt(setting.value) : 3; // Default limit is 3
+      res.json({ limit });
+    } catch (error) {
+      console.error("Error fetching profile view limit:", error);
+      res.status(500).json({ error: "Failed to fetch profile view limit" });
+    }
+  });
+
+  app.post("/api/settings/profile-view-limit", async (req, res) => {
+    if (!req.isAuthenticated() || req.user?.role !== "admin") {
+      return res.status(403).json({ error: "Unauthorized" });
+    }
+
+    const { limit } = req.body;
+    if (typeof limit !== 'number' || limit < 0) {
+      return res.status(400).json({ error: "Invalid limit value" });
+    }
+
+    try {
+      // Upsert the setting
+      const [setting] = await db
+        .insert(systemSettings)
+        .values({
+          key: 'profile_view_limit',
+          value: limit.toString(),
+          description: 'Maximum number of profiles a user can view',
+          updatedBy: req.user.id,
+        })
+        .onConflictDoUpdate({
+          target: systemSettings.key,
+          set: {
+            value: limit.toString(),
+            updatedAt: new Date(),
+            updatedBy: req.user.id,
+          },
+        })
+        .returning();
+
+      res.json({ limit: parseInt(setting.value) });
+    } catch (error) {
+      console.error("Error updating profile view limit:", error);
+      res.status(500).json({ error: "Failed to update profile view limit" });
     }
   });
 
