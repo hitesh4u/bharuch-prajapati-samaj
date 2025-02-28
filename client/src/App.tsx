@@ -6,6 +6,7 @@ import NotFound from "@/pages/not-found";
 import HomePage from "@/pages/home-page";
 import Donors from "@/pages/donors";
 import Matrimonial from "@/pages/matrimonial";
+import AdminDashboard from "@/pages/admin/dashboard";
 import AdminMatrimonial from "@/pages/admin/matrimonial";
 import AdminUsers from "@/pages/admin/users";
 import Profile from "@/pages/profile";
@@ -31,6 +32,13 @@ function Router() {
               <Matrimonial />
             </ProtectedRoute>
           </Route>
+
+          {/* Admin routes */}
+          <Route path="/admin">
+            <ProtectedRoute>
+              <AdminDashboard />
+            </ProtectedRoute>
+          </Route>
           <Route path="/admin/matrimonial">
             <ProtectedRoute>
               <AdminMatrimonial />
@@ -41,6 +49,7 @@ function Router() {
               <AdminUsers />
             </ProtectedRoute>
           </Route>
+
           <Route path="/profile">
             <ProtectedRoute>
               <Profile />
