@@ -14,7 +14,7 @@ interface MatrimonialVisibilityResponse {
 
 export default function MatrimonialVisibilitySettings() {
   const { toast } = useToast();
-  const [isVisible, setIsVisible] = useState<boolean>(false); // Initialize as false
+  const [isVisible, setIsVisible] = useState<boolean>(true); // Initialize as true by default
 
   // Query the current visibility setting
   const { data, isLoading } = useQuery<MatrimonialVisibilityResponse>({
@@ -22,7 +22,10 @@ export default function MatrimonialVisibilitySettings() {
     gcTime: 0,
     retry: false,
     onSuccess: (data) => {
-      setIsVisible(data.visible);
+      // Update local state when data is fetched
+      if (data?.visible !== undefined) {
+        setIsVisible(data.visible);
+      }
     },
   });
 
@@ -31,11 +34,20 @@ export default function MatrimonialVisibilitySettings() {
       const res = await apiRequest("POST", "/api/settings/matrimonial-visibility", { visible });
       return res.json();
     },
-    onSuccess: () => {
-      // Invalidate all queries that depend on the visibility setting
+    onSuccess: (data) => {
+      // Update local state with server response
+      if (data?.visible !== undefined) {
+        setIsVisible(data.visible);
+      }
+
+      // Invalidate and refetch all related queries
       queryClient.invalidateQueries({ 
-        queryKey: ["/api/settings/matrimonial-visibility"],
-        exact: true 
+        queryKey: ["/api/settings/matrimonial-visibility"]
+      });
+
+      // Force refetch of the nav component's query
+      queryClient.refetchQueries({ 
+        queryKey: ["/api/settings/matrimonial-visibility"]
       });
 
       toast({
@@ -44,7 +56,7 @@ export default function MatrimonialVisibilitySettings() {
       });
     },
     onError: (error: Error) => {
-      // Revert the local state on error
+      // Revert local state on error
       setIsVisible(!isVisible);
       toast({
         title: "Error",
