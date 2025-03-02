@@ -14,8 +14,9 @@ interface MatrimonialVisibilityResponse {
 
 export default function MatrimonialVisibilitySettings() {
   const { toast } = useToast();
-  const [isVisible, setIsVisible] = useState<boolean>(true);
+  const [isVisible, setIsVisible] = useState<boolean>(false); // Initialize as false
 
+  // Query the current visibility setting
   const { data, isLoading } = useQuery<MatrimonialVisibilityResponse>({
     queryKey: ["/api/settings/matrimonial-visibility"],
     gcTime: 0,
@@ -43,6 +44,8 @@ export default function MatrimonialVisibilitySettings() {
       });
     },
     onError: (error: Error) => {
+      // Revert the local state on error
+      setIsVisible(!isVisible);
       toast({
         title: "Error",
         description: error.message || "Failed to update matrimonial link visibility",
