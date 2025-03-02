@@ -18,8 +18,8 @@ export default function Nav() {
       const res = await fetch("/api/settings/matrimonial-visibility");
       return res.json();
     },
-    staleTime: 0, // Consider data immediately stale
-    refetchInterval: 1000, // Refresh every second
+    gcTime: 0,
+    retry: false,
   });
 
   const showMatrimonialLink = settings?.visible ?? false; // Default to false if setting not loaded

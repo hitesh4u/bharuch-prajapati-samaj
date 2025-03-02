@@ -18,11 +18,11 @@ export default function MatrimonialVisibilitySettings() {
 
   const { data, isLoading } = useQuery<MatrimonialVisibilityResponse>({
     queryKey: ["/api/settings/matrimonial-visibility"],
+    gcTime: 0,
+    retry: false,
     onSuccess: (data) => {
       setIsVisible(data.visible);
     },
-    staleTime: 0, // Consider data immediately stale
-    refetchInterval: 1000, // Refresh every second
   });
 
   const updateVisibilityMutation = useMutation({
@@ -31,11 +31,11 @@ export default function MatrimonialVisibilitySettings() {
       return res.json();
     },
     onSuccess: () => {
-      // Force invalidate and refetch the visibility query
-      queryClient.invalidateQueries({ queryKey: ["/api/settings/matrimonial-visibility"] });
-
-      // Force a page refresh to update all components
-      window.location.reload();
+      // Invalidate all queries that depend on the visibility setting
+      queryClient.invalidateQueries({ 
+        queryKey: ["/api/settings/matrimonial-visibility"],
+        exact: true 
+      });
 
       toast({
         title: "Success",
