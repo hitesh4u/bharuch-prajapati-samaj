@@ -30,14 +30,13 @@ export default function Nav() {
                 {t("nav.donors")}
               </span>
             </Link>
-            {/* Only show matrimonial link for admin users */}
-            {user?.role === 'admin' && (
-              <Link href="/matrimonial">
-                <span className={`cursor-pointer ${location === "/matrimonial" ? "text-red-600" : ""}`}>
-                  {t("nav.matrimonial")}
-                </span>
-              </Link>
-            )}
+            {/* Show matrimonial link for all users */}
+            <Link href="/matrimonial">
+              <span className={`cursor-pointer ${location === "/matrimonial" ? "text-red-600" : ""}`}>
+                {t("nav.matrimonial")}
+              </span>
+            </Link>
+            {/* Only show admin panel link for admin users */}
             {user?.role === 'admin' && (
               <Link href="/admin">
                 <span className={`cursor-pointer ${location.startsWith("/admin") ? "text-red-600" : ""}`}>

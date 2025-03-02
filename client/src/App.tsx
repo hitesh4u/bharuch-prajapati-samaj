@@ -26,14 +26,14 @@ function Router() {
           <Route path="/donors" component={Donors} />
           <Route path="/auth" component={AuthPage} />
 
-          {/* Protect matrimonial routes - only accessible by admin */}
+          {/* Regular matrimonial route - accessible to all authenticated users */}
           <Route path="/matrimonial">
-            <ProtectedRoute adminOnly>
+            <ProtectedRoute>
               <Matrimonial />
             </ProtectedRoute>
           </Route>
 
-          {/* Admin routes */}
+          {/* Admin routes - protected with adminOnly */}
           <Route path="/admin">
             <ProtectedRoute adminOnly>
               <AdminDashboard />
