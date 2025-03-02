@@ -69,7 +69,7 @@ export default function Nav() {
             ) : (
               <Link href="/auth">
                 <Button variant="outline" size="sm">
-                  {t("auth.login")}
+                  Login
                 </Button>
               </Link>
             )}
