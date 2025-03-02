@@ -18,10 +18,11 @@ export default function Nav() {
       const res = await fetch("/api/settings/matrimonial-visibility");
       return res.json();
     },
-    staleTime: 1000 * 60, // 1 minute
+    staleTime: 0, // Consider data immediately stale
+    refetchInterval: 1000, // Refresh every second
   });
 
-  const showMatrimonialLink = settings?.visible ?? true; // Default to true if setting not loaded
+  const showMatrimonialLink = settings?.visible ?? false; // Default to false if setting not loaded
 
   return (
     <nav className="border-b">

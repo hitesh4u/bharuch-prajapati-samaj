@@ -21,6 +21,8 @@ export default function MatrimonialVisibilitySettings() {
     onSuccess: (data) => {
       setIsVisible(data.visible);
     },
+    staleTime: 0, // Consider data immediately stale
+    refetchInterval: 1000, // Refresh every second
   });
 
   const updateVisibilityMutation = useMutation({
@@ -29,7 +31,12 @@ export default function MatrimonialVisibilitySettings() {
       return res.json();
     },
     onSuccess: () => {
+      // Force invalidate and refetch the visibility query
       queryClient.invalidateQueries({ queryKey: ["/api/settings/matrimonial-visibility"] });
+
+      // Force a page refresh to update all components
+      window.location.reload();
+
       toast({
         title: "Success",
         description: `Matrimonial link visibility updated successfully`,
