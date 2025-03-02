@@ -5,10 +5,10 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
-  allowSearch?: boolean;
+  adminOnly?: boolean;
 }
 
-export function ProtectedRoute({ children, allowSearch = false }: ProtectedRouteProps) {
+export function ProtectedRoute({ children, adminOnly = false }: ProtectedRouteProps) {
   const { user, isLoading } = useAuth();
 
   if (isLoading) {
@@ -19,13 +19,26 @@ export function ProtectedRoute({ children, allowSearch = false }: ProtectedRoute
     );
   }
 
-  // If not authenticated or this is not a public search page
-  if (!user && !allowSearch) {
+  // If not authenticated, redirect to auth page
+  if (!user) {
     return <Redirect to="/auth" />;
   }
 
+  // Check for admin access if route is admin-only
+  if (adminOnly && user.role !== 'admin') {
+    return (
+      <div className="max-w-2xl mx-auto p-4">
+        <Alert variant="destructive">
+          <AlertDescription>
+            You do not have permission to access this page. This section is restricted to administrators only.
+          </AlertDescription>
+        </Alert>
+      </div>
+    );
+  }
+
   // If user is authenticated but not approved
-  if (user && !user.isApproved) {
+  if (!adminOnly && !user.isApproved) {
     return (
       <div className="max-w-2xl mx-auto p-4">
         <Alert>
@@ -38,7 +51,7 @@ export function ProtectedRoute({ children, allowSearch = false }: ProtectedRoute
   }
 
   // If user is authenticated but blocked
-  if (user && user.isBlocked) {
+  if (!adminOnly && user.isBlocked) {
     return (
       <div className="max-w-2xl mx-auto p-4">
         <Alert variant="destructive">

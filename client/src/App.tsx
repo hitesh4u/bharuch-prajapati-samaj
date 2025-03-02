@@ -9,6 +9,7 @@ import Matrimonial from "@/pages/matrimonial";
 import AdminDashboard from "@/pages/admin/dashboard";
 import AdminMatrimonial from "@/pages/admin/matrimonial";
 import AdminUsers from "@/pages/admin/users";
+import AdminSettings from "@/pages/admin/settings";
 import Profile from "@/pages/profile";
 import AuthPage from "@/pages/auth-page";
 import Nav from "@/components/layout/nav";
@@ -47,6 +48,11 @@ function Router() {
           <Route path="/admin/users">
             <ProtectedRoute adminOnly>
               <AdminUsers />
+            </ProtectedRoute>
+          </Route>
+          <Route path="/admin/settings">
+            <ProtectedRoute adminOnly>
+              <AdminSettings />
             </ProtectedRoute>
           </Route>
 

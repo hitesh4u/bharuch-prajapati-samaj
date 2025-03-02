@@ -7,6 +7,8 @@ import { Users, Heart, Settings, ChevronRight } from "lucide-react";
 export default function AdminDashboard() {
   const { user } = useAuth();
 
+  console.log("AdminDashboard rendered, menu links:", { user }); // Debug log
+
   const menuItems = [
     {
       title: "User Management",

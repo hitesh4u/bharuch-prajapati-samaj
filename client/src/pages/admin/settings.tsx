@@ -5,6 +5,8 @@ import MatrimonialVisibilitySettings from "@/components/matrimonial/admin/matrim
 export default function AdminSettings() {
   const { user } = useAuth();
 
+  console.log("AdminSettings component rendered", { user }); // Debug log
+
   return (
     <div className="container py-8">
       <div className="max-w-4xl mx-auto">
