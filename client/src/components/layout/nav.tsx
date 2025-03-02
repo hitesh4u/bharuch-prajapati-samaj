@@ -3,11 +3,25 @@ import { useTranslation } from "react-i18next";
 import LanguageSwitcher from "./language-switcher";
 import { UserSettingsDropdown } from "./user-settings";
 import { useAuth } from "@/hooks/use-auth";
+import { Button } from "@/components/ui/button";
+import { useQuery } from "@tanstack/react-query";
 
 export default function Nav() {
   const [location] = useLocation();
   const { t } = useTranslation();
   const { user } = useAuth();
+
+  // Query system settings for matrimonial link visibility
+  const { data: settings } = useQuery({
+    queryKey: ["/api/settings/matrimonial-visibility"],
+    queryFn: async () => {
+      const res = await fetch("/api/settings/matrimonial-visibility");
+      return res.json();
+    },
+    staleTime: 1000 * 60, // 1 minute
+  });
+
+  const showMatrimonialLink = settings?.visible ?? true; // Default to true if setting not loaded
 
   return (
     <nav className="border-b">
@@ -30,13 +44,15 @@ export default function Nav() {
                 {t("nav.donors")}
               </span>
             </Link>
-            {/* Show matrimonial link for all users */}
-            <Link href="/matrimonial">
-              <span className={`cursor-pointer ${location === "/matrimonial" ? "text-red-600" : ""}`}>
-                {t("nav.matrimonial")}
-              </span>
-            </Link>
-            {/* Only show admin panel link for admin users */}
+            {/* Show matrimonial link based on system setting */}
+            {showMatrimonialLink && (
+              <Link href="/matrimonial">
+                <span className={`cursor-pointer ${location === "/matrimonial" ? "text-red-600" : ""}`}>
+                  {t("nav.matrimonial")}
+                </span>
+              </Link>
+            )}
+            {/* Show admin panel link for admin users */}
             {user?.role === 'admin' && (
               <Link href="/admin">
                 <span className={`cursor-pointer ${location.startsWith("/admin") ? "text-red-600" : ""}`}>
@@ -44,8 +60,19 @@ export default function Nav() {
                 </span>
               </Link>
             )}
-            <LanguageSwitcher />
-            <UserSettingsDropdown />
+            {/* Show either login button or user settings */}
+            {user ? (
+              <>
+                <LanguageSwitcher />
+                <UserSettingsDropdown />
+              </>
+            ) : (
+              <Link href="/auth">
+                <Button variant="outline" size="sm">
+                  {t("auth.login")}
+                </Button>
+              </Link>
+            )}
           </div>
         </div>
       </div>

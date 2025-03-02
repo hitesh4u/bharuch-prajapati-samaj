@@ -387,6 +387,59 @@ export function registerRoutes(app: Express) {
     }
   });
 
+  // Get matrimonial link visibility
+  app.get("/api/settings/matrimonial-visibility", async (req, res) => {
+    try {
+      const [setting] = await db
+        .select()
+        .from(systemSettings)
+        .where(eq(systemSettings.key, 'matrimonial_link_visible'));
+
+      const visible = setting ? setting.value === 'true' : true; // Default to true
+      res.json({ visible });
+    } catch (error) {
+      console.error("Error fetching matrimonial link visibility:", error);
+      res.status(500).json({ error: "Failed to fetch setting" });
+    }
+  });
+
+  // Update matrimonial link visibility (admin only)
+  app.post("/api/settings/matrimonial-visibility", async (req, res) => {
+    if (!req.isAuthenticated() || req.user?.role !== "admin") {
+      return res.status(403).json({ error: "Unauthorized" });
+    }
+
+    const { visible } = req.body;
+    if (typeof visible !== 'boolean') {
+      return res.status(400).json({ error: "Invalid visibility value" });
+    }
+
+    try {
+      const [setting] = await db
+        .insert(systemSettings)
+        .values({
+          key: 'matrimonial_link_visible',
+          value: visible.toString(),
+          description: 'Controls visibility of matrimonial link in navigation',
+          updatedBy: req.user.id,
+        })
+        .onConflictDoUpdate({
+          target: systemSettings.key,
+          set: {
+            value: visible.toString(),
+            updatedAt: new Date(),
+            updatedBy: req.user.id,
+          },
+        })
+        .returning();
+
+      res.json({ visible: setting.value === 'true' });
+    } catch (error) {
+      console.error("Error updating matrimonial link visibility:", error);
+      res.status(500).json({ error: "Failed to update setting" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
