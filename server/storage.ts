@@ -1,4 +1,4 @@
-import { matrimonialProfiles, type MatrimonialProfile, type InsertMatrimonialProfile, type SearchMatrimonialProfile, type UpdateProfileVisibility, donors, type Donor, type SearchDonor, profileViews, systemSettings } from "@shared/schema";
+import { matrimonialProfiles, type MatrimonialProfile, type InsertMatrimonialProfile, type SearchMatrimonialProfile, type UpdateProfileVisibility, donors, type Donor, type SearchDonor, profileViews, systemSettings, users } from "@shared/schema";
 import { db } from "./db";
 import { and, ilike, eq, between, or, sql, desc, count } from "drizzle-orm";
 
@@ -22,7 +22,7 @@ export interface IStorage {
   // Profile view methods
   getProfileViewCount(userId: number): Promise<number>;
   trackProfileView(userId: number, profileId: number): Promise<void>;
-  getProfileViewLimit(): Promise<number>;
+  getProfileViewLimit(userId?: number): Promise<number>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -229,7 +229,20 @@ export class DatabaseStorage implements IStorage {
       });
   }
 
-  async getProfileViewLimit(): Promise<number> {
+  async getProfileViewLimit(userId?: number): Promise<number> {
+    if (userId) {
+      // First try to get user-specific limit
+      const [user] = await db
+        .select()
+        .from(users)
+        .where(eq(users.id, userId));
+
+      if (user?.profileViewLimit !== null && user?.profileViewLimit !== undefined) {
+        return user.profileViewLimit;
+      }
+    }
+
+    // Fallback to global setting if no user-specific limit exists
     const [setting] = await db
       .select()
       .from(systemSettings)
