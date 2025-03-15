@@ -51,12 +51,13 @@ export class DatabaseStorage implements IStorage {
           : profile.birthDate,
         isVisible: false, // All new profiles start as hidden
         createdAt: new Date(),
-        updatedAt: new Date()
+        updatedAt: new Date(),
+        uniqueId: `MP${Math.random().toString(36).substring(2, 8).toUpperCase()}` // Generate unique ID
       };
 
       const [created] = await db
         .insert(matrimonialProfiles)
-        .values(formattedProfile)
+        .values([formattedProfile])
         .returning();
       return created;
     } catch (error: any) {
@@ -66,6 +67,9 @@ export class DatabaseStorage implements IStorage {
         }
         if (error.constraint === 'matrimonial_profiles_contact_key') {
           throw new Error('Contact number is already registered');
+        }
+        if (error.constraint === 'matrimonial_profiles_unique_id_key') {
+          throw new Error('Please try again, unique ID generation failed');
         }
       }
       throw error;

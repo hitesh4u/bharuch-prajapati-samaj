@@ -220,6 +220,3 @@ export const updateProfileVisibilitySchema = z.object({
 });
 
 export type UpdateProfileVisibility = z.infer<typeof updateProfileVisibilitySchema>;
-export type InsertDonor = z.infer<typeof insertDonorSchema>;
-export type Donor = typeof donors.$inferSelect;
-export type SearchDonor = z.infer<typeof searchDonorSchema>;
