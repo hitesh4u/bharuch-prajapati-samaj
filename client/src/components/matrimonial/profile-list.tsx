@@ -11,6 +11,7 @@ import ProfileDetailsModal from "./profile-details-modal";
 import AnimatedCountBadge from "@/components/ui/animated-count-badge";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { useAuth } from "@/hooks/use-auth";
+import { useToast } from "@/hooks/use-toast";
 
 interface ProfileListProps {
   searchCriteria: SearchMatrimonialProfile;
@@ -19,6 +20,7 @@ interface ProfileListProps {
 export default function MatrimonialProfileList({ searchCriteria }: ProfileListProps) {
   const { user } = useAuth();
   const { t } = useTranslation();
+  const { toast } = useToast();
   const [selectedProfile, setSelectedProfile] = useState<MatrimonialProfile | null>(null);
 
   // Fetch profiles
@@ -45,6 +47,18 @@ export default function MatrimonialProfileList({ searchCriteria }: ProfileListPr
   });
 
   const isLoading = profilesLoading || (user && viewCountLoading);
+
+  const handleProfileSelect = (profile: MatrimonialProfile) => {
+    if (!profile.id || typeof profile.id !== 'number') {
+      toast({
+        title: "Error",
+        description: "Invalid profile data",
+        variant: "destructive",
+      });
+      return;
+    }
+    setSelectedProfile(profile);
+  };
 
   if (isLoading) {
     return (
@@ -98,7 +112,6 @@ export default function MatrimonialProfileList({ searchCriteria }: ProfileListPr
     }
 
     const { count = 0, limit = 0 } = viewData || {};
-    const remaining = Math.max(0, limit - count);
     const isLimitReached = count >= limit;
 
     return (
@@ -113,7 +126,7 @@ export default function MatrimonialProfileList({ searchCriteria }: ProfileListPr
               </>
             ) : (
               <>
-                Profile Views: <span className="font-semibold">{remaining}</span> remaining of {limit} total
+                Profile Views: {count} used, {Math.max(0, limit - count)} remaining
               </>
             )}
           </AlertDescription>
@@ -177,7 +190,7 @@ export default function MatrimonialProfileList({ searchCriteria }: ProfileListPr
                 <div>
                   <button
                     className="font-semibold text-lg hover:text-red-600"
-                    onClick={() => setSelectedProfile(profile)}
+                    onClick={() => handleProfileSelect(profile)}
                   >
                     {profile.name}
                   </button>
@@ -218,8 +231,6 @@ export default function MatrimonialProfileList({ searchCriteria }: ProfileListPr
           </motion.div>
         ))}
       </div>
-
-      <ViewLimitInfo />
 
       {selectedProfile && (
         <ProfileDetailsModal
