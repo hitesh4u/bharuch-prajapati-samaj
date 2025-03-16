@@ -256,11 +256,12 @@ export class DatabaseStorage implements IStorage {
         .where(eq(users.id, userId));
 
       if (user?.profileViewLimit !== null && user?.profileViewLimit !== undefined) {
+        // If user has a specific limit set, always use it
         return user.profileViewLimit;
       }
     }
 
-    // Fallback to global setting if no user-specific limit exists
+    // Only fallback to global setting if no user-specific limit exists
     const [setting] = await db
       .select()
       .from(systemSettings)
