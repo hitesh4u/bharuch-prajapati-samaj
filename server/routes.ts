@@ -289,12 +289,23 @@ export function registerRoutes(app: Express) {
   });
 
   app.post("/api/admin/users/:id/view-limit", async (req, res) => {
+    console.log('Received view limit update request:', {
+      params: req.params,
+      body: req.body,
+      auth: {
+        isAuthenticated: req.isAuthenticated?.(),
+        user: req.user
+      }
+    });
+
     if (!req.isAuthenticated()) {
+      console.log('Authentication check failed');
       return res.status(401).json({ error: "Not authenticated" });
     }
 
     const adminUser = req.user;
     if (!adminUser || adminUser.role !== "admin") {
+      console.log('Admin role check failed:', { user: adminUser });
       return res.status(403).json({ error: "Unauthorized. Admin access required." });
     }
 
@@ -302,15 +313,17 @@ export function registerRoutes(app: Express) {
     const { limit } = req.body;
 
     if (isNaN(userId)) {
+      console.log('Invalid user ID:', req.params.id);
       return res.status(400).json({ error: "Invalid user ID" });
     }
 
     if (typeof limit !== 'number' || limit < 0) {
+      console.log('Invalid limit value:', limit);
       return res.status(400).json({ error: "Invalid limit value" });
     }
 
     try {
-      console.log(`Updating view limit for user ${userId} to ${limit}`); // Debug log
+      console.log(`Attempting to update view limit for user ${userId} to ${limit}`);
 
       const [updatedUser] = await db
         .update(users)
@@ -321,10 +334,11 @@ export function registerRoutes(app: Express) {
         .returning();
 
       if (!updatedUser) {
+        console.log(`No user found with ID ${userId}`);
         return res.status(404).json({ error: "User not found" });
       }
 
-      console.log('Successfully updated user view limit:', updatedUser); // Debug log
+      console.log('Successfully updated user view limit:', updatedUser);
       res.json(updatedUser);
     } catch (error) {
       console.error("Error updating user view limit:", error);
