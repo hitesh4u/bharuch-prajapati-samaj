@@ -289,8 +289,13 @@ export function registerRoutes(app: Express) {
   });
 
   app.post("/api/admin/users/:id/view-limit", async (req, res) => {
-    if (!req.isAuthenticated() || req.user?.role !== "admin") {
-      return res.status(403).json({ error: "Unauthorized" });
+    if (!req.isAuthenticated()) {
+      return res.status(401).json({ error: "Not authenticated" });
+    }
+
+    const adminUser = req.user;
+    if (!adminUser || adminUser.role !== "admin") {
+      return res.status(403).json({ error: "Unauthorized. Admin access required." });
     }
 
     const userId = parseInt(req.params.id);
@@ -305,6 +310,8 @@ export function registerRoutes(app: Express) {
     }
 
     try {
+      console.log(`Updating view limit for user ${userId} to ${limit}`); // Debug log
+
       const [updatedUser] = await db
         .update(users)
         .set({
@@ -317,6 +324,7 @@ export function registerRoutes(app: Express) {
         return res.status(404).json({ error: "User not found" });
       }
 
+      console.log('Successfully updated user view limit:', updatedUser); // Debug log
       res.json(updatedUser);
     } catch (error) {
       console.error("Error updating user view limit:", error);
@@ -324,53 +332,6 @@ export function registerRoutes(app: Express) {
     }
   });
 
-  // Admin route to get all profiles
-  app.get("/api/matrimonial/profiles/admin/all", async (req, res) => {
-    if (!req.isAuthenticated() || req.user?.role !== "admin") {
-      return res.status(403).json({ error: "Unauthorized" });
-    }
-
-    try {
-      const profiles = await storage.getAllProfiles();
-      res.json(profiles);
-    } catch (error) {
-      console.error("Error fetching all profiles:", error);
-      res.status(500).json({ error: "Failed to fetch profiles" });
-    }
-  });
-
-  app.post("/api/matrimonial/profiles/:id/visibility", async (req, res) => {
-    if (!req.isAuthenticated() || req.user?.role !== "admin") {
-      return res.status(403).json({ error: "Unauthorized" });
-    }
-
-    const { id } = req.params;
-    const profileId = parseInt(id);
-
-    if (isNaN(profileId)) {
-      return res.status(400).json({ error: "Invalid profile ID" });
-    }
-
-    const result = updateProfileVisibilitySchema.safeParse(req.body);
-    if (!result.success) {
-      return res.status(400).json({ error: "Invalid visibility update data" });
-    }
-
-    try {
-      const profile = await storage.updateProfileVisibility(profileId, result.data);
-      if (!profile) {
-        return res.status(404).json({ error: "Profile not found" });
-      }
-      res.json(profile);
-    } catch (error: any) {
-      console.error("Profile visibility update error:", error);
-      res.status(500).json({
-        error: error.message || "Failed to update profile visibility"
-      });
-    }
-  });
-
-  // Profile View Limit Settings routes
   app.get("/api/settings/profile-view-limit", async (req, res) => {
     try {
       const [setting] = await db
@@ -475,6 +436,53 @@ export function registerRoutes(app: Express) {
       res.status(500).json({ error: "Failed to update setting" });
     }
   });
+
+  // Admin route to get all profiles
+  app.get("/api/matrimonial/profiles/admin/all", async (req, res) => {
+    if (!req.isAuthenticated() || req.user?.role !== "admin") {
+      return res.status(403).json({ error: "Unauthorized" });
+    }
+
+    try {
+      const profiles = await storage.getAllProfiles();
+      res.json(profiles);
+    } catch (error) {
+      console.error("Error fetching all profiles:", error);
+      res.status(500).json({ error: "Failed to fetch profiles" });
+    }
+  });
+
+  app.post("/api/matrimonial/profiles/:id/visibility", async (req, res) => {
+    if (!req.isAuthenticated() || req.user?.role !== "admin") {
+      return res.status(403).json({ error: "Unauthorized" });
+    }
+
+    const { id } = req.params;
+    const profileId = parseInt(id);
+
+    if (isNaN(profileId)) {
+      return res.status(400).json({ error: "Invalid profile ID" });
+    }
+
+    const result = updateProfileVisibilitySchema.safeParse(req.body);
+    if (!result.success) {
+      return res.status(400).json({ error: "Invalid visibility update data" });
+    }
+
+    try {
+      const profile = await storage.updateProfileVisibility(profileId, result.data);
+      if (!profile) {
+        return res.status(404).json({ error: "Profile not found" });
+      }
+      res.json(profile);
+    } catch (error: any) {
+      console.error("Profile visibility update error:", error);
+      res.status(500).json({
+        error: error.message || "Failed to update profile visibility"
+      });
+    }
+  });
+
 
   const httpServer = createServer(app);
   return httpServer;

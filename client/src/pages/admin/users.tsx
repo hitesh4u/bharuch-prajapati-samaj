@@ -60,9 +60,14 @@ export default function AdminUsers() {
 
   const updateViewLimit = useMutation({
     mutationFn: async ({ userId, limit }: { userId: number; limit: number }) => {
+      console.log('Making POST request to /api/admin/users/8/view-limit', { limit }); // Debug log
       const res = await apiRequest("POST", `/api/admin/users/${userId}/view-limit`, {
         limit,
       });
+      if (!res.ok) {
+        const error = await res.json();
+        throw new Error(error.error || 'Failed to update view limit');
+      }
       return res.json();
     },
     onSuccess: () => {
@@ -75,6 +80,7 @@ export default function AdminUsers() {
       });
     },
     onError: (error: Error) => {
+      console.error('Error updating view limit:', error); // Debug log
       toast({
         title: "Error",
         description: error.message,
