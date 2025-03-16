@@ -97,20 +97,24 @@ export default function MatrimonialProfileList({ searchCriteria }: ProfileListPr
       );
     }
 
-    const remaining = viewData?.remaining ?? 0;
-    const total = viewData?.limit ?? 0;
-    const isLimitReached = viewData?.limitReached ?? false;
+    const { count = 0, limit = 0 } = viewData || {};
+    const remaining = Math.max(0, limit - count);
+    const isLimitReached = count >= limit;
 
     return (
       <Alert className="mb-6" variant={isLimitReached ? "destructive" : "default"}>
         <div className="flex items-center gap-2">
           <Eye className="h-4 w-4" />
           <AlertDescription>
-            Profile Views: <span className="font-semibold">{remaining}</span> remaining of {total} total
-            {isLimitReached && (
-              <span className="ml-2 font-medium">
-                (Limit reached - Contact admin for more views)
-              </span>
+            {isLimitReached ? (
+              <>
+                Profile view limit reached (Used {count} of {limit} allowed views).
+                Please contact admin for additional access.
+              </>
+            ) : (
+              <>
+                Profile Views: <span className="font-semibold">{remaining}</span> remaining of {limit} total
+              </>
             )}
           </AlertDescription>
         </div>
