@@ -1,0 +1,152 @@
+{
+  "nav": {
+    "home": "Home",
+    "donors": "Donors",
+    "matrimonial": "Matrimonial",
+    "login": "Login"
+  },
+  "home": {
+    "title": "Bharuch Prajapati Samaj",
+    "subtitle": "Together in service of our community through blood donation. Making a difference, one donation at a time.",
+    "findDonorsButton": "Find Blood Donors",
+    "stats": {
+      "activeDonors": "Active Donors",
+      "livesImpacted": "Lives Impacted",
+      "bloodTypes": "Blood Types"
+    },
+    "mission": {
+      "title": "Our Mission",
+      "description": "To create a robust network of blood donors within our community, ensuring that help is always at hand when needed. We believe in the power of community service and saving lives through voluntary blood donation."
+    },
+    "getInvolved": {
+      "title": "Get Involved",
+      "description": "Whether you're a donor or someone in need, our platform makes it easy to connect. Register as a donor today or search our database to find compatible donors in your area.",
+      "joinButton": "Join Our Community"
+    }
+  },
+  "donors": {
+    "title": "Blood Donor Directory",
+    "tabs": {
+      "search": "Find Donors",
+      "register": "Register as Donor"
+    },
+    "search": {
+      "title": "Search Filters",
+      "bloodType": "Blood Type",
+      "selectBloodType": "Select blood type",
+      "anyBloodType": "Any blood type",
+      "gender": "Gender",
+      "selectGender": "Select gender",
+      "anyGender": "Any",
+      "male": "Male",
+      "female": "Female",
+      "ageRange": "Age Range: {{min}} - {{max}} years",
+      "searchButton": "Search Donors"
+    },
+    "register": {
+      "title": "Register as Blood Donor",
+      "success": {
+        "title": "Success",
+        "description": "Donor registered successfully"
+      },
+      "error": {
+        "title": "Error",
+        "description": "Failed to register donor"
+      },
+      "form": {
+        "name": "Full Name",
+        "namePlaceholder": "Enter your full name",
+        "bloodType": "Blood Type",
+        "bloodTypePlaceholder": "Select blood type",
+        "contact": "Contact Number",
+        "contactPlaceholder": "Enter contact number",
+        "location": "Location",
+        "locationPlaceholder": "Enter your location",
+        "age": "Age",
+        "agePlaceholder": "Enter your age",
+        "gender": "Gender",
+        "genderPlaceholder": "Select gender",
+        "male": "Male",
+        "female": "Female",
+        "submit": "Register as Donor",
+        "submitting": "Registering..."
+      }
+    }
+  },
+  "matrimonial": {
+    "title": "Matrimonial Profiles",
+    "tabs": {
+      "search": "Find Matches",
+      "register": "Create Profile"
+    },
+    "search": {
+      "title": "Search Filters",
+      "gender": "Looking For",
+      "selectGender": "Select gender",
+      "male": "Male",
+      "female": "Female",
+      "ageRange": "Age Range: {{min}} - {{max}} years",
+      "maritalStatus": "Marital Status",
+      "selectMaritalStatus": "Select marital status",
+      "single": "Single",
+      "divorced": "Divorced",
+      "widowed": "Widowed",
+      "location": "Location",
+      "locationPlaceholder": "Enter location",
+      "education": "Education",
+      "educationPlaceholder": "Enter education",
+      "searchButton": "Search Profiles",
+      "searching": "Searching...",
+      "noResults": "No profiles found matching your criteria",
+      "tryAdjusting": "Try adjusting your search filters",
+      "resetFilters": "Reset Filters"
+    },
+    "register": {
+      "title": "Create Matrimonial Profile",
+      "success": {
+        "title": "Success",
+        "description": "Profile created successfully"
+      },
+      "error": {
+        "title": "Error",
+        "description": "Failed to create profile"
+      },
+      "form": {
+        "name": "Full Name",
+        "namePlaceholder": "Enter your full name",
+        "gender": "Gender",
+        "genderPlaceholder": "Select your gender",
+        "birthDate": "Birth Date",
+        "birthDatePlaceholder": "Select your birth date",
+        "height": "Height",
+        "heightPlaceholder": "Enter your height",
+        "education": "Education",
+        "educationPlaceholder": "Enter your education details",
+        "occupation": "Occupation",
+        "occupationPlaceholder": "Enter your occupation",
+        "income": "Annual Income",
+        "incomePlaceholder": "Enter your annual income",
+        "location": "Location",
+        "locationPlaceholder": "Enter your location",
+        "maritalStatus": "Marital Status",
+        "maritalStatusPlaceholder": "Select your marital status",
+        "about": "About Yourself",
+        "aboutPlaceholder": "Tell us about yourself",
+        "expectations": "Partner Expectations",
+        "expectationsPlaceholder": "Describe what you're looking for in a partner",
+        "contact": "Contact Number",
+        "contactPlaceholder": "Enter your contact number",
+        "email": "Email Address",
+        "emailPlaceholder": "Enter your email address",
+        "photo": "Profile Photo",
+        "photoPlaceholder": "Upload your photo (max 5MB)",
+        "submit": "Create Profile",
+        "submitting": "Creating Profile..."
+      }
+    }
+  },
+  "languageSwitcher": {
+    "en": "English",
+    "gu": "ગુજરાતી"
+  }
+}

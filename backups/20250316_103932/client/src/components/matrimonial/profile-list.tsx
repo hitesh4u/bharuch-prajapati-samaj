@@ -1,0 +1,154 @@
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import type { MatrimonialProfile, SearchMatrimonialProfile } from "@shared/schema";
+import { Card } from "@/components/ui/card";
+import { apiRequest } from "@/lib/queryClient";
+import { User, MapPin, GraduationCap, Briefcase, Heart, Search, Eye, Loader2 } from "lucide-react";
+import { motion } from "framer-motion";
+import { useTranslation } from "react-i18next";
+import { Avatar } from "@/components/ui/avatar";
+import ProfileDetailsModal from "./profile-details-modal";
+import AnimatedCountBadge from "@/components/ui/animated-count-badge";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { useAuth } from "@/hooks/use-auth";
+import { useToast } from "@/hooks/use-toast";
+
+interface ProfileListProps {
+  searchCriteria: SearchMatrimonialProfile;
+}
+
+export default function MatrimonialProfileList({ searchCriteria }: ProfileListProps) {
+  const { user } = useAuth();
+  const { t } = useTranslation();
+  const { toast } = useToast();
+  const [selectedProfile, setSelectedProfile] = useState<MatrimonialProfile | null>(null);
+
+  // Fetch profiles
+  const { data: profiles, isLoading: profilesLoading } = useQuery<MatrimonialProfile[]>({
+    queryKey: ["/api/matrimonial/profiles/search", searchCriteria],
+    queryFn: async () => {
+      const res = await apiRequest("POST", "/api/matrimonial/profiles/search", searchCriteria);
+      if (!res.ok) {
+        throw new Error("Failed to fetch profiles");
+      }
+      const data = await res.json();
+      console.log("Fetched profiles:", data);
+      return data;
+    },
+  });
+
+  const handleProfileSelect = async (profile: MatrimonialProfile) => {
+    if (!user) {
+      toast({
+        title: "Authentication Required",
+        description: "Please login to view profile details",
+        variant: "default",
+      });
+      return;
+    }
+
+    setSelectedProfile(profile);
+  };
+
+  if (profilesLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-[200px]">
+        <Loader2 className="h-8 w-8 animate-spin" />
+      </div>
+    );
+  }
+
+  // Filter out hidden profiles
+  const visibleProfiles = profiles?.filter(profile => profile.isVisible) || [];
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <Search className="h-5 w-5 text-gray-500" />
+          <h2 className="text-lg font-semibold">Search Results</h2>
+        </div>
+        <div className="flex items-center gap-2">
+          <span className="text-sm text-muted-foreground mr-2">Found:</span>
+          <AnimatedCountBadge count={visibleProfiles.length} maxCount={100} />
+          <span className="text-sm text-muted-foreground ml-1">matching profiles</span>
+        </div>
+      </div>
+
+      <div className="grid gap-4 md:grid-cols-2">
+        {visibleProfiles.map((profile, index) => (
+          <motion.div
+            key={profile.id}
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: index * 0.1 }}
+          >
+            <Card className="p-6 hover:shadow-lg transition-shadow">
+              <div className="flex items-start gap-4 mb-4">
+                <Avatar className="h-16 w-16">
+                  {profile.profilePhoto ? (
+                    <img src={profile.profilePhoto} alt={profile.name} className="rounded-full" />
+                  ) : (
+                    <User className="h-8 w-8" />
+                  )}
+                </Avatar>
+                <div>
+                  <button
+                    className="font-semibold text-lg hover:text-red-600"
+                    onClick={() => handleProfileSelect(profile)}
+                  >
+                    {profile.name}
+                  </button>
+                  <p className="text-sm text-muted-foreground">
+                    {calculateAge(new Date(profile.birthDate))} years | {profile.maritalStatus}
+                  </p>
+                </div>
+              </div>
+
+              <div className="space-y-3 text-sm text-muted-foreground">
+                <div className="flex items-center gap-2">
+                  <GraduationCap className="h-4 w-4 text-gray-500" />
+                  <span>{profile.education}</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Briefcase className="h-4 w-4 text-gray-500" />
+                  <span>{profile.occupation} | {profile.income}</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <MapPin className="h-4 w-4 text-gray-500" />
+                  <span>{profile.location}</span>
+                </div>
+              </div>
+
+              <div className="mt-4 pt-4 border-t">
+                <p className="text-sm line-clamp-2">{profile.about}</p>
+              </div>
+            </Card>
+          </motion.div>
+        ))}
+      </div>
+
+      {selectedProfile && (
+        <ProfileDetailsModal
+          profile={selectedProfile}
+          open={!!selectedProfile}
+          onOpenChange={(open) => !open && setSelectedProfile(null)}
+          showFullContactInfo={false}
+        />
+      )}
+    </div>
+  );
+}
+
+function calculateAge(birthDate: Date): number {
+  const today = new Date();
+  const birth = new Date(birthDate);
+  let age = today.getFullYear() - birth.getFullYear();
+  const monthDiff = today.getMonth() - birth.getMonth();
+
+  if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birth.getDate())) {
+    age--;
+  }
+
+  return age;
+}

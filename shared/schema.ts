@@ -5,7 +5,7 @@ import { z } from "zod";
 // Add users table for authentication
 export const users = pgTable("users", {
   id: serial("id").primaryKey(),
-  username: text("username").notNull().unique("users_username_key"),
+  username: varchar("username", { length: 15 }).notNull().unique("users_username_key"), // Modified for mobile number
   password: text("password").notNull(),
   email: text("email").notNull().unique("users_email_key"),
   role: text("role").default("user").notNull(),
@@ -13,18 +13,25 @@ export const users = pgTable("users", {
   isBlocked: boolean("is_blocked").default(false),
   createdAt: timestamp("created_at").defaultNow(),
   adminComment: text("admin_comment"),
-  profileViewLimit: integer("profile_view_limit"), // Field for user-specific view limit
+  profileViewLimit: integer("profile_view_limit"),
 });
 
-export const insertUserSchema = createInsertSchema(users).omit({
-  id: true,
-  role: true,
-  isApproved: true,
-  isBlocked: true,
-  createdAt: true,
-  adminComment: true,
-  profileViewLimit: true,
-});
+export const insertUserSchema = createInsertSchema(users)
+  .extend({
+    username: z.string()
+      .min(10, "Mobile number must be at least 10 digits")
+      .max(15, "Mobile number cannot exceed 15 digits")
+      .regex(/^\+?[1-9]\d{9,14}$/, "Please enter a valid mobile number"),
+  })
+  .omit({
+    id: true,
+    role: true,
+    isApproved: true,
+    isBlocked: true,
+    createdAt: true,
+    adminComment: true,
+    profileViewLimit: true,
+  });
 
 // Schema for admin to update user status
 export const updateUserStatusSchema = z.object({

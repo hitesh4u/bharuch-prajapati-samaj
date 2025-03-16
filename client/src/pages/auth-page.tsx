@@ -78,9 +78,9 @@ export default function AuthPage() {
                     name="username"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Username</FormLabel>
+                        <FormLabel>Mobile Number</FormLabel>
                         <FormControl>
-                          <Input {...field} type="text" required />
+                          <Input {...field} type="tel" placeholder="Enter your mobile number" required />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -94,7 +94,7 @@ export default function AuthPage() {
                       <FormItem>
                         <FormLabel>Password</FormLabel>
                         <FormControl>
-                          <Input {...field} type="password" required />
+                          <Input {...field} type="password" placeholder="Enter your password" required />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -120,9 +120,9 @@ export default function AuthPage() {
                     name="username"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Username</FormLabel>
+                        <FormLabel>Mobile Number</FormLabel>
                         <FormControl>
-                          <Input {...field} type="text" required />
+                          <Input {...field} type="tel" placeholder="Enter your mobile number" required />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -136,7 +136,7 @@ export default function AuthPage() {
                       <FormItem>
                         <FormLabel>Email</FormLabel>
                         <FormControl>
-                          <Input {...field} type="email" required />
+                          <Input {...field} type="email" placeholder="Enter your email" required />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -150,7 +150,7 @@ export default function AuthPage() {
                       <FormItem>
                         <FormLabel>Password</FormLabel>
                         <FormControl>
-                          <Input {...field} type="password" required />
+                          <Input {...field} type="password" placeholder="Choose a password" required />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
