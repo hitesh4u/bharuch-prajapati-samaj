@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import type { MatrimonialProfile, SearchMatrimonialProfile } from "@shared/schema";
 import { Card } from "@/components/ui/card";
 import { apiRequest } from "@/lib/queryClient";
-import { User, MapPin, GraduationCap, Briefcase, Heart, Search, Eye } from "lucide-react";
+import { User, MapPin, GraduationCap, Briefcase, Heart, Search, Eye, Loader2 } from "lucide-react";
 import { motion } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import { Avatar } from "@/components/ui/avatar";
@@ -10,6 +10,7 @@ import { useState } from "react";
 import ProfileDetailsModal from "./profile-details-modal";
 import AnimatedCountBadge from "@/components/ui/animated-count-badge";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { useAuth } from "@/hooks/use-auth";
 
 interface ProfileListProps {
   searchCriteria: SearchMatrimonialProfile;
@@ -42,6 +43,10 @@ function maskEmail(email: string): string {
 }
 
 export default function MatrimonialProfileList({ searchCriteria }: ProfileListProps) {
+  const { user } = useAuth(); // Get authentication state
+  const { t } = useTranslation();
+  const [selectedProfile, setSelectedProfile] = useState<MatrimonialProfile | null>(null);
+
   const { data: profiles, isLoading: profilesLoading } = useQuery<MatrimonialProfile[]>({
     queryKey: ["/api/matrimonial/profiles/search", searchCriteria],
     queryFn: async () => {
@@ -60,43 +65,22 @@ export default function MatrimonialProfileList({ searchCriteria }: ProfileListPr
         if (res.status === 401) {
           throw new Error("Please login to view profiles");
         }
-        throw new Error(errorData.error || 'Failed to fetch view count');
+        throw new Error(errorData.message || errorData.error || 'Failed to fetch view count');
       }
       return res.json();
     },
+    enabled: !!user, // Only run query if user is authenticated
+    staleTime: 0, // Always fetch fresh data
+    cacheTime: 1000 * 60, // Cache for 1 minute
     retry: 1, // Only retry once on failure
   });
-
-  const { t } = useTranslation();
-  const [selectedProfile, setSelectedProfile] = useState<MatrimonialProfile | null>(null);
 
   const isLoading = profilesLoading || viewCountLoading;
 
   if (isLoading) {
     return (
-      <div className="space-y-6">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Search className="h-5 w-5 text-gray-500" />
-            <h2 className="text-lg font-semibold">Search Results</h2>
-          </div>
-          <div className="text-sm text-muted-foreground">
-            Loading profiles...
-          </div>
-        </div>
-        <div className="grid gap-4 md:grid-cols-2">
-          {[...Array(4)].map((_, i) => (
-            <Card key={i} className="p-6 animate-pulse">
-              <div className="flex items-start gap-4">
-                <div className="h-16 w-16 rounded-full bg-gray-200"></div>
-                <div className="flex-1 space-y-3">
-                  <div className="h-4 bg-gray-200 rounded w-3/4"></div>
-                  <div className="h-4 bg-gray-200 rounded w-1/2"></div>
-                </div>
-              </div>
-            </Card>
-          ))}
-        </div>
+      <div className="flex items-center justify-center min-h-[200px]">
+        <Loader2 className="h-8 w-8 animate-spin" />
       </div>
     );
   }
@@ -105,13 +89,26 @@ export default function MatrimonialProfileList({ searchCriteria }: ProfileListPr
   const visibleProfiles = profiles?.filter(profile => profile.isVisible) || [];
 
   const ViewLimitInfo = () => {
+    if (!user) {
+      return (
+        <Alert className="mb-6" variant="default">
+          <div className="flex items-center gap-2">
+            <Eye className="h-4 w-4" />
+            <AlertDescription>
+              Please login to view profile details
+            </AlertDescription>
+          </div>
+        </Alert>
+      );
+    }
+
     if (viewCountError) {
       return (
         <Alert className="mb-6" variant="destructive">
           <div className="flex items-center gap-2">
             <Eye className="h-4 w-4" />
             <AlertDescription>
-              Unable to fetch profile view limit. Please try again later.
+              {viewCountError instanceof Error ? viewCountError.message : "Unable to fetch profile view limit"}
             </AlertDescription>
           </div>
         </Alert>
@@ -122,7 +119,7 @@ export default function MatrimonialProfileList({ searchCriteria }: ProfileListPr
       return (
         <Alert className="mb-6">
           <div className="flex items-center gap-2">
-            <Eye className="h-4 w-4" />
+            <Loader2 className="h-4 w-4 animate-spin" />
             <AlertDescription>
               Loading profile view limit...
             </AlertDescription>
