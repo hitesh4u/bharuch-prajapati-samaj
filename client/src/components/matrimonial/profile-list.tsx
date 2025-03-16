@@ -51,10 +51,14 @@ export default function MatrimonialProfileList({ searchCriteria }: ProfileListPr
   });
 
   // Fetch view count and remaining views
-  const { data: viewData, isLoading: viewCountLoading } = useQuery({
+  const { data: viewData, isLoading: viewCountLoading, error: viewCountError } = useQuery({
     queryKey: ["/api/matrimonial/profiles/view-count"],
     queryFn: async () => {
       const res = await apiRequest("GET", "/api/matrimonial/profiles/view-count");
+      if (!res.ok) {
+        const error = await res.json();
+        throw new Error(error.error || 'Failed to fetch view count');
+      }
       return res.json();
     },
   });
@@ -96,19 +100,47 @@ export default function MatrimonialProfileList({ searchCriteria }: ProfileListPr
   // Filter out hidden profiles
   const visibleProfiles = profiles?.filter(profile => profile.isVisible) || [];
 
-  const remainingViews = viewData?.remaining ?? 0;
-  const totalLimit = viewData?.limit ?? 0;
+  const ViewLimitInfo = () => {
+    if (viewCountError) {
+      return (
+        <Alert className="mb-6" variant="destructive">
+          <div className="flex items-center gap-2">
+            <Eye className="h-4 w-4" />
+            <AlertDescription>
+              Unable to fetch profile view limit. Please try again later.
+            </AlertDescription>
+          </div>
+        </Alert>
+      );
+    }
 
-  const ViewLimitInfo = () => (
-    <Alert className="mb-6">
-      <div className="flex items-center gap-2">
-        <Eye className="h-4 w-4" />
-        <AlertDescription>
-          Profile Views Remaining: <span className="font-semibold">{remainingViews}</span>/{totalLimit}
-        </AlertDescription>
-      </div>
-    </Alert>
-  );
+    if (viewCountLoading) {
+      return (
+        <Alert className="mb-6">
+          <div className="flex items-center gap-2">
+            <Eye className="h-4 w-4" />
+            <AlertDescription>
+              Loading profile view limit...
+            </AlertDescription>
+          </div>
+        </Alert>
+      );
+    }
+
+    const remainingViews = viewData?.remaining ?? 0;
+    const totalLimit = viewData?.limit ?? 0;
+
+    return (
+      <Alert className="mb-6">
+        <div className="flex items-center gap-2">
+          <Eye className="h-4 w-4" />
+          <AlertDescription>
+            Profile Views Remaining: <span className="font-semibold">{remainingViews}</span>/{totalLimit}
+          </AlertDescription>
+        </div>
+      </Alert>
+    );
+  };
 
   if (!visibleProfiles.length) {
     return (
