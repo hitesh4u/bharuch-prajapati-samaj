@@ -288,36 +288,26 @@ export function registerRoutes(app: Express) {
     }
   });
 
-  // New endpoint for updating profile view limit
-  app.post("/api/users/:id/view-limit", async (req, res) => {
-    if (!req.isAuthenticated()) {
-      return res.status(401).json({ error: "Not authenticated" });
-    }
-
-    const adminUser = req.user;
-    if (!adminUser || adminUser.role !== "admin") {
-      return res.status(403).json({ error: "Unauthorized. Admin access required." });
-    }
-
-    const userId = parseInt(req.params.id);
-    const { limit } = req.body;
-
-    // Validate input
-    if (isNaN(userId)) {
-      return res.status(400).json({ error: "Invalid user ID" });
-    }
-
-    if (typeof limit !== 'number' || limit < 0) {
-      return res.status(400).json({ error: "Invalid limit value" });
-    }
-
+  // Simple test endpoint for updating profile view limit
+  app.post("/api/test/users/:id/view-limit", async (req, res) => {
     try {
-      // Log the update attempt
-      console.log('Attempting to update view limit:', {
+      const userId = parseInt(req.params.id);
+      const { limit } = req.body;
+
+      console.log('Test endpoint - Received request:', {
         userId,
         limit,
-        adminId: adminUser.id
+        body: req.body
       });
+
+      // Basic validation
+      if (isNaN(userId)) {
+        return res.status(400).json({ error: "Invalid user ID" });
+      }
+
+      if (typeof limit !== 'number' || limit < 0) {
+        return res.status(400).json({ error: "Invalid limit value" });
+      }
 
       // Update the user's profile view limit
       const [updatedUser] = await db
@@ -341,11 +331,13 @@ export function registerRoutes(app: Express) {
         user: updatedUser
       });
     } catch (error) {
-      console.error('Error updating view limit:', error);
-      res.status(500).json({ error: "Failed to update view limit" });
+      console.error('Error in test endpoint:', error);
+      res.status(500).json({
+        error: "Failed to update view limit",
+        details: error instanceof Error ? error.message : String(error)
+      });
     }
   });
-
 
   app.get("/api/settings/profile-view-limit", async (req, res) => {
     try {
