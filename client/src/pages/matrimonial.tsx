@@ -14,12 +14,15 @@ export default function Matrimonial() {
   const [activeTab, setActiveTab] = useState<string>("search");
 
   useEffect(() => {
-    // Check URL parameters when component mounts
     const params = new URLSearchParams(location.split('?')[1]);
     if (params.get('register') === 'true') {
       setActiveTab("register");
     }
   }, [location]);
+
+  const handleSearch = (criteria: SearchMatrimonialProfile) => {
+    setSearchCriteria(criteria);
+  };
 
   return (
     <div className="max-w-4xl mx-auto px-4">
@@ -32,7 +35,7 @@ export default function Matrimonial() {
         </TabsList>
 
         <TabsContent value="search" className="space-y-6">
-          <MatrimonialSearchForm onSearch={setSearchCriteria} />
+          <MatrimonialSearchForm onSearch={handleSearch} />
           <MatrimonialProfileList searchCriteria={searchCriteria} />
         </TabsContent>
 

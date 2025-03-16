@@ -18,7 +18,7 @@ import {
 } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { Slider } from "@/components/ui/slider";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Search, Filter, RefreshCw } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -30,6 +30,16 @@ interface SearchFormProps {
 
 const MARITAL_STATUS = ["single", "divorced", "widowed"];
 const DEFAULT_AGE_RANGE: [number, number] = [18, 60];
+const DEFAULT_VALUES = {
+  gender: undefined,
+  maritalStatus: undefined,
+  location: undefined,
+  education: undefined,
+  ageRange: {
+    min: DEFAULT_AGE_RANGE[0],
+    max: DEFAULT_AGE_RANGE[1],
+  },
+};
 
 export default function MatrimonialSearchForm({ onSearch, isSearching = false }: SearchFormProps) {
   const [ageRange, setAgeRange] = useState<[number, number]>(DEFAULT_AGE_RANGE);
@@ -37,16 +47,7 @@ export default function MatrimonialSearchForm({ onSearch, isSearching = false }:
 
   const form = useForm<SearchMatrimonialProfile>({
     resolver: zodResolver(searchMatrimonialProfileSchema),
-    defaultValues: {
-      gender: undefined,
-      maritalStatus: undefined,
-      location: undefined,
-      education: undefined,
-      ageRange: {
-        min: DEFAULT_AGE_RANGE[0],
-        max: DEFAULT_AGE_RANGE[1],
-      },
-    },
+    defaultValues: DEFAULT_VALUES,
   });
 
   const handleSearch = (data: SearchMatrimonialProfile) => {
@@ -62,16 +63,7 @@ export default function MatrimonialSearchForm({ onSearch, isSearching = false }:
 
   const resetForm = () => {
     // Reset form fields to default values
-    form.reset({
-      gender: undefined,
-      maritalStatus: undefined,
-      location: undefined,
-      education: undefined,
-      ageRange: {
-        min: DEFAULT_AGE_RANGE[0],
-        max: DEFAULT_AGE_RANGE[1],
-      },
-    });
+    form.reset(DEFAULT_VALUES);
 
     // Reset age range slider
     setAgeRange(DEFAULT_AGE_RANGE);
@@ -79,6 +71,14 @@ export default function MatrimonialSearchForm({ onSearch, isSearching = false }:
     // Trigger search with empty criteria
     onSearch({});
   };
+
+  // Sync age range with form values
+  useEffect(() => {
+    form.setValue("ageRange", {
+      min: ageRange[0],
+      max: ageRange[1],
+    });
+  }, [ageRange, form]);
 
   return (
     <motion.div
