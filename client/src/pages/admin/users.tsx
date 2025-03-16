@@ -38,7 +38,7 @@ export default function AdminUsers() {
   });
 
   const updateUserStatus = useMutation({
-    mutationFn: async ({ userId, action }: { userId: number; action: 'approve' | 'reject' | 'block' | 'unblock' }) => {
+    mutationFn: async ({ userId, action }: { userId: number; action: string }) => {
       const res = await apiRequest("POST", `/api/admin/users/${userId}/${action}`);
       return res.json();
     },
@@ -65,8 +65,14 @@ export default function AdminUsers() {
         payload: { limit }
       });
 
-      const res = await apiRequest("POST", `/api/admin/users/${userId}/view-limit`, {
-        limit,
+      // Add headers and properly structure the request body
+      const res = await fetch(`/api/admin/users/${userId}/view-limit`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ limit }),
+        credentials: 'include'
       });
 
       if (!res.ok) {
@@ -104,6 +110,7 @@ export default function AdminUsers() {
 
   const handleViewLimitSubmit = () => {
     if (!selectedUser || !viewLimit) return;
+
     const limit = parseInt(viewLimit);
     if (isNaN(limit) || limit < 0) {
       toast({
@@ -113,6 +120,8 @@ export default function AdminUsers() {
       });
       return;
     }
+
+    console.log('Submitting view limit update:', { userId: selectedUser.id, limit });
     updateViewLimit.mutate({ userId: selectedUser.id, limit });
   };
 
