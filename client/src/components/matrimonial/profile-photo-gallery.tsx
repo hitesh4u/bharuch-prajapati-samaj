@@ -8,18 +8,34 @@ interface ProfilePhotoGalleryProps {
   photos: string[];
   profilePhoto?: string | null;
   showFullGallery?: boolean;
+  gender?: 'M' | 'F';
 }
+
+// Default professional headshots based on gender
+const DEFAULT_MALE_PHOTOS = [
+  "https://images.unsplash.com/photo-1607990281513-2c110a25bd8c?w=500&q=80",
+  "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=500&q=80",
+  "https://images.unsplash.com/photo-1600878459138-e1123b37cb30?w=500&q=80"
+];
+
+const DEFAULT_FEMALE_PHOTOS = [
+  "https://images.unsplash.com/photo-1614644147798-f8c0fc9da7f6?w=500&q=80",
+  "https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?w=500&q=80",
+  "https://images.unsplash.com/photo-1598550874175-4d0ef436c909?w=500&q=80"
+];
 
 export default function ProfilePhotoGallery({
   photos,
   profilePhoto,
-  showFullGallery = false
+  showFullGallery = false,
+  gender = 'M'
 }: ProfilePhotoGalleryProps) {
   const [selectedPhotoIndex, setSelectedPhotoIndex] = useState<number | null>(null);
 
-  // For regular users: show profile photo clearly, plus 2 additional photos (blurred)
+  // Use uploaded photos or fallback to defaults based on gender
+  const defaultPhotos = gender === 'F' ? DEFAULT_FEMALE_PHOTOS : DEFAULT_MALE_PHOTOS;
   const allPhotos = [profilePhoto, ...photos].filter(Boolean) as string[];
-  const displayPhotos = allPhotos.slice(0, 3); // Show max 3 photos
+  const displayPhotos = allPhotos.length >= 3 ? allPhotos.slice(0, 3) : defaultPhotos;
   const hasMorePhotos = allPhotos.length > 3;
 
   const handlePrevious = () => {
@@ -34,48 +50,34 @@ export default function ProfilePhotoGallery({
     );
   };
 
-  // Show placeholder if no photos
-  if (!displayPhotos.length) {
-    return (
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-        <div className="aspect-square rounded-lg bg-muted flex items-center justify-center">
-          <div className="text-center space-y-2">
-            <User className="h-12 w-12 text-muted-foreground" />
-            <p className="text-sm text-muted-foreground">No photos available</p>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
   return (
     <>
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
         {displayPhotos.map((photo, index) => (
           <div
             key={index}
-            className="relative group aspect-square overflow-hidden rounded-lg bg-muted"
+            className="relative group aspect-[4/5] overflow-hidden rounded-lg bg-muted"
           >
             <img
               src={photo}
               alt={`Photo ${index + 1}`}
               className={cn(
-                "w-full h-full object-cover transition-opacity",
-                index === 0 && "ring-2 ring-primary ring-offset-2",
-                !showFullGallery && index > 0 && "blur-[12px]" // Stronger blur for non-profile photos
+                "w-full h-full object-cover transition-transform group-hover:scale-105",
+                index === 0 && allPhotos.length > 0 && "ring-2 ring-primary ring-offset-2",
+                !showFullGallery && index > 0 && allPhotos.length > 0 && "blur-[12px]"
               )}
             />
-            {index === 0 && (
-              <div className="absolute top-2 left-2 bg-primary text-primary-foreground text-xs px-2 py-1 rounded-full">
+            {index === 0 && allPhotos.length > 0 && (
+              <div className="absolute top-2 left-2 bg-primary/80 text-primary-foreground text-xs px-2 py-1 rounded-full">
                 Profile Photo
               </div>
             )}
-            {!showFullGallery && index > 0 && (
+            {!showFullGallery && index > 0 && allPhotos.length > 0 && (
               <div className="absolute inset-0 flex items-center justify-center bg-black/40">
                 <div className="text-center space-y-2">
-                  <Lock className="h-8 w-8 text-white" />
-                  <p className="text-white text-sm px-2 py-1 bg-black/50 rounded">
-                    Restricted Photo
+                  <Lock className="h-6 w-6 text-white/80" />
+                  <p className="text-white text-sm px-3 py-1 bg-black/50 rounded">
+                    Contact Admin
                   </p>
                 </div>
               </div>
@@ -83,7 +85,7 @@ export default function ProfilePhotoGallery({
             <button
               type="button"
               onClick={() => setSelectedPhotoIndex(index)}
-              className="absolute top-2 right-2 bg-black/50 text-white rounded-full p-1 hover:bg-black/70"
+              className="absolute top-2 right-2 bg-black/50 text-white rounded-full p-1.5 opacity-0 group-hover:opacity-100 transition-opacity"
             >
               <Expand className="h-4 w-4" />
             </button>
@@ -91,7 +93,7 @@ export default function ProfilePhotoGallery({
         ))}
 
         {hasMorePhotos && !showFullGallery && (
-          <div className="relative aspect-square rounded-lg bg-muted/50 flex items-center justify-center">
+          <div className="relative aspect-[4/5] rounded-lg bg-muted/50 flex items-center justify-center">
             <div className="text-center space-y-2">
               <Lock className="h-8 w-8 mx-auto text-muted-foreground" />
               <p className="text-sm text-muted-foreground px-4">
@@ -121,11 +123,11 @@ export default function ProfilePhotoGallery({
                   alt={`Photo ${selectedPhotoIndex + 1}`}
                   className={cn(
                     "max-h-[80vh] object-contain",
-                    !showFullGallery && selectedPhotoIndex > 0 && "blur-[12px]"
+                    !showFullGallery && selectedPhotoIndex > 0 && allPhotos.length > 0 && "blur-[12px]"
                   )}
                 />
               )}
-              {!showFullGallery && selectedPhotoIndex !== null && selectedPhotoIndex > 0 && (
+              {!showFullGallery && selectedPhotoIndex !== null && selectedPhotoIndex > 0 && allPhotos.length > 0 && (
                 <div className="absolute inset-0 flex items-center justify-center">
                   <div className="text-center space-y-4 bg-black/60 p-6 rounded-lg">
                     <Lock className="h-12 w-12 mx-auto text-white" />
