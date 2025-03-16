@@ -288,63 +288,64 @@ export function registerRoutes(app: Express) {
     }
   });
 
-  app.post("/api/admin/users/:id/view-limit", async (req, res) => {
-    console.log('Received view limit update request:', {
-      params: req.params,
-      body: req.body,
-      auth: {
-        isAuthenticated: req.isAuthenticated?.(),
-        user: req.user
-      }
-    });
-
+  // New endpoint for updating profile view limit
+  app.post("/api/users/:id/view-limit", async (req, res) => {
     if (!req.isAuthenticated()) {
-      console.log('Authentication check failed');
       return res.status(401).json({ error: "Not authenticated" });
     }
 
     const adminUser = req.user;
     if (!adminUser || adminUser.role !== "admin") {
-      console.log('Admin role check failed:', { user: adminUser });
       return res.status(403).json({ error: "Unauthorized. Admin access required." });
     }
 
     const userId = parseInt(req.params.id);
     const { limit } = req.body;
 
+    // Validate input
     if (isNaN(userId)) {
-      console.log('Invalid user ID:', req.params.id);
       return res.status(400).json({ error: "Invalid user ID" });
     }
 
     if (typeof limit !== 'number' || limit < 0) {
-      console.log('Invalid limit value:', limit);
       return res.status(400).json({ error: "Invalid limit value" });
     }
 
     try {
-      console.log(`Attempting to update view limit for user ${userId} to ${limit}`);
+      // Log the update attempt
+      console.log('Attempting to update view limit:', {
+        userId,
+        limit,
+        adminId: adminUser.id
+      });
 
+      // Update the user's profile view limit
       const [updatedUser] = await db
         .update(users)
-        .set({
-          profileViewLimit: limit
-        })
+        .set({ profileViewLimit: limit })
         .where(eq(users.id, userId))
         .returning();
 
       if (!updatedUser) {
-        console.log(`No user found with ID ${userId}`);
         return res.status(404).json({ error: "User not found" });
       }
 
-      console.log('Successfully updated user view limit:', updatedUser);
-      res.json(updatedUser);
+      console.log('Successfully updated view limit:', {
+        userId,
+        newLimit: limit,
+        updatedUser
+      });
+
+      res.json({
+        success: true,
+        user: updatedUser
+      });
     } catch (error) {
-      console.error("Error updating user view limit:", error);
+      console.error('Error updating view limit:', error);
       res.status(500).json({ error: "Failed to update view limit" });
     }
   });
+
 
   app.get("/api/settings/profile-view-limit", async (req, res) => {
     try {
@@ -496,7 +497,6 @@ export function registerRoutes(app: Express) {
       });
     }
   });
-
 
   const httpServer = createServer(app);
   return httpServer;

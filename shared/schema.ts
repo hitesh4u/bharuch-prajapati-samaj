@@ -1,4 +1,4 @@
-import { pgTable, text, integer, varchar, date, boolean, timestamp, time, jsonb, serial } from "drizzle-orm/pg-core";
+import { pgTable, text, integer, varchar, date, boolean, timestamp, serial, jsonb, time } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -13,6 +13,7 @@ export const users = pgTable("users", {
   isBlocked: boolean("is_blocked").default(false),
   createdAt: timestamp("created_at").defaultNow(),
   adminComment: text("admin_comment"),
+  profileViewLimit: integer("profile_view_limit"), // Field for user-specific view limit
 });
 
 export const insertUserSchema = createInsertSchema(users).omit({
@@ -22,6 +23,7 @@ export const insertUserSchema = createInsertSchema(users).omit({
   isBlocked: true,
   createdAt: true,
   adminComment: true,
+  profileViewLimit: true,
 });
 
 // Schema for admin to update user status
