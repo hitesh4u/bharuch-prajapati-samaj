@@ -25,13 +25,11 @@ export default function ProfileDetailsModal({
 }: ProfileDetailsModalProps) {
   const { t } = useTranslation();
 
-  console.log("ProfileDetailsModal - Profile data:", { profile, id: profile?.id });
-
   const { data: profileData, error: profileError } = useQuery({
     queryKey: ["/api/matrimonial/profiles", profile?.id],
     queryFn: async () => {
-      if (!profile?.id) {
-        throw new Error("Profile ID is required");
+      if (!profile?.id || typeof profile.id !== 'number' || isNaN(profile.id)) {
+        throw new Error("Invalid profile ID");
       }
 
       console.log("Fetching profile details for ID:", profile.id);
@@ -39,16 +37,13 @@ export default function ProfileDetailsModal({
 
       if (!res.ok) {
         const errorData = await res.json();
-        console.error("Profile fetch error:", errorData);
-        throw new Error(errorData.message || errorData.error || 'Failed to fetch profile details');
+        throw new Error(errorData.error || 'Failed to fetch profile details');
       }
 
-      const data = await res.json();
-      console.log("Profile fetch response:", data);
-      return data;
+      return res.json();
     },
     enabled: open && !showFullContactInfo && Boolean(profile?.id),
-    gcTime: 1000 * 60 // Cache for 1 minute
+    retry: false
   });
 
   // Handle errors
@@ -77,7 +72,6 @@ export default function ProfileDetailsModal({
   // For regular users, show profile photo and 2 additional photos (blurred)
   const displayPhotos = profile.photos || [];
   const displayProfilePhoto = profile.profilePhoto || null;
-
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>

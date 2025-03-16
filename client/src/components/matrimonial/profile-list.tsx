@@ -28,7 +28,12 @@ export default function MatrimonialProfileList({ searchCriteria }: ProfileListPr
     queryKey: ["/api/matrimonial/profiles/search", searchCriteria],
     queryFn: async () => {
       const res = await apiRequest("POST", "/api/matrimonial/profiles/search", searchCriteria);
-      return res.json();
+      if (!res.ok) {
+        throw new Error("Failed to fetch profiles");
+      }
+      const data = await res.json();
+      console.log("Fetched profiles:", data);
+      return data;
     },
   });
 
@@ -49,8 +54,6 @@ export default function MatrimonialProfileList({ searchCriteria }: ProfileListPr
   const isLoading = profilesLoading || (user && viewCountLoading);
 
   const handleProfileSelect = async (profile: MatrimonialProfile) => {
-    console.log("Selecting profile:", { profile, id: profile?.id });
-
     if (!user) {
       toast({
         title: "Authentication Required",
@@ -60,10 +63,11 @@ export default function MatrimonialProfileList({ searchCriteria }: ProfileListPr
       return;
     }
 
-    if (!profile?.id) {
+    if (!profile?.id || typeof profile.id !== 'number') {
+      console.error("Invalid profile data:", profile);
       toast({
         title: "Error",
-        description: "Invalid profile data - missing ID",
+        description: "Invalid profile data - missing or invalid ID",
         variant: "destructive",
       });
       return;
@@ -170,7 +174,13 @@ export default function MatrimonialProfileList({ searchCriteria }: ProfileListPr
   );
 }
 
-function ViewLimitInfo({ viewData, viewCountError, isLoading }) {
+interface ViewLimitInfoProps {
+  viewData: any;
+  viewCountError: any;
+  isLoading: boolean;
+}
+
+function ViewLimitInfo({ viewData, viewCountError, isLoading }: ViewLimitInfoProps) {
   if (isLoading) {
     return (
       <Alert className="mb-6">
