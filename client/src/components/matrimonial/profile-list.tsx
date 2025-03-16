@@ -50,17 +50,8 @@ export default function MatrimonialProfileList({ searchCriteria }: ProfileListPr
     },
   });
 
-  // Fetch view limit info
-  const { data: viewLimitInfo, isLoading: viewLimitLoading } = useQuery({
-    queryKey: ["/api/settings/profile-view-limit"],
-    queryFn: async () => {
-      const res = await apiRequest("GET", "/api/settings/profile-view-limit");
-      return res.json();
-    },
-  });
-
-  // Fetch current view count
-  const { data: viewCount, isLoading: viewCountLoading } = useQuery({
+  // Fetch view count and remaining views
+  const { data: viewData, isLoading: viewCountLoading } = useQuery({
     queryKey: ["/api/matrimonial/profiles/view-count"],
     queryFn: async () => {
       const res = await apiRequest("GET", "/api/matrimonial/profiles/view-count");
@@ -71,7 +62,7 @@ export default function MatrimonialProfileList({ searchCriteria }: ProfileListPr
   const { t } = useTranslation();
   const [selectedProfile, setSelectedProfile] = useState<MatrimonialProfile | null>(null);
 
-  const isLoading = profilesLoading || viewLimitLoading || viewCountLoading;
+  const isLoading = profilesLoading || viewCountLoading;
 
   if (isLoading) {
     return (
@@ -105,16 +96,15 @@ export default function MatrimonialProfileList({ searchCriteria }: ProfileListPr
   // Filter out hidden profiles
   const visibleProfiles = profiles?.filter(profile => profile.isVisible) || [];
 
-  const remainingViews = viewLimitInfo?.limit 
-    ? viewLimitInfo.limit - (viewCount?.count || 0)
-    : 0;
+  const remainingViews = viewData?.remaining ?? 0;
+  const totalLimit = viewData?.limit ?? 0;
 
   const ViewLimitInfo = () => (
     <Alert className="mb-6">
       <div className="flex items-center gap-2">
         <Eye className="h-4 w-4" />
         <AlertDescription>
-          Profile Views Remaining: <span className="font-semibold">{remainingViews}</span>/{viewLimitInfo?.limit || 0}
+          Profile Views Remaining: <span className="font-semibold">{remainingViews}</span>/{totalLimit}
         </AlertDescription>
       </div>
     </Alert>
