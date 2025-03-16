@@ -134,6 +134,10 @@ export function registerRoutes(app: Express) {
         return res.status(401).json({ error: "Invalid user session" });
       }
 
+      if (isNaN(profileId)) {
+        return res.status(400).json({ error: "Invalid profile ID" });
+      }
+
       // Get current view count and limit
       const viewCount = await storage.getProfileViewCount(userId);
       const viewLimit = await storage.getProfileViewLimit(userId);

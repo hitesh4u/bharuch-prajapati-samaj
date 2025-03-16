@@ -17,28 +17,32 @@ interface ProfileDetailsModalProps {
   showFullContactInfo?: boolean;
 }
 
-export default function ProfileDetailsModal({ 
-  profile, 
-  open, 
-  onOpenChange, 
-  showFullContactInfo = false 
+export default function ProfileDetailsModal({
+  profile,
+  open,
+  onOpenChange,
+  showFullContactInfo = false
 }: ProfileDetailsModalProps) {
   const { t } = useTranslation();
 
   const { data: profileData, error: profileError } = useQuery({
     queryKey: ["/api/matrimonial/profiles", profile.id],
     queryFn: async () => {
+      // Ensure profile.id is a valid number
+      if (!profile.id || isNaN(profile.id)) {
+        throw new Error("Invalid profile ID");
+      }
       const res = await apiRequest("GET", `/api/matrimonial/profiles/${profile.id}`);
       if (!res.ok) {
         const errorData = await res.json();
-        throw new Error(errorData.message || errorData.error);
+        throw new Error(errorData.message || errorData.error || 'Failed to fetch profile details');
       }
       return res.json();
     },
-    enabled: open && !showFullContactInfo, 
-    staleTime: 0, 
-    cacheTime: 1000 * 60, 
-    retry: 1, 
+    enabled: open && !showFullContactInfo && !!profile.id, // Only run if we have a valid profile ID
+    staleTime: 0,
+    cacheTime: 1000 * 60,
+    retry: 1,
   });
 
   // For regular users, show profile photo and 2 additional photos (blurred)
@@ -100,10 +104,10 @@ export default function ProfileDetailsModal({
             </div>
           )}
 
-          <ProfilePhotoGallery 
-            photos={displayPhotos} 
+          <ProfilePhotoGallery
+            photos={displayPhotos}
             profilePhoto={displayProfilePhoto}
-            showFullGallery={showFullContactInfo} 
+            showFullGallery={showFullContactInfo}
           />
 
           <div className="flex flex-col sm:flex-row items-start gap-4">
