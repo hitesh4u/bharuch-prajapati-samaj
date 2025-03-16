@@ -6,9 +6,6 @@ import { useTranslation } from "react-i18next";
 import { format } from "date-fns";
 import { Button } from "@/components/ui/button";
 import ProfilePhotoGallery from "./profile-photo-gallery";
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import { useQuery } from "@tanstack/react-query";
-import { apiRequest } from "@/lib/queryClient";
 
 interface ProfileDetailsModalProps {
   profile: MatrimonialProfile;
@@ -24,50 +21,6 @@ export default function ProfileDetailsModal({
   showFullContactInfo = false
 }: ProfileDetailsModalProps) {
   const { t } = useTranslation();
-
-  const { data: profileData, error: profileError } = useQuery({
-    queryKey: ["/api/matrimonial/profiles", profile?.id],
-    queryFn: async () => {
-      if (!profile?.id || typeof profile.id !== 'number' || isNaN(profile.id)) {
-        throw new Error("Invalid profile ID");
-      }
-
-      console.log("Fetching profile details for ID:", profile.id);
-      const res = await apiRequest("GET", `/api/matrimonial/profiles/${profile.id}`);
-
-      if (!res.ok) {
-        const errorData = await res.json();
-        throw new Error(errorData.error || 'Failed to fetch profile details');
-      }
-
-      return res.json();
-    },
-    enabled: open && !showFullContactInfo && Boolean(profile?.id),
-    retry: false
-  });
-
-  // Handle errors
-  if (profileError) {
-    return (
-      <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="max-w-2xl">
-          <DialogHeader>
-            <DialogTitle className="text-red-600">Error</DialogTitle>
-          </DialogHeader>
-          <Alert variant="destructive">
-            <AlertDescription>
-              {profileError instanceof Error ? profileError.message : 'Failed to load profile details'}
-            </AlertDescription>
-          </Alert>
-          <div className="flex justify-end">
-            <DialogClose asChild>
-              <Button variant="outline">Close</Button>
-            </DialogClose>
-          </div>
-        </DialogContent>
-      </Dialog>
-    );
-  }
 
   // For regular users, show profile photo and 2 additional photos (blurred)
   const displayPhotos = profile.photos || [];
@@ -89,22 +42,6 @@ export default function ProfileDetailsModal({
         </DialogHeader>
 
         <div className="space-y-6 pb-6">
-          {!showFullContactInfo && profileData?.profile && (
-            <div className="bg-primary/10 p-4 rounded-lg mb-6">
-              <p className="text-sm font-medium flex items-center gap-2">
-                <span className="text-primary">Reference ID: {profileData.profile.uniqueId}</span>
-                {profileData.viewsRemaining !== undefined && (
-                  <span className="text-muted-foreground">
-                    ({profileData.viewsRemaining} views remaining)
-                  </span>
-                )}
-              </p>
-              <p className="text-sm text-muted-foreground mt-1">
-                Please contact admin with this ID for full profile access
-              </p>
-            </div>
-          )}
-
           <ProfilePhotoGallery
             photos={displayPhotos}
             profilePhoto={displayProfilePhoto}

@@ -37,22 +37,6 @@ export default function MatrimonialProfileList({ searchCriteria }: ProfileListPr
     },
   });
 
-  // Fetch view count and remaining views only if user is authenticated
-  const { data: viewData, isLoading: viewCountLoading, error: viewCountError } = useQuery({
-    queryKey: ["/api/matrimonial/profiles/view-count"],
-    queryFn: async () => {
-      const res = await apiRequest("GET", "/api/matrimonial/profiles/view-count");
-      if (!res.ok) {
-        const errorData = await res.json();
-        throw new Error(errorData.error || 'Failed to fetch view count');
-      }
-      return res.json();
-    },
-    enabled: !!user, // Only run if user is logged in
-  });
-
-  const isLoading = profilesLoading || (user && viewCountLoading);
-
   const handleProfileSelect = async (profile: MatrimonialProfile) => {
     if (!user) {
       toast({
@@ -63,20 +47,10 @@ export default function MatrimonialProfileList({ searchCriteria }: ProfileListPr
       return;
     }
 
-    if (!profile?.id || typeof profile.id !== 'number') {
-      console.error("Invalid profile data:", profile);
-      toast({
-        title: "Error",
-        description: "Invalid profile data - missing or invalid ID",
-        variant: "destructive",
-      });
-      return;
-    }
-
     setSelectedProfile(profile);
   };
 
-  if (isLoading) {
+  if (profilesLoading) {
     return (
       <div className="flex items-center justify-center min-h-[200px]">
         <Loader2 className="h-8 w-8 animate-spin" />
@@ -89,14 +63,6 @@ export default function MatrimonialProfileList({ searchCriteria }: ProfileListPr
 
   return (
     <div className="space-y-6">
-      {user && (
-        <ViewLimitInfo
-          viewData={viewData}
-          viewCountError={viewCountError}
-          isLoading={viewCountLoading}
-        />
-      )}
-
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Search className="h-5 w-5 text-gray-500" />
@@ -171,63 +137,6 @@ export default function MatrimonialProfileList({ searchCriteria }: ProfileListPr
         />
       )}
     </div>
-  );
-}
-
-interface ViewLimitInfoProps {
-  viewData: any;
-  viewCountError: any;
-  isLoading: boolean;
-}
-
-function ViewLimitInfo({ viewData, viewCountError, isLoading }: ViewLimitInfoProps) {
-  if (isLoading) {
-    return (
-      <Alert className="mb-6">
-        <div className="flex items-center gap-2">
-          <Loader2 className="h-4 w-4 animate-spin" />
-          <AlertDescription>
-            Loading view limit...
-          </AlertDescription>
-        </div>
-      </Alert>
-    );
-  }
-
-  if (viewCountError) {
-    return (
-      <Alert className="mb-6" variant="destructive">
-        <div className="flex items-center gap-2">
-          <Eye className="h-4 w-4" />
-          <AlertDescription>
-            {viewCountError instanceof Error ? viewCountError.message : "Error loading view limit"}
-          </AlertDescription>
-        </div>
-      </Alert>
-    );
-  }
-
-  const { count = 0, limit = 0 } = viewData || {};
-  const isLimitReached = count >= limit;
-
-  return (
-    <Alert className="mb-6" variant={isLimitReached ? "destructive" : "default"}>
-      <div className="flex items-center gap-2">
-        <Eye className="h-4 w-4" />
-        <AlertDescription>
-          {isLimitReached ? (
-            <>
-              Profile view limit reached (Used {count} of {limit} allowed views).
-              Please contact admin for additional access.
-            </>
-          ) : (
-            <>
-              Profile Views: {count} used, {Math.max(0, limit - count)} remaining
-            </>
-          )}
-        </AlertDescription>
-      </div>
-    </Alert>
   );
 }
 
