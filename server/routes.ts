@@ -290,6 +290,9 @@ export function registerRoutes(app: Express) {
 
   // Simple test endpoint for updating profile view limit
   app.post("/api/test/users/:id/view-limit", async (req, res) => {
+    res.header('Access-Control-Allow-Origin', '*');
+    res.header('Access-Control-Allow-Methods', 'POST');
+    res.header('Access-Control-Allow-Headers', 'Content-Type');
     try {
       const userId = parseInt(req.params.id);
       const { limit } = req.body;
