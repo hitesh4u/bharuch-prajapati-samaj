@@ -29,9 +29,10 @@ interface SearchFormProps {
 }
 
 const MARITAL_STATUS = ["single", "divorced", "widowed"];
+const DEFAULT_AGE_RANGE: [number, number] = [18, 60];
 
 export default function MatrimonialSearchForm({ onSearch, isSearching = false }: SearchFormProps) {
-  const [ageRange, setAgeRange] = useState<[number, number]>([18, 60]);
+  const [ageRange, setAgeRange] = useState<[number, number]>(DEFAULT_AGE_RANGE);
   const { t } = useTranslation();
 
   const form = useForm<SearchMatrimonialProfile>({
@@ -42,8 +43,8 @@ export default function MatrimonialSearchForm({ onSearch, isSearching = false }:
       location: undefined,
       education: undefined,
       ageRange: {
-        min: 18,
-        max: 60,
+        min: DEFAULT_AGE_RANGE[0],
+        max: DEFAULT_AGE_RANGE[1],
       },
     },
   });
@@ -60,8 +61,23 @@ export default function MatrimonialSearchForm({ onSearch, isSearching = false }:
   };
 
   const resetForm = () => {
-    form.reset();
-    setAgeRange([18, 60]);
+    // Reset form fields to default values
+    form.reset({
+      gender: undefined,
+      maritalStatus: undefined,
+      location: undefined,
+      education: undefined,
+      ageRange: {
+        min: DEFAULT_AGE_RANGE[0],
+        max: DEFAULT_AGE_RANGE[1],
+      },
+    });
+
+    // Reset age range slider
+    setAgeRange(DEFAULT_AGE_RANGE);
+
+    // Trigger search with empty criteria
+    onSearch({});
   };
 
   return (
@@ -88,7 +104,7 @@ export default function MatrimonialSearchForm({ onSearch, isSearching = false }:
               className="text-muted-foreground hover:text-primary"
             >
               <RefreshCw className="h-4 w-4 mr-2" />
-              Reset Filters
+              {t("matrimonial.search.resetFilters")}
             </Button>
           </div>
 
@@ -170,7 +186,7 @@ export default function MatrimonialSearchForm({ onSearch, isSearching = false }:
               {t("matrimonial.search.ageRange", { min: ageRange[0], max: ageRange[1] })}
             </FormLabel>
             <Slider
-              defaultValue={[18, 60]}
+              defaultValue={DEFAULT_AGE_RANGE}
               max={60}
               min={18}
               step={1}
