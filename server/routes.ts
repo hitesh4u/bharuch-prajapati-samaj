@@ -217,6 +217,32 @@ export function registerRoutes(app: Express) {
     }
   });
 
+  // Add this endpoint after the other matrimonial routes
+  app.get("/api/matrimonial/profiles/view-count", async (req, res) => {
+    if (!req.isAuthenticated()) {
+      return res.status(401).json({ error: "You must be logged in to view this information" });
+    }
+
+    try {
+      const userId = req.user?.id;
+      if (!userId) {
+        return res.status(401).json({ error: "Invalid user session" });
+      }
+
+      const count = await storage.getProfileViewCount(userId);
+      const limit = await storage.getProfileViewLimit(userId);
+
+      res.json({
+        count,
+        limit,
+        remaining: limit - count
+      });
+    } catch (error) {
+      console.error("Error fetching profile view count:", error);
+      res.status(500).json({ error: "Failed to fetch profile view count" });
+    }
+  });
+
   // Admin User Management Routes
   app.get("/api/admin/users", async (req, res) => {
     if (!req.isAuthenticated || req.user?.role !== "admin") {

@@ -2,13 +2,14 @@ import { useQuery } from "@tanstack/react-query";
 import type { MatrimonialProfile, SearchMatrimonialProfile } from "@shared/schema";
 import { Card } from "@/components/ui/card";
 import { apiRequest } from "@/lib/queryClient";
-import { User, MapPin, GraduationCap, Briefcase, Heart, Search } from "lucide-react";
+import { User, MapPin, GraduationCap, Briefcase, Heart, Search, Eye } from "lucide-react";
 import { motion } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import { Avatar } from "@/components/ui/avatar";
 import { useState } from "react";
 import ProfileDetailsModal from "./profile-details-modal";
 import AnimatedCountBadge from "@/components/ui/animated-count-badge";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 
 interface ProfileListProps {
   searchCriteria: SearchMatrimonialProfile;
@@ -41,7 +42,7 @@ function maskEmail(email: string): string {
 }
 
 export default function MatrimonialProfileList({ searchCriteria }: ProfileListProps) {
-  const { data: profiles, isLoading } = useQuery<MatrimonialProfile[]>({
+  const { data: profiles, isLoading: profilesLoading } = useQuery<MatrimonialProfile[]>({
     queryKey: ["/api/matrimonial/profiles/search", searchCriteria],
     queryFn: async () => {
       const res = await apiRequest("POST", "/api/matrimonial/profiles/search", searchCriteria);
@@ -49,8 +50,28 @@ export default function MatrimonialProfileList({ searchCriteria }: ProfileListPr
     },
   });
 
+  // Fetch view limit info
+  const { data: viewLimitInfo, isLoading: viewLimitLoading } = useQuery({
+    queryKey: ["/api/settings/profile-view-limit"],
+    queryFn: async () => {
+      const res = await apiRequest("GET", "/api/settings/profile-view-limit");
+      return res.json();
+    },
+  });
+
+  // Fetch current view count
+  const { data: viewCount, isLoading: viewCountLoading } = useQuery({
+    queryKey: ["/api/matrimonial/profiles/view-count"],
+    queryFn: async () => {
+      const res = await apiRequest("GET", "/api/matrimonial/profiles/view-count");
+      return res.json();
+    },
+  });
+
   const { t } = useTranslation();
   const [selectedProfile, setSelectedProfile] = useState<MatrimonialProfile | null>(null);
+
+  const isLoading = profilesLoading || viewLimitLoading || viewCountLoading;
 
   if (isLoading) {
     return (
@@ -84,24 +105,44 @@ export default function MatrimonialProfileList({ searchCriteria }: ProfileListPr
   // Filter out hidden profiles
   const visibleProfiles = profiles?.filter(profile => profile.isVisible) || [];
 
+  const remainingViews = viewLimitInfo?.limit 
+    ? viewLimitInfo.limit - (viewCount?.count || 0)
+    : 0;
+
+  const ViewLimitInfo = () => (
+    <Alert className="mb-6">
+      <div className="flex items-center gap-2">
+        <Eye className="h-4 w-4" />
+        <AlertDescription>
+          Profile Views Remaining: <span className="font-semibold">{remainingViews}</span>/{viewLimitInfo?.limit || 0}
+        </AlertDescription>
+      </div>
+    </Alert>
+  );
+
   if (!visibleProfiles.length) {
     return (
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        className="text-center py-12 bg-gray-50 rounded-lg"
-      >
-        <Heart className="mx-auto h-12 w-12 text-gray-400 mb-4" />
-        <h3 className="text-lg font-medium text-gray-900 mb-2">No Profiles Available</h3>
-        <p className="text-muted-foreground">
-          There are no visible profiles matching your criteria at the moment
-        </p>
-      </motion.div>
+      <div className="space-y-6">
+        <ViewLimitInfo />
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          className="text-center py-12 bg-gray-50 rounded-lg"
+        >
+          <Heart className="mx-auto h-12 w-12 text-gray-400 mb-4" />
+          <h3 className="text-lg font-medium text-gray-900 mb-2">No Profiles Available</h3>
+          <p className="text-muted-foreground">
+            There are no visible profiles matching your criteria at the moment
+          </p>
+        </motion.div>
+      </div>
     );
   }
 
   return (
     <div className="space-y-6">
+      <ViewLimitInfo />
+
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Search className="h-5 w-5 text-gray-500" />
@@ -174,16 +215,16 @@ export default function MatrimonialProfileList({ searchCriteria }: ProfileListPr
             </Card>
           </motion.div>
         ))}
-
-        {selectedProfile && (
-          <ProfileDetailsModal
-            profile={selectedProfile}
-            open={!!selectedProfile}
-            onOpenChange={(open) => !open && setSelectedProfile(null)}
-            showFullContactInfo={false}
-          />
-        )}
       </div>
+      <ViewLimitInfo />
+      {selectedProfile && (
+        <ProfileDetailsModal
+          profile={selectedProfile}
+          open={!!selectedProfile}
+          onOpenChange={(open) => !open && setSelectedProfile(null)}
+          showFullContactInfo={false}
+        />
+      )}
     </div>
   );
 }
