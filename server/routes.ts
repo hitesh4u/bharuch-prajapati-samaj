@@ -123,6 +123,10 @@ export function registerRoutes(app: Express) {
 
   app.get("/api/matrimonial/profiles/:id", async (req, res) => {
     if (!req.isAuthenticated()) {
+      console.log("Unauthorized access attempt:", { 
+        session: req.session,
+        user: req.user 
+      });
       return res.status(401).json({ error: "You must be logged in to view profiles" });
     }
 
@@ -130,17 +134,31 @@ export function registerRoutes(app: Express) {
       const userId = req.user?.id;
       const profileId = parseInt(req.params.id);
 
+      console.log("Profile view request:", {
+        userId,
+        profileId,
+        authenticated: req.isAuthenticated(),
+        session: req.session
+      });
+
       if (!userId) {
         return res.status(401).json({ error: "Invalid user session" });
       }
 
       if (isNaN(profileId)) {
-        return res.status(400).json({ error: "Invalid profile ID" });
+        return res.status(400).json({ error: "Invalid profile ID format" });
       }
 
       // Get current view count and limit
       const viewCount = await storage.getProfileViewCount(userId);
       const viewLimit = await storage.getProfileViewLimit(userId);
+
+      console.log("View limit check:", {
+        userId,
+        viewCount,
+        viewLimit,
+        remainingViews: viewLimit - viewCount
+      });
 
       // Check if user has reached their limit
       if (viewCount >= viewLimit) {

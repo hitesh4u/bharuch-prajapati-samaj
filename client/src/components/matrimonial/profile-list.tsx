@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import type { MatrimonialProfile, SearchMatrimonialProfile } from "@shared/schema";
 import { Card } from "@/components/ui/card";
@@ -6,7 +7,6 @@ import { User, MapPin, GraduationCap, Briefcase, Heart, Search, Eye, Loader2 } f
 import { motion } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import { Avatar } from "@/components/ui/avatar";
-import { useState } from "react";
 import ProfileDetailsModal from "./profile-details-modal";
 import AnimatedCountBadge from "@/components/ui/animated-count-badge";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -48,8 +48,17 @@ export default function MatrimonialProfileList({ searchCriteria }: ProfileListPr
 
   const isLoading = profilesLoading || (user && viewCountLoading);
 
-  const handleProfileSelect = (profile: MatrimonialProfile) => {
+  const handleProfileSelect = async (profile: MatrimonialProfile) => {
     console.log("Selecting profile:", { profile, id: profile?.id });
+
+    if (!user) {
+      toast({
+        title: "Authentication Required",
+        description: "Please login to view profile details",
+        variant: "default",
+      });
+      return;
+    }
 
     if (!profile?.id) {
       toast({
@@ -74,92 +83,15 @@ export default function MatrimonialProfileList({ searchCriteria }: ProfileListPr
   // Filter out hidden profiles
   const visibleProfiles = profiles?.filter(profile => profile.isVisible) || [];
 
-  const ViewLimitInfo = () => {
-    if (!user) {
-      return (
-        <Alert className="mb-6">
-          <div className="flex items-center gap-2">
-            <Eye className="h-4 w-4" />
-            <AlertDescription>
-              Please login to view profile details
-            </AlertDescription>
-          </div>
-        </Alert>
-      );
-    }
-
-    if (viewCountError) {
-      return (
-        <Alert className="mb-6" variant="destructive">
-          <div className="flex items-center gap-2">
-            <Eye className="h-4 w-4" />
-            <AlertDescription>
-              {viewCountError instanceof Error ? viewCountError.message : "Error loading view limit"}
-            </AlertDescription>
-          </div>
-        </Alert>
-      );
-    }
-
-    if (viewCountLoading) {
-      return (
-        <Alert className="mb-6">
-          <div className="flex items-center gap-2">
-            <Loader2 className="h-4 w-4 animate-spin" />
-            <AlertDescription>
-              Loading view limit...
-            </AlertDescription>
-          </div>
-        </Alert>
-      );
-    }
-
-    const { count = 0, limit = 0 } = viewData || {};
-    const isLimitReached = count >= limit;
-
-    return (
-      <Alert className="mb-6" variant={isLimitReached ? "destructive" : "default"}>
-        <div className="flex items-center gap-2">
-          <Eye className="h-4 w-4" />
-          <AlertDescription>
-            {isLimitReached ? (
-              <>
-                Profile view limit reached (Used {count} of {limit} allowed views).
-                Please contact admin for additional access.
-              </>
-            ) : (
-              <>
-                Profile Views: {count} used, {Math.max(0, limit - count)} remaining
-              </>
-            )}
-          </AlertDescription>
-        </div>
-      </Alert>
-    );
-  };
-
-  if (!visibleProfiles.length) {
-    return (
-      <div className="space-y-6">
-        <ViewLimitInfo />
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          className="text-center py-12 bg-gray-50 rounded-lg"
-        >
-          <Heart className="mx-auto h-12 w-12 text-gray-400 mb-4" />
-          <h3 className="text-lg font-medium text-gray-900 mb-2">No Profiles Available</h3>
-          <p className="text-muted-foreground">
-            There are no visible profiles matching your criteria at the moment
-          </p>
-        </motion.div>
-      </div>
-    );
-  }
-
   return (
     <div className="space-y-6">
-      <ViewLimitInfo />
+      {user && (
+        <ViewLimitInfo
+          viewData={viewData}
+          viewCountError={viewCountError}
+          isLoading={viewCountLoading}
+        />
+      )}
 
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
@@ -221,15 +153,6 @@ export default function MatrimonialProfileList({ searchCriteria }: ProfileListPr
               <div className="mt-4 pt-4 border-t">
                 <p className="text-sm line-clamp-2">{profile.about}</p>
               </div>
-
-              {/* Display masked contact information */}
-              <div className="mt-4 text-sm text-muted-foreground">
-                <p>Contact: {maskContact(profile.contact)}</p>
-                <p>Email: {maskEmail(profile.email)}</p>
-                <p className="text-xs mt-1 italic">
-                  Contact admin to view full details
-                </p>
-              </div>
             </Card>
           </motion.div>
         ))}
@@ -247,6 +170,57 @@ export default function MatrimonialProfileList({ searchCriteria }: ProfileListPr
   );
 }
 
+function ViewLimitInfo({ viewData, viewCountError, isLoading }) {
+  if (isLoading) {
+    return (
+      <Alert className="mb-6">
+        <div className="flex items-center gap-2">
+          <Loader2 className="h-4 w-4 animate-spin" />
+          <AlertDescription>
+            Loading view limit...
+          </AlertDescription>
+        </div>
+      </Alert>
+    );
+  }
+
+  if (viewCountError) {
+    return (
+      <Alert className="mb-6" variant="destructive">
+        <div className="flex items-center gap-2">
+          <Eye className="h-4 w-4" />
+          <AlertDescription>
+            {viewCountError instanceof Error ? viewCountError.message : "Error loading view limit"}
+          </AlertDescription>
+        </div>
+      </Alert>
+    );
+  }
+
+  const { count = 0, limit = 0 } = viewData || {};
+  const isLimitReached = count >= limit;
+
+  return (
+    <Alert className="mb-6" variant={isLimitReached ? "destructive" : "default"}>
+      <div className="flex items-center gap-2">
+        <Eye className="h-4 w-4" />
+        <AlertDescription>
+          {isLimitReached ? (
+            <>
+              Profile view limit reached (Used {count} of {limit} allowed views).
+              Please contact admin for additional access.
+            </>
+          ) : (
+            <>
+              Profile Views: {count} used, {Math.max(0, limit - count)} remaining
+            </>
+          )}
+        </AlertDescription>
+      </div>
+    </Alert>
+  );
+}
+
 function calculateAge(birthDate: Date): number {
   const today = new Date();
   const birth = new Date(birthDate);
@@ -258,17 +232,4 @@ function calculateAge(birthDate: Date): number {
   }
 
   return age;
-}
-
-function maskContact(contact: string): string {
-  return contact.replace(/(\d{2})\d{6}(\d{2})/, '$1******$2');
-}
-
-function maskEmail(email: string): string {
-  const [username, domain] = email.split('@');
-  if (username.length <= 2) {
-    return `${username.charAt(0)}*@${domain}`;
-  }
-  const maskedUsername = username.charAt(0) + '*'.repeat(Math.max(1, username.length - 2)) + username.charAt(username.length - 1);
-  return `${maskedUsername}@${domain}`;
 }
