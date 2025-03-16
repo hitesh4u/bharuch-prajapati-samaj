@@ -213,20 +213,38 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getProfileViewCount(userId: number): Promise<number> {
+    // Count distinct profiles viewed by this user
     const result = await db
-      .select({ count: count() })
+      .select({ 
+        distinctCount: sql`COUNT(DISTINCT ${profileViews.profileId})` 
+      })
       .from(profileViews)
       .where(eq(profileViews.userId, userId));
-    return Number(result[0].count) || 0;
+
+    return Number(result[0].distinctCount) || 0;
   }
 
   async trackProfileView(userId: number, profileId: number): Promise<void> {
-    await db
-      .insert(profileViews)
-      .values({
-        userId,
-        profileId,
-      });
+    // Check if this user has already viewed this profile
+    const [existingView] = await db
+      .select()
+      .from(profileViews)
+      .where(
+        and(
+          eq(profileViews.userId, userId),
+          eq(profileViews.profileId, profileId)
+        )
+      );
+
+    // Only insert if this is the first time viewing this profile
+    if (!existingView) {
+      await db
+        .insert(profileViews)
+        .values({
+          userId,
+          profileId,
+        });
+    }
   }
 
   async getProfileViewLimit(userId?: number): Promise<number> {
