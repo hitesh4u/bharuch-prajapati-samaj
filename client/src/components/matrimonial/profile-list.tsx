@@ -49,14 +49,17 @@ export default function MatrimonialProfileList({ searchCriteria }: ProfileListPr
   const isLoading = profilesLoading || (user && viewCountLoading);
 
   const handleProfileSelect = (profile: MatrimonialProfile) => {
-    if (!profile.id || typeof profile.id !== 'number') {
+    console.log("Selecting profile:", { profile, id: profile?.id });
+
+    if (!profile?.id) {
       toast({
         title: "Error",
-        description: "Invalid profile data",
+        description: "Invalid profile data - missing ID",
         variant: "destructive",
       });
       return;
     }
+
     setSelectedProfile(profile);
   };
 

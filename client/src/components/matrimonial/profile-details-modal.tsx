@@ -25,41 +25,43 @@ export default function ProfileDetailsModal({
 }: ProfileDetailsModalProps) {
   const { t } = useTranslation();
 
+  console.log("ProfileDetailsModal - Profile data:", { profile, id: profile?.id });
+
   const { data: profileData, error: profileError } = useQuery({
-    queryKey: ["/api/matrimonial/profiles", profile.id],
+    queryKey: ["/api/matrimonial/profiles", profile?.id],
     queryFn: async () => {
-      // Ensure profile.id is a valid number
-      if (!profile.id || isNaN(profile.id)) {
-        throw new Error("Invalid profile ID");
+      if (!profile?.id) {
+        throw new Error("Profile ID is required");
       }
+
+      console.log("Fetching profile details for ID:", profile.id);
       const res = await apiRequest("GET", `/api/matrimonial/profiles/${profile.id}`);
+
       if (!res.ok) {
         const errorData = await res.json();
+        console.error("Profile fetch error:", errorData);
         throw new Error(errorData.message || errorData.error || 'Failed to fetch profile details');
       }
-      return res.json();
+
+      const data = await res.json();
+      console.log("Profile fetch response:", data);
+      return data;
     },
-    enabled: open && !showFullContactInfo && !!profile.id, // Only run if we have a valid profile ID
-    staleTime: 0,
-    cacheTime: 1000 * 60,
-    retry: 1,
+    enabled: open && !showFullContactInfo && Boolean(profile?.id),
+    gcTime: 1000 * 60 // Cache for 1 minute
   });
 
-  // For regular users, show profile photo and 2 additional photos (blurred)
-  const displayPhotos = profile.photos || [];
-  const displayProfilePhoto = profile.profilePhoto || null;
-
-  // Handle view limit error
-  if (profileError?.message?.includes("Profile view limit reached")) {
+  // Handle errors
+  if (profileError) {
     return (
       <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogContent className="max-w-2xl">
           <DialogHeader>
-            <DialogTitle className="text-red-600">View Limit Reached</DialogTitle>
+            <DialogTitle className="text-red-600">Error</DialogTitle>
           </DialogHeader>
           <Alert variant="destructive">
             <AlertDescription>
-              You have reached your profile view limit. Please contact the admin for more access.
+              {profileError instanceof Error ? profileError.message : 'Failed to load profile details'}
             </AlertDescription>
           </Alert>
           <div className="flex justify-end">
@@ -71,6 +73,11 @@ export default function ProfileDetailsModal({
       </Dialog>
     );
   }
+
+  // For regular users, show profile photo and 2 additional photos (blurred)
+  const displayPhotos = profile.photos || [];
+  const displayProfilePhoto = profile.profilePhoto || null;
+
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
