@@ -35,6 +35,8 @@ const DEFAULT_VALUES = {
   maritalStatus: undefined,
   location: undefined,
   education: undefined,
+  nativePlace: undefined,
+  mosarPlace: undefined,
   ageRange: {
     min: DEFAULT_AGE_RANGE[0],
     max: DEFAULT_AGE_RANGE[1],
@@ -62,17 +64,11 @@ export default function MatrimonialSearchForm({ onSearch, isSearching = false }:
   };
 
   const resetForm = () => {
-    // Reset form fields to default values
     form.reset(DEFAULT_VALUES);
-
-    // Reset age range slider
     setAgeRange(DEFAULT_AGE_RANGE);
-
-    // Trigger search with empty criteria
     onSearch({});
   };
 
-  // Sync age range with form values
   useEffect(() => {
     form.setValue("ageRange", {
       min: ageRange[0],
@@ -179,6 +175,32 @@ export default function MatrimonialSearchForm({ onSearch, isSearching = false }:
                 </FormItem>
               )}
             />
+
+            <FormField
+              control={form.control}
+              name="nativePlace"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t("matrimonial.search.nativePlace")}</FormLabel>
+                  <FormControl>
+                    <Input placeholder={t("matrimonial.search.nativePlacePlaceholder")} {...field} />
+                  </FormControl>
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="mosarPlace"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t("matrimonial.search.mosarPlace")}</FormLabel>
+                  <FormControl>
+                    <Input placeholder={t("matrimonial.search.mosarPlacePlaceholder")} {...field} />
+                  </FormControl>
+                </FormItem>
+              )}
+            />
           </div>
 
           <div className="space-y-4">
@@ -196,8 +218,8 @@ export default function MatrimonialSearchForm({ onSearch, isSearching = false }:
             />
           </div>
 
-          <Button 
-            type="submit" 
+          <Button
+            type="submit"
             className="w-full md:w-auto bg-red-600 hover:bg-red-700"
             disabled={isSearching}
           >

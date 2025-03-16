@@ -95,6 +95,10 @@
       "locationPlaceholder": "Enter location",
       "education": "Education",
       "educationPlaceholder": "Enter education",
+      "nativePlace": "Native Place",
+      "nativePlacePlaceholder": "Enter native place",
+      "mosarPlace": "Mosar Place",
+      "mosarPlacePlaceholder": "Enter mosar place",
       "searchButton": "Search Profiles",
       "searching": "Searching...",
       "noResults": "No profiles found matching your criteria",
@@ -141,7 +145,11 @@
         "photo": "Profile Photo",
         "photoPlaceholder": "Upload your photo (max 5MB)",
         "submit": "Create Profile",
-        "submitting": "Creating Profile..."
+        "submitting": "Creating Profile...",
+        "nativePlace": "Native Place",
+        "nativePlacePlaceholder": "Enter your native place",
+        "mosarPlace": "Mosar Place",
+        "mosarPlacePlaceholder": "Enter your mosar place"
       }
     }
   },

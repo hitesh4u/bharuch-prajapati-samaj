@@ -88,7 +88,7 @@ export const siblingSchema = z.object({
 
 export const matrimonialProfiles = pgTable("matrimonial_profiles", {
   id: serial("id").primaryKey(),
-  uniqueId: varchar("unique_id", { length: 10 }).notNull().unique("matrimonial_profiles_unique_id_key"), // New field
+  uniqueId: varchar("unique_id", { length: 10 }).notNull().unique("matrimonial_profiles_unique_id_key"),
   name: text("name").notNull(),
   gender: varchar("gender", { length: 1 }).notNull(),
   birthDate: date("birth_date").notNull(),
@@ -96,13 +96,15 @@ export const matrimonialProfiles = pgTable("matrimonial_profiles", {
   height: text("height").notNull(),
   weight: text("weight"),
   bloodGroup: varchar("blood_group", { length: 10 }),
-  isVegetarian: boolean("is_vegetarian").default(true),  // Changed default to true
+  isVegetarian: boolean("is_vegetarian").default(true),
   isMangar: boolean("is_mangar").default(false),
   isSani: boolean("is_sani").default(false),
   education: text("education").notNull(),
   occupation: text("occupation").notNull(),
   income: text("income").notNull(),
   location: text("location").notNull(),
+  nativePlace: text("native_place"), // Added native place
+  mosarPlace: text("mosar_place"), // Added mosar place
   maritalStatus: text("marital_status").notNull(),
   about: text("about").notNull(),
   expectations: text("expectations"),
@@ -135,6 +137,8 @@ export const insertMatrimonialProfileSchema = createInsertSchema(matrimonialProf
     isVegetarian: z.boolean().optional(),
     isMangar: z.boolean().optional(),
     isSani: z.boolean().optional(),
+    nativePlace: z.string().optional(), // Added native place
+    mosarPlace: z.string().optional(), // Added mosar place
     fatherName: z.string().optional(),
     fatherOccupation: z.string().optional(),
     motherName: z.string().optional(),
@@ -166,6 +170,8 @@ export const searchMatrimonialProfileSchema = z.object({
   maritalStatus: z.string().optional(),
   location: z.string().optional(),
   education: z.string().optional(),
+  nativePlace: z.string().optional(), // Added native place to search
+  mosarPlace: z.string().optional(), // Added mosar place to search
 });
 
 // System settings table for admin configurable values

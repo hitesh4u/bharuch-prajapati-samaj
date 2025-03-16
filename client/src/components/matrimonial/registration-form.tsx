@@ -91,6 +91,8 @@ export default function RegistrationForm() {
       motherName: "",
       motherOccupation: "",
       siblings: [],
+      nativePlace: "", // Added
+      mosarPlace: "", // Added
     },
   });
 
@@ -665,6 +667,36 @@ export default function RegistrationForm() {
                   </FormLabel>
                   <FormControl>
                     <Input placeholder={t("matrimonial.register.form.locationPlaceholder")} {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="nativePlace"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>
+                    <RequiredLabel>{t("matrimonial.register.form.nativePlace")}</RequiredLabel>
+                  </FormLabel>
+                  <FormControl>
+                    <Input placeholder={t("matrimonial.register.form.nativePlacePlaceholder")} {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="mosarPlace"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>
+                    <RequiredLabel>{t("matrimonial.register.form.mosarPlace")}</RequiredLabel>
+                  </FormLabel>
+                  <FormControl>
+                    <Input placeholder={t("matrimonial.register.form.mosarPlacePlaceholder")} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
