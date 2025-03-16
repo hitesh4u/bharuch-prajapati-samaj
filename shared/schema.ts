@@ -206,3 +206,20 @@ export const updateProfileVisibilitySchema = z.object({
 });
 
 export type UpdateProfileVisibility = z.infer<typeof updateProfileVisibilitySchema>;
+
+// Add profile views tracking table
+export const profileViews = pgTable("profile_views", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => users.id),
+  profileId: integer("profile_id").notNull().references(() => matrimonialProfiles.id),
+  viewedAt: timestamp("viewed_at").defaultNow(),
+});
+
+export const insertProfileViewSchema = createInsertSchema(profileViews)
+  .omit({
+    id: true,
+    viewedAt: true,
+  });
+
+export type ProfileView = typeof profileViews.$inferSelect;
+export type InsertProfileView = z.infer<typeof insertProfileViewSchema>;

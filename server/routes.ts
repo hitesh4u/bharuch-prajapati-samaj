@@ -136,7 +136,7 @@ export function registerRoutes(app: Express) {
 
       // Get current view count and limit
       const viewCount = await storage.getProfileViewCount(userId);
-      const viewLimit = await storage.getProfileViewLimit();
+      const viewLimit = await storage.getProfileViewLimit(userId);
 
       // Check if user has reached their limit
       if (viewCount >= viewLimit) {
