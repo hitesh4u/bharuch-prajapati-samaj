@@ -16,37 +16,12 @@ interface ProfileListProps {
   searchCriteria: SearchMatrimonialProfile;
 }
 
-function calculateAge(birthDate: Date): number {
-  const today = new Date();
-  const birth = new Date(birthDate);
-  let age = today.getFullYear() - birth.getFullYear();
-  const monthDiff = today.getMonth() - birth.getMonth();
-
-  if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birth.getDate())) {
-    age--;
-  }
-
-  return age;
-}
-
-function maskContact(contact: string): string {
-  return contact.replace(/(\d{2})\d{6}(\d{2})/, '$1******$2');
-}
-
-function maskEmail(email: string): string {
-  const [username, domain] = email.split('@');
-  if (username.length <= 2) {
-    return `${username.charAt(0)}*@${domain}`;
-  }
-  const maskedUsername = username.charAt(0) + '*'.repeat(Math.max(1, username.length - 2)) + username.charAt(username.length - 1);
-  return `${maskedUsername}@${domain}`;
-}
-
 export default function MatrimonialProfileList({ searchCriteria }: ProfileListProps) {
-  const { user } = useAuth(); // Get authentication state
+  const { user } = useAuth();
   const { t } = useTranslation();
   const [selectedProfile, setSelectedProfile] = useState<MatrimonialProfile | null>(null);
 
+  // Fetch profiles
   const { data: profiles, isLoading: profilesLoading } = useQuery<MatrimonialProfile[]>({
     queryKey: ["/api/matrimonial/profiles/search", searchCriteria],
     queryFn: async () => {
@@ -55,27 +30,22 @@ export default function MatrimonialProfileList({ searchCriteria }: ProfileListPr
     },
   });
 
-  // Fetch view count and remaining views
+  // Fetch view count and remaining views only if user is authenticated
   const { data: viewData, isLoading: viewCountLoading, error: viewCountError } = useQuery({
     queryKey: ["/api/matrimonial/profiles/view-count"],
     queryFn: async () => {
       const res = await apiRequest("GET", "/api/matrimonial/profiles/view-count");
       if (!res.ok) {
         const errorData = await res.json();
-        if (res.status === 401) {
-          throw new Error("Please login to view profiles");
-        }
-        throw new Error(errorData.message || errorData.error || 'Failed to fetch view count');
+        throw new Error(errorData.error || 'Failed to fetch view count');
       }
       return res.json();
     },
-    enabled: !!user, // Only run query if user is authenticated
-    staleTime: 0, // Always fetch fresh data
-    cacheTime: 1000 * 60, // Cache for 1 minute
-    retry: 1, // Only retry once on failure
+    enabled: !!user, // Only run if user is logged in
+    retry: false, // Don't retry on auth errors
   });
 
-  const isLoading = profilesLoading || viewCountLoading;
+  const isLoading = profilesLoading || (user && viewCountLoading);
 
   if (isLoading) {
     return (
@@ -91,7 +61,7 @@ export default function MatrimonialProfileList({ searchCriteria }: ProfileListPr
   const ViewLimitInfo = () => {
     if (!user) {
       return (
-        <Alert className="mb-6" variant="default">
+        <Alert className="mb-6">
           <div className="flex items-center gap-2">
             <Eye className="h-4 w-4" />
             <AlertDescription>
@@ -108,7 +78,7 @@ export default function MatrimonialProfileList({ searchCriteria }: ProfileListPr
           <div className="flex items-center gap-2">
             <Eye className="h-4 w-4" />
             <AlertDescription>
-              {viewCountError instanceof Error ? viewCountError.message : "Unable to fetch profile view limit"}
+              {viewCountError instanceof Error ? viewCountError.message : "Error loading view limit"}
             </AlertDescription>
           </div>
         </Alert>
@@ -121,22 +91,19 @@ export default function MatrimonialProfileList({ searchCriteria }: ProfileListPr
           <div className="flex items-center gap-2">
             <Loader2 className="h-4 w-4 animate-spin" />
             <AlertDescription>
-              Loading profile view limit...
+              Loading view limit...
             </AlertDescription>
           </div>
         </Alert>
       );
     }
 
-    const remainingViews = viewData?.remaining ?? 0;
-    const totalLimit = viewData?.limit ?? 0;
-
     return (
       <Alert className="mb-6">
         <div className="flex items-center gap-2">
           <Eye className="h-4 w-4" />
           <AlertDescription>
-            Profile Views Remaining: <span className="font-semibold">{remainingViews}</span>/{totalLimit}
+            Profile Views: <span className="font-semibold">{viewData?.count || 0}</span> of {viewData?.limit || 0} used
           </AlertDescription>
         </div>
       </Alert>
@@ -239,7 +206,9 @@ export default function MatrimonialProfileList({ searchCriteria }: ProfileListPr
           </motion.div>
         ))}
       </div>
+
       <ViewLimitInfo />
+
       {selectedProfile && (
         <ProfileDetailsModal
           profile={selectedProfile}
@@ -250,4 +219,30 @@ export default function MatrimonialProfileList({ searchCriteria }: ProfileListPr
       )}
     </div>
   );
+}
+
+function calculateAge(birthDate: Date): number {
+  const today = new Date();
+  const birth = new Date(birthDate);
+  let age = today.getFullYear() - birth.getFullYear();
+  const monthDiff = today.getMonth() - birth.getMonth();
+
+  if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birth.getDate())) {
+    age--;
+  }
+
+  return age;
+}
+
+function maskContact(contact: string): string {
+  return contact.replace(/(\d{2})\d{6}(\d{2})/, '$1******$2');
+}
+
+function maskEmail(email: string): string {
+  const [username, domain] = email.split('@');
+  if (username.length <= 2) {
+    return `${username.charAt(0)}*@${domain}`;
+  }
+  const maskedUsername = username.charAt(0) + '*'.repeat(Math.max(1, username.length - 2)) + username.charAt(username.length - 1);
+  return `${maskedUsername}@${domain}`;
 }
