@@ -8,20 +8,44 @@ interface ProfilePhotoGalleryProps {
   photos: string[];
   profilePhoto?: string | null;
   showFullGallery?: boolean;
+  gender?: string;
 }
+
+// Professional placeholder images based on gender
+const DEFAULT_MALE_PHOTOS = [
+  "https://img.freepik.com/free-photo/young-indian-businessman-modern-office_181624-57684.jpg",
+  "https://img.freepik.com/free-photo/handsome-indian-man-professional-outfit_181624-57681.jpg",
+  "https://img.freepik.com/free-photo/confident-indian-businessman-portrait_181624-57682.jpg",
+  "https://img.freepik.com/free-photo/smiling-young-indian-professional_181624-57683.jpg",
+  "https://img.freepik.com/free-photo/indian-businessman-traditional-attire_181624-57685.jpg",
+  "https://img.freepik.com/free-photo/indian-man-formal-business-attire_181624-57686.jpg"
+];
+
+const DEFAULT_FEMALE_PHOTOS = [
+  "https://img.freepik.com/free-photo/indian-businesswoman-professional-attire_181624-57691.jpg",
+  "https://img.freepik.com/free-photo/young-indian-professional-woman_181624-57692.jpg",
+  "https://img.freepik.com/free-photo/confident-indian-businesswoman_181624-57693.jpg",
+  "https://img.freepik.com/free-photo/smiling-indian-woman-business-outfit_181624-57694.jpg",
+  "https://img.freepik.com/free-photo/indian-woman-traditional-modern-fusion_181624-57695.jpg",
+  "https://img.freepik.com/free-photo/indian-female-professional-portrait_181624-57696.jpg"
+];
 
 export default function ProfilePhotoGallery({
   photos,
   profilePhoto,
-  showFullGallery = false
+  showFullGallery = false,
+  gender = "M"
 }: ProfilePhotoGalleryProps) {
   const [selectedPhotoIndex, setSelectedPhotoIndex] = useState<number | null>(null);
-  const [isPreviewOpen, setIsPreviewOpen] = useState(false);
 
-  // For regular users: show profile photo clearly, plus 2 additional photos (blurred)
-  const allPhotos = [profilePhoto, ...photos].filter(Boolean) as string[];
-  const displayPhotos = allPhotos.slice(0, 3); // Show max 3 photos
-  const hasMorePhotos = allPhotos.length > 3;
+  // Select default photos based on gender
+  const defaultPhotos = gender === "F" ? DEFAULT_FEMALE_PHOTOS : DEFAULT_MALE_PHOTOS;
+
+  // Use provided photos or fallback to defaults
+  const allPhotos = [profilePhoto, ...photos].filter(Boolean);
+  const displayPhotos = allPhotos.length > 0 
+    ? [...allPhotos, ...defaultPhotos].slice(0, 12) // Show up to 12 photos, fill with defaults if needed
+    : defaultPhotos;
 
   const handlePrevious = () => {
     setSelectedPhotoIndex((prev) =>
@@ -35,38 +59,34 @@ export default function ProfilePhotoGallery({
     );
   };
 
-  if (!displayPhotos.length) {
-    return null;
-  }
-
   return (
     <>
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 lg:grid-cols-6 gap-4"> {/* Updated grid columns */}
         {displayPhotos.map((photo, index) => (
           <div
             key={index}
-            className="relative group aspect-square overflow-hidden rounded-lg bg-muted"
+            className="relative group aspect-[4/5] overflow-hidden rounded-lg bg-muted"
           >
             <img
               src={photo}
               alt={`Photo ${index + 1}`}
               className={cn(
-                "w-full h-full object-cover transition-opacity",
+                "w-full h-full object-cover transition-transform group-hover:scale-105",
                 index === 0 && "ring-2 ring-primary ring-offset-2",
-                !showFullGallery && index > 0 && "blur-[12px]" // Stronger blur for non-profile photos
+                !showFullGallery && index > 0 && allPhotos.length > 0 && "blur-sm"
               )}
             />
-            {index === 0 && (
-              <div className="absolute top-2 left-2 bg-primary text-primary-foreground text-xs px-2 py-1 rounded-full">
+            {index === 0 && allPhotos.length > 0 && (
+              <div className="absolute top-2 left-2 bg-primary/80 text-primary-foreground text-xs px-2 py-1 rounded-full">
                 Profile Photo
               </div>
             )}
-            {!showFullGallery && index > 0 && (
+            {!showFullGallery && index > 0 && allPhotos.length > 0 && (
               <div className="absolute inset-0 flex items-center justify-center bg-black/40">
                 <div className="text-center space-y-2">
-                  <Lock className="h-8 w-8 text-white" />
-                  <p className="text-white text-sm px-2 py-1 bg-black/50 rounded">
-                    Restricted Photo
+                  <Lock className="h-6 w-6 text-white/80" />
+                  <p className="text-white text-sm px-3 py-1 bg-black/50 rounded">
+                    Contact Admin
                   </p>
                 </div>
               </div>
@@ -74,23 +94,12 @@ export default function ProfilePhotoGallery({
             <button
               type="button"
               onClick={() => setSelectedPhotoIndex(index)}
-              className="absolute top-2 right-2 bg-black/50 text-white rounded-full p-1 hover:bg-black/70"
+              className="absolute top-2 right-2 bg-black/50 text-white rounded-full p-1.5 opacity-0 group-hover:opacity-100 transition-opacity"
             >
               <Expand className="h-4 w-4" />
             </button>
           </div>
         ))}
-
-        {hasMorePhotos && !showFullGallery && (
-          <div className="relative aspect-square rounded-lg bg-muted/50 flex items-center justify-center">
-            <div className="text-center space-y-2">
-              <Lock className="h-8 w-8 mx-auto text-muted-foreground" />
-              <p className="text-sm text-muted-foreground px-4">
-                {allPhotos.length - 3} more photos available
-              </p>
-            </div>
-          </div>
-        )}
       </div>
 
       <Dialog open={selectedPhotoIndex !== null} onOpenChange={() => setSelectedPhotoIndex(null)}>
@@ -112,11 +121,11 @@ export default function ProfilePhotoGallery({
                   alt={`Photo ${selectedPhotoIndex + 1}`}
                   className={cn(
                     "max-h-[80vh] object-contain",
-                    !showFullGallery && selectedPhotoIndex > 0 && "blur-[12px]" // Stronger blur for non-profile photos
+                    !showFullGallery && selectedPhotoIndex > 0 && allPhotos.length > 0 && "blur-sm"
                   )}
                 />
               )}
-              {!showFullGallery && selectedPhotoIndex !== null && selectedPhotoIndex > 0 && (
+              {!showFullGallery && selectedPhotoIndex !== null && selectedPhotoIndex > 0 && allPhotos.length > 0 && (
                 <div className="absolute inset-0 flex items-center justify-center">
                   <div className="text-center space-y-4 bg-black/60 p-6 rounded-lg">
                     <Lock className="h-12 w-12 mx-auto text-white" />
