@@ -225,19 +225,15 @@ export function registerRoutes(app: Express) {
       session: req.session
     });
 
-    if (!req.isAuthenticated()) {
+    if (!req.isAuthenticated() || !req.user) {
       console.log("User not authenticated");
       return res.status(401).json({ error: "You must be logged in to view this information" });
     }
 
     try {
-      const userId = req.user?.id;
-      if (!userId) {
-        console.log("No user ID found in session");
-        return res.status(401).json({ error: "Invalid user session" });
-      }
-
+      const userId = req.user.id;
       console.log("Fetching view count for user", userId);
+
       const count = await storage.getProfileViewCount(userId);
       const limit = await storage.getProfileViewLimit(userId);
 
