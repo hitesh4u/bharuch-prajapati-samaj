@@ -219,18 +219,29 @@ export function registerRoutes(app: Express) {
 
   // Add this endpoint after the other matrimonial routes
   app.get("/api/matrimonial/profiles/view-count", async (req, res) => {
+    console.log("View count request received", {
+      isAuthenticated: req.isAuthenticated(),
+      user: req.user,
+      session: req.session
+    });
+
     if (!req.isAuthenticated()) {
+      console.log("User not authenticated");
       return res.status(401).json({ error: "You must be logged in to view this information" });
     }
 
     try {
       const userId = req.user?.id;
       if (!userId) {
+        console.log("No user ID found in session");
         return res.status(401).json({ error: "Invalid user session" });
       }
 
+      console.log("Fetching view count for user", userId);
       const count = await storage.getProfileViewCount(userId);
       const limit = await storage.getProfileViewLimit(userId);
+
+      console.log("View count results", { count, limit });
 
       res.json({
         count,
