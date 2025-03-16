@@ -13,7 +13,6 @@ export const users = pgTable("users", {
   isBlocked: boolean("is_blocked").default(false),
   createdAt: timestamp("created_at").defaultNow(),
   adminComment: text("admin_comment"),
-  profileViewLimit: integer("profile_view_limit"), // New field for user-specific view limit
 });
 
 export const insertUserSchema = createInsertSchema(users).omit({
@@ -23,7 +22,6 @@ export const insertUserSchema = createInsertSchema(users).omit({
   isBlocked: true,
   createdAt: true,
   adminComment: true,
-  profileViewLimit: true, // Omit from insert schema as it will be set by admin
 });
 
 // Schema for admin to update user status
@@ -31,7 +29,6 @@ export const updateUserStatusSchema = z.object({
   isApproved: z.boolean(),
   isBlocked: z.boolean(),
   adminComment: z.string().optional(),
-  profileViewLimit: z.number().optional(), // Add to status update schema
 });
 
 export type InsertUser = z.infer<typeof insertUserSchema>;
@@ -178,20 +175,6 @@ export const insertSystemSettingSchema = createInsertSchema(systemSettings)
     updatedAt: true,
   });
 
-// Profile views tracking table
-export const profileViews = pgTable("profile_views", {
-  id: serial("id").primaryKey(),
-  userId: integer("user_id").notNull().references(() => users.id),
-  profileId: integer("profile_id").notNull().references(() => matrimonialProfiles.id),
-  viewedAt: timestamp("viewed_at").defaultNow(),
-});
-
-export const insertProfileViewSchema = createInsertSchema(profileViews)
-  .omit({
-    id: true,
-    viewedAt: true,
-  });
-
 export type InsertMatrimonialProfile = z.infer<typeof insertMatrimonialProfileSchema>;
 export type MatrimonialProfile = typeof matrimonialProfiles.$inferSelect;
 export type SearchMatrimonialProfile = z.infer<typeof searchMatrimonialProfileSchema>;
@@ -213,8 +196,6 @@ export const updateProfileStatusSchema = z.object({
 
 export type SystemSetting = typeof systemSettings.$inferSelect;
 export type InsertSystemSetting = z.infer<typeof insertSystemSettingSchema>;
-export type ProfileView = typeof profileViews.$inferSelect;
-export type InsertProfileView = z.infer<typeof insertProfileViewSchema>;
 export type UpdateProfileStatus = z.infer<typeof updateProfileStatusSchema>;
 
 // Add UpdateProfileVisibility type definition after other types
