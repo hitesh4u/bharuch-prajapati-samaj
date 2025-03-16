@@ -242,7 +242,8 @@ export function registerRoutes(app: Express) {
       res.json({
         count,
         limit,
-        remaining: limit - count
+        remaining: Math.max(0, limit - count),
+        limitReached: count >= limit
       });
     } catch (error) {
       console.error("Error fetching profile view count:", error);
