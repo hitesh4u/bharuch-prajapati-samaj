@@ -56,11 +56,12 @@ export default function MatrimonialProfileList({ searchCriteria }: ProfileListPr
     queryFn: async () => {
       const res = await apiRequest("GET", "/api/matrimonial/profiles/view-count");
       if (!res.ok) {
-        const error = await res.json();
-        throw new Error(error.error || 'Failed to fetch view count');
+        const errorData = await res.json();
+        throw new Error(errorData.error || 'Failed to fetch view count');
       }
       return res.json();
     },
+    retry: false, // Don't retry on authentication errors
   });
 
   const { t } = useTranslation();
