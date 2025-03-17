@@ -71,14 +71,16 @@ export default function RegistrationForm() {
       gender: "M",
       birthDate: "",
       birthTime: "12:00",
+      birthPlace: "",
       height: "",
       weight: "",
       bloodGroup: "",
-      isVegetarian: true,  // Changed from false to true
+      isVegetarian: true,
       isMangar: false,
       isSani: false,
       education: "",
       occupation: "",
+      jobDescription: "",
       income: "",
       location: "",
       maritalStatus: "single",
@@ -91,8 +93,8 @@ export default function RegistrationForm() {
       motherName: "",
       motherOccupation: "",
       siblings: [],
-      nativePlace: "", // Added
-      mosarPlace: "", // Added
+      nativePlace: "",
+      mosarPlace: "",
     },
   });
 
@@ -341,6 +343,21 @@ export default function RegistrationForm() {
                           className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
                           {...field}
                         />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="birthPlace"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>
+                        <RequiredLabel>{t("matrimonial.register.form.birthPlace")}</RequiredLabel>
+                      </FormLabel>
+                      <FormControl>
+                        <Input placeholder={t("matrimonial.register.form.birthPlacePlaceholder")} {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -644,6 +661,25 @@ export default function RegistrationForm() {
             />
             <FormField
               control={form.control}
+              name="jobDescription"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>
+                    <RequiredLabel>{t("matrimonial.register.form.jobDescription")}</RequiredLabel>
+                  </FormLabel>
+                  <FormControl>
+                    <Textarea
+                      placeholder={t("matrimonial.register.form.jobDescriptionPlaceholder")}
+                      className="min-h-[100px]"
+                      {...field}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
               name="income"
               render={({ field }) => (
                 <FormItem>
@@ -663,10 +699,10 @@ export default function RegistrationForm() {
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>
-                    <RequiredLabel>{t("matrimonial.register.form.location")}</RequiredLabel>
+                    <RequiredLabel>{t("matrimonial.register.form.currentAddress")}</RequiredLabel>
                   </FormLabel>
                   <FormControl>
-                    <Input placeholder={t("matrimonial.register.form.locationPlaceholder")} {...field} />
+                    <Input placeholder={t("matrimonial.register.form.currentAddressPlaceholder")} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

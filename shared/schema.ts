@@ -93,6 +93,7 @@ export const matrimonialProfiles = pgTable("matrimonial_profiles", {
   gender: varchar("gender", { length: 1 }).notNull(),
   birthDate: date("birth_date").notNull(),
   birthTime: time("birth_time"),
+  birthPlace: text("birth_place"), // Added birth place
   height: text("height").notNull(),
   weight: text("weight"),
   bloodGroup: varchar("blood_group", { length: 10 }),
@@ -101,10 +102,11 @@ export const matrimonialProfiles = pgTable("matrimonial_profiles", {
   isSani: boolean("is_sani").default(false),
   education: text("education").notNull(),
   occupation: text("occupation").notNull(),
+  jobDescription: text("job_description"), // Added job/business description
   income: text("income").notNull(),
-  location: text("location").notNull(),
-  nativePlace: text("native_place"), // Added native place
-  mosarPlace: text("mosar_place"), // Added mosar place
+  location: text("location").notNull(), // This will store current address
+  nativePlace: text("native_place"),
+  mosarPlace: text("mosar_place"),
   maritalStatus: text("marital_status").notNull(),
   about: text("about").notNull(),
   expectations: text("expectations"),
@@ -132,13 +134,15 @@ export const insertMatrimonialProfileSchema = createInsertSchema(matrimonialProf
   .extend({
     birthDate: z.string().transform((str) => new Date(str)),
     birthTime: z.string().optional(),
+    birthPlace: z.string().optional(), // Added birth place
     weight: z.string().optional(),
     bloodGroup: z.string().optional(),
     isVegetarian: z.boolean().optional(),
     isMangar: z.boolean().optional(),
     isSani: z.boolean().optional(),
-    nativePlace: z.string().optional(), // Added native place
-    mosarPlace: z.string().optional(), // Added mosar place
+    jobDescription: z.string().optional(), // Added job description
+    nativePlace: z.string().optional(),
+    mosarPlace: z.string().optional(),
     fatherName: z.string().optional(),
     fatherOccupation: z.string().optional(),
     motherName: z.string().optional(),
