@@ -7,7 +7,11 @@ import {
   searchMatrimonialProfileSchema,
   updateProfileVisibilitySchema,
   users,
-  systemSettings
+  systemSettings,
+  careerGuidanceEvents,
+  careerGuidanceRegistrations,
+  insertCareerGuidanceRegistrationSchema,
+  type InsertCareerGuidanceRegistration,
 } from "@shared/schema";
 import { storage } from "./storage";
 import { db } from "./db";
@@ -546,6 +550,41 @@ export function registerRoutes(app: Express) {
       res.status(500).json({
         error: error.message || "Failed to update profile visibility"
       });
+    }
+  });
+
+  // Career Guidance Routes
+  app.get("/api/career-guidance/events", async (req, res) => {
+    try {
+      const events = await db
+        .select()
+        .from(careerGuidanceEvents)
+        .orderBy(careerGuidanceEvents.date);
+
+      res.json(events);
+    } catch (error) {
+      console.error("Error fetching career guidance events:", error);
+      res.status(500).json({ error: "Failed to fetch events" });
+    }
+  });
+
+  app.post("/api/career-guidance/register", async (req, res) => {
+    try {
+      const result = insertCareerGuidanceRegistrationSchema.safeParse(req.body);
+
+      if (!result.success) {
+        return res.status(400).json({ error: "Invalid registration data" });
+      }
+
+      const registration = await db
+        .insert(careerGuidanceRegistrations)
+        .values(result.data)
+        .returning();
+
+      res.status(201).json(registration[0]);
+    } catch (error) {
+      console.error("Error creating career guidance registration:", error);
+      res.status(500).json({ error: "Failed to create registration" });
     }
   });
 
