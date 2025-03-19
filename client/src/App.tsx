@@ -12,6 +12,7 @@ import AdminUsers from "@/pages/admin/users";
 import AdminSettings from "@/pages/admin/settings";
 import Profile from "@/pages/profile";
 import AuthPage from "@/pages/auth-page";
+import CareerGuidance from "@/pages/career-guidance";
 import Nav from "@/components/layout/nav";
 import "./lib/i18n";
 import { AuthProvider } from "@/hooks/use-auth";
@@ -26,6 +27,7 @@ function Router() {
           <Route path="/" component={HomePage} />
           <Route path="/donors" component={Donors} />
           <Route path="/auth" component={AuthPage} />
+          <Route path="/career-guidance" component={CareerGuidance} />
 
           {/* Regular matrimonial route - accessible to all authenticated users */}
           <Route path="/matrimonial">

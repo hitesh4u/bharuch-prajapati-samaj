@@ -164,5 +164,51 @@
   "languageSwitcher": {
     "en": "English",
     "gu": "ગુજરાતી"
+  },
+  "careerGuidance": {
+    "title": "Educational Career Guidance Program",
+    "tabs": {
+      "upcoming": "Upcoming Events",
+      "register": "Register for Event"
+    },
+    "eventDetails": {
+      "date": "Date",
+      "time": "Time",
+      "venue": "Venue",
+      "description": "Description",
+      "registrationOpen": "Registration Open",
+      "registrationClosed": "Registration Closed"
+    },
+    "registration": {
+      "title": "Event Registration",
+      "form": {
+        "name": "Full Name",
+        "namePlaceholder": "Enter your full name",
+        "contact": "Contact Number",
+        "contactPlaceholder": "Enter your mobile number",
+        "email": "Email Address (Optional)",
+        "emailPlaceholder": "Enter your email address",
+        "education": "Current Education",
+        "educationPlaceholder": "Enter your current education",
+        "currentStandard": "Current Standard",
+        "currentStandardPlaceholder": "Enter your current standard",
+        "stream": "Stream",
+        "streamPlaceholder": "Enter your stream",
+        "parentName": "Parent's Name",
+        "parentNamePlaceholder": "Enter parent's name",
+        "parentContact": "Parent's Contact",
+        "parentContactPlaceholder": "Enter parent's contact number",
+        "submit": "Register for Event",
+        "submitting": "Registering..."
+      },
+      "success": {
+        "title": "Registration Successful",
+        "description": "You have been registered for the event. We will contact you with further details."
+      },
+      "error": {
+        "title": "Registration Failed",
+        "description": "Failed to register for the event. Please try again."
+      }
+    }
   }
 }

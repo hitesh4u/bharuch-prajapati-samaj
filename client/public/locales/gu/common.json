@@ -13,136 +13,56 @@
       "activeDonors": "સક્રિય દાતાઓ",
       "livesImpacted": "પ્રભાવિત જીવન",
       "bloodTypes": "રક્ત જૂથો"
-    },
-    "mission": {
-      "title": "અમારું મિશન",
-      "description": "અમારા સમાજમાં રક્તદાતાઓનું મજબૂત નેટવર્ક બનાવવું, જેથી જરૂર પડે ત્યારે મદદ હંમેશા ઉપલબ્ધ હોય. અમે સ્વૈચ્છિક રક્તદાન દ્વારા સામુદાયિક સેવા અને જીવન બચાવવાની શક્તિમાં માનીએ છીએ."
-    },
-    "getInvolved": {
-      "title": "જોડાઓ",
-      "description": "તમે દાતા હો કે જરૂરિયાતમંદ, અમારું પ્લેટફોર્મ જોડાવાનું સરળ બનાવે છે. આજે જ દાતા તરીકે નોંધણી કરો અથવા તમારા વિસ્તારમાં સુસંગત દાતાઓ શોધવા માટે અમારા ડેટાબેસમાં શોધ કરો.",
-      "joinButton": "અમારા સમુદાયમાં જોડાઓ"
-    }
-  },
-  "donors": {
-    "title": "રક્તદાતા ડિરેક્ટરી",
-    "tabs": {
-      "search": "દાતાઓ શોધો",
-      "register": "દાતા તરીકે નોંધણી કરો"
-    },
-    "search": {
-      "title": "શોધ ફિલ્ટર્સ",
-      "bloodType": "રક્ત જૂથ",
-      "selectBloodType": "રક્ત જૂથ પસંદ કરો",
-      "anyBloodType": "કોઈપણ રક્ત જૂથ",
-      "gender": "લિંગ",
-      "selectGender": "લિંગ પસંદ કરો",
-      "anyGender": "કોઈપણ",
-      "male": "પુરુષ",
-      "female": "સ્ત્રી",
-      "ageRange": "ઉંમર શ્રેણી: {{min}} - {{max}} વર્ષ",
-      "searchButton": "દાતાઓ શોધો"
-    },
-    "register": {
-      "title": "રક્તદાતા તરીકે નોંધણી કરો",
-      "success": {
-        "title": "સફળતા",
-        "description": "દાતા સફળતાપૂર્વક નોંધાયા"
-      },
-      "error": {
-        "title": "ભૂલ",
-        "description": "દાતા નોંધણી નિષ્ફળ"
-      },
-      "form": {
-        "name": "પૂરું નામ",
-        "namePlaceholder": "તમારું પૂરું નામ દાખલ કરો",
-        "bloodType": "રક્ત જૂથ",
-        "bloodTypePlaceholder": "રક્ત જૂથ પસંદ કરો",
-        "contact": "સંપર્ક નંબર",
-        "contactPlaceholder": "સંપર્ક નંબર દાખલ કરો",
-        "location": "સ્થળ",
-        "locationPlaceholder": "તમારું સ્થળ દાખલ કરો",
-        "age": "ઉંમર",
-        "agePlaceholder": "તમારી ઉંમર દાખલ કરો",
-        "gender": "લિંગ",
-        "genderPlaceholder": "લિંગ પસંદ કરો",
-        "male": "પુરુષ",
-        "female": "સ્ત્રી",
-        "submit": "દાતા તરીકે નોંધણી કરો",
-        "submitting": "નોંધણી કરી રહ્યા છીએ..."
-      }
-    }
-  },
-  "matrimonial": {
-    "title": "લગ્ન સંબંધી પ્રોફાઇલ્સ",
-    "tabs": {
-      "search": "જોડીદાર શોધો",
-      "register": "પ્રોફાઇલ બનાવો"
-    },
-    "search": {
-      "title": "શોધ ફિલ્ટર્સ",
-      "gender": "આ માટે શોધી રહ્યા છો",
-      "selectGender": "લિંગ પસંદ કરો",
-      "male": "પુરુષ",
-      "female": "સ્ત્રી",
-      "ageRange": "ઉંમર શ્રેણી: {{min}} - {{max}} વર્ષ",
-      "maritalStatus": "વૈવાહિક સ્થિતિ",
-      "selectMaritalStatus": "વૈવાહિક સ્થિતિ પસંદ કરો",
-      "single": "અપરિણીત",
-      "divorced": "છૂટાછેડા",
-      "widowed": "વિધવા/વિધુર",
-      "location": "સ્થળ",
-      "locationPlaceholder": "સ્થળ દાખલ કરો",
-      "education": "શિક્ષણ",
-      "educationPlaceholder": "શિક્ષણ દાખલ કરો",
-      "searchButton": "પ્રોફાઇલ્સ શોધો"
-    },
-    "register": {
-      "title": "લગ્ન સંબંધી પ્રોફાઇલ બનાવો",
-      "success": {
-        "title": "સફળતા",
-        "description": "પ્રોફાઇલ સફળતાપૂર્વક બની"
-      },
-      "error": {
-        "title": "ભૂલ",
-        "description": "પ્રોફાઇલ બનાવવામાં નિષ્ફળ"
-      },
-      "form": {
-        "name": "પૂરું નામ",
-        "namePlaceholder": "તમારું પૂરું નામ દાખલ કરો",
-        "gender": "લિંગ",
-        "genderPlaceholder": "તમારું લિંગ પસંદ કરો",
-        "birthDate": "જન્મ તારીખ",
-        "birthDatePlaceholder": "તમારી જન્મ તારીખ પસંદ કરો",
-        "height": "ઊંચાઈ",
-        "heightPlaceholder": "તમારી ઊંચાઈ દાખલ કરો",
-        "education": "શિક્ષણ",
-        "educationPlaceholder": "તમારી શૈક્ષણિક વિગતો દાખલ કરો",
-        "occupation": "વ્યવસાય",
-        "occupationPlaceholder": "તમારો વ્યવસાય દાખલ કરો",
-        "income": "વાર્ષિક આવક",
-        "incomePlaceholder": "તમારી વાર્ષિક આવક દાખલ કરો",
-        "location": "સ્થળ",
-        "locationPlaceholder": "તમારું સ્થળ દાખલ કરો",
-        "maritalStatus": "વૈવાહિક સ્થિતિ",
-        "maritalStatusPlaceholder": "તમારી વૈવાહિક સ્થિતિ પસંદ કરો",
-        "about": "તમારા વિશે",
-        "aboutPlaceholder": "તમારા વિશે થોડું લખો",
-        "expectations": "જીવનસાથી માટેની અપેક્ષાઓ",
-        "expectationsPlaceholder": "તમને કેવા જીવનસાથી જોઈએ છે તે વર્ણવો",
-        "contact": "સંપર્ક નંબર",
-        "contactPlaceholder": "તમારો સંપર્ક નંબર દાખલ કરો",
-        "email": "ઈમેલ એડ્રેસ",
-        "emailPlaceholder": "તમારું ઈમેલ એડ્રેસ દાખલ કરો",
-        "photo": "પ્રોફાઇલ ફોટો",
-        "photoPlaceholder": "તમારો ફોટો અપલોડ કરો (મહત્તમ 5MB)",
-        "submit": "પ્રોફાઇલ બનાવો",
-        "submitting": "પ્રોફાઇલ બની રહી છે..."
-      }
     }
   },
   "languageSwitcher": {
     "en": "English",
     "gu": "ગુજરાતી"
+  },
+  "careerGuidance": {
+    "title": "શૈક્ષણિક કારકિર્દી માર્ગદર્શન કાર્યક્રમ",
+    "tabs": {
+      "upcoming": "આગામી કાર્યક્રમો",
+      "register": "કાર્યક્રમ માટે નોંધણી"
+    },
+    "eventDetails": {
+      "date": "તારીખ",
+      "time": "સમય",
+      "venue": "સ્થળ",
+      "description": "વિગત",
+      "registrationOpen": "નોંધણી ચાલુ છે",
+      "registrationClosed": "નોંધણી બંધ છે"
+    },
+    "registration": {
+      "title": "કાર્યક્રમ નોંધણી",
+      "form": {
+        "name": "પૂરું નામ",
+        "namePlaceholder": "તમારું પૂરું નામ દાખલ કરો",
+        "contact": "સંપર્ક નંબર",
+        "contactPlaceholder": "તમારો મોબાઈલ નંબર દાખલ કરો",
+        "email": "ઈમેલ એડ્રેસ (વૈકલ્પિક)",
+        "emailPlaceholder": "તમારું ઈમેલ એડ્રેસ દાખલ કરો",
+        "education": "વર્તમાન શિક્ષણ",
+        "educationPlaceholder": "તમારું વર્તમાન શિક્ષણ દાખલ કરો",
+        "currentStandard": "વર્તમાન ધોરણ",
+        "currentStandardPlaceholder": "તમારું વર્તમાન ધોરણ દાખલ કરો",
+        "stream": "પ્રવાહ",
+        "streamPlaceholder": "તમારો પ્રવાહ દાખલ કરો",
+        "parentName": "વાલીનું નામ",
+        "parentNamePlaceholder": "વાલીનું નામ દાખલ કરો",
+        "parentContact": "વાલીનો સંપર્ક",
+        "parentContactPlaceholder": "વાલીનો સંપર્ક નંબર દાખલ કરો",
+        "submit": "નોંધણી કરો",
+        "submitting": "નોંધણી કરી રહ્યા છીએ..."
+      },
+      "success": {
+        "title": "નોંધણી સફળ",
+        "description": "તમારી નોંધણી સફળતાપૂર્વક થઈ ગઈ છે. અમે વધુ માહિતી સાથે તમારો સંપર્ક કરીશું."
+      },
+      "error": {
+        "title": "નોંધણી નિષ્ફળ",
+        "description": "નોંધણી કરવામાં નિષ્ફળ. કૃપા કરી ફરીથી પ્રયાસ કરો."
+      }
+    }
   }
 }
