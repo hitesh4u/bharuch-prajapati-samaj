@@ -38,6 +38,7 @@ export default function RegistrationForm() {
       location: undefined,
       higherEducationGoal: "",
       societyOpinion: "",
+      accompanyingMembers: 0,
     },
   });
 
@@ -64,17 +65,6 @@ export default function RegistrationForm() {
       });
     },
   });
-
-  const locations = [
-    "Bharuch",
-    "Ankleshwer",
-    "Gadkhol_Mandva_Andara",
-    "Hasot",
-    "Jambuser",
-    "Valia",
-    "Zadeshwar",
-    "Jhagadia"
-  ];
 
   return (
     <Form {...form}>
@@ -161,13 +151,34 @@ export default function RegistrationForm() {
                   </SelectTrigger>
                 </FormControl>
                 <SelectContent>
-                  {locations.map((loc) => (
+                  {["Bharuch", "Ankleshwer", "Gadkhol_Mandva_Andara", "Hasot", "Jambuser", "Valia", "Zadeshwar", "Jhagadia"].map((loc) => (
                     <SelectItem key={loc} value={loc}>
                       {t(`careerGuidance.registration.form.locations.${loc}`)}
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
+        <FormField
+          control={form.control}
+          name="accompanyingMembers"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>{t("careerGuidance.registration.form.accompanyingMembers")}</FormLabel>
+              <FormControl>
+                <Input 
+                  type="number"
+                  min="0"
+                  max="10"
+                  placeholder={t("careerGuidance.registration.form.accompanyingMembersPlaceholder")}
+                  {...field}
+                  onChange={(e) => field.onChange(parseInt(e.target.value) || 0)}
+                />
+              </FormControl>
               <FormMessage />
             </FormItem>
           )}

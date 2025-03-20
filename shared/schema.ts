@@ -251,6 +251,7 @@ export const careerGuidanceRegistrations = pgTable("career_guidance_registration
   location: text("location").notNull(),
   higherEducationGoal: text("higher_education_goal").notNull(),
   societyOpinion: text("society_opinion").notNull(),
+  accompanyingMembers: integer("accompanying_members").notNull(),
   registeredAt: timestamp("registered_at").defaultNow(),
 });
 
@@ -265,7 +266,8 @@ export const insertCareerGuidanceRegistrationSchema = createInsertSchema(careerG
       "Valia",
       "Zadeshwar",
       "Jhagadia"
-    ])
+    ]),
+    accompanyingMembers: z.number().min(0).max(10)
   })
   .omit({
     id: true,

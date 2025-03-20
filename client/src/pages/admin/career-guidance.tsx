@@ -18,11 +18,6 @@ export default function AdminCareerGuidance() {
   // Query to fetch career guidance registrations
   const { data: registrations, isLoading } = useQuery<CareerGuidanceRegistration[]>({
     queryKey: ["/api/admin/career-guidance/registrations"],
-    queryFn: async () => {
-      const res = await fetch("/api/admin/career-guidance/registrations");
-      if (!res.ok) throw new Error("Failed to fetch registrations");
-      return res.json();
-    },
   });
 
   if (isLoading) {
@@ -35,11 +30,11 @@ export default function AdminCareerGuidance() {
 
   return (
     <div className="container py-8">
-      <div className="max-w-6xl mx-auto">
+      <div className="max-w-7xl mx-auto">
         <div className="mb-8">
           <h1 className="text-3xl font-bold">Career Guidance Registrations</h1>
           <p className="text-muted-foreground mt-1">
-            View registered students for career guidance program
+            View and manage student registrations for career guidance program
           </p>
         </div>
 
@@ -52,6 +47,7 @@ export default function AdminCareerGuidance() {
                 <TableHead>Mobile No</TableHead>
                 <TableHead>Location</TableHead>
                 <TableHead>Address</TableHead>
+                <TableHead>Accompanying Members</TableHead>
                 <TableHead>Higher Education Goal</TableHead>
                 <TableHead>Society Opinion</TableHead>
                 <TableHead>Registration Date</TableHead>
@@ -65,6 +61,7 @@ export default function AdminCareerGuidance() {
                   <TableCell>{registration.mobileNo}</TableCell>
                   <TableCell>{registration.location}</TableCell>
                   <TableCell>{registration.address}</TableCell>
+                  <TableCell>{registration.accompanyingMembers}</TableCell>
                   <TableCell>{registration.higherEducationGoal}</TableCell>
                   <TableCell>{registration.societyOpinion}</TableCell>
                   <TableCell>
