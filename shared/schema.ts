@@ -241,50 +241,16 @@ export const insertProfileViewSchema = createInsertSchema(profileViews)
 export type ProfileView = typeof profileViews.$inferSelect;
 export type InsertProfileView = z.infer<typeof insertProfileViewSchema>;
 
-// Simplified career guidance registration table with enhanced fields
+// Simplified career guidance registration table
 export const careerGuidanceRegistrations = pgTable("career_guidance_registrations", {
   id: serial("id").primaryKey(),
   name: text("name").notNull(),
-  standard: text("standard").notNull(), // Current class/standard
-  age: integer("age").notNull(),
-  gender: text("gender").notNull(),
+  standard: text("standard").notNull(),
   address: text("address").notNull(),
   mobileNo: varchar("mobile_no", { length: 15 }).notNull(),
-  parentName: text("parent_name").notNull(),
-  parentMobileNo: varchar("parent_mobile_no", { length: 15 }).notNull(),
-  email: text("email"),
   location: text("location").notNull(),
-
-  // Academic Information
-  currentSchool: text("current_school").notNull(),
-  stream: text("stream"), // Science, Commerce, Arts
-  lastExamPercentage: text("last_exam_percentage"),
-  strongSubjects: text("strong_subjects").array(),
-  weakSubjects: text("weak_subjects").array(),
-
-  // Career Related
-  careerInterests: text("career_interests").array(),
-  reasonForInterest: text("reason_for_interest").notNull(),
   higherEducationGoal: text("higher_education_goal").notNull(),
-
-  // Extra Information
-  hobbies: text("hobbies").array(),
-  achievements: text("achievements").array(),
-  extracurricularActivities: text("extracurricular_activities").array(),
-
-  // Financial Information
-  familyIncome: text("family_income"),
-  needScholarship: boolean("need_scholarship").default(false),
-
-  // Additional Fields
-  healthIssues: text("health_issues"),
-  languagesKnown: text("languages_known").array(),
-  computerSkills: text("computer_skills"),
-
-  // Feedback
-  expectationsFromCounseling: text("expectations_from_counseling").notNull(),
-  parentsFeedback: text("parents_feedback"),
-
+  societyOpinion: text("society_opinion").notNull(),
   registeredAt: timestamp("registered_at").defaultNow(),
 });
 
@@ -299,24 +265,7 @@ export const insertCareerGuidanceRegistrationSchema = createInsertSchema(careerG
       "Valia",
       "Zadeshwar",
       "Jhagadia"
-    ]),
-    age: z.number().min(10).max(25),
-    gender: z.enum(["male", "female", "other"]),
-    email: z.string().email().optional(),
-    stream: z.string().optional(),
-    lastExamPercentage: z.string().optional(),
-    strongSubjects: z.array(z.string()).optional(),
-    weakSubjects: z.array(z.string()).optional(),
-    careerInterests: z.array(z.string()).optional(),
-    hobbies: z.array(z.string()).optional(),
-    achievements: z.array(z.string()).optional(),
-    extracurricularActivities: z.array(z.string()).optional(),
-    familyIncome: z.string().optional(),
-    needScholarship: z.boolean().optional(),
-    healthIssues: z.string().optional(),
-    languagesKnown: z.array(z.string()).optional(),
-    computerSkills: z.string().optional(),
-    parentsFeedback: z.string().optional(),
+    ])
   })
   .omit({
     id: true,
