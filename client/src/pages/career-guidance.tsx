@@ -2,7 +2,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Card, CardContent } from "@/components/ui/card";
-import { CalendarDays, Clock, MapPin, Phone } from "lucide-react";
+import { CalendarDays, Clock, MapPin, Phone, Briefcase, BookOpen, GraduationCap, Building2 } from "lucide-react";
 import CareerGuidanceEventList from "@/components/career-guidance/event-list";
 import RegistrationForm from "@/components/career-guidance/registration-form";
 
@@ -12,7 +12,17 @@ export default function CareerGuidance() {
 
   return (
     <div className="max-w-4xl mx-auto px-4 py-8">
-      <h1 className="text-3xl font-bold mb-8">{t("careerGuidance.title")}</h1>
+      {/* Banner Image */}
+      <div className="relative w-full h-48 mb-8 rounded-lg overflow-hidden">
+        <img
+          src="/assets/career-guidance-banner.webp"
+          alt="Career Guidance"
+          className="w-full h-full object-cover"
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-primary/80 to-primary/20 flex items-center justify-start p-8">
+          <h1 className="text-3xl font-bold text-white">{t("careerGuidance.title")}</h1>
+        </div>
+      </div>
 
       {/* Event Details Card */}
       <Card className="mb-8 bg-primary/5">
@@ -65,6 +75,77 @@ export default function CareerGuidance() {
           </div>
         </CardContent>
       </Card>
+
+      {/* Career Paths Section */}
+      <div className="mb-8">
+        <h2 className="text-2xl font-semibold mb-6">
+          {i18n.language === 'gu' ? 'કારકિર્દી માર્ગો' : 'Career Paths'}
+        </h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <Card className="hover:shadow-lg transition-shadow">
+            <CardContent className="pt-6 text-center">
+              <GraduationCap className="h-12 w-12 mx-auto mb-4 text-primary" />
+              <h3 className="font-semibold">
+                {i18n.language === 'gu' ? 'શિક્ષણ' : 'Education'}
+              </h3>
+            </CardContent>
+          </Card>
+          <Card className="hover:shadow-lg transition-shadow">
+            <CardContent className="pt-6 text-center">
+              <Building2 className="h-12 w-12 mx-auto mb-4 text-primary" />
+              <h3 className="font-semibold">
+                {i18n.language === 'gu' ? 'એન્જિનિયરિંગ' : 'Engineering'}
+              </h3>
+            </CardContent>
+          </Card>
+          <Card className="hover:shadow-lg transition-shadow">
+            <CardContent className="pt-6 text-center">
+              <BookOpen className="h-12 w-12 mx-auto mb-4 text-primary" />
+              <h3 className="font-semibold">
+                {i18n.language === 'gu' ? 'મેડિકલ' : 'Medical'}
+              </h3>
+            </CardContent>
+          </Card>
+          <Card className="hover:shadow-lg transition-shadow">
+            <CardContent className="pt-6 text-center">
+              <Briefcase className="h-12 w-12 mx-auto mb-4 text-primary" />
+              <h3 className="font-semibold">
+                {i18n.language === 'gu' ? 'વ્યવસાય' : 'Commerce'}
+              </h3>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+
+      {/* Guidance Benefits Section */}
+      <div className="mb-8 grid md:grid-cols-2 gap-8 items-center">
+        <div>
+          <img
+            src="/assets/career-counselor.webp"
+            alt="Career Counselor"
+            className="rounded-lg"
+          />
+        </div>
+        <div>
+          <h2 className="text-2xl font-semibold mb-4">
+            {i18n.language === 'gu' ? 'માર્ગદર્શનના લાભો' : 'Benefits of Guidance'}
+          </h2>
+          <ul className="space-y-3">
+            <li className="flex items-start gap-2">
+              <div className="h-2 w-2 mt-2 rounded-full bg-primary" />
+              <p>{i18n.language === 'gu' ? 'વ્યવસાયિક નિષ્ણાતો દ્વારા માર્ગદર્શન' : 'Expert guidance by professionals'}</p>
+            </li>
+            <li className="flex items-start gap-2">
+              <div className="h-2 w-2 mt-2 rounded-full bg-primary" />
+              <p>{i18n.language === 'gu' ? 'કારકિર્દીની તકો વિશે માહિતી' : 'Information about career opportunities'}</p>
+            </li>
+            <li className="flex items-start gap-2">
+              <div className="h-2 w-2 mt-2 rounded-full bg-primary" />
+              <p>{i18n.language === 'gu' ? 'યોગ્ય માર્ગદર્શન અને સલાહ' : 'Proper guidance and counseling'}</p>
+            </li>
+          </ul>
+        </div>
+      </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
         <TabsList className="grid w-full grid-cols-2 mb-4">
