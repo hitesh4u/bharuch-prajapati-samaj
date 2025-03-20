@@ -15,7 +15,7 @@ export default function CareerGuidance() {
       {/* Banner Image */}
       <div className="relative w-full h-48 mb-8 rounded-lg overflow-hidden">
         <img
-          src="/assets/career-guidance-banner.webp"
+          src={`${import.meta.env.BASE_URL}assets/career-guidance-banner.webp`}
           alt="Career Guidance"
           className="w-full h-full object-cover"
         />
@@ -121,7 +121,7 @@ export default function CareerGuidance() {
       <div className="mb-8 grid md:grid-cols-2 gap-8 items-center">
         <div>
           <img
-            src="/assets/career-counselor.webp"
+            src={`${import.meta.env.BASE_URL}assets/career-counselor.webp`}
             alt="Career Counselor"
             className="rounded-lg"
           />
