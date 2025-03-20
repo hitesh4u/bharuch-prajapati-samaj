@@ -51,7 +51,9 @@ export default function AdminCareerGuidance() {
                 <TableHead>Standard</TableHead>
                 <TableHead>Mobile</TableHead>
                 <TableHead>Location</TableHead>
+                <TableHead>Address</TableHead>
                 <TableHead>Education Goal</TableHead>
+                <TableHead>Society Opinion</TableHead>
                 <TableHead>Registration Date</TableHead>
               </TableRow>
             </TableHeader>
@@ -62,7 +64,9 @@ export default function AdminCareerGuidance() {
                   <TableCell>{registration.standard}</TableCell>
                   <TableCell>{registration.mobileNo}</TableCell>
                   <TableCell>{registration.location}</TableCell>
+                  <TableCell>{registration.address}</TableCell>
                   <TableCell>{registration.higherEducationGoal}</TableCell>
+                  <TableCell>{registration.societyOpinion}</TableCell>
                   <TableCell>
                     {new Date(registration.registeredAt).toLocaleDateString()}
                   </TableCell>
