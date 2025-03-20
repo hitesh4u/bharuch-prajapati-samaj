@@ -1,14 +1,11 @@
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Card, CardContent } from "@/components/ui/card";
 import { CalendarDays, Clock, MapPin, Phone, Briefcase, BookOpen, GraduationCap, Building2 } from "lucide-react";
-import CareerGuidanceEventList from "@/components/career-guidance/event-list";
 import RegistrationForm from "@/components/career-guidance/registration-form";
 
 export default function CareerGuidance() {
   const { t, i18n } = useTranslation();
-  const [activeTab, setActiveTab] = useState<string>("register");
 
   return (
     <div className="max-w-4xl mx-auto px-4 py-8">
@@ -147,20 +144,15 @@ export default function CareerGuidance() {
         </div>
       </div>
 
-      <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-        <TabsList className="grid w-full grid-cols-2 mb-4">
-          <TabsTrigger value="upcoming">{t("careerGuidance.tabs.upcoming")}</TabsTrigger>
-          <TabsTrigger value="register">{t("careerGuidance.tabs.register")}</TabsTrigger>
-        </TabsList>
-
-        <TabsContent value="upcoming" className="space-y-6">
-          <CareerGuidanceEventList />
-        </TabsContent>
-
-        <TabsContent value="register">
+      {/* Registration Form */}
+      <Card className="mb-8">
+        <CardContent className="pt-6">
+          <h2 className="text-2xl font-semibold mb-6">
+            {i18n.language === 'gu' ? 'કાર્યક્રમ નોંધણી' : 'Event Registration'}
+          </h2>
           <RegistrationForm />
-        </TabsContent>
-      </Tabs>
+        </CardContent>
+      </Card>
     </div>
   );
 }
