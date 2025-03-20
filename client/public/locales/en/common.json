@@ -168,6 +168,7 @@
   },
   "careerGuidance": {
     "title": "Career Educational",
+    "pageTitle": "Educational Career Guidance Program",
     "tabs": {
       "upcoming": "Upcoming Events",
       "register": "Register for Event"

@@ -17,7 +17,7 @@ export default function CareerGuidance() {
           className="w-full h-full object-cover"
         />
         <div className="absolute inset-0 bg-gradient-to-r from-primary/80 to-primary/20 flex items-center justify-start p-8">
-          <h1 className="text-3xl font-bold text-white">{t("careerGuidance.title")}</h1>
+          <h1 className="text-3xl font-bold text-white">{t("careerGuidance.pageTitle")}</h1>
         </div>
       </div>
 
