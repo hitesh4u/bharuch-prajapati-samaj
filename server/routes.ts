@@ -581,7 +581,7 @@ export function registerRoutes(app: Express) {
       const registrations = await db
         .select()
         .from(careerGuidanceRegistrations)
-        .orderBy(careerGuidanceRegistrations.registeredAt, 'desc');
+        .orderBy(careerGuidanceRegistrations.registeredAt, "desc");
 
       console.log(`Found ${registrations.length} registrations`);
       res.json(registrations);
