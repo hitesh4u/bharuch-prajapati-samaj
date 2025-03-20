@@ -245,29 +245,50 @@ export type InsertProfileView = z.infer<typeof insertProfileViewSchema>;
 export const careerGuidanceRegistrations = pgTable("career_guidance_registrations", {
   id: serial("id").primaryKey(),
   name: text("name").notNull(),
-  standard: text("standard").notNull(),
-  stream: text("stream"), // Science, Commerce, Arts
-  subjects: text("subjects").array(), // Array of subjects currently studying
+  standard: text("standard").notNull(), // Current class/standard
+  age: integer("age").notNull(),
+  gender: text("gender").notNull(),
   address: text("address").notNull(),
   mobileNo: varchar("mobile_no", { length: 15 }).notNull(),
-  parentMobileNo: varchar("parent_mobile_no", { length: 15 }), // Parent's contact
-  email: text("email"), // Student's email
+  parentName: text("parent_name").notNull(),
+  parentMobileNo: varchar("parent_mobile_no", { length: 15 }).notNull(),
+  email: text("email"),
   location: text("location").notNull(),
-  currentSchool: text("current_school"), // Current school name
-  academicPerformance: text("academic_performance"), // Last year's grades/percentage
-  careerInterests: text("career_interests").array(), // Array of career interests
+
+  // Academic Information
+  currentSchool: text("current_school").notNull(),
+  stream: text("stream"), // Science, Commerce, Arts
+  lastExamPercentage: text("last_exam_percentage"),
+  strongSubjects: text("strong_subjects").array(),
+  weakSubjects: text("weak_subjects").array(),
+
+  // Career Related
+  careerInterests: text("career_interests").array(),
+  reasonForInterest: text("reason_for_interest").notNull(),
   higherEducationGoal: text("higher_education_goal").notNull(),
-  extracurricularActivities: text("extracurricular_activities"), // Sports, clubs, etc.
+
+  // Extra Information
+  hobbies: text("hobbies").array(),
+  achievements: text("achievements").array(),
+  extracurricularActivities: text("extracurricular_activities").array(),
+
+  // Financial Information
+  familyIncome: text("family_income"),
   needScholarship: boolean("need_scholarship").default(false),
-  societyOpinion: text("society_opinion").notNull(),
+
+  // Additional Fields
+  healthIssues: text("health_issues"),
+  languagesKnown: text("languages_known").array(),
+  computerSkills: text("computer_skills"),
+
+  // Feedback
+  expectationsFromCounseling: text("expectations_from_counseling").notNull(),
+  parentsFeedback: text("parents_feedback"),
+
   registeredAt: timestamp("registered_at").defaultNow(),
 });
 
 export const insertCareerGuidanceRegistrationSchema = createInsertSchema(careerGuidanceRegistrations)
-  .omit({
-    id: true,
-    registeredAt: true,
-  })
   .extend({
     location: z.enum([
       "Bharuch",
@@ -279,15 +300,27 @@ export const insertCareerGuidanceRegistrationSchema = createInsertSchema(careerG
       "Zadeshwar",
       "Jhagadia"
     ]),
-    stream: z.string().optional(),
-    subjects: z.array(z.string()).optional(),
-    parentMobileNo: z.string().optional(),
+    age: z.number().min(10).max(25),
+    gender: z.enum(["male", "female", "other"]),
     email: z.string().email().optional(),
-    currentSchool: z.string().optional(),
-    academicPerformance: z.string().optional(),
+    stream: z.string().optional(),
+    lastExamPercentage: z.string().optional(),
+    strongSubjects: z.array(z.string()).optional(),
+    weakSubjects: z.array(z.string()).optional(),
     careerInterests: z.array(z.string()).optional(),
-    extracurricularActivities: z.string().optional(),
+    hobbies: z.array(z.string()).optional(),
+    achievements: z.array(z.string()).optional(),
+    extracurricularActivities: z.array(z.string()).optional(),
+    familyIncome: z.string().optional(),
     needScholarship: z.boolean().optional(),
+    healthIssues: z.string().optional(),
+    languagesKnown: z.array(z.string()).optional(),
+    computerSkills: z.string().optional(),
+    parentsFeedback: z.string().optional(),
+  })
+  .omit({
+    id: true,
+    registeredAt: true,
   });
 
 export type InsertCareerGuidanceRegistration = z.infer<typeof insertCareerGuidanceRegistrationSchema>;
