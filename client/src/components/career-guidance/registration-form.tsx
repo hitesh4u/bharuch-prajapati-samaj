@@ -23,6 +23,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 
 export default function RegistrationForm() {
   const { t } = useTranslation();
@@ -67,163 +68,174 @@ export default function RegistrationForm() {
   });
 
   return (
-    <Form {...form}>
-      <form onSubmit={form.handleSubmit((data) => mutate(data))} className="space-y-6">
-        <FormField
-          control={form.control}
-          name="name"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>{t("careerGuidance.registration.form.name")}</FormLabel>
-              <FormControl>
-                <Input 
-                  placeholder={t("careerGuidance.registration.form.namePlaceholder")} 
-                  {...field} 
-                />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
+    <div className="space-y-6">
+      <Card className="p-6">
+        <div className="mb-6">
+          <h3 className="text-lg font-semibold mb-2">{t("careerGuidance.registration.form.venue")}</h3>
+          <p className="text-muted-foreground">
+            નારાયણ વિદ્યાલય શાળા, ત્રિમૂર્તિ હોલ, શક્તિનાથ, ભરૂચ.
+          </p>
+        </div>
 
-        <FormField
-          control={form.control}
-          name="standard"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>{t("careerGuidance.registration.form.standard")}</FormLabel>
-              <FormControl>
-                <Input 
-                  placeholder={t("careerGuidance.registration.form.standardPlaceholder")}
-                  {...field} 
-                />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit((data) => mutate(data))} className="space-y-6">
+            <FormField
+              control={form.control}
+              name="name"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t("careerGuidance.registration.form.name")}</FormLabel>
+                  <FormControl>
+                    <Input 
+                      placeholder={t("careerGuidance.registration.form.namePlaceholder")} 
+                      {...field} 
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
-        <FormField
-          control={form.control}
-          name="address"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>{t("careerGuidance.registration.form.address")}</FormLabel>
-              <FormControl>
-                <Textarea 
-                  placeholder={t("careerGuidance.registration.form.addressPlaceholder")}
-                  {...field} 
-                />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
+            <FormField
+              control={form.control}
+              name="standard"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t("careerGuidance.registration.form.standard")}</FormLabel>
+                  <FormControl>
+                    <Input 
+                      placeholder={t("careerGuidance.registration.form.standardPlaceholder")}
+                      {...field} 
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
-        <FormField
-          control={form.control}
-          name="mobileNo"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>{t("careerGuidance.registration.form.mobileNo")}</FormLabel>
-              <FormControl>
-                <Input 
-                  type="tel"
-                  placeholder={t("careerGuidance.registration.form.mobileNoPlaceholder")}
-                  {...field} 
-                />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
+            <FormField
+              control={form.control}
+              name="address"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t("careerGuidance.registration.form.address")}</FormLabel>
+                  <FormControl>
+                    <Textarea 
+                      placeholder={t("careerGuidance.registration.form.addressPlaceholder")}
+                      {...field} 
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
-        <FormField
-          control={form.control}
-          name="location"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>{t("careerGuidance.registration.form.location")}</FormLabel>
-              <Select onValueChange={field.onChange} defaultValue={field.value}>
-                <FormControl>
-                  <SelectTrigger>
-                    <SelectValue placeholder={t("careerGuidance.registration.form.locationPlaceholder")} />
-                  </SelectTrigger>
-                </FormControl>
-                <SelectContent>
-                  {["Bharuch", "Ankleshwer", "Gadkhol_Mandva_Andara", "Hasot", "Jambuser", "Valia", "Zadeshwar", "Jhagadia"].map((loc) => (
-                    <SelectItem key={loc} value={loc}>
-                      {t(`careerGuidance.registration.form.locations.${loc}`)}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
+            <FormField
+              control={form.control}
+              name="mobileNo"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t("careerGuidance.registration.form.mobileNo")}</FormLabel>
+                  <FormControl>
+                    <Input 
+                      type="tel"
+                      placeholder={t("careerGuidance.registration.form.mobileNoPlaceholder")}
+                      {...field} 
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
-        <FormField
-          control={form.control}
-          name="accompanyingMembers"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>{t("careerGuidance.registration.form.accompanyingMembers")}</FormLabel>
-              <FormControl>
-                <Input 
-                  type="number"
-                  min="0"
-                  max="10"
-                  placeholder={t("careerGuidance.registration.form.accompanyingMembersPlaceholder")}
-                  {...field}
-                  onChange={(e) => field.onChange(parseInt(e.target.value) || 0)}
-                />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
+            <FormField
+              control={form.control}
+              name="location"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t("careerGuidance.registration.form.location")}</FormLabel>
+                  <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder={t("careerGuidance.registration.form.locationPlaceholder")} />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {["Bharuch", "Ankleshwer", "Gadkhol_Mandva_Andara", "Hasot", "Jambuser", "Valia", "Zadeshwar", "Jhagadia"].map((loc) => (
+                        <SelectItem key={loc} value={loc}>
+                          {t(`careerGuidance.registration.form.locations.${loc}`)}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
-        <FormField
-          control={form.control}
-          name="higherEducationGoal"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>{t("careerGuidance.registration.form.higherEducationGoal")}</FormLabel>
-              <FormControl>
-                <Textarea 
-                  placeholder={t("careerGuidance.registration.form.higherEducationGoalPlaceholder")}
-                  {...field} 
-                />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
+            <FormField
+              control={form.control}
+              name="accompanyingMembers"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t("careerGuidance.registration.form.accompanyingMembers")}</FormLabel>
+                  <FormControl>
+                    <Input 
+                      type="number"
+                      min="0"
+                      max="10"
+                      placeholder={t("careerGuidance.registration.form.accompanyingMembersPlaceholder")}
+                      {...field}
+                      onChange={(e) => field.onChange(parseInt(e.target.value) || 0)}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
-        <FormField
-          control={form.control}
-          name="societyOpinion"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>{t("careerGuidance.registration.form.societyOpinion")}</FormLabel>
-              <FormControl>
-                <Textarea 
-                  placeholder={t("careerGuidance.registration.form.societyOpinionPlaceholder")}
-                  {...field} 
-                />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
+            <FormField
+              control={form.control}
+              name="higherEducationGoal"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t("careerGuidance.registration.form.higherEducationGoal")}</FormLabel>
+                  <FormControl>
+                    <Textarea 
+                      placeholder={t("careerGuidance.registration.form.higherEducationGoalPlaceholder")}
+                      {...field} 
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
-        <Button type="submit" disabled={isPending}>
-          {isPending
-            ? t("careerGuidance.registration.form.submitting")
-            : t("careerGuidance.registration.form.submit")}
-        </Button>
-      </form>
-    </Form>
+            <FormField
+              control={form.control}
+              name="societyOpinion"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t("careerGuidance.registration.form.societyOpinion")}</FormLabel>
+                  <FormControl>
+                    <Textarea 
+                      placeholder={t("careerGuidance.registration.form.societyOpinionPlaceholder")}
+                      {...field} 
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <Button type="submit" disabled={isPending}>
+              {isPending
+                ? t("careerGuidance.registration.form.submitting")
+                : t("careerGuidance.registration.form.submit")}
+            </Button>
+          </form>
+        </Form>
+      </Card>
+    </div>
   );
 }
