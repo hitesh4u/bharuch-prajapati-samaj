@@ -29,9 +29,14 @@ export default function Nav() {
       <div className="container mx-auto px-4">
         <div className="flex h-16 items-center justify-between">
           <Link href="/">
-            <span className="text-xl font-semibold cursor-pointer">
-              {t("home.title")}
-            </span>
+            <div className="cursor-pointer">
+              <span className="text-xl font-semibold">
+                {t("home.title")}
+              </span>
+              <div className="text-xs text-gray-500 mt-0.5">
+                {t("home.regNumber")}
+              </div>
+            </div>
           </Link>
 
           <div className="flex items-center gap-6">
@@ -50,7 +55,6 @@ export default function Nav() {
                 {t("careerGuidance.title")}
               </span>
             </Link>
-            {/* Show matrimonial link based on system setting */}
             {showMatrimonialLink && (
               <Link href="/matrimonial">
                 <span className={`cursor-pointer ${location === "/matrimonial" ? "text-red-600" : ""}`}>
@@ -58,7 +62,6 @@ export default function Nav() {
                 </span>
               </Link>
             )}
-            {/* Show admin panel link for admin users */}
             {user?.role === 'admin' && (
               <Link href="/admin">
                 <span className={`cursor-pointer ${location.startsWith("/admin") ? "text-red-600" : ""}`}>
@@ -66,9 +69,7 @@ export default function Nav() {
                 </span>
               </Link>
             )}
-            {/* Language switcher should be visible for all users */}
             <LanguageSwitcher />
-            {/* Show either login button or user settings */}
             {user ? (
               <UserSettingsDropdown />
             ) : (
