@@ -66,12 +66,11 @@ export default function Nav() {
                 </span>
               </Link>
             )}
+            {/* Language switcher should be visible for all users */}
+            <LanguageSwitcher />
             {/* Show either login button or user settings */}
             {user ? (
-              <>
-                <LanguageSwitcher />
-                <UserSettingsDropdown />
-              </>
+              <UserSettingsDropdown />
             ) : (
               <Link href="/auth">
                 <Button variant="outline" size="sm">
