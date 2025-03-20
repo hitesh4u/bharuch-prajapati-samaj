@@ -260,13 +260,12 @@ export const careerGuidanceRegistrations = pgTable("career_guidance_registration
   id: serial("id").primaryKey(),
   eventId: integer("event_id").references(() => careerGuidanceEvents.id),
   name: text("name").notNull(),
-  contactNumber: varchar("contact_number", { length: 15 }).notNull(),
-  email: text("email"),
-  education: text("education").notNull(),
-  currentStandard: text("current_standard"),
-  stream: text("stream"),
-  parentName: text("parent_name"),
-  parentContact: varchar("parent_contact", { length: 15 }),
+  standard: text("standard").notNull(),
+  address: text("address").notNull(),
+  mobileNo: varchar("mobile_no", { length: 15 }).notNull(),
+  location: text("location").notNull(), // Will be one of the predefined locations
+  higherEducationGoal: text("higher_education_goal").notNull(),
+  societyOpinion: text("society_opinion").notNull(),
   registeredAt: timestamp("registered_at").defaultNow(),
 });
 
@@ -280,6 +279,18 @@ export const insertCareerGuidanceRegistrationSchema = createInsertSchema(careerG
   .omit({
     id: true,
     registeredAt: true,
+  })
+  .extend({
+    location: z.enum([
+      "Bharuch",
+      "Ankleshwer",
+      "Gadkhol_Mandva_Andara",
+      "Hasot",
+      "Jambuser",
+      "Valia",
+      "Zadeshwar",
+      "Jhagadia"
+    ])
   });
 
 export type InsertCareerGuidanceEvent = z.infer<typeof insertCareerGuidanceEventSchema>;

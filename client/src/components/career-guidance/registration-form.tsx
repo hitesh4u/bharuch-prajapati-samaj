@@ -13,7 +13,15 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { useLocation } from "wouter";
 
@@ -29,13 +37,12 @@ export default function RegistrationForm() {
     defaultValues: {
       eventId: eventId ? parseInt(eventId) : undefined,
       name: "",
-      contactNumber: "",
-      email: "",
-      education: "",
-      currentStandard: "",
-      stream: "",
-      parentName: "",
-      parentContact: "",
+      standard: "",
+      address: "",
+      mobileNo: "",
+      location: undefined,
+      higherEducationGoal: "",
+      societyOpinion: "",
     },
   });
 
@@ -60,6 +67,17 @@ export default function RegistrationForm() {
     },
   });
 
+  const locations = [
+    "Bharuch",
+    "Ankleshwer",
+    "Gadkhol_Mandva_Andara",
+    "Hasot",
+    "Jambuser",
+    "Valia",
+    "Zadeshwar",
+    "Jhagadia"
+  ];
+
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit((data) => mutate(data))} className="space-y-6">
@@ -82,13 +100,47 @@ export default function RegistrationForm() {
 
         <FormField
           control={form.control}
-          name="contactNumber"
+          name="standard"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>{t("careerGuidance.registration.form.contact")}</FormLabel>
+              <FormLabel>{t("careerGuidance.registration.form.standard")}</FormLabel>
               <FormControl>
                 <Input 
-                  placeholder={t("careerGuidance.registration.form.contactPlaceholder")}
+                  placeholder={t("careerGuidance.registration.form.standardPlaceholder")}
+                  {...field} 
+                />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
+        <FormField
+          control={form.control}
+          name="address"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>{t("careerGuidance.registration.form.address")}</FormLabel>
+              <FormControl>
+                <Textarea 
+                  placeholder={t("careerGuidance.registration.form.addressPlaceholder")}
+                  {...field} 
+                />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
+        <FormField
+          control={form.control}
+          name="mobileNo"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>{t("careerGuidance.registration.form.mobileNo")}</FormLabel>
+              <FormControl>
+                <Input 
+                  placeholder={t("careerGuidance.registration.form.mobileNoPlaceholder")}
                   type="tel"
                   {...field} 
                 />
@@ -100,14 +152,38 @@ export default function RegistrationForm() {
 
         <FormField
           control={form.control}
-          name="email"
+          name="location"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>{t("careerGuidance.registration.form.email")}</FormLabel>
+              <FormLabel>{t("careerGuidance.registration.form.location")}</FormLabel>
+              <Select onValueChange={field.onChange} defaultValue={field.value}>
+                <FormControl>
+                  <SelectTrigger>
+                    <SelectValue placeholder={t("careerGuidance.registration.form.locationPlaceholder")} />
+                  </SelectTrigger>
+                </FormControl>
+                <SelectContent>
+                  {locations.map((loc) => (
+                    <SelectItem key={loc} value={loc}>
+                      {t(`careerGuidance.registration.form.locations.${loc}`)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
+        <FormField
+          control={form.control}
+          name="higherEducationGoal"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>{t("careerGuidance.registration.form.higherEducationGoal")}</FormLabel>
               <FormControl>
-                <Input 
-                  placeholder={t("careerGuidance.registration.form.emailPlaceholder")}
-                  type="email"
+                <Textarea 
+                  placeholder={t("careerGuidance.registration.form.higherEducationGoalPlaceholder")}
                   {...field} 
                 />
               </FormControl>
@@ -118,82 +194,13 @@ export default function RegistrationForm() {
 
         <FormField
           control={form.control}
-          name="education"
+          name="societyOpinion"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>{t("careerGuidance.registration.form.education")}</FormLabel>
+              <FormLabel>{t("careerGuidance.registration.form.societyOpinion")}</FormLabel>
               <FormControl>
-                <Input 
-                  placeholder={t("careerGuidance.registration.form.educationPlaceholder")}
-                  {...field} 
-                />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-
-        <FormField
-          control={form.control}
-          name="currentStandard"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>{t("careerGuidance.registration.form.currentStandard")}</FormLabel>
-              <FormControl>
-                <Input 
-                  placeholder={t("careerGuidance.registration.form.currentStandardPlaceholder")}
-                  {...field} 
-                />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-
-        <FormField
-          control={form.control}
-          name="stream"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>{t("careerGuidance.registration.form.stream")}</FormLabel>
-              <FormControl>
-                <Input 
-                  placeholder={t("careerGuidance.registration.form.streamPlaceholder")}
-                  {...field} 
-                />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-
-        <FormField
-          control={form.control}
-          name="parentName"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>{t("careerGuidance.registration.form.parentName")}</FormLabel>
-              <FormControl>
-                <Input 
-                  placeholder={t("careerGuidance.registration.form.parentNamePlaceholder")}
-                  {...field} 
-                />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-
-        <FormField
-          control={form.control}
-          name="parentContact"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>{t("careerGuidance.registration.form.parentContact")}</FormLabel>
-              <FormControl>
-                <Input 
-                  placeholder={t("careerGuidance.registration.form.parentContactPlaceholder")}
-                  type="tel"
+                <Textarea 
+                  placeholder={t("careerGuidance.registration.form.societyOpinionPlaceholder")}
                   {...field} 
                 />
               </FormControl>
