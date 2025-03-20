@@ -575,13 +575,17 @@ export function registerRoutes(app: Express) {
 
   // Add this with other career guidance routes
   app.get("/api/admin/career-guidance/registrations", async (req, res) => {
+    if (!req.isAuthenticated() || req.user?.role !== "admin") {
+      return res.status(403).json({ error: "Unauthorized" });
+    }
+
     try {
       console.log("Fetching career guidance registrations...");
 
       const registrations = await db
         .select()
         .from(careerGuidanceRegistrations)
-        .orderBy(careerGuidanceRegistrations.registeredAt, "desc");
+        .orderBy(careerGuidanceRegistrations.registeredAt);
 
       console.log(`Found ${registrations.length} registrations`);
       res.json(registrations);
