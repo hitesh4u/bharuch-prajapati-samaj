@@ -17,7 +17,9 @@ export default function CareerGuidance() {
           className="w-full h-full object-cover"
         />
         <div className="absolute inset-0 bg-gradient-to-r from-primary/80 to-primary/20 flex items-center justify-start p-8">
-          <h1 className="text-3xl font-bold text-white">{t("careerGuidance.pageTitle")}</h1>
+          <h1 className="text-3xl font-bold text-white">
+            {t("careerGuidance.pageTitle")}
+          </h1>
         </div>
       </div>
 
@@ -30,22 +32,32 @@ export default function CareerGuidance() {
                 <CalendarDays className="h-5 w-5 text-primary mt-1" />
                 <div>
                   <p className="font-medium">
-                    {i18n.language === 'gu' ? 'ઇવેન્ટની તારીખ:' : 'Event Date:'}
+                    {i18n.language === "gu" ? "ઇવેન્ટની તારીખ:" : "Event Date:"}
                   </p>
-                  <p>{i18n.language === 'gu' ? '20-એપ્રિલ-2025' : '20-April-2025'}</p>
+                  <p>
+                    {i18n.language === "gu"
+                      ? "20-એપ્રિલ-2025"
+                      : "20-April-2025"}
+                  </p>
                 </div>
               </div>
               <div className="flex items-start gap-3">
                 <Clock className="h-5 w-5 text-primary mt-1" />
                 <div>
                   <p className="font-medium">
-                    {i18n.language === 'gu' ? 'ઇવેન્ટ રજીસ્ટ્રેશન:' : 'Event Registration:'}
+                    {i18n.language === "gu"
+                      ? "ઇવેન્ટ રજીસ્ટ્રેશન:"
+                      : "Event Registration:"}
                   </p>
-                  <p>{i18n.language === 'gu' ? '8:30 થી 9:30' : '8:30 to 9:30'}</p>
+                  <p>
+                    {i18n.language === "gu" ? "8:30 થી 9:30" : "8:30 to 9:30"}
+                  </p>
                   <p className="font-medium mt-2">
-                    {i18n.language === 'gu' ? 'ઇવેન્ટનો સમય:' : 'Event Timing:'}
+                    {i18n.language === "gu" ? "ઇવેન્ટનો સમય:" : "Event Timing:"}
                   </p>
-                  <p>{i18n.language === 'gu' ? '9:30 થી 11:30' : '9:30 to 11:30'}</p>
+                  <p>
+                    {i18n.language === "gu" ? "9:30 થી 11:30" : "9:30 to 11:30"}
+                  </p>
                 </div>
               </div>
             </div>
@@ -54,12 +66,14 @@ export default function CareerGuidance() {
                 <MapPin className="h-5 w-5 text-primary mt-1" />
                 <div>
                   <p className="font-medium">
-                    {i18n.language === 'gu' ? 'ઇવેન્ટનું સરનામું:' : 'Event Address:'}
+                    {i18n.language === "gu"
+                      ? "ઇવેન્ટનું સરનામું:"
+                      : "Event Address:"}
                   </p>
                   <p>
-                    {i18n.language === 'gu'
-                      ? 'નારાયણ વિદ્યાલય શાળા, શક્તિનાથ, ભરૂચ'
-                      : 'Narayan Vidhyalay School, Shaktinath, Bharuch'}
+                    {i18n.language === "gu"
+                      ? "નારાયણ વિદ્યાલય શાળા, ત્રિમૂર્તિ હોલ, શક્તિનાથ, ભરૂચ"
+                      : "Narayan Vidhyalay School, Trimurti Hall, Shaktinath, Bharuch"}
                   </p>
                 </div>
               </div>
@@ -67,7 +81,9 @@ export default function CareerGuidance() {
                 <Phone className="h-5 w-5 text-primary mt-1" />
                 <div>
                   <p className="font-medium">
-                    {i18n.language === 'gu' ? 'અમારો સંપર્ક કરો:' : 'Contact Us:'}
+                    {i18n.language === "gu"
+                      ? "અમારો સંપર્ક કરો:"
+                      : "Contact Us:"}
                   </p>
                   <p>9429427319, 9998946476</p>
                 </div>
@@ -88,20 +104,34 @@ export default function CareerGuidance() {
         </div>
         <div>
           <h2 className="text-2xl font-semibold mb-4">
-            {i18n.language === 'gu' ? 'માર્ગદર્શનના લાભો' : 'Benefits of Guidance'}
+            {i18n.language === "gu"
+              ? "માર્ગદર્શનના લાભો"
+              : "Benefits of Guidance"}
           </h2>
           <ul className="space-y-3">
             <li className="flex items-start gap-2">
               <div className="h-2 w-2 mt-2 rounded-full bg-primary" />
-              <p>{i18n.language === 'gu' ? 'વ્યવસાયિક નિષ્ણાતો દ્વારા માર્ગદર્શન' : 'Expert guidance by professionals'}</p>
+              <p>
+                {i18n.language === "gu"
+                  ? "વ્યવસાયિક નિષ્ણાતો દ્વારા માર્ગદર્શન"
+                  : "Expert guidance by professionals"}
+              </p>
             </li>
             <li className="flex items-start gap-2">
               <div className="h-2 w-2 mt-2 rounded-full bg-primary" />
-              <p>{i18n.language === 'gu' ? 'કારકિર્દીની તકો વિશે માહિતી' : 'Information about career opportunities'}</p>
+              <p>
+                {i18n.language === "gu"
+                  ? "કારકિર્દીની તકો વિશે માહિતી"
+                  : "Information about career opportunities"}
+              </p>
             </li>
             <li className="flex items-start gap-2">
               <div className="h-2 w-2 mt-2 rounded-full bg-primary" />
-              <p>{i18n.language === 'gu' ? 'યોગ્ય માર્ગદર્શન અને સલાહ' : 'Proper guidance and counseling'}</p>
+              <p>
+                {i18n.language === "gu"
+                  ? "યોગ્ય માર્ગદર્શન અને સલાહ"
+                  : "Proper guidance and counseling"}
+              </p>
             </li>
           </ul>
         </div>
@@ -111,7 +141,7 @@ export default function CareerGuidance() {
       <Card className="mb-8">
         <CardContent className="pt-6">
           <h2 className="text-2xl font-semibold mb-6">
-            {i18n.language === 'gu' ? 'કાર્યક્રમ નોંધણી' : 'Event Registration'}
+            {i18n.language === "gu" ? "કાર્યક્રમ નોંધણી" : "Event Registration"}
           </h2>
           <RegistrationForm />
         </CardContent>

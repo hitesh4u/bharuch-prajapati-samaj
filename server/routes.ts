@@ -576,11 +576,14 @@ export function registerRoutes(app: Express) {
   // Add this with other career guidance routes
   app.get("/api/admin/career-guidance/registrations", async (req, res) => {
     try {
+      console.log("Fetching career guidance registrations...");
+
       const registrations = await db
         .select()
         .from(careerGuidanceRegistrations)
         .orderBy(careerGuidanceRegistrations.registeredAt, 'desc');
 
+      console.log(`Found ${registrations.length} registrations`);
       res.json(registrations);
     } catch (error) {
       console.error("Error fetching career guidance registrations:", error);
