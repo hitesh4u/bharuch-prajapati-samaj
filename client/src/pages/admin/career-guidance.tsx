@@ -10,12 +10,13 @@ import {
 } from "@/components/ui/table";
 import { Card } from "@/components/ui/card";
 import { Loader2 } from "lucide-react";
+import type { CareerGuidanceRegistration } from "@shared/schema";
 
 export default function AdminCareerGuidance() {
   const { user } = useAuth();
 
   // Query to fetch career guidance registrations
-  const { data: registrations, isLoading } = useQuery({
+  const { data: registrations, isLoading } = useQuery<CareerGuidanceRegistration[]>({
     queryKey: ["/api/admin/career-guidance/registrations"],
     queryFn: async () => {
       const res = await fetch("/api/admin/career-guidance/registrations");
@@ -38,7 +39,7 @@ export default function AdminCareerGuidance() {
         <div className="mb-8">
           <h1 className="text-3xl font-bold">Career Guidance Registrations</h1>
           <p className="text-muted-foreground mt-1">
-            View and manage student registrations for career guidance events
+            View and manage student registrations for career guidance program
           </p>
         </div>
 

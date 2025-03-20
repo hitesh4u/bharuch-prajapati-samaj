@@ -241,24 +241,9 @@ export const insertProfileViewSchema = createInsertSchema(profileViews)
 export type ProfileView = typeof profileViews.$inferSelect;
 export type InsertProfileView = z.infer<typeof insertProfileViewSchema>;
 
-// Add to existing schema.ts file
-export const careerGuidanceEvents = pgTable("career_guidance_events", {
-  id: serial("id").primaryKey(),
-  title: text("title").notNull(),
-  titleGu: text("title_gu").notNull(),
-  date: date("date").notNull(),
-  time: text("time").notNull(),
-  venue: text("venue").notNull(),
-  venueGu: text("venue_gu").notNull(),
-  description: text("description").notNull(),
-  descriptionGu: text("description_gu").notNull(),
-  registrationOpen: boolean("registration_open").default(true),
-  createdAt: timestamp("created_at").defaultNow(),
-});
-
+// Simplified career guidance registration table
 export const careerGuidanceRegistrations = pgTable("career_guidance_registrations", {
   id: serial("id").primaryKey(),
-  eventId: integer("event_id").references(() => careerGuidanceEvents.id),
   name: text("name").notNull(),
   standard: text("standard").notNull(),
   address: text("address").notNull(),
@@ -268,12 +253,6 @@ export const careerGuidanceRegistrations = pgTable("career_guidance_registration
   societyOpinion: text("society_opinion").notNull(),
   registeredAt: timestamp("registered_at").defaultNow(),
 });
-
-export const insertCareerGuidanceEventSchema = createInsertSchema(careerGuidanceEvents)
-  .omit({
-    id: true,
-    createdAt: true,
-  });
 
 export const insertCareerGuidanceRegistrationSchema = createInsertSchema(careerGuidanceRegistrations)
   .omit({
@@ -293,7 +272,5 @@ export const insertCareerGuidanceRegistrationSchema = createInsertSchema(careerG
     ])
   });
 
-export type InsertCareerGuidanceEvent = z.infer<typeof insertCareerGuidanceEventSchema>;
-export type CareerGuidanceEvent = typeof careerGuidanceEvents.$inferSelect;
 export type InsertCareerGuidanceRegistration = z.infer<typeof insertCareerGuidanceRegistrationSchema>;
 export type CareerGuidanceRegistration = typeof careerGuidanceRegistrations.$inferSelect;
