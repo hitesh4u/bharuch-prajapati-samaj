@@ -47,8 +47,8 @@ export default function CareerGuidance() {
                   </p>
                   <p>
                     {i18n.language === 'gu'
-                      ? 'વિદ્યાલય શાળા, શક્તિનાથ, ભરૂચ'
-                      : 'Vidhyalay School, Shaktinath, Bharuch'}
+                      ? 'નારાયણ વિદ્યાલય શાળા, શક્તિનાથ, ભરૂચ'
+                      : 'Narayan Vidhyalay School, Shaktinath, Bharuch'}
                   </p>
                 </div>
               </div>
