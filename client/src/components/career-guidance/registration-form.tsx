@@ -23,19 +23,14 @@ import {
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
-import { useLocation } from "wouter";
 
 export default function RegistrationForm() {
   const { t } = useTranslation();
   const { toast } = useToast();
-  const [location] = useLocation();
-
-  const eventId = new URLSearchParams(location.split('?')[1]).get('eventId');
 
   const form = useForm<InsertCareerGuidanceRegistration>({
     resolver: zodResolver(insertCareerGuidanceRegistrationSchema),
     defaultValues: {
-      eventId: eventId ? parseInt(eventId) : undefined,
       name: "",
       standard: "",
       address: "",
@@ -49,6 +44,9 @@ export default function RegistrationForm() {
   const { mutate, isPending } = useMutation({
     mutationFn: async (data: InsertCareerGuidanceRegistration) => {
       const res = await apiRequest("POST", "/api/career-guidance/register", data);
+      if (!res.ok) {
+        throw new Error("Failed to register");
+      }
       return res.json();
     },
     onSuccess: () => {
@@ -140,8 +138,8 @@ export default function RegistrationForm() {
               <FormLabel>{t("careerGuidance.registration.form.mobileNo")}</FormLabel>
               <FormControl>
                 <Input 
-                  placeholder={t("careerGuidance.registration.form.mobileNoPlaceholder")}
                   type="tel"
+                  placeholder={t("careerGuidance.registration.form.mobileNoPlaceholder")}
                   {...field} 
                 />
               </FormControl>

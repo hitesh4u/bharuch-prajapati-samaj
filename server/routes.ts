@@ -8,7 +8,6 @@ import {
   updateProfileVisibilitySchema,
   users,
   systemSettings,
-  careerGuidanceEvents,
   careerGuidanceRegistrations,
   insertCareerGuidanceRegistrationSchema,
   type InsertCareerGuidanceRegistration,
@@ -554,20 +553,6 @@ export function registerRoutes(app: Express) {
   });
 
   // Career Guidance Routes
-  app.get("/api/career-guidance/events", async (req, res) => {
-    try {
-      const events = await db
-        .select()
-        .from(careerGuidanceEvents)
-        .orderBy(careerGuidanceEvents.date);
-
-      res.json(events);
-    } catch (error) {
-      console.error("Error fetching career guidance events:", error);
-      res.status(500).json({ error: "Failed to fetch events" });
-    }
-  });
-
   app.post("/api/career-guidance/register", async (req, res) => {
     try {
       const result = insertCareerGuidanceRegistrationSchema.safeParse(req.body);
