@@ -10,6 +10,7 @@ import AdminDashboard from "@/pages/admin/dashboard";
 import AdminMatrimonial from "@/pages/admin/matrimonial";
 import AdminUsers from "@/pages/admin/users";
 import AdminSettings from "@/pages/admin/settings";
+import AdminCareerGuidance from "@/pages/admin/career-guidance";
 import Profile from "@/pages/profile";
 import AuthPage from "@/pages/auth-page";
 import CareerGuidance from "@/pages/career-guidance";
@@ -55,6 +56,11 @@ function Router() {
           <Route path="/admin/settings">
             <ProtectedRoute adminOnly>
               <AdminSettings />
+            </ProtectedRoute>
+          </Route>
+          <Route path="/admin/career-guidance">
+            <ProtectedRoute adminOnly>
+              <AdminCareerGuidance />
             </ProtectedRoute>
           </Route>
 

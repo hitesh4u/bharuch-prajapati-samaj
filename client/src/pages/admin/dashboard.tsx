@@ -2,12 +2,10 @@ import { useAuth } from "@/hooks/use-auth";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
-import { Users, Heart, Settings, ChevronRight } from "lucide-react";
+import { Users, Heart, Settings, ChevronRight, GraduationCap } from "lucide-react";
 
 export default function AdminDashboard() {
   const { user } = useAuth();
-
-  console.log("AdminDashboard rendered, menu links:", { user }); // Debug log
 
   const menuItems = [
     {
@@ -15,6 +13,12 @@ export default function AdminDashboard() {
       description: "Manage user accounts, approvals, and permissions",
       icon: Users,
       href: "/admin/users",
+    },
+    {
+      title: "Career Guidance",
+      description: "View and manage career guidance registrations",
+      icon: GraduationCap,
+      href: "/admin/career-guidance",
     },
     {
       title: "Matrimonial Management",
