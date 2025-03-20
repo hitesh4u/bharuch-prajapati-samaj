@@ -1,5 +1,5 @@
-import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { useMutation } from "@tanstack/react-query";
 import { insertCareerGuidanceRegistrationSchema, type InsertCareerGuidanceRegistration } from "@shared/schema";
@@ -24,7 +24,6 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { CalendarIcon, ClockIcon, MapPinIcon, PhoneIcon } from "lucide-react";
 
 export default function RegistrationForm() {
   const { t } = useTranslation();
@@ -71,37 +70,6 @@ export default function RegistrationForm() {
   return (
     <div className="space-y-6">
       <Card className="p-6">
-        <div className="mb-6">
-          <h3 className="text-lg font-semibold mb-4">Event Details</h3>
-          <div className="grid gap-4 text-sm">
-            <div className="flex items-center gap-2">
-              <MapPinIcon className="h-4 w-4 text-muted-foreground" />
-              <span className="font-medium">Event Address:</span>
-              <span>Narayan Vidhyalay School, Shaktinath, Bharuch</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <CalendarIcon className="h-4 w-4 text-muted-foreground" />
-              <span className="font-medium">Event Date:</span>
-              <span>20-April-2025</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <ClockIcon className="h-4 w-4 text-muted-foreground" />
-              <span className="font-medium">Event Registration:</span>
-              <span>8:30 to 9:30</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <ClockIcon className="h-4 w-4 text-muted-foreground" />
-              <span className="font-medium">Event Timing:</span>
-              <span>9:30 to 11:30</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <PhoneIcon className="h-4 w-4 text-muted-foreground" />
-              <span className="font-medium">Contact Us:</span>
-              <span>9429427319, 9998946476</span>
-            </div>
-          </div>
-        </div>
-
         <Form {...form}>
           <form onSubmit={form.handleSubmit((data) => mutate(data))} className="space-y-6">
             <FormField
