@@ -210,8 +210,8 @@
         "societyOpinionPlaceholder": "Share your thoughts about society",
         "submit": "Register for Event",
         "submitting": "Registering...",
-        "accompanyingMembers": "How many members will come with you?",
-        "accompanyingMembersPlaceholder": "Enter number of accompanying members",
+        "accompanyingMembers": "તમારી સાથે કેટલા સભ્યો આવશે?",
+        "accompanyingMembersPlaceholder": "સભ્યોની સંખ્યા દાખલ કરો",
         "venue": "Narayan Vidhyalay School, Trimurti Hall, Shaktinath, Bharuch"
       },
       "success": {
