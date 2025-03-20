@@ -41,7 +41,11 @@ export default function CareerGuidance() {
                   <p className="font-medium">
                     {i18n.language === 'gu' ? 'ઇવેન્ટ રજીસ્ટ્રેશન:' : 'Event Registration:'}
                   </p>
-                  <p>{i18n.language === 'gu' ? '8:30 થી 9:00' : '8:30 to 9:00'}</p>
+                  <p>{i18n.language === 'gu' ? '8:30 થી 9:30' : '8:30 to 9:30'}</p>
+                  <p className="font-medium mt-2">
+                    {i18n.language === 'gu' ? 'ઇવેન્ટનો સમય:' : 'Event Timing:'}
+                  </p>
+                  <p>{i18n.language === 'gu' ? '9:30 થી 11:30' : '9:30 to 11:30'}</p>
                 </div>
               </div>
             </div>
