@@ -573,6 +573,21 @@ export function registerRoutes(app: Express) {
     }
   });
 
+  // Add this with other career guidance routes
+  app.get("/api/admin/career-guidance/registrations", async (req, res) => {
+    try {
+      const registrations = await db
+        .select()
+        .from(careerGuidanceRegistrations)
+        .orderBy(careerGuidanceRegistrations.registeredAt, 'desc');
+
+      res.json(registrations);
+    } catch (error) {
+      console.error("Error fetching career guidance registrations:", error);
+      res.status(500).json({ error: "Failed to fetch registrations" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
