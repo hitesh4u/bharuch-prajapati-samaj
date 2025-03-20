@@ -241,15 +241,24 @@ export const insertProfileViewSchema = createInsertSchema(profileViews)
 export type ProfileView = typeof profileViews.$inferSelect;
 export type InsertProfileView = z.infer<typeof insertProfileViewSchema>;
 
-// Simplified career guidance registration table
+// Simplified career guidance registration table with enhanced fields
 export const careerGuidanceRegistrations = pgTable("career_guidance_registrations", {
   id: serial("id").primaryKey(),
   name: text("name").notNull(),
   standard: text("standard").notNull(),
+  stream: text("stream"), // Science, Commerce, Arts
+  subjects: text("subjects").array(), // Array of subjects currently studying
   address: text("address").notNull(),
   mobileNo: varchar("mobile_no", { length: 15 }).notNull(),
-  location: text("location").notNull(), // Will be one of the predefined locations
+  parentMobileNo: varchar("parent_mobile_no", { length: 15 }), // Parent's contact
+  email: text("email"), // Student's email
+  location: text("location").notNull(),
+  currentSchool: text("current_school"), // Current school name
+  academicPerformance: text("academic_performance"), // Last year's grades/percentage
+  careerInterests: text("career_interests").array(), // Array of career interests
   higherEducationGoal: text("higher_education_goal").notNull(),
+  extracurricularActivities: text("extracurricular_activities"), // Sports, clubs, etc.
+  needScholarship: boolean("need_scholarship").default(false),
   societyOpinion: text("society_opinion").notNull(),
   registeredAt: timestamp("registered_at").defaultNow(),
 });
@@ -269,7 +278,16 @@ export const insertCareerGuidanceRegistrationSchema = createInsertSchema(careerG
       "Valia",
       "Zadeshwar",
       "Jhagadia"
-    ])
+    ]),
+    stream: z.string().optional(),
+    subjects: z.array(z.string()).optional(),
+    parentMobileNo: z.string().optional(),
+    email: z.string().email().optional(),
+    currentSchool: z.string().optional(),
+    academicPerformance: z.string().optional(),
+    careerInterests: z.array(z.string()).optional(),
+    extracurricularActivities: z.string().optional(),
+    needScholarship: z.boolean().optional(),
   });
 
 export type InsertCareerGuidanceRegistration = z.infer<typeof insertCareerGuidanceRegistrationSchema>;
