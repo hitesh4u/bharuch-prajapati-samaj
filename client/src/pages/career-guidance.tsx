@@ -15,7 +15,7 @@ export default function CareerGuidance() {
       {/* Banner Image */}
       <div className="relative w-full h-48 mb-8 rounded-lg overflow-hidden">
         <img
-          src={`${import.meta.env.BASE_URL}attached_assets/DALL·E 2025-03-19 12.02.55 - A professional, rectangular banner image ideal for use as a header in Google Forms for an Academic Career Guidance Program. Include a diverse group of.webp`}
+          src="/images/career-guidance-banner.png"
           alt="Career Guidance"
           className="w-full h-full object-cover"
         />
@@ -121,7 +121,7 @@ export default function CareerGuidance() {
       <div className="mb-8 grid md:grid-cols-2 gap-8 items-center">
         <div>
           <img
-            src={`${import.meta.env.BASE_URL}attached_assets/DALL·E 2025-03-19 11.57.29 - An inviting, professional image illustrating an Academic Career Guidance Program. The scene shows a welcoming counselor or mentor seated at a desk, in.webp`}
+            src="/images/career-counselor.png"
             alt="Career Counselor"
             className="rounded-lg"
           />
