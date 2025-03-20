@@ -63,7 +63,7 @@ export default function AdminCareerGuidance() {
                   <TableCell>{registration.location}</TableCell>
                   <TableCell>{registration.higherEducationGoal}</TableCell>
                   <TableCell>
-                    {new Date(registration.createdAt).toLocaleDateString()}
+                    {new Date(registration.registeredAt).toLocaleDateString()}
                   </TableCell>
                 </TableRow>
               ))}
