@@ -22,19 +22,26 @@ export default function Nav() {
     retry: false,
   });
 
-  const showMatrimonialLink = settings?.visible ?? false; // Default to false if setting not loaded
+  const showMatrimonialLink = settings?.visible ?? false;
 
   return (
     <nav className="border-b">
       <div className="container mx-auto px-4">
         <div className="flex h-16 items-center justify-between">
           <Link href="/">
-            <div className="cursor-pointer">
-              <span className="text-xl font-semibold">
-                {t("home.title")}
-              </span>
-              <div className="text-xs text-gray-500 mt-0.5">
-                {t("home.regNumber")}
+            <div className="flex items-center gap-3 cursor-pointer">
+              <img 
+                src="/images/prajapati-samaj-icon.png" 
+                alt="Prajapati Samaj Logo"
+                className="h-12 w-12"
+              />
+              <div>
+                <span className="text-xl font-semibold">
+                  {t("home.title")}
+                </span>
+                <div className="text-xs text-gray-500 mt-0.5">
+                  {t("home.regNumber")}
+                </div>
               </div>
             </div>
           </Link>
