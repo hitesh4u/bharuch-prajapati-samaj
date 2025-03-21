@@ -5,7 +5,7 @@ import session from "express-session";
 import { scrypt, randomBytes, timingSafeEqual } from "crypto";
 import { promisify } from "util";
 import { db } from "./db";
-import { users, type User } from "@shared/schema";
+import { users } from "@shared/schema";
 import { eq } from "drizzle-orm";
 import MemoryStore from "memorystore";
 
@@ -23,6 +23,18 @@ async function comparePasswords(supplied: string, stored: string) {
   const hashedBuf = Buffer.from(hashed, "hex");
   const suppliedBuf = (await scryptAsync(supplied, salt, 64)) as Buffer;
   return timingSafeEqual(hashedBuf, suppliedBuf);
+}
+
+// Add a function to update user password
+export async function updateUserPassword(userId: number, newPassword: string) {
+  const hashedPassword = await hashPassword(newPassword);
+  const [updatedUser] = await db
+    .update(users)
+    .set({ password: hashedPassword })
+    .where(eq(users.id, userId))
+    .returning();
+
+  return updatedUser;
 }
 
 export function setupAuth(app: Express) {
