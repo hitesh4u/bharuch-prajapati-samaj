@@ -9,6 +9,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Card } from "@/components/ui/card";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Loader2 } from "lucide-react";
 import type { CareerGuidanceRegistration } from "@shared/schema";
 
@@ -16,8 +17,9 @@ export default function AdminCareerGuidance() {
   const { user } = useAuth();
 
   // Query to fetch career guidance registrations
-  const { data: registrations, isLoading } = useQuery<CareerGuidanceRegistration[]>({
+  const { data: registrations, isLoading, error } = useQuery<CareerGuidanceRegistration[]>({
     queryKey: ["/api/admin/career-guidance/registrations"],
+    enabled: !!user && user.role === "admin",
   });
 
   if (isLoading) {
@@ -25,6 +27,16 @@ export default function AdminCareerGuidance() {
       <div className="flex items-center justify-center min-h-[400px]">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
       </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <Alert variant="destructive" className="mb-4">
+        <AlertDescription>
+          Failed to load registrations. Please try again later.
+        </AlertDescription>
+      </Alert>
     );
   }
 
