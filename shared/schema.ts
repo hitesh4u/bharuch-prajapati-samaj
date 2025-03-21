@@ -246,6 +246,7 @@ export const careerGuidanceRegistrations = pgTable("career_guidance_registration
   id: serial("id").primaryKey(),
   name: text("name").notNull(),
   standard: text("standard").notNull(),
+  stream: text("stream"), // New field
   address: text("address").notNull(),
   mobileNo: varchar("mobile_no", { length: 15 }).notNull(),
   location: text("location").notNull(),
@@ -257,6 +258,13 @@ export const careerGuidanceRegistrations = pgTable("career_guidance_registration
 
 export const insertCareerGuidanceRegistrationSchema = createInsertSchema(careerGuidanceRegistrations)
   .extend({
+    standard: z.enum([
+      "Standard-10",
+      "Standard-12",
+      "Graduation",
+      "Others"
+    ]),
+    stream: z.string().optional(),
     location: z.enum([
       "Bharuch",
       "Ankleshwer",

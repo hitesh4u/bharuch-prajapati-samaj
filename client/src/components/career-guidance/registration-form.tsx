@@ -40,6 +40,7 @@ export default function RegistrationForm() {
       higherEducationGoal: "",
       societyOpinion: "",
       accompanyingMembers: 0,
+      stream: "", // Added stream to defaultValues
     },
   });
 
@@ -79,9 +80,9 @@ export default function RegistrationForm() {
                 <FormItem>
                   <FormLabel>{t("careerGuidance.registration.form.name")}</FormLabel>
                   <FormControl>
-                    <Input 
-                      placeholder={t("careerGuidance.registration.form.namePlaceholder")} 
-                      {...field} 
+                    <Input
+                      placeholder={t("careerGuidance.registration.form.namePlaceholder")}
+                      {...field}
                     />
                   </FormControl>
                   <FormMessage />
@@ -95,10 +96,35 @@ export default function RegistrationForm() {
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>{t("careerGuidance.registration.form.standard")}</FormLabel>
+                  <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder={t("careerGuidance.registration.form.standardPlaceholder")} />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {["Standard-10", "Standard-12", "Graduation", "Others"].map((std) => (
+                        <SelectItem key={std} value={std}>
+                          {t(`careerGuidance.registration.form.standards.${std}`)}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="stream"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t("careerGuidance.registration.form.stream")}</FormLabel>
                   <FormControl>
-                    <Input 
-                      placeholder={t("careerGuidance.registration.form.standardPlaceholder")}
-                      {...field} 
+                    <Input
+                      placeholder={t("careerGuidance.registration.form.streamPlaceholder")}
+                      {...field}
                     />
                   </FormControl>
                   <FormMessage />
@@ -113,9 +139,9 @@ export default function RegistrationForm() {
                 <FormItem>
                   <FormLabel>{t("careerGuidance.registration.form.address")}</FormLabel>
                   <FormControl>
-                    <Textarea 
+                    <Textarea
                       placeholder={t("careerGuidance.registration.form.addressPlaceholder")}
-                      {...field} 
+                      {...field}
                     />
                   </FormControl>
                   <FormMessage />
@@ -130,10 +156,10 @@ export default function RegistrationForm() {
                 <FormItem>
                   <FormLabel>{t("careerGuidance.registration.form.mobileNo")}</FormLabel>
                   <FormControl>
-                    <Input 
+                    <Input
                       type="tel"
                       placeholder={t("careerGuidance.registration.form.mobileNoPlaceholder")}
-                      {...field} 
+                      {...field}
                     />
                   </FormControl>
                   <FormMessage />
@@ -173,7 +199,7 @@ export default function RegistrationForm() {
                 <FormItem>
                   <FormLabel>{t("careerGuidance.registration.form.accompanyingMembers")}</FormLabel>
                   <FormControl>
-                    <Input 
+                    <Input
                       type="number"
                       min="0"
                       max="10"
@@ -194,9 +220,9 @@ export default function RegistrationForm() {
                 <FormItem>
                   <FormLabel>{t("careerGuidance.registration.form.higherEducationGoal")}</FormLabel>
                   <FormControl>
-                    <Textarea 
+                    <Textarea
                       placeholder={t("careerGuidance.registration.form.higherEducationGoalPlaceholder")}
-                      {...field} 
+                      {...field}
                     />
                   </FormControl>
                   <FormMessage />
@@ -211,9 +237,9 @@ export default function RegistrationForm() {
                 <FormItem>
                   <FormLabel>{t("careerGuidance.registration.form.societyOpinion")}</FormLabel>
                   <FormControl>
-                    <Textarea 
+                    <Textarea
                       placeholder={t("careerGuidance.registration.form.societyOpinionPlaceholder")}
-                      {...field} 
+                      {...field}
                     />
                   </FormControl>
                   <FormMessage />

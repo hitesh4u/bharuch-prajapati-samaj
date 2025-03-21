@@ -187,7 +187,15 @@
         "name": "Full Name",
         "namePlaceholder": "Enter your full name",
         "standard": "Standard",
-        "standardPlaceholder": "Enter your standard",
+        "standardPlaceholder": "Select your standard",
+        "standards": {
+          "Standard-10": "Standard 10",
+          "Standard-12": "Standard 12",
+          "Graduation": "Graduation",
+          "Others": "Others"
+        },
+        "stream": "Stream",
+        "streamPlaceholder": "Enter your stream (e.g., Science, Commerce, Arts)",
         "address": "Address",
         "addressPlaceholder": "Enter your address",
         "mobileNo": "Mobile No",
