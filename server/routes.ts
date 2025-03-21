@@ -18,6 +18,7 @@ import { eq } from "drizzle-orm";
 import multer from "multer";
 import * as XLSX from "xlsx";
 import { z } from "zod";
+import passport from 'passport'; // Assuming passport is used for authentication
 
 const upload = multer({
   storage: multer.memoryStorage(),
@@ -594,6 +595,41 @@ export function registerRoutes(app: Express) {
       res.status(500).json({ error: "Failed to fetch registrations" });
     }
   });
+
+  // Add the login route
+  app.post("/api/login", (req, res, next) => {
+    console.log("Login attempt:", {
+      username: req.body.username,
+      timestamp: new Date().toISOString()
+    });
+
+    passport.authenticate("local", (err, user, info) => {
+      if (err) {
+        console.error("Login error:", err);
+        return next(err);
+      }
+      if (!user) {
+        console.log("Login failed:", {
+          username: req.body.username,
+          reason: info?.message || "Invalid credentials"
+        });
+        return res.status(401).json({ error: "Invalid credentials" });
+      }
+
+      req.logIn(user, (err) => {
+        if (err) {
+          console.error("Session error:", err);
+          return next(err);
+        }
+        console.log("Login successful:", {
+          username: user.username,
+          role: user.role
+        });
+        res.json(user);
+      });
+    })(req, res, next);
+  });
+
 
   const httpServer = createServer(app);
   return httpServer;
