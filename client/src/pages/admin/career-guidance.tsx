@@ -22,7 +22,18 @@ import { Card } from "@/components/ui/card";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { ChevronDown, ChevronUp, ChevronsUpDown, Loader2 } from "lucide-react";
+import { 
+  ChevronDown, 
+  ChevronUp, 
+  ChevronsUpDown, 
+  Loader2,
+  Search 
+} from "lucide-react";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import type { CareerGuidanceRegistration } from "@shared/schema";
 import { useState } from "react";
 
@@ -67,7 +78,10 @@ const columns: ColumnDef<CareerGuidanceRegistration>[] = [
   {
     accessorKey: "registeredAt",
     header: "Registration Date",
-    cell: ({ row }) => new Date(row.original.registeredAt).toLocaleDateString(),
+    cell: ({ row }) => {
+      const date = row.original.registeredAt;
+      return date ? new Date(date).toLocaleDateString() : "";
+    },
   },
 ];
 
@@ -125,88 +139,86 @@ export default function AdminCareerGuidance() {
         </div>
 
         <Card className="p-6 overflow-x-auto">
-          <div className="space-y-4">
-            {/* Filters */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-              {table.getAllColumns().map((column) => {
-                // Skip filtering for certain columns
-                if (!column.getCanFilter()) return null;
-
-                return (
-                  <div key={column.id}>
-                    <Input
-                      placeholder={`Filter ${column.columnDef.header as string}...`}
-                      value={(column.getFilterValue() as string) ?? ""}
-                      onChange={(e) => column.setFilterValue(e.target.value)}
-                      className="max-w-sm"
-                    />
-                  </div>
-                );
-              })}
-            </div>
-
-            <Table>
-              <TableHeader>
-                {table.getHeaderGroups().map((headerGroup) => (
-                  <TableRow key={headerGroup.id}>
-                    {headerGroup.headers.map((header) => (
-                      <TableHead key={header.id}>
+          <Table>
+            <TableHeader>
+              {table.getHeaderGroups().map((headerGroup) => (
+                <TableRow key={headerGroup.id}>
+                  {headerGroup.headers.map((header) => (
+                    <TableHead key={header.id}>
+                      <div className="flex items-center gap-2">
                         {header.isPlaceholder ? null : (
-                          <Button
-                            variant="ghost"
-                            onClick={header.column.getToggleSortingHandler()}
-                            className={
-                              header.column.getCanSort()
-                                ? "cursor-pointer select-none"
-                                : ""
-                            }
-                          >
-                            {flexRender(
-                              header.column.columnDef.header,
-                              header.getContext()
-                            )}
-                            {{
-                              asc: <ChevronUp className="ml-2 h-4 w-4" />,
-                              desc: <ChevronDown className="ml-2 h-4 w-4" />,
-                            }[header.column.getIsSorted() as string] ?? (
-                              header.column.getCanSort() && (
-                                <ChevronsUpDown className="ml-2 h-4 w-4" />
-                              )
-                            )}
-                          </Button>
+                          <>
+                            <Button
+                              variant="ghost"
+                              onClick={header.column.getToggleSortingHandler()}
+                              className={
+                                header.column.getCanSort()
+                                  ? "cursor-pointer select-none"
+                                  : ""
+                              }
+                            >
+                              {flexRender(
+                                header.column.columnDef.header,
+                                header.getContext()
+                              )}
+                              {{
+                                asc: <ChevronUp className="ml-2 h-4 w-4" />,
+                                desc: <ChevronDown className="ml-2 h-4 w-4" />,
+                              }[header.column.getIsSorted() as string] ?? (
+                                header.column.getCanSort() && (
+                                  <ChevronsUpDown className="ml-2 h-4 w-4" />
+                                )
+                              )}
+                            </Button>
+                            <Popover>
+                              <PopoverTrigger asChild>
+                                <Button variant="ghost" className="p-0 h-8 w-8">
+                                  <Search className="h-4 w-4" />
+                                </Button>
+                              </PopoverTrigger>
+                              <PopoverContent className="w-60 p-2">
+                                <Input
+                                  placeholder={`Filter ${header.column.columnDef.header as string}...`}
+                                  value={(header.column.getFilterValue() as string) ?? ""}
+                                  onChange={(e) => header.column.setFilterValue(e.target.value)}
+                                  className="max-w-sm"
+                                />
+                              </PopoverContent>
+                            </Popover>
+                          </>
                         )}
-                      </TableHead>
+                      </div>
+                    </TableHead>
+                  ))}
+                </TableRow>
+              ))}
+            </TableHeader>
+            <TableBody>
+              {table.getRowModel().rows.length ? (
+                table.getRowModel().rows.map((row) => (
+                  <TableRow key={row.id}>
+                    {row.getVisibleCells().map((cell) => (
+                      <TableCell key={cell.id}>
+                        {flexRender(
+                          cell.column.columnDef.cell,
+                          cell.getContext()
+                        )}
+                      </TableCell>
                     ))}
                   </TableRow>
-                ))}
-              </TableHeader>
-              <TableBody>
-                {table.getRowModel().rows.length ? (
-                  table.getRowModel().rows.map((row) => (
-                    <TableRow key={row.id}>
-                      {row.getVisibleCells().map((cell) => (
-                        <TableCell key={cell.id}>
-                          {flexRender(
-                            cell.column.columnDef.cell,
-                            cell.getContext()
-                          )}
-                        </TableCell>
-                      ))}
-                    </TableRow>
-                  ))
-                ) : (
-                  <TableRow>
-                    <TableCell
-                      colSpan={columns.length}
-                      className="h-24 text-center"
-                    >
-                      No results found.
-                    </TableCell>
-                  </TableRow>
-                )}
-              </TableBody>
-            </Table>
-          </div>
+                ))
+              ) : (
+                <TableRow>
+                  <TableCell
+                    colSpan={columns.length}
+                    className="h-24 text-center"
+                  >
+                    No results found.
+                  </TableCell>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
         </Card>
       </div>
     </div>
