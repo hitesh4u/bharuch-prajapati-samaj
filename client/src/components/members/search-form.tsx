@@ -52,10 +52,17 @@ export default function MembersSearchForm({ onSearch, isSearching = false }: Sea
   });
 
   const handleSearch = (data: SearchMember) => {
-    // Filter out empty values
+    // Filter out empty values and transform field names to match server expectations
     const filteredData = Object.entries(data).reduce((acc, [key, value]) => {
       if (value && value.trim() !== "") {
-        acc[key] = value.trim();
+        // Transform field names from Guj/Eng to combined fields
+        if (key === 'nameGuj' || key === 'nameEng') {
+          acc.name = value.trim();
+        } else if (key === 'fatherNameGuj' || key === 'fatherNameEng') {
+          acc.fatherName = value.trim();
+        } else {
+          acc[key] = value.trim();
+        }
       }
       return acc;
     }, {} as SearchMember);
