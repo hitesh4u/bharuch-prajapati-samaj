@@ -78,13 +78,13 @@ export default function Nav() {
               <img 
                 src="/images/prajapati-samaj-icon.png" 
                 alt="Prajapati Samaj Logo"
-                className="h-10 w-10"
+                className="h-10 w-10 flex-shrink-0"
               />
-              <div>
-                <span className="text-lg font-semibold">
+              <div className="min-w-0">
+                <div className="text-lg font-semibold truncate max-w-[150px]">
                   {t("home.title")}
-                </span>
-                <div className="text-xs text-gray-500 mt-0.5">
+                </div>
+                <div className="text-xs text-gray-500 mt-0.5 truncate max-w-[150px]">
                   {t("home.regNumber")}
                 </div>
               </div>
@@ -97,13 +97,13 @@ export default function Nav() {
               
               <Sheet open={isOpen} onOpenChange={setIsOpen}>
                 <SheetTrigger asChild>
-                  <Button variant="ghost" size="icon">
+                  <Button variant="ghost" size="icon" className="ml-1">
                     <Menu className="h-5 w-5" />
                   </Button>
                 </SheetTrigger>
-                <SheetContent side="right" className="w-[75%]">
+                <SheetContent side="right" className="w-[80%]">
                   <SheetHeader className="text-left pb-4">
-                    <SheetTitle>Menu</SheetTitle>
+                    <SheetTitle>{t("nav.menu")}</SheetTitle>
                   </SheetHeader>
                   <div className="flex flex-col gap-4 py-4">
                     <NavLinks />
@@ -112,7 +112,7 @@ export default function Nav() {
                     ) : (
                       <Link href="/auth">
                         <Button variant="outline" size="sm" className="w-full">
-                          Login
+                          {t("auth.login")}
                         </Button>
                       </Link>
                     )}
@@ -129,7 +129,7 @@ export default function Nav() {
               ) : (
                 <Link href="/auth">
                   <Button variant="outline" size="sm">
-                    Login
+                    {t("auth.login")}
                   </Button>
                 </Link>
               )}

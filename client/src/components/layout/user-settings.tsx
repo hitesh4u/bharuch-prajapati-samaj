@@ -15,6 +15,7 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { useTranslation } from "react-i18next";
 
 const changePasswordSchema = z.object({
   currentPassword: z.string().min(1, "Current password is required"),
@@ -31,6 +32,7 @@ export function UserSettingsDropdown() {
   const { user, logout } = useAuth();
   const [isChangePasswordOpen, setIsChangePasswordOpen] = useState(false);
   const isMobile = useIsMobile();
+  const { t } = useTranslation();
 
   const form = useForm<ChangePasswordForm>({
     resolver: zodResolver(changePasswordSchema),
@@ -79,7 +81,7 @@ export function UserSettingsDropdown() {
             onClick={() => setIsChangePasswordOpen(true)}
           >
             <Settings className="mr-2 h-4 w-4" />
-            Change Password
+            {t("userSettings.changePassword")}
           </Button>
           <Button 
             variant="ghost" 
@@ -88,7 +90,7 @@ export function UserSettingsDropdown() {
             onClick={() => logout()}
           >
             <LogOut className="mr-2 h-4 w-4" />
-            Logout
+            {t("userSettings.logout")}
           </Button>
         </div>
 
