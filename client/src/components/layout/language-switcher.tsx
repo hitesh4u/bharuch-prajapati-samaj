@@ -11,7 +11,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { useEffect, useState } from "react";
 
 export default function LanguageSwitcher() {
-  const { t, i18n } = useTranslation();
+  const { i18n } = useTranslation();
   const isMobile = useIsMobile();
   const [currentLang, setCurrentLang] = useState(i18n.language);
   
@@ -25,6 +25,13 @@ export default function LanguageSwitcher() {
     setCurrentLang(lng); // Update state immediately for UI responsiveness
   };
 
+  // Language display in the button - use fixed-width to avoid layout shifts
+  const languageDisplay = currentLang === "en" ? (
+    <span className="font-medium w-6 inline-block text-center">EN</span>
+  ) : (
+    <span className="font-medium w-6 inline-block text-center">ગુ</span>
+  );
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -33,9 +40,9 @@ export default function LanguageSwitcher() {
           size={isMobile ? "sm" : "icon"}
           className={isMobile ? "px-2 min-w-0 h-9" : ""}
         >
-          <Globe className="h-4 w-4 mr-1" />
-          <span className={`font-medium ${isMobile ? "text-xs" : "sr-only"}`}>
-            {currentLang === "en" ? "EN" : "ગુ"}
+          <Globe className="h-4 w-4 mr-1 flex-shrink-0" />
+          <span className={isMobile ? "text-xs" : "sr-only"}>
+            {languageDisplay}
           </span>
         </Button>
       </DropdownMenuTrigger>
