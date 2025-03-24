@@ -66,12 +66,17 @@ async function importMembers() {
     
     console.log(`Found ${rows.length} rows in Excel file`);
     
+    // Skip the first row which contains column headers
+    if (rows.length > 0) {
+      console.log('Skipping first row (headers)');
+    }
+    
     // Process in batches to avoid timeout
     const BATCH_SIZE = 10;
-    const MAX_ROWS = 30; // Limit to first 30 rows for testing
-    for (let batchStart = 0; batchStart < Math.min(rows.length, MAX_ROWS); batchStart += BATCH_SIZE) {
+    // Process all rows from index 1 (skip header row)
+    for (let batchStart = 1; batchStart < rows.length; batchStart += BATCH_SIZE) {
       const batchEnd = Math.min(batchStart + BATCH_SIZE, rows.length);
-      console.log(`\n--- Processing batch ${batchStart+1} to ${batchEnd} ---`);
+      console.log(`\n--- Processing batch ${batchStart} to ${batchEnd} ---`);
       
       // Process each row in the current batch
       for (let i = batchStart; i < batchEnd; i++) {
@@ -84,29 +89,69 @@ async function importMembers() {
         }
         
         try {
-          // Extract data from the row - using the actual column headers from the Excel file
-          const nameGuj = String(row['નામ'] || '');
-          const fatherNameGuj = String(row['પિતાનું નામ'] || '');
-          const surnameGuj = String(row['અટક'] || '');
-          const motherNameGuj = String(row['માતાનું નામ'] || '');
-          const address = String(row['સરનામું'] || '');
-          const mobileNo = String(row['મોબાઈલ નંબર'] || '');
-          const phoneNo = String(row['ફોન નંબર'] || '');
-          const email = String(row['ઈમેલ'] || '');
-          const birthDate = row['જન્મ તારીખ'] ? String(row['જન્મ તારીખ']) : null;
-          const bloodGroup = String(row['બ્લડ ગ્રુપ'] || '');
-          const education = String(row['અભ્યાસ'] || '');
-          const business = String(row['વ્યવસાય'] || '');
-          const businessAddress = String(row['વ્યવસાયનું સરનામું'] || '');
-          const nativePlace = String(row['મૂળ વતન'] || '');
+          // Extract data from the row based on the actual Excel column structure
+          // Sheet1 format: first row has headers in Gujarati
+          // Main name column is "__EMPTY_1" (Column: "સભ્યોના નામ" - Member name)
+          const fullName = String(row['__EMPTY_1'] || '');
+          
+          // Parse the full name into parts
+          // Format is typically "પ્રજાપતિ રાકેશભાઈ રણજીતભાઈ" (Surname FirstName FatherName)
+          let nameGuj = '';
+          let fatherNameGuj = '';
+          let surnameGuj = '';
+          
+          // Simple parsing logic for Gujarati names
+          const nameParts = fullName.split(' ');
+          if (nameParts.length >= 3) {
+            // If we have 3+ parts, assume format: Surname FirstName FatherName
+            surnameGuj = nameParts[0];
+            nameGuj = nameParts[1];
+            fatherNameGuj = nameParts[2];
+          } else if (nameParts.length === 2) {
+            // If only 2 parts, assume FirstName LastName
+            nameGuj = nameParts[0];
+            surnameGuj = nameParts[1];
+          } else {
+            // Just use what we have
+            nameGuj = fullName;
+          }
+          
+          // Mother's name not available in this dataset
+          const motherNameGuj = '';
+          
+          // Extract other fields
+          const address = String(row['__EMPTY_2'] || ''); // "રહેઠાણ" (Address)
+          const mobileNo = row['__EMPTY_3'] ? String(row['__EMPTY_3']) : ''; // "મોબાઈલ નંબર" (Mobile Number)
+          const phoneNo = ''; // Not in this dataset
+          const email = ''; // Not in this dataset
+          
+          // Birth date and education/business
+          const birthDate = row['__EMPTY_5'] ? String(row['__EMPTY_5']) : null; // "જન્મ તારીખ" (Birth Date)
+          const educationBusiness = String(row['__EMPTY_4'] || ''); // "શૈક્ષણિક લાયકાત / વ્યવસાય" (Education/Business)
+          
+          // Try to separate education and business
+          let education = '';
+          let business = '';
+          if (educationBusiness.includes('/')) {
+            const parts = educationBusiness.split('/');
+            education = parts[0].trim();
+            business = parts[1].trim();
+          } else {
+            education = educationBusiness;
+          }
+          
+          const bloodGroup = String(row['__EMPTY_6'] || ''); // "બ્લડ ગ્રુપ" (Blood Group)
+          const businessAddress = ''; // Not in this dataset
+          const nativePlace = ''; // Not in this dataset
           
           console.log(`Processing row ${i + 1}: ${nameGuj}`);
           
-          // Only translate if we have data to translate
-          const nameEng = nameGuj ? await translateText(nameGuj) : '';
-          const fatherNameEng = fatherNameGuj ? await translateText(fatherNameGuj) : '';
-          const surnameEng = surnameGuj ? await translateText(surnameGuj) : '';
-          const motherNameEng = motherNameGuj ? await translateText(motherNameGuj) : '';
+          // Skip OpenAI translation due to rate limits
+          // Just use the Gujarati text as-is for now
+          const nameEng = nameGuj;
+          const fatherNameEng = fatherNameGuj;
+          const surnameEng = surnameGuj;
+          const motherNameEng = motherNameGuj;
           
           // Create member object
           const member: InsertMember = {
