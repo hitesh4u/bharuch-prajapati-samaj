@@ -11,6 +11,11 @@ const openai = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY,
 });
 
+// Function to pause execution
+function sleep(ms: number): Promise<void> {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
 // Function to translate text from Gujarati to English
 async function translateText(text: string): Promise<string> {
   if (!text || text.trim() === '') return '';
@@ -22,7 +27,7 @@ async function translateText(text: string): Promise<string> {
       messages: [
         {
           role: "system",
-          content: "You are a translator from Gujarati to English. Translate the given text accurately."
+          content: "You are a translator from Gujarati to English. Translate the given text accurately. Preserve original case formatting."
         },
         {
           role: "user",
@@ -33,6 +38,9 @@ async function translateText(text: string): Promise<string> {
       max_tokens: 100,
     });
 
+    // Add a short delay between API calls to avoid rate limits
+    await sleep(500);
+    
     return completion.choices[0].message.content?.trim() || '';
   } catch (error) {
     console.error('Translation error:', error);
@@ -42,7 +50,7 @@ async function translateText(text: string): Promise<string> {
 
 // Main function
 async function importMembers() {
-  const result = { imported: 0, errors: [] };
+  const result = { imported: 0, errors: [] as string[] };
   
   try {
     console.log('Starting direct import of members from Excel file...');
@@ -72,7 +80,7 @@ async function importMembers() {
     }
     
     // Process in batches to avoid timeout
-    const BATCH_SIZE = 10;
+    const BATCH_SIZE = 5; // Using smaller batch size due to API rate limits
     // Process all rows from index 1 (skip header row)
     for (let batchStart = 1; batchStart < rows.length; batchStart += BATCH_SIZE) {
       const batchEnd = Math.min(batchStart + BATCH_SIZE, rows.length);
@@ -146,12 +154,12 @@ async function importMembers() {
           
           console.log(`Processing row ${i + 1}: ${nameGuj}`);
           
-          // Skip OpenAI translation due to rate limits
-          // Just use the Gujarati text as-is for now
-          const nameEng = nameGuj;
-          const fatherNameEng = fatherNameGuj;
-          const surnameEng = surnameGuj;
-          const motherNameEng = motherNameGuj;
+          // Use OpenAI for translation since API key is available
+          console.log('Translating fields to English...');
+          const nameEng = await translateText(nameGuj);
+          const fatherNameEng = await translateText(fatherNameGuj);
+          const surnameEng = await translateText(surnameGuj);
+          const motherNameEng = await translateText(motherNameGuj);
           
           // Create member object
           const member: InsertMember = {
@@ -188,8 +196,10 @@ async function importMembers() {
         }
       }
       
-      // Pause between batches to prevent timeout
+      // Pause between batches to prevent timeout and rate limits
       console.log(`Completed batch. Imported ${result.imported} members so far.`);
+      console.log('Pausing for 5 seconds before next batch...');
+      await sleep(5000);
     }
     
     console.log('\nImport completed.');
