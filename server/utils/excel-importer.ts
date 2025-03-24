@@ -4,6 +4,7 @@ import * as path from 'path';
 import { db } from '../db';
 import { members, InsertMember } from '../../shared/schema';
 import { OpenAI } from 'openai';
+import { storage } from '../storage';
 
 // Initialize OpenAI client
 const openai = new OpenAI({
@@ -72,20 +73,20 @@ export async function importMembersFromExcel(filePath: string): Promise<{
       try {
         // Extract Gujarati data from the row
         // Note: Column names here should match your Excel column headers
-        const nameGuj = row['Name (Gujarati)'] || '';
-        const fatherNameGuj = row['Father Name (Gujarati)'] || '';
-        const surnameGuj = row['Surname (Gujarati)'] || '';
-        const motherNameGuj = row['Mother Name (Gujarati)'] || '';
-        const address = row['Address'] || '';
+        const nameGuj = String(row['Name (Gujarati)'] || '');
+        const fatherNameGuj = String(row['Father Name (Gujarati)'] || '');
+        const surnameGuj = String(row['Surname (Gujarati)'] || '');
+        const motherNameGuj = String(row['Mother Name (Gujarati)'] || '');
+        const address = String(row['Address'] || '');
         const mobileNo = String(row['Mobile No'] || '');
         const phoneNo = String(row['Phone No'] || '');
-        const email = row['Email'] || '';
+        const email = String(row['Email'] || '');
         const birthDate = row['Birth Date'] ? new Date(row['Birth Date']) : null;
-        const bloodGroup = row['Blood Group'] || '';
-        const education = row['Education'] || '';
-        const business = row['Business'] || '';
-        const businessAddress = row['Business Address'] || '';
-        const nativePlace = row['Native Place'] || '';
+        const bloodGroup = String(row['Blood Group'] || '');
+        const education = String(row['Education'] || '');
+        const business = String(row['Business'] || '');
+        const businessAddress = String(row['Business Address'] || '');
+        const nativePlace = String(row['Native Place'] || '');
 
         // Translate Gujarati text to English
         const nameEng = await translateText(nameGuj);
@@ -94,7 +95,7 @@ export async function importMembersFromExcel(filePath: string): Promise<{
         const motherNameEng = await translateText(motherNameGuj);
 
         // Create member object
-        const member: Omit<InsertMember, 'id'> = {
+        const member: InsertMember = {
           nameGuj,
           nameEng,
           fatherNameGuj,
@@ -116,21 +117,21 @@ export async function importMembersFromExcel(filePath: string): Promise<{
           importedFrom: 'Excel Import'
         };
 
-        // Insert into database
-        await db.insert(members).values(member);
+        // Use storage to create member
+        await storage.createMember(member);
         result.imported++;
         
         console.log(`Imported row ${i + 1}: ${nameGuj} (${nameEng})`);
-      } catch (error) {
+      } catch (error: any) {
         console.error(`Error processing row ${i + 1}:`, error);
-        result.errors.push(`Row ${i + 1}: ${error.message}`);
+        result.errors.push(`Row ${i + 1}: ${error.message || 'Unknown error'}`);
       }
     }
 
     return result;
-  } catch (error) {
+  } catch (error: any) {
     console.error('Import error:', error);
-    throw error;
+    throw new Error(`Import error: ${error.message || 'Unknown error'}`);
   }
 }
 
@@ -155,8 +156,8 @@ export async function getExcelColumnHeaders(filePath: string): Promise<string[]>
     }
 
     return [];
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error getting Excel headers:', error);
-    throw error;
+    throw new Error(`Failed to get Excel headers: ${error.message || 'Unknown error'}`);
   }
 }

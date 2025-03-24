@@ -318,7 +318,7 @@ export const insertMemberSchema = createInsertSchema(members)
     updatedAt: true,
   })
   .extend({
-    birthDate: z.string().transform((str) => str ? new Date(str) : null).optional(),
+    birthDate: z.string().transform((str) => str ? new Date(str) : null).optional().nullable(),
   });
 
 export const searchMemberSchema = z.object({

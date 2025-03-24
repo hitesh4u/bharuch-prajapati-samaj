@@ -11,6 +11,8 @@ import {
   careerGuidanceRegistrations,
   insertCareerGuidanceRegistrationSchema,
   type InsertCareerGuidanceRegistration,
+  searchMemberSchema,
+  type SearchMember,
 } from "@shared/schema";
 import { storage } from "./storage";
 import { db } from "./db";
