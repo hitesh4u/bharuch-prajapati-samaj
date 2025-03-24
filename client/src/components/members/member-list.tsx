@@ -59,7 +59,24 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
   
   const { data: members, isLoading, error } = useQuery({
     queryKey: ["/api/members/search", searchCriteria],
-    queryFn: getQueryFn<Member[]>({ on401: "throw" }),
+    queryFn: async () => {
+      const response = await fetch("/api/members/search", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Accept": "application/json"
+        },
+        body: JSON.stringify(searchCriteria),
+        credentials: "include"
+      });
+      
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || "Failed to search members");
+      }
+      
+      return await response.json();
+    },
     enabled: Object.values(searchCriteria).some(val => val && val.length > 0),
   });
 
