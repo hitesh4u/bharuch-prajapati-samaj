@@ -6,13 +6,13 @@ import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 import { useQuery } from "@tanstack/react-query";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { Menu, X } from "lucide-react";
+import { Menu } from "lucide-react";
 import { useState, useEffect } from "react";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 
 export default function Nav() {
   const [location] = useLocation();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { user } = useAuth();
   const isMobile = useIsMobile();
   const [isOpen, setIsOpen] = useState(false);
@@ -34,6 +34,9 @@ export default function Nav() {
   });
 
   const showMatrimonialLink = settings?.visible ?? false;
+
+  // Calculate appropriate title width based on language
+  const titleMaxWidth = i18n.language === 'gu' ? 'max-w-[130px]' : 'max-w-[150px]';
 
   const NavLinks = () => (
     <>
@@ -69,6 +72,60 @@ export default function Nav() {
     </>
   );
 
+  const MobileNavLinks = () => (
+    <div className="flex flex-col space-y-3">
+      <Link href="/">
+        <Button 
+          variant="ghost" 
+          size="sm" 
+          className={`justify-start w-full px-2 ${location === "/" ? "text-red-600 font-medium" : ""}`}
+        >
+          {t("nav.home")}
+        </Button>
+      </Link>
+      <Link href="/donors">
+        <Button 
+          variant="ghost" 
+          size="sm" 
+          className={`justify-start w-full px-2 ${location === "/donors" ? "text-red-600 font-medium" : ""}`}
+        >
+          {t("nav.donors")}
+        </Button>
+      </Link>
+      <Link href="/career-guidance">
+        <Button 
+          variant="ghost" 
+          size="sm" 
+          className={`justify-start w-full px-2 ${location === "/career-guidance" ? "text-red-600 font-medium" : ""}`}
+        >
+          {t("careerGuidance.title")}
+        </Button>
+      </Link>
+      {showMatrimonialLink && (
+        <Link href="/matrimonial">
+          <Button 
+            variant="ghost" 
+            size="sm" 
+            className={`justify-start w-full px-2 ${location === "/matrimonial" ? "text-red-600 font-medium" : ""}`}
+          >
+            {t("nav.matrimonial")}
+          </Button>
+        </Link>
+      )}
+      {user?.role === 'admin' && (
+        <Link href="/admin">
+          <Button 
+            variant="ghost" 
+            size="sm" 
+            className={`justify-start w-full px-2 ${location.startsWith("/admin") ? "text-red-600 font-medium" : ""}`}
+          >
+            Admin Panel
+          </Button>
+        </Link>
+      )}
+    </div>
+  );
+
   return (
     <nav className="border-b sticky top-0 bg-background z-50">
       <div className="container mx-auto px-4">
@@ -78,13 +135,13 @@ export default function Nav() {
               <img 
                 src="/images/prajapati-samaj-icon.png" 
                 alt="Prajapati Samaj Logo"
-                className="h-10 w-10 flex-shrink-0"
+                className="h-9 w-9 flex-shrink-0"
               />
               <div className="min-w-0">
-                <div className="text-lg font-semibold truncate max-w-[150px]">
+                <div className={`text-base font-semibold truncate ${titleMaxWidth}`}>
                   {t("home.title")}
                 </div>
-                <div className="text-xs text-gray-500 mt-0.5 truncate max-w-[150px]">
+                <div className={`text-xs text-gray-500 mt-0.5 truncate ${titleMaxWidth}`}>
                   {t("home.regNumber")}
                 </div>
               </div>
@@ -106,7 +163,7 @@ export default function Nav() {
                     <SheetTitle>{t("nav.menu")}</SheetTitle>
                   </SheetHeader>
                   <div className="flex flex-col gap-4 py-4">
-                    <NavLinks />
+                    <MobileNavLinks />
                     {user ? (
                       <UserSettingsDropdown />
                     ) : (

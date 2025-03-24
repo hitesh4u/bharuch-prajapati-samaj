@@ -69,6 +69,63 @@ export function UserSettingsDropdown() {
 
   if (!user) return null;
 
+  // Common change password dialog
+  const ChangePasswordDialog = () => (
+    <Dialog open={isChangePasswordOpen} onOpenChange={setIsChangePasswordOpen}>
+      <DialogContent className="sm:max-w-[425px]">
+        <DialogHeader>
+          <DialogTitle>{t("userSettings.changePassword")}</DialogTitle>
+        </DialogHeader>
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(handleChangePassword)} className="space-y-4">
+            <FormField
+              control={form.control}
+              name="currentPassword"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t("userSettings.currentPassword")}</FormLabel>
+                  <FormControl>
+                    <Input type="password" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="newPassword"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t("userSettings.newPassword")}</FormLabel>
+                  <FormControl>
+                    <Input type="password" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="confirmPassword"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t("userSettings.confirmPassword")}</FormLabel>
+                  <FormControl>
+                    <Input type="password" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <Button type="submit" className="w-full">
+              {t("userSettings.submit")}
+            </Button>
+          </form>
+        </Form>
+      </DialogContent>
+    </Dialog>
+  );
+
   // For the mobile slide-out menu
   if (isMobile) {
     return (
@@ -77,76 +134,28 @@ export function UserSettingsDropdown() {
           <Button 
             variant="ghost" 
             size="sm" 
-            className="justify-start px-2 w-full" 
+            className="justify-start px-2 w-full truncate" 
             onClick={() => setIsChangePasswordOpen(true)}
           >
-            <Settings className="mr-2 h-4 w-4" />
-            {t("userSettings.changePassword")}
+            <Settings className="mr-2 h-4 w-4 flex-shrink-0" />
+            <span className="truncate">
+              {t("userSettings.changePassword")}
+            </span>
           </Button>
           <Button 
             variant="ghost" 
             size="sm" 
-            className="justify-start px-2 w-full" 
+            className="justify-start px-2 w-full truncate" 
             onClick={() => logout()}
           >
-            <LogOut className="mr-2 h-4 w-4" />
-            {t("userSettings.logout")}
+            <LogOut className="mr-2 h-4 w-4 flex-shrink-0" />
+            <span className="truncate">
+              {t("userSettings.logout")}
+            </span>
           </Button>
         </div>
 
-        <Dialog open={isChangePasswordOpen} onOpenChange={setIsChangePasswordOpen}>
-          <DialogContent className="sm:max-w-[425px]">
-            <DialogHeader>
-              <DialogTitle>Change Password</DialogTitle>
-            </DialogHeader>
-            <Form {...form}>
-              <form onSubmit={form.handleSubmit(handleChangePassword)} className="space-y-4">
-                <FormField
-                  control={form.control}
-                  name="currentPassword"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Current Password</FormLabel>
-                      <FormControl>
-                        <Input type="password" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="newPassword"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>New Password</FormLabel>
-                      <FormControl>
-                        <Input type="password" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="confirmPassword"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Confirm New Password</FormLabel>
-                      <FormControl>
-                        <Input type="password" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <Button type="submit" className="w-full">
-                  Change Password
-                </Button>
-              </form>
-            </Form>
-          </DialogContent>
-        </Dialog>
+        <ChangePasswordDialog />
       </>
     );
   }
@@ -163,68 +172,16 @@ export function UserSettingsDropdown() {
         <DropdownMenuContent align="end">
           <DropdownMenuItem onClick={() => setIsChangePasswordOpen(true)}>
             <Settings className="mr-2 h-4 w-4" />
-            Change Password
+            {t("userSettings.changePassword")}
           </DropdownMenuItem>
           <DropdownMenuItem onClick={() => logout()}>
             <LogOut className="mr-2 h-4 w-4" />
-            Logout
+            {t("userSettings.logout")}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
 
-      <Dialog open={isChangePasswordOpen} onOpenChange={setIsChangePasswordOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Change Password</DialogTitle>
-          </DialogHeader>
-          <Form {...form}>
-            <form onSubmit={form.handleSubmit(handleChangePassword)} className="space-y-4">
-              <FormField
-                control={form.control}
-                name="currentPassword"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Current Password</FormLabel>
-                    <FormControl>
-                      <Input type="password" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="newPassword"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>New Password</FormLabel>
-                    <FormControl>
-                      <Input type="password" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="confirmPassword"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Confirm New Password</FormLabel>
-                    <FormControl>
-                      <Input type="password" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <Button type="submit" className="w-full">
-                Change Password
-              </Button>
-            </form>
-          </Form>
-        </DialogContent>
-      </Dialog>
+      <ChangePasswordDialog />
     </>
   );
 }

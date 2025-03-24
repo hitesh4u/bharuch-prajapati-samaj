@@ -3,7 +3,20 @@
     "home": "Home",
     "donors": "Blood Donors",
     "matrimonial": "Matrimonial",
-    "login": "Login"
+    "login": "Login",
+    "menu": "Menu"
+  },
+  "auth": {
+    "login": "Login",
+    "logout": "Logout"
+  },
+  "userSettings": {
+    "changePassword": "Change Password",
+    "logout": "Logout",
+    "currentPassword": "Current Password",
+    "newPassword": "New Password",
+    "confirmPassword": "Confirm New Password",
+    "submit": "Change Password"
   },
   "home": {
     "title": "Prajapati Samaj Educational and Charitable Trust, Bharuch",

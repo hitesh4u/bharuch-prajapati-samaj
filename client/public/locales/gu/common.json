@@ -3,7 +3,20 @@
     "home": "હોમ",
     "donors": "રક્તદાતાઓ",
     "matrimonial": "લગ્ન સંબંધી",
-    "login": "લૉગિન"
+    "login": "લૉગિન",
+    "menu": "મેનુ"
+  },
+  "auth": {
+    "login": "લૉગિન",
+    "logout": "લૉગઆઉટ"
+  },
+  "userSettings": {
+    "changePassword": "પાસવર્ડ બદલો",
+    "logout": "લૉગઆઉટ",
+    "currentPassword": "વર્તમાન પાસવર્ડ",
+    "newPassword": "નવો પાસવર્ડ",
+    "confirmPassword": "નવો પાસવર્ડ કન્ફર્મ કરો",
+    "submit": "પાસવર્ડ બદલો"
   },
   "home": {
     "title": "પ્રજાપતિ સમાજ એજ્યુકેશનલ એન્ડ ચેરીટેબલ ટ્રસ્ટ, ભરૂચ",
