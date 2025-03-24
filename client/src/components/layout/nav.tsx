@@ -35,8 +35,7 @@ export default function Nav() {
 
   const showMatrimonialLink = settings?.visible ?? false;
 
-  // Calculate appropriate title width based on language
-  const titleMaxWidth = i18n.language === 'gu' ? 'max-w-[130px]' : 'max-w-[150px]';
+  // No max width restriction for title text - will show full text
 
   const NavLinks = () => (
     <>
@@ -131,17 +130,17 @@ export default function Nav() {
       <div className="container mx-auto px-4">
         <div className="flex h-16 items-center justify-between">
           <Link href="/">
-            <div className="flex items-center gap-2 cursor-pointer">
+            <div className="flex items-center gap-1.5 cursor-pointer">
               <img 
                 src="/images/prajapati-samaj-icon.png" 
                 alt="Prajapati Samaj Logo"
-                className="h-9 w-9 flex-shrink-0"
+                className="h-8 w-8 flex-shrink-0"
               />
-              <div className="min-w-0">
-                <div className={`text-base font-semibold truncate ${titleMaxWidth}`}>
+              <div className="text-left">
+                <div className={`text-sm font-semibold leading-tight ${isMobile ? "max-w-[160px] sm:max-w-none" : ""}`}>
                   {t("home.title")}
                 </div>
-                <div className={`text-xs text-gray-500 mt-0.5 truncate ${titleMaxWidth}`}>
+                <div className={`text-xs text-gray-500 leading-tight ${isMobile ? "max-w-[160px] sm:max-w-none" : ""}`}>
                   {t("home.regNumber")}
                 </div>
               </div>
@@ -154,7 +153,7 @@ export default function Nav() {
               
               <Sheet open={isOpen} onOpenChange={setIsOpen}>
                 <SheetTrigger asChild>
-                  <Button variant="ghost" size="icon" className="ml-1">
+                  <Button variant="ghost" size="sm" className="p-1 h-8 w-8 ml-1">
                     <Menu className="h-5 w-5" />
                   </Button>
                 </SheetTrigger>

@@ -38,12 +38,14 @@ export default function LanguageSwitcher() {
         <Button 
           variant="ghost" 
           size={isMobile ? "sm" : "icon"}
-          className={isMobile ? "px-2 min-w-0 h-9" : ""}
+          className={isMobile ? "p-1 min-w-0 h-8" : ""}
         >
-          <Globe className="h-4 w-4 mr-1 flex-shrink-0" />
-          <span className={isMobile ? "text-xs" : "sr-only"}>
-            {languageDisplay}
-          </span>
+          <Globe className="h-4 w-4 flex-shrink-0" />
+          {isMobile && (
+            <span className="text-xs ml-1">
+              {languageDisplay}
+            </span>
+          )}
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="min-w-[110px]">
