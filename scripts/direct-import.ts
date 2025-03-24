@@ -54,7 +54,7 @@ async function importMembers() {
   
   try {
     console.log('Starting direct import of members from Excel file...');
-    const filePath = './attached_assets/members.xlsx';
+    const filePath = '../attached_assets/members.xlsx';
     const absPath = path.resolve(filePath);
     
     // Check if file exists
@@ -80,7 +80,7 @@ async function importMembers() {
     }
     
     // Process in batches to avoid timeout
-    const BATCH_SIZE = 5; // Using smaller batch size due to API rate limits
+    const BATCH_SIZE = 50; // Using larger batch size since we're not making API calls
     // Process all rows from index 1 (skip header row)
     for (let batchStart = 1; batchStart < rows.length; batchStart += BATCH_SIZE) {
       const batchEnd = Math.min(batchStart + BATCH_SIZE, rows.length);
@@ -154,12 +154,13 @@ async function importMembers() {
           
           console.log(`Processing row ${i + 1}: ${nameGuj}`);
           
-          // Use OpenAI for translation since API key is available
-          console.log('Translating fields to English...');
-          const nameEng = await translateText(nameGuj);
-          const fatherNameEng = await translateText(fatherNameGuj);
-          const surnameEng = await translateText(surnameGuj);
-          const motherNameEng = await translateText(motherNameGuj);
+          // Skip OpenAI translation due to quota exceeded
+          console.log('OpenAI quota exceeded, skipping translation...');
+          // Just use Gujarati values without translation for now
+          const nameEng = nameGuj;
+          const fatherNameEng = fatherNameGuj;
+          const surnameEng = surnameGuj;
+          const motherNameEng = motherNameGuj;
           
           // Create member object
           const member: InsertMember = {
@@ -196,10 +197,9 @@ async function importMembers() {
         }
       }
       
-      // Pause between batches to prevent timeout and rate limits
+      // Brief pause between batches
       console.log(`Completed batch. Imported ${result.imported} members so far.`);
-      console.log('Pausing for 5 seconds before next batch...');
-      await sleep(5000);
+      await sleep(500);
     }
     
     console.log('\nImport completed.');
