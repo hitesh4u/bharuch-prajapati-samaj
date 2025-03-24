@@ -284,3 +284,54 @@ export const insertCareerGuidanceRegistrationSchema = createInsertSchema(careerG
 
 export type InsertCareerGuidanceRegistration = z.infer<typeof insertCareerGuidanceRegistrationSchema>;
 export type CareerGuidanceRegistration = typeof careerGuidanceRegistrations.$inferSelect;
+
+// Members table for community members listing and search
+export const members = pgTable("members", {
+  id: serial("id").primaryKey(),
+  nameGuj: text("name_guj"),
+  nameEng: text("name_eng"),
+  fatherNameGuj: text("father_name_guj"),
+  fatherNameEng: text("father_name_eng"),
+  surnameGuj: text("surname_guj"),
+  surnameEng: text("surname_eng"),
+  address: text("address"),
+  mobileNo: varchar("mobile_no", { length: 15 }),
+  phoneNo: varchar("phone_no", { length: 15 }),
+  email: text("email"),
+  birthDate: date("birth_date"),
+  bloodGroup: varchar("blood_group", { length: 10 }),
+  education: text("education"),
+  business: text("business"),
+  businessAddress: text("business_address"),
+  motherNameGuj: text("mother_name_guj"),
+  motherNameEng: text("mother_name_eng"),
+  nativePlace: text("native_place"),
+  importedFrom: text("imported_from"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const insertMemberSchema = createInsertSchema(members)
+  .omit({
+    id: true,
+    createdAt: true,
+    updatedAt: true,
+  })
+  .extend({
+    birthDate: z.string().transform((str) => str ? new Date(str) : null).optional(),
+  });
+
+export const searchMemberSchema = z.object({
+  name: z.string().optional(),
+  fatherName: z.string().optional(),
+  surname: z.string().optional(),
+  mobileNo: z.string().optional(),
+  bloodGroup: z.string().optional(),
+  nativePlace: z.string().optional(),
+  education: z.string().optional(),
+  business: z.string().optional(),
+});
+
+export type InsertMember = z.infer<typeof insertMemberSchema>;
+export type Member = typeof members.$inferSelect;
+export type SearchMember = z.infer<typeof searchMemberSchema>;
