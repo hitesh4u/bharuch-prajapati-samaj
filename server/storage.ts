@@ -294,14 +294,14 @@ export class DatabaseStorage implements IStorage {
 
   async createMember(member: InsertMember): Promise<Member> {
     try {
+      // Create a safe copy of the member data for insertion
+      const memberData = { ...member };
+      
       const [created] = await db
         .insert(members)
-        .values({
-          ...member,
-          createdAt: new Date(),
-          updatedAt: new Date(),
-        })
+        .values(memberData)
         .returning();
+      
       return created;
     } catch (error: any) {
       console.error('Error creating member:', error);
@@ -311,16 +311,12 @@ export class DatabaseStorage implements IStorage {
 
   async createManyMembers(membersList: InsertMember[]): Promise<{ count: number }> {
     try {
-      const formattedMembers = membersList.map(member => ({
-        ...member,
-        createdAt: new Date(),
-        updatedAt: new Date(),
-      }));
-
+      // Simply pass the member data to the database
       const result = await db
         .insert(members)
-        .values(formattedMembers)
+        .values(membersList)
         .returning();
+      
       return { count: result.length };
     } catch (error: any) {
       console.error('Error creating multiple members:', error);

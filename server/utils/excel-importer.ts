@@ -81,7 +81,7 @@ export async function importMembersFromExcel(filePath: string): Promise<{
         const mobileNo = String(row['Mobile No'] || '');
         const phoneNo = String(row['Phone No'] || '');
         const email = String(row['Email'] || '');
-        const birthDate = row['Birth Date'] ? new Date(row['Birth Date']) : null;
+        const birthDate = row['Birth Date'] ? String(row['Birth Date']) : null;
         const bloodGroup = String(row['Blood Group'] || '');
         const education = String(row['Education'] || '');
         const business = String(row['Business'] || '');

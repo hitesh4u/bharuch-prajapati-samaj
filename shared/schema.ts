@@ -298,7 +298,7 @@ export const members = pgTable("members", {
   mobileNo: varchar("mobile_no", { length: 15 }),
   phoneNo: varchar("phone_no", { length: 15 }),
   email: text("email"),
-  birthDate: date("birth_date"),
+  birthDate: text("birth_date"),
   bloodGroup: varchar("blood_group", { length: 10 }),
   education: text("education"),
   business: text("business"),
@@ -318,7 +318,12 @@ export const insertMemberSchema = createInsertSchema(members)
     updatedAt: true,
   })
   .extend({
-    birthDate: z.string().transform((str) => str ? new Date(str) : null).optional().nullable(),
+    birthDate: z.union([z.string(), z.date(), z.null()]).optional().nullable()
+      .transform((val) => {
+        if (!val) return null;
+        if (val instanceof Date) return val.toISOString();
+        return String(val);
+      }),
   });
 
 export const searchMemberSchema = z.object({
