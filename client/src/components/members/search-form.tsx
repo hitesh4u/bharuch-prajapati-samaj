@@ -1,220 +1,193 @@
 import { useState } from "react";
-import { z } from "zod";
+import { useTranslation } from "react-i18next";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useTranslation } from "react-i18next";
+import { z } from "zod";
 import { SearchMember } from "../../../shared/schema";
 
-import { Button } from "@/components/ui/button";
 import {
   Form,
   FormControl,
   FormField,
   FormItem,
   FormLabel,
-  FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Search, X } from "lucide-react";
 
 interface SearchFormProps {
   onSearch: (criteria: SearchMember) => void;
   isSearching?: boolean;
 }
 
+// Define validation schema for the search form
+const searchSchema = z.object({
+  nameGuj: z.string().optional(),
+  nameEng: z.string().optional(),
+  fatherNameGuj: z.string().optional(),
+  fatherNameEng: z.string().optional(),
+  mobileNo: z.string().optional(),
+  bloodGroup: z.string().optional(),
+  nativePlace: z.string().optional(),
+});
+
 export default function MembersSearchForm({ onSearch, isSearching = false }: SearchFormProps) {
   const { t } = useTranslation();
-  const [expanded, setExpanded] = useState(false);
+  const [hasSearched, setHasSearched] = useState(false);
 
-  const searchSchema = z.object({
-    name: z.string().optional(),
-    fatherName: z.string().optional(),
-    surname: z.string().optional(),
-    mobileNo: z.string().optional(),
-    bloodGroup: z.string().optional(),
-    nativePlace: z.string().optional(),
-    education: z.string().optional(),
-    business: z.string().optional(),
-  });
-
-  const form = useForm<z.infer<typeof searchSchema>>({
+  // Initialize form with empty values
+  const form = useForm<SearchMember>({
     resolver: zodResolver(searchSchema),
     defaultValues: {
-      name: "",
-      fatherName: "",
-      surname: "",
+      nameGuj: "",
+      nameEng: "",
+      fatherNameGuj: "",
+      fatherNameEng: "",
       mobileNo: "",
       bloodGroup: "",
       nativePlace: "",
-      education: "",
-      business: "",
     },
   });
 
   const handleSearch = (data: SearchMember) => {
-    onSearch(data);
+    // Filter out empty values
+    const filteredData = Object.entries(data).reduce((acc, [key, value]) => {
+      if (value && value.trim() !== "") {
+        acc[key] = value.trim();
+      }
+      return acc;
+    }, {} as SearchMember);
+
+    // If at least one field has a value, perform search
+    if (Object.keys(filteredData).length > 0) {
+      onSearch(filteredData);
+      setHasSearched(true);
+    }
+  };
+
+  const handleReset = () => {
+    form.reset();
+    onSearch({});
+    setHasSearched(false);
   };
 
   return (
-    <Card className="w-full mb-6">
+    <Card>
       <CardHeader>
-        <CardTitle className="text-xl">{t("Search Members")}</CardTitle>
+        <CardTitle>{t("Search Members")}</CardTitle>
       </CardHeader>
       <CardContent>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(handleSearch)} className="space-y-4">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               <FormField
                 control={form.control}
-                name="name"
+                name="nameGuj"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>{t("Name")}</FormLabel>
+                    <FormLabel>{t("Name (Gujarati)")}</FormLabel>
                     <FormControl>
-                      <Input placeholder={t("Enter name")} {...field} />
+                      <Input placeholder="નામ" {...field} />
                     </FormControl>
-                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              
+              <FormField
+                control={form.control}
+                name="nameEng"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>{t("Name (English)")}</FormLabel>
+                    <FormControl>
+                      <Input placeholder="Name" {...field} />
+                    </FormControl>
                   </FormItem>
                 )}
               />
 
               <FormField
                 control={form.control}
-                name="surname"
+                name="fatherNameGuj"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>{t("Surname")}</FormLabel>
+                    <FormLabel>{t("Father's Name (Gujarati)")}</FormLabel>
                     <FormControl>
-                      <Input placeholder={t("Enter surname")} {...field} />
+                      <Input placeholder="પિતાનું નામ" {...field} />
                     </FormControl>
-                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="fatherNameEng"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>{t("Father's Name (English)")}</FormLabel>
+                    <FormControl>
+                      <Input placeholder="Father's Name" {...field} />
+                    </FormControl>
+                  </FormItem>
+                )}
+              />
+              
+              <FormField
+                control={form.control}
+                name="mobileNo"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>{t("Mobile Number")}</FormLabel>
+                    <FormControl>
+                      <Input placeholder="9876543210" {...field} />
+                    </FormControl>
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="bloodGroup"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>{t("Blood Group")}</FormLabel>
+                    <FormControl>
+                      <Input placeholder="A+, B-, O+" {...field} />
+                    </FormControl>
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="nativePlace"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>{t("Native Place")}</FormLabel>
+                    <FormControl>
+                      <Input placeholder="Village/Town" {...field} />
+                    </FormControl>
                   </FormItem>
                 )}
               />
             </div>
 
-            {expanded && (
-              <>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <FormField
-                    control={form.control}
-                    name="fatherName"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>{t("Father's Name")}</FormLabel>
-                        <FormControl>
-                          <Input placeholder={t("Enter father's name")} {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <FormField
-                    control={form.control}
-                    name="mobileNo"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>{t("Mobile Number")}</FormLabel>
-                        <FormControl>
-                          <Input placeholder={t("Enter mobile number")} {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <FormField
-                    control={form.control}
-                    name="bloodGroup"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>{t("Blood Group")}</FormLabel>
-                        <Select
-                          onValueChange={field.onChange}
-                          defaultValue={field.value}
-                        >
-                          <FormControl>
-                            <SelectTrigger>
-                              <SelectValue placeholder={t("Select blood group")} />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            <SelectItem value="">Any</SelectItem>
-                            <SelectItem value="A+">A+</SelectItem>
-                            <SelectItem value="A-">A-</SelectItem>
-                            <SelectItem value="B+">B+</SelectItem>
-                            <SelectItem value="B-">B-</SelectItem>
-                            <SelectItem value="AB+">AB+</SelectItem>
-                            <SelectItem value="AB-">AB-</SelectItem>
-                            <SelectItem value="O+">O+</SelectItem>
-                            <SelectItem value="O-">O-</SelectItem>
-                          </SelectContent>
-                        </Select>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <FormField
-                    control={form.control}
-                    name="nativePlace"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>{t("Native Place")}</FormLabel>
-                        <FormControl>
-                          <Input placeholder={t("Enter native place")} {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <FormField
-                    control={form.control}
-                    name="education"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>{t("Education")}</FormLabel>
-                        <FormControl>
-                          <Input placeholder={t("Enter education")} {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <FormField
-                    control={form.control}
-                    name="business"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>{t("Business/Occupation")}</FormLabel>
-                        <FormControl>
-                          <Input placeholder={t("Enter business or occupation")} {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
-              </>
-            )}
-
-            <div className="flex justify-between">
-              <Button 
-                type="button" 
-                variant="ghost" 
-                onClick={() => setExpanded(!expanded)}
-              >
-                {expanded ? t("Show Less") : t("Show More Filters")}
-              </Button>
+            <div className="flex justify-end gap-2">
+              {hasSearched && (
+                <Button 
+                  type="button" 
+                  variant="outline" 
+                  onClick={handleReset}
+                  disabled={isSearching}
+                >
+                  <X className="h-4 w-4 mr-1" />
+                  {t("Clear")}
+                </Button>
+              )}
               <Button type="submit" disabled={isSearching}>
+                <Search className="h-4 w-4 mr-1" />
                 {isSearching ? t("Searching...") : t("Search")}
               </Button>
             </div>
