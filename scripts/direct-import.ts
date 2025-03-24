@@ -81,9 +81,9 @@ async function importMembers() {
     
     // Process in batches to avoid timeout
     const BATCH_SIZE = 50; // Using larger batch size since we're not making API calls
-    // Start from approximately the 308th record (307 already imported)
+    // Start from approximately the 631st record (630 already imported)
     // Excel file has a header row, so need to calculate correct starting position
-    const STARTING_ROW = 308; // We'll start from this row in the Excel file (1-based)
+    const STARTING_ROW = 631; // We'll start from this row in the Excel file (1-based)
     const startingIndex = STARTING_ROW; // Convert to 0-based index for the rows array
     console.log(`Starting import from record #${STARTING_ROW}`);
     
