@@ -14,6 +14,7 @@ import { Input } from "@/components/ui/input";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 const changePasswordSchema = z.object({
   currentPassword: z.string().min(1, "Current password is required"),
@@ -29,6 +30,7 @@ type ChangePasswordForm = z.infer<typeof changePasswordSchema>;
 export function UserSettingsDropdown() {
   const { user, logout } = useAuth();
   const [isChangePasswordOpen, setIsChangePasswordOpen] = useState(false);
+  const isMobile = useIsMobile();
 
   const form = useForm<ChangePasswordForm>({
     resolver: zodResolver(changePasswordSchema),
@@ -65,6 +67,89 @@ export function UserSettingsDropdown() {
 
   if (!user) return null;
 
+  // For the mobile slide-out menu
+  if (isMobile) {
+    return (
+      <>
+        <div className="flex flex-col gap-2">
+          <Button 
+            variant="ghost" 
+            size="sm" 
+            className="justify-start px-2 w-full" 
+            onClick={() => setIsChangePasswordOpen(true)}
+          >
+            <Settings className="mr-2 h-4 w-4" />
+            Change Password
+          </Button>
+          <Button 
+            variant="ghost" 
+            size="sm" 
+            className="justify-start px-2 w-full" 
+            onClick={() => logout()}
+          >
+            <LogOut className="mr-2 h-4 w-4" />
+            Logout
+          </Button>
+        </div>
+
+        <Dialog open={isChangePasswordOpen} onOpenChange={setIsChangePasswordOpen}>
+          <DialogContent className="sm:max-w-[425px]">
+            <DialogHeader>
+              <DialogTitle>Change Password</DialogTitle>
+            </DialogHeader>
+            <Form {...form}>
+              <form onSubmit={form.handleSubmit(handleChangePassword)} className="space-y-4">
+                <FormField
+                  control={form.control}
+                  name="currentPassword"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Current Password</FormLabel>
+                      <FormControl>
+                        <Input type="password" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="newPassword"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>New Password</FormLabel>
+                      <FormControl>
+                        <Input type="password" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="confirmPassword"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Confirm New Password</FormLabel>
+                      <FormControl>
+                        <Input type="password" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <Button type="submit" className="w-full">
+                  Change Password
+                </Button>
+              </form>
+            </Form>
+          </DialogContent>
+        </Dialog>
+      </>
+    );
+  }
+
+  // For desktop view
   return (
     <>
       <DropdownMenu>
