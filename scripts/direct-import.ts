@@ -54,7 +54,7 @@ async function importMembers() {
   
   try {
     console.log('Starting direct import of members from Excel file...');
-    const filePath = '../attached_assets/members.xlsx';
+    const filePath = '../attached_assets/members.xlsx'; // Path relative to scripts directory
     const absPath = path.resolve(filePath);
     
     // Check if file exists
@@ -81,8 +81,14 @@ async function importMembers() {
     
     // Process in batches to avoid timeout
     const BATCH_SIZE = 50; // Using larger batch size since we're not making API calls
-    // Process all rows from index 1 (skip header row)
-    for (let batchStart = 1; batchStart < rows.length; batchStart += BATCH_SIZE) {
+    // Start from approximately the 308th record (307 already imported)
+    // Excel file has a header row, so need to calculate correct starting position
+    const STARTING_ROW = 308; // We'll start from this row in the Excel file (1-based)
+    const startingIndex = STARTING_ROW; // Convert to 0-based index for the rows array
+    console.log(`Starting import from record #${STARTING_ROW}`);
+    
+    // Process rows from the starting index
+    for (let batchStart = startingIndex; batchStart < rows.length; batchStart += BATCH_SIZE) {
       const batchEnd = Math.min(batchStart + BATCH_SIZE, rows.length);
       console.log(`\n--- Processing batch ${batchStart} to ${batchEnd} ---`);
       
