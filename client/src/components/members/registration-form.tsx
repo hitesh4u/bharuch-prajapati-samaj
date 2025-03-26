@@ -50,7 +50,10 @@ export default function RegistrationForm() {
         method: "POST",
         data,
       });
-      return response as InsertMember;
+      
+      // Parse the response and return it as InsertMember
+      const memberData = await response.json();
+      return memberData as InsertMember;
     },
     onSuccess: (data) => {
       toast({
