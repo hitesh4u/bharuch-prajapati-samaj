@@ -134,7 +134,7 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
   if (isLoading) {
     return (
       <div className="flex justify-center items-center p-8">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        <Loader2 className="h-8 w-8 animate-spin text-amber-600" />
         <span className="ml-2">{t("members.search.loading")}</span>
       </div>
     );

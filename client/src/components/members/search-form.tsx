@@ -155,7 +155,7 @@ export default function SearchForm({ onSearch }: SearchFormProps) {
                           <TooltipTrigger asChild>
                             <Badge 
                               variant="outline" 
-                              className="cursor-pointer hover:bg-primary/5"
+                              className="cursor-pointer hover:bg-amber-100 border-amber-200 text-amber-700"
                               onClick={() => form.setValue('village', location.value)}
                             >
                               {location.label}
@@ -201,7 +201,7 @@ export default function SearchForm({ onSearch }: SearchFormProps) {
                           <TooltipTrigger asChild>
                             <Badge 
                               variant="outline" 
-                              className="cursor-pointer hover:bg-primary/5"
+                              className="cursor-pointer hover:bg-amber-100 border-amber-200 text-amber-700"
                               onClick={() => form.setValue('taluka', location.value)}
                             >
                               {location.label}
@@ -228,7 +228,7 @@ export default function SearchForm({ onSearch }: SearchFormProps) {
                   variant="ghost" 
                   size="sm"
                   onClick={handleReset}
-                  className="text-muted-foreground hover:text-foreground hover:bg-secondary/50"
+                  className="text-amber-600 hover:text-amber-700 hover:bg-amber-50"
                 >
                   <RotateCcw className="h-3.5 w-3.5 mr-1.5" />
                   {t("members.search.reset")}
@@ -240,7 +240,7 @@ export default function SearchForm({ onSearch }: SearchFormProps) {
                 type="reset" 
                 variant="outline"
                 onClick={handleReset}
-                className="px-4 font-medium"
+                className="px-4 font-medium border-amber-200 text-amber-700 hover:bg-amber-50"
               >
                 <RotateCcw className="h-4 w-4 mr-2" />
                 {t("members.search.reset")}
@@ -248,7 +248,7 @@ export default function SearchForm({ onSearch }: SearchFormProps) {
               <Button 
                 type="submit" 
                 disabled={isSearching}
-                className="px-8 font-medium"
+                className="px-8 font-medium bg-amber-600 hover:bg-amber-700"
                 size="default"
               >
                 {isSearching ? (
