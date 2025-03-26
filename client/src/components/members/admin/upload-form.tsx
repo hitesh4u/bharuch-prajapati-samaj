@@ -26,13 +26,11 @@ export default function MembersUploadForm() {
       const formData = new FormData();
       formData.append("file", file);
 
-      const response = await apiRequest({
-        url: "/api/members/upload",
+      // For FormData, we need to handle it specially since we can't use JSON.stringify
+      const response = await fetch("/api/members/upload", {
         method: "POST",
         body: formData,
-        headers: {
-          // Don't set Content-Type here, it will be set automatically with the correct boundary
-        },
+        credentials: "include"
       });
       const data = await response.json();
       return data as UploadResponse;

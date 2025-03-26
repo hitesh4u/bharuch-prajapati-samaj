@@ -44,11 +44,11 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
   } = useQuery<Member[]>({
     queryKey: ["members", searchCriteria],
     queryFn: async () => {
-      const response = await apiRequest({
-        url: "/api/members/search",
-        method: "POST",
-        body: searchCriteria,
-      });
+      const response = await apiRequest(
+        "POST",
+        "/api/members/search", 
+        searchCriteria
+      );
       const data = await response.json();
       return data as Member[];
     },

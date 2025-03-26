@@ -49,11 +49,11 @@ export default function MemberRegistrationForm() {
 
   const createMutation = useMutation({
     mutationFn: async (data: InsertMember) => {
-      const response = await apiRequest({
-        url: "/api/members",
-        method: "POST",
-        body: data,
-      });
+      const response = await apiRequest(
+        "POST",
+        "/api/members",
+        data
+      );
       const responseData = await response.json();
       return responseData as Member;
     },

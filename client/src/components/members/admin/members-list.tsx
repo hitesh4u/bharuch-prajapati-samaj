@@ -40,10 +40,10 @@ export default function MembersList() {
   } = useQuery({
     queryKey: ["admin", "members"],
     queryFn: async () => {
-      const response = await apiRequest({
-        url: "/api/members",
-        method: "GET",
-      });
+      const response = await apiRequest(
+        "GET",
+        "/api/members"
+      );
       const data = await response.json();
       return data as Member[];
     },
@@ -51,11 +51,11 @@ export default function MembersList() {
 
   const updateMutation = useMutation({
     mutationFn: async (data: { id: number; member: Partial<Member> }) => {
-      const response = await apiRequest({
-        url: `/api/members/${data.id}`,
-        method: "PATCH",
-        body: data.member,
-      });
+      const response = await apiRequest(
+        "PATCH",
+        `/api/members/${data.id}`,
+        data.member
+      );
       const memberData = await response.json();
       return memberData as Member;
     },
