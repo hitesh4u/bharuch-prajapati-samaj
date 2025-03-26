@@ -4,17 +4,16 @@ import { useTranslation } from "react-i18next";
 import { SearchMember } from "@shared/schema";
 import SearchForm from "@/components/members/search-form";
 import MemberList from "@/components/members/member-list";
-// Registration form is temporarily hidden
-// import RegistrationForm from "@/components/members/registration-form";
-// import { UserPlus } from "lucide-react";
+import RegistrationForm from "@/components/members/registration-form";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { Search, Users, Filter, ScrollText, ChevronRight } from "lucide-react";
+import { Search, UserPlus, Users, Filter, ScrollText, ChevronRight } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
 export default function Members() {
   const { t } = useTranslation();
   const [searchCriteria, setSearchCriteria] = useState<SearchMember>({});
+  const [activeTab, setActiveTab] = useState<"search" | "register">("search");
   const [showResults, setShowResults] = useState(false);
 
   const handleSearch = (criteria: SearchMember) => {
@@ -58,60 +57,76 @@ export default function Members() {
         <div className="mb-6">
           <Card className="overflow-hidden border border-amber-200 shadow-sm">
             <CardHeader className="bg-amber-50 pb-0">
-              <div className="grid grid-cols-1 gap-1 p-1 rounded-md bg-amber-100/50">
+              <div className="grid grid-cols-2 gap-1 p-1 rounded-md bg-amber-100/50">
                 <Button
-                  variant="default"
-                  className="rounded-b-none py-3 font-medium text-base bg-background border-b-0 text-amber-700 shadow-sm"
+                  variant={activeTab === "search" ? "default" : "secondary"}
+                  className={`rounded-b-none py-3 font-medium text-base ${activeTab === "search" ? "bg-background border-b-0 text-amber-700 shadow-sm" : "text-amber-600 hover:text-amber-800 hover:bg-amber-50"}`}
+                  onClick={() => setActiveTab("search")}
                 >
                   <Search className="mr-2 h-5 w-5" />
                   {t("members.tabs.search")}
                 </Button>
-                {/* Temporarily hidden registration tab as requested
+                {/* Temporarily hidden with CSS but kept in DOM */}
                 <Button
                   variant={activeTab === "register" ? "default" : "secondary"}
-                  className={`rounded-b-none py-3 font-medium text-base ${activeTab === "register" ? "bg-background border-b-0 text-amber-700 shadow-sm" : "text-amber-600 hover:text-amber-800 hover:bg-amber-50"}`}
+                  className={`rounded-b-none py-3 font-medium text-base ${activeTab === "register" ? "bg-background border-b-0 text-amber-700 shadow-sm" : "text-amber-600 hover:text-amber-800 hover:bg-amber-50"} invisible`} /* Using invisible class to hide */
                   onClick={() => setActiveTab("register")}
+                  disabled={true}
                 >
                   <UserPlus className="mr-2 h-5 w-5" />
                   {t("members.tabs.update")}
                 </Button>
-                */}
               </div>
             </CardHeader>
             <CardContent className="p-6 bg-gradient-to-b from-amber-50/50 to-transparent">
-              <div>
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center">
-                      <Filter className="h-5 w-5 mr-2 text-amber-600" />
-                      <h2 className="text-xl font-semibold text-amber-800">{t("members.search.filterTitle")}</h2>
-                    </div>
-                    <Badge variant="outline" className="bg-amber-100 text-amber-700 border-amber-200">
-                      {t("members.search.quickFilter")}
-                    </Badge>
-                  </div>
-                  <p className="text-amber-700 text-sm">{t("members.search.filterDescription")}</p>
-                </div>
-                
-                <div className="mt-4">
-                  <SearchForm onSearch={handleSearch} />
-                </div>
-                
-                {showResults && Object.keys(searchCriteria).length > 0 && (
-                  <div className="mt-8">
-                    <div className="flex items-center mb-4">
-                      <h3 className="text-xl font-semibold text-amber-800">{t("members.search.results")}</h3>
-                      <div className="ml-auto flex gap-2">
-                        <Badge variant="outline" className="bg-amber-100 text-amber-700 border-amber-200">
-                          <Filter className="h-3 w-3 mr-1" />
-                          {t("members.search.filtered")}
-                        </Badge>
+              {activeTab === "search" && (
+                <div>
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center">
+                        <Filter className="h-5 w-5 mr-2 text-amber-600" />
+                        <h2 className="text-xl font-semibold text-amber-800">{t("members.search.filterTitle")}</h2>
                       </div>
+                      <Badge variant="outline" className="bg-amber-100 text-amber-700 border-amber-200">
+                        {t("members.search.quickFilter")}
+                      </Badge>
                     </div>
-                    <MemberList searchCriteria={searchCriteria} />
+                    <p className="text-amber-700 text-sm">{t("members.search.filterDescription")}</p>
                   </div>
-                )}
-              </div>
+                  
+                  <div className="mt-4">
+                    <SearchForm onSearch={handleSearch} />
+                  </div>
+                  
+                  {showResults && Object.keys(searchCriteria).length > 0 && (
+                    <div className="mt-8">
+                      <div className="flex items-center mb-4">
+                        <h3 className="text-xl font-semibold text-amber-800">{t("members.search.results")}</h3>
+                        <div className="ml-auto flex gap-2">
+                          <Badge variant="outline" className="bg-amber-100 text-amber-700 border-amber-200">
+                            <Filter className="h-3 w-3 mr-1" />
+                            {t("members.search.filtered")}
+                          </Badge>
+                        </div>
+                      </div>
+                      <MemberList searchCriteria={searchCriteria} />
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {activeTab === "register" && (
+                <div className="hidden"> {/* Using hidden class to hide */}
+                  <div className="space-y-2 mb-6">
+                    <div className="flex items-center">
+                      <UserPlus className="h-5 w-5 mr-2 text-amber-600" />
+                      <h2 className="text-xl font-semibold text-amber-800">{t("members.update.title")}</h2>
+                    </div>
+                    <p className="text-amber-700 text-sm">{t("members.update.description")}</p>
+                  </div>
+                  <RegistrationForm />
+                </div>
+              )}
             </CardContent>
           </Card>
         </div>
