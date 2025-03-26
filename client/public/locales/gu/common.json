@@ -12,6 +12,9 @@
   "occupation": "વ્યવસાય",
   "dateOfBirth": "જન્મ તારીખ",
   "actions": "ક્રિયાઓ",
+  "error": "ભૂલ",
+  "unknownError": "અજ્ઞાત ભૂલ",
+  "success": "સફળતા",
   "nav": {
     "home": "હોમ",
     "donors": "રક્તદાતાઓ",
@@ -120,7 +123,8 @@
       "areaPlaceholder": "વિસ્તાર દાખલ કરો",
       "address": "સરનામું",
       "addressPlaceholder": "સરનામું દાખલ કરો",
-      "searchButton": "સભ્યો શોધો"
+      "searchButton": "સભ્યો શોધો",
+      "loading": "લોડ થઈ રહ્યું છે..."
     },
     "update": {
       "title": "સભ્ય માહિતી અપડેટ કરો",

@@ -12,6 +12,9 @@
   "occupation": "Occupation",
   "dateOfBirth": "Date of Birth",
   "actions": "Actions",
+  "error": "Error",
+  "unknownError": "Unknown Error",
+  "success": "Success",
   "nav": {
     "home": "Home",
     "donors": "Blood Donors",
