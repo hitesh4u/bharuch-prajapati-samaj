@@ -164,10 +164,10 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead className="w-[100px]">{t("memberDetails.serialNumber")}</TableHead>
-              <TableHead>{t("memberDetails.name")}</TableHead>
-              <TableHead>{t("memberDetails.village")}</TableHead>
-              <TableHead>{t("memberDetails.contactNumber")}</TableHead>
+              <TableHead className="w-[100px]">{t("members.memberDetails.serialNumber")}</TableHead>
+              <TableHead>{t("members.search.name")}</TableHead>
+              <TableHead>{t("village")}</TableHead>
+              <TableHead>{t("members.search.contactNumber")}</TableHead>
               <TableHead>{t("common.pincode")}</TableHead>
               <TableHead className="text-right">{t("common.actions")}</TableHead>
             </TableRow>

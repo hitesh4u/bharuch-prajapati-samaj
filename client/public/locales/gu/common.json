@@ -1,6 +1,9 @@
 {
   "bloodGroup": "બ્લડ ગ્રુપ",
   "pincode": "પિનકોડ",
+  "village": "ગામ",
+  "taluka": "તાલુકો",
+  "district": "જિલ્લો",
   "view": "જુઓ",
   "edit": "સંપાદિત કરો",
   "save": "સાચવો",
@@ -16,13 +19,6 @@
   "unknownError": "અજ્ઞાત ભૂલ",
   "success": "સફળતા",
   "email": "ઈમેલ",
-  "bloodGroup": "બ્લડ ગ્રુપ",
-  "notProvided": "પ્રદાન કરેલ નથી",
-  "edit": "સંપાદિત કરો",
-  "cancel": "રદ કરો",
-  "save": "સાચવો",
-  "personalInfo": "વ્યક્તિગત માહિતી",
-  "contactInfo": "સંપર્ક માહિતી",
   "nav": {
     "home": "હોમ",
     "donors": "રક્તદાતાઓ",
