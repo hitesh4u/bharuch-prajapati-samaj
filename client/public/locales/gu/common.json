@@ -136,7 +136,10 @@
       "villagePlaceholder": "ગામ દાખલ કરો",
       "talukaPlaceholder": "તાલુકો દાખલ કરો",
       "searchButton": "સભ્યો શોધો",
-      "loading": "લોડ થઈ રહ્યું છે..."
+      "loading": "લોડ થઈ રહ્યું છે...",
+      "noResults": "કોઈ સભ્યો મળ્યા નથી",
+      "tryAdjusting": "તમારા શોધ ફિલ્ટર્સ બદલો અથવા અલગ શોધ શબ્દ અજમાવો.",
+      "reset": "શોધ રીસેટ કરો"
     },
     "update": {
       "title": "સભ્ય માહિતી અપડેટ કરો",
@@ -164,7 +167,10 @@
       "memberId": "સભ્ય ID",
       "businessAddress": "વ્યાપાર સરનામું",
       "familyId": "પરિવાર ID",
-      "pincode": "પિનકોડ"
+      "pincode": "પિનકોડ",
+      "infoTitle": "સભ્ય વિગતો",
+      "infoDescription": "સભ્યની સંપૂર્ણ વિગતો જુઓ અથવા જરૂર પડે તો માહિતી અપડેટ કરો.",
+      "editInfo": "માહિતી સંપાદિત કરો"
     },
     "admin": {
       "title": "સભ્ય વ્યવસ્થાપન",

@@ -294,7 +294,10 @@
       "pincodePlaceholder": "Enter pincode",
       "villagePlaceholder": "Enter village",
       "talukaPlaceholder": "Enter taluka",
-      "searchButton": "Search Members"
+      "searchButton": "Search Members",
+      "noResults": "No members found",
+      "tryAdjusting": "Try adjusting your search filters or try a different search term.",
+      "reset": "Reset Search"
     },
     "update": {
       "title": "Update Member Information",

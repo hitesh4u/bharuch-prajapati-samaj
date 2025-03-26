@@ -149,11 +149,24 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
 
   if (!members || members.length === 0) {
     return (
-      <div className="bg-muted p-8 rounded-md text-center">
-        <p className="text-lg">{t("members.search.noResults")}</p>
-        <p className="text-sm text-muted-foreground mt-2">
+      <div className="bg-muted/20 p-8 rounded-lg text-center border border-muted">
+        <div className="mx-auto w-16 h-16 rounded-full bg-muted/30 flex items-center justify-center mb-4">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-muted-foreground">
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.3-4.3"></path>
+          </svg>
+        </div>
+        <h3 className="text-xl font-semibold">{t("members.search.noResults")}</h3>
+        <p className="text-muted-foreground mt-2 max-w-md mx-auto">
           {t("members.search.tryAdjusting")}
         </p>
+        <Button 
+          variant="outline"
+          className="mt-4"
+          onClick={() => window.location.reload()}
+        >
+          {t("members.search.reset")}
+        </Button>
       </div>
     );
   }
