@@ -90,7 +90,7 @@ export default function SearchForm({ onSearch }: SearchFormProps) {
           name="pincode"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>{t("members.memberDetails.pincode")}</FormLabel>
+              <FormLabel>{t("memberDetails.pincode")}</FormLabel>
               <FormControl>
                 <Input placeholder={t("members.search.pincodePlaceholder") || "Enter pincode"} {...field} />
               </FormControl>

@@ -288,6 +288,7 @@
       "areaPlaceholder": "Enter area",
       "address": "Address",
       "addressPlaceholder": "Enter address",
+      "pincodePlaceholder": "Enter pincode",
       "searchButton": "Search Members"
     },
     "update": {
