@@ -290,11 +290,18 @@ export const members = pgTable("members", {
   id: serial("id").primaryKey(),
   serialNumber: integer("serialNumber").notNull().unique("members_serial_number_key"),
   name: text("name").notNull(),
+  // Current address fields
   address: text("address").notNull(),
   village: text("village").notNull(),
   taluka: text("taluka").notNull(),
   district: text("district").notNull(),
   pincode: varchar("pincode", { length: 10 }),
+  // Native address fields
+  nativeAddress: text("nativeAddress"),
+  nativeVillage: text("nativeVillage"),
+  nativeTaluka: text("nativeTaluka"),
+  nativeDistrict: text("nativeDistrict"),
+  nativePincode: varchar("nativePincode", { length: 10 }),
   mobileNumber: varchar("mobileNumber", { length: 15 }),
   educationDetail: text("educationDetail"),
   jobBusiness: text("jobBusiness"),
