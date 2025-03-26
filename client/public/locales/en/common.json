@@ -16,6 +16,13 @@
   "unknownError": "Unknown Error",
   "success": "Success",
   "email": "Email",
+  "bloodGroup": "Blood Group",
+  "notProvided": "Not Provided",
+  "edit": "Edit",
+  "cancel": "Cancel",
+  "save": "Save",
+  "personalInfo": "Personal Info",
+  "contactInfo": "Contact Info",
   "nav": {
     "home": "Home",
     "donors": "Blood Donors",
