@@ -184,7 +184,9 @@ export default function RegistrationForm() {
                   name="mobileNumber"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>{t("number")}</FormLabel>
+                      <FormLabel className="after:content-['*'] after:ml-0.5 after:text-red-500">
+                        {t("number")}
+                      </FormLabel>
                       <FormControl>
                         <Input placeholder="9876543210" {...field} />
                       </FormControl>
