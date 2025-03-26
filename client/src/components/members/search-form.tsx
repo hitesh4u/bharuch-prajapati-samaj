@@ -105,7 +105,7 @@ export default function SearchForm({ onSearch }: SearchFormProps) {
             disabled={isSearching}
             className="w-full md:w-auto"
           >
-            {isSearching ? "Searching..." : t("searchButton")}
+            {isSearching ? t("searching") : t("search")}
           </Button>
         </div>
       </form>

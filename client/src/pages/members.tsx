@@ -7,16 +7,17 @@ import MemberList from "@/components/members/member-list";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Separator } from "@/components/ui/separator";
-import { Users, Search } from "lucide-react";
+import { Users, Search, UserPlus } from "lucide-react";
 
 export default function Members() {
   const { t } = useTranslation();
   const [searchCriteria, setSearchCriteria] = useState<SearchMember>({});
   const [activeTab, setActiveTab] = useState("search");
+  const [showResults, setShowResults] = useState(false);
 
   const handleSearch = (criteria: SearchMember) => {
     setSearchCriteria(criteria);
-    setActiveTab("results");
+    setShowResults(true);
   };
 
   return (
@@ -58,23 +59,31 @@ export default function Members() {
                   <Search className="mr-2 h-4 w-4" />
                   {t("members.tabs.search")}
                 </TabsTrigger>
-                <TabsTrigger value="results">
-                  {t("members.tabs.search")}
+                <TabsTrigger value="register">
+                  <UserPlus className="mr-2 h-4 w-4" />
+                  {t("members.tabs.update")}
                 </TabsTrigger>
               </TabsList>
 
               <TabsContent value="search">
                 <SearchForm onSearch={handleSearch} />
-              </TabsContent>
-
-              <TabsContent value="results">
-                {Object.keys(searchCriteria).length > 0 ? (
-                  <MemberList searchCriteria={searchCriteria} />
-                ) : (
-                  <div className="text-center py-10 text-muted-foreground">
-                    <p>{t("members.search.title")}</p>
+                
+                {showResults && Object.keys(searchCriteria).length > 0 && (
+                  <div className="mt-8">
+                    <h3 className="text-xl font-semibold mb-4">{t("members.search.results")}</h3>
+                    <MemberList searchCriteria={searchCriteria} />
                   </div>
                 )}
+              </TabsContent>
+
+              <TabsContent value="register">
+                <div className="text-center py-10">
+                  <h3 className="text-lg font-medium mb-4">{t("members.update.title")}</h3>
+                  <p className="text-muted-foreground mb-6">
+                    {t("members.update.description")}
+                  </p>
+                  {/* Registration form will be added here */}
+                </div>
               </TabsContent>
             </Tabs>
           </CardContent>

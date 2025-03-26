@@ -16,6 +16,9 @@
   "dateOfBirth": "Date of Birth",
   "actions": "Actions",
   "number": "Number",
+  "search": "Search",
+  "searching": "Searching...",
+  "members.search.results": "Search Results",
   "error": "Error",
   "unknownError": "Unknown Error",
   "success": "Success",
@@ -292,6 +295,7 @@
     },
     "update": {
       "title": "Update Member Information",
+      "description": "Use this form to update your information in our directory",
       "success": {
         "title": "Success",
         "description": "Member information updated successfully"
