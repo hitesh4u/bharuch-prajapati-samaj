@@ -300,7 +300,7 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
                         </div>
                         
                         <div>
-                          <Label htmlFor="pincode">{t("common.pincode")}</Label>
+                          <Label htmlFor="pincode">{t("pincode")}</Label>
                           {!editMode ? (
                             <p className="mt-1 font-medium">
                               {selectedMember.pincode || t("common.notProvided")}

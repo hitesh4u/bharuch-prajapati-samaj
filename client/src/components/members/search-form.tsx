@@ -46,9 +46,9 @@ export default function SearchForm({ onSearch }: SearchFormProps) {
           name="name"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>{t("members.search.name")}</FormLabel>
+              <FormLabel>{t("name")}</FormLabel>
               <FormControl>
-                <Input placeholder={t("members.search.namePlaceholder")} {...field} />
+                <Input placeholder={t("namePlaceholder")} {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -63,7 +63,7 @@ export default function SearchForm({ onSearch }: SearchFormProps) {
               <FormItem>
                 <FormLabel>{t("village")}</FormLabel>
                 <FormControl>
-                  <Input placeholder={t("members.search.addressPlaceholder")} {...field} />
+                  <Input placeholder={t("villagePlaceholder")} {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -77,7 +77,7 @@ export default function SearchForm({ onSearch }: SearchFormProps) {
               <FormItem>
                 <FormLabel>{t("taluka")}</FormLabel>
                 <FormControl>
-                  <Input placeholder={t("members.search.addressPlaceholder")} {...field} />
+                  <Input placeholder={t("talukaPlaceholder")} {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -92,7 +92,7 @@ export default function SearchForm({ onSearch }: SearchFormProps) {
             <FormItem>
               <FormLabel>{t("pincode")}</FormLabel>
               <FormControl>
-                <Input placeholder={t("members.search.pincodePlaceholder") || "Enter pincode"} {...field} />
+                <Input placeholder={t("pincodePlaceholder") || "Enter pincode"} {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -105,7 +105,7 @@ export default function SearchForm({ onSearch }: SearchFormProps) {
             disabled={isSearching}
             className="w-full md:w-auto"
           >
-            {isSearching ? "Searching..." : t("members.search.searchButton")}
+            {isSearching ? "Searching..." : t("searchButton")}
           </Button>
         </div>
       </form>
