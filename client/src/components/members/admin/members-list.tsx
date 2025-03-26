@@ -44,7 +44,8 @@ export default function MembersList() {
         url: "/api/members",
         method: "GET",
       });
-      return response as Member[];
+      const data = await response.json();
+      return data as Member[];
     },
   });
 
@@ -55,7 +56,8 @@ export default function MembersList() {
         method: "PATCH",
         body: data.member,
       });
-      return response as Member;
+      const memberData = await response.json();
+      return memberData as Member;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin", "members"] });

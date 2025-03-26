@@ -34,7 +34,8 @@ export default function MembersUploadForm() {
           // Don't set Content-Type here, it will be set automatically with the correct boundary
         },
       });
-      return response as UploadResponse;
+      const data = await response.json();
+      return data as UploadResponse;
     },
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ["admin", "members"] });

@@ -54,7 +54,8 @@ export default function MemberRegistrationForm() {
         method: "POST",
         body: data,
       });
-      return response as Member;
+      const responseData = await response.json();
+      return responseData as Member;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin", "members"] });
