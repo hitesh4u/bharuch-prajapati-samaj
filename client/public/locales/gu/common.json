@@ -3,6 +3,7 @@
     "home": "હોમ",
     "donors": "રક્તદાતાઓ",
     "matrimonial": "લગ્ન સંબંધી",
+    "members": "સભ્ય ડિરેક્ટરી",
     "login": "લૉગિન",
     "menu": "મેનુ"
   },
@@ -85,6 +86,75 @@
       "error": {
         "title": "નોંધણી નિષ્ફળ",
         "description": "નોંધણી કરવામાં નિષ્ફળ. કૃપા કરી ફરીથી પ્રયાસ કરો."
+      }
+    }
+  },
+  "members": {
+    "title": "સભ્ય ડિરેક્ટરી",
+    "tabs": {
+      "search": "સભ્યો શોધો",
+      "update": "માહિતી અપડેટ કરો"
+    },
+    "search": {
+      "title": "શોધ ફિલ્ટર્સ",
+      "serialNumber": "સીરિયલ નંબર",
+      "serialNumberPlaceholder": "સીરિયલ નંબર દાખલ કરો",
+      "name": "નામ",
+      "namePlaceholder": "નામ દાખલ કરો",
+      "contactNumber": "મોબાઈલ નંબર",
+      "contactNumberPlaceholder": "મોબાઈલ નંબર દાખલ કરો",
+      "area": "વિસ્તાર",
+      "areaPlaceholder": "વિસ્તાર દાખલ કરો",
+      "address": "સરનામું",
+      "addressPlaceholder": "સરનામું દાખલ કરો",
+      "searchButton": "સભ્યો શોધો"
+    },
+    "update": {
+      "title": "સભ્ય માહિતી અપડેટ કરો",
+      "success": {
+        "title": "સફળતા",
+        "description": "સભ્ય માહિતી સફળતાપૂર્વક અપડેટ કરવામાં આવી"
+      },
+      "error": {
+        "title": "ભૂલ",
+        "description": "સભ્ય માહિતી અપડેટ કરવામાં નિષ્ફળ"
+      }
+    },
+    "memberDetails": {
+      "serialNumber": "સીરિયલ નંબર",
+      "name": "નામ",
+      "surname": "અટક",
+      "fatherName": "પિતા/પતિનું નામ",
+      "contactNumber": "મોબાઈલ નંબર",
+      "address": "સરનામું",
+      "area": "વિસ્તાર",
+      "village": "ગામ",
+      "taluka": "તાલુકો",
+      "district": "જિલ્લો",
+      "memberId": "સભ્ય ID",
+      "businessAddress": "વ્યાપાર સરનામું",
+      "familyId": "પરિવાર ID"
+    },
+    "admin": {
+      "title": "સભ્ય વ્યવસ્થાપન",
+      "uploadTitle": "સભ્ય માહિતી અપલોડ કરો",
+      "uploadButton": "એક્સેલ અપલોડ કરો",
+      "registerTitle": "નવા સભ્ય રજિસ્ટર કરો",
+      "success": {
+        "title": "સફળતા",
+        "description": "સભ્ય સફળતાપૂર્વક ઉમેરવામાં આવ્યો"
+      },
+      "error": {
+        "title": "ભૂલ",
+        "description": "સભ્ય ઉમેરવામાં નિષ્ફળ"
+      },
+      "uploadSuccess": {
+        "title": "અપલોડ સફળ",
+        "description": "સફળતાપૂર્વક {count} સભ્યો અપલોડ કર્યા"
+      },
+      "uploadError": {
+        "title": "અપલોડ નિષ્ફળ",
+        "description": "સભ્ય માહિતી અપલોડ કરવામાં નિષ્ફળ"
       }
     }
   }

@@ -22,7 +22,7 @@ export default function Members() {
   return (
     <>
       <Helmet>
-        <title>Members Directory | Prajapati Samaj</title>
+        <title>{t("members.title")} | Prajapati Samaj</title>
       </Helmet>
 
       <div className="container px-4 py-8 mx-auto max-w-6xl">
@@ -30,7 +30,7 @@ export default function Members() {
           <div>
             <h1 className="text-3xl font-bold tracking-tight">{t("members.title")}</h1>
             <p className="text-muted-foreground">
-              {t("members.description")}
+              {t("members.title")}
             </p>
           </div>
         </div>
@@ -41,10 +41,10 @@ export default function Members() {
           <CardHeader className="pb-3">
             <CardTitle className="flex items-center">
               <Users className="mr-2 h-5 w-5" />
-              <span>{t("members.directory")}</span>
+              <span>{t("members.title")}</span>
             </CardTitle>
             <CardDescription>
-              {t("members.directoryDesc")}
+              {t("members.title")}
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -56,10 +56,10 @@ export default function Members() {
               <TabsList className="mb-6 grid w-full grid-cols-2">
                 <TabsTrigger value="search">
                   <Search className="mr-2 h-4 w-4" />
-                  {t("members.searchTab")}
+                  {t("members.tabs.search")}
                 </TabsTrigger>
                 <TabsTrigger value="results">
-                  {t("members.resultsTab")}
+                  {t("members.tabs.search")}
                 </TabsTrigger>
               </TabsList>
 
@@ -72,7 +72,7 @@ export default function Members() {
                   <MemberList searchCriteria={searchCriteria} />
                 ) : (
                   <div className="text-center py-10 text-muted-foreground">
-                    <p>{t("members.noSearchYet")}</p>
+                    <p>{t("members.search.title")}</p>
                   </div>
                 )}
               </TabsContent>

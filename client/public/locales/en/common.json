@@ -3,6 +3,7 @@
     "home": "Home",
     "donors": "Blood Donors",
     "matrimonial": "Matrimonial",
+    "members": "Members Directory",
     "login": "Login",
     "menu": "Menu"
   },
@@ -242,6 +243,75 @@
       "error": {
         "title": "Registration Failed",
         "description": "Failed to register for the event. Please try again."
+      }
+    }
+  },
+  "members": {
+    "title": "Members Directory",
+    "tabs": {
+      "search": "Find Members",
+      "update": "Update Information"
+    },
+    "search": {
+      "title": "Search Filters",
+      "serialNumber": "Serial Number",
+      "serialNumberPlaceholder": "Enter serial number",
+      "name": "Name",
+      "namePlaceholder": "Enter name",
+      "contactNumber": "Contact Number",
+      "contactNumberPlaceholder": "Enter contact number",
+      "area": "Area",
+      "areaPlaceholder": "Enter area",
+      "address": "Address",
+      "addressPlaceholder": "Enter address",
+      "searchButton": "Search Members"
+    },
+    "update": {
+      "title": "Update Member Information",
+      "success": {
+        "title": "Success",
+        "description": "Member information updated successfully"
+      },
+      "error": {
+        "title": "Error",
+        "description": "Failed to update member information"
+      }
+    },
+    "memberDetails": {
+      "serialNumber": "Serial Number",
+      "name": "Name",
+      "surname": "Surname",
+      "fatherName": "Father/Husband Name",
+      "contactNumber": "Contact Number",
+      "address": "Address",
+      "area": "Area",
+      "village": "Village",
+      "taluka": "Taluka",
+      "district": "District",
+      "memberId": "Member ID",
+      "businessAddress": "Business Address",
+      "familyId": "Family ID"
+    },
+    "admin": {
+      "title": "Members Management",
+      "uploadTitle": "Upload Member Data",
+      "uploadButton": "Upload Excel",
+      "registerTitle": "Register New Member",
+      "success": {
+        "title": "Success",
+        "description": "Member added successfully"
+      },
+      "error": {
+        "title": "Error",
+        "description": "Failed to add member"
+      },
+      "uploadSuccess": {
+        "title": "Upload Successful",
+        "description": "Successfully uploaded {count} members"
+      },
+      "uploadError": {
+        "title": "Upload Failed",
+        "description": "Failed to upload members data"
       }
     }
   }
