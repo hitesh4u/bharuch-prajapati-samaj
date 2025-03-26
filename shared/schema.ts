@@ -285,3 +285,44 @@ export const insertCareerGuidanceRegistrationSchema = createInsertSchema(careerG
 export type InsertCareerGuidanceRegistration = z.infer<typeof insertCareerGuidanceRegistrationSchema>;
 export type CareerGuidanceRegistration = typeof careerGuidanceRegistrations.$inferSelect;
 
+// Members table for Prajapati Samaj members from Bharuch
+export const members = pgTable("members", {
+  id: serial("id").primaryKey(),
+  serialNumber: integer("serial_number").notNull().unique("members_serial_number_key"),
+  name: text("name").notNull(),
+  address: text("address").notNull(),
+  village: text("village").notNull(),
+  taluka: text("taluka").notNull(),
+  district: text("district").notNull(),
+  pincode: varchar("pincode", { length: 10 }),
+  mobileNumber: varchar("mobile_number", { length: 15 }),
+  educationDetail: text("education_detail"),
+  jobBusiness: text("job_business"),
+  dateOfBirth: date("date_of_birth"),
+  bloodGroup: varchar("blood_group", { length: 10 }),
+  email: text("email"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+  isActive: boolean("is_active").default(true),
+});
+
+export const insertMemberSchema = createInsertSchema(members)
+  .omit({
+    id: true,
+    createdAt: true,
+    updatedAt: true,
+    isActive: true,
+  });
+
+export const searchMemberSchema = z.object({
+  name: z.string().optional(),
+  village: z.string().optional(),
+  taluka: z.string().optional(),
+  bloodGroup: z.string().optional(),
+  serialNumber: z.number().optional(),
+});
+
+export type InsertMember = z.infer<typeof insertMemberSchema>;
+export type Member = typeof members.$inferSelect;
+export type SearchMember = z.infer<typeof searchMemberSchema>;
+

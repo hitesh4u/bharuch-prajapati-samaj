@@ -1,4 +1,4 @@
-import { matrimonialProfiles, type MatrimonialProfile, type InsertMatrimonialProfile, type SearchMatrimonialProfile, type UpdateProfileVisibility, donors, type Donor, type SearchDonor, profileViews, type ProfileView, users, type User, systemSettings, type SystemSetting } from "@shared/schema";
+import { matrimonialProfiles, type MatrimonialProfile, type InsertMatrimonialProfile, type SearchMatrimonialProfile, type UpdateProfileVisibility, donors, type Donor, type SearchDonor, profileViews, type ProfileView, users, type User, systemSettings, type SystemSetting, members, type Member, type InsertMember, type SearchMember } from "@shared/schema";
 import { db } from "./db";
 import { and, ilike, eq, between, or, sql, desc, count } from "drizzle-orm";
 
@@ -24,7 +24,13 @@ export interface IStorage {
   trackProfileView(userId: number, profileId: number): Promise<void>;
   getProfileViewLimit(userId?: number): Promise<number>;
   
-
+  // Members methods
+  getMembers(): Promise<Member[]>;
+  getMember(id: number): Promise<Member | undefined>;
+  createMember(member: InsertMember): Promise<Member>;
+  createManyMembers(members: InsertMember[]): Promise<{ count: number }>;
+  searchMembers(criteria: SearchMember): Promise<Member[]>;
+  updateMember(id: number, member: Partial<Member>): Promise<Member>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -271,7 +277,106 @@ export class DatabaseStorage implements IStorage {
     return setting ? parseInt(setting.value) : 3; // Default limit is 3
   }
 
+  // Member methods implementation
+  async getMembers(): Promise<Member[]> {
+    return await db
+      .select()
+      .from(members)
+      .where(eq(members.isActive, true))
+      .orderBy(members.serialNumber);
+  }
 
+  async getMember(id: number): Promise<Member | undefined> {
+    const [member] = await db
+      .select()
+      .from(members)
+      .where(eq(members.id, id));
+    return member;
+  }
+
+  async createMember(member: InsertMember): Promise<Member> {
+    try {
+      const [created] = await db
+        .insert(members)
+        .values({
+          ...member,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+          isActive: true
+        })
+        .returning();
+      return created;
+    } catch (error: any) {
+      if (error.code === '23505' && error.constraint === 'members_serial_number_key') {
+        throw new Error('Member with this serial number already exists');
+      }
+      throw error;
+    }
+  }
+
+  async createManyMembers(membersList: InsertMember[]): Promise<{ count: number }> {
+    try {
+      const formattedMembers = membersList.map(member => ({
+        ...member,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        isActive: true
+      }));
+      
+      const result = await db
+        .insert(members)
+        .values(formattedMembers)
+        .onConflictDoNothing() // Skip existing serial numbers
+        .returning();
+      
+      return { count: result.length };
+    } catch (error) {
+      console.error('Error creating many members:', error);
+      throw error;
+    }
+  }
+
+  async searchMembers(criteria: SearchMember): Promise<Member[]> {
+    const conditions = [eq(members.isActive, true)];
+
+    if (criteria.name) {
+      conditions.push(ilike(members.name, `%${criteria.name}%`));
+    }
+
+    if (criteria.village) {
+      conditions.push(ilike(members.village, `%${criteria.village}%`));
+    }
+
+    if (criteria.taluka) {
+      conditions.push(ilike(members.taluka, `%${criteria.taluka}%`));
+    }
+
+    if (criteria.bloodGroup) {
+      conditions.push(eq(members.bloodGroup, criteria.bloodGroup));
+    }
+
+    if (criteria.serialNumber) {
+      conditions.push(eq(members.serialNumber, criteria.serialNumber));
+    }
+
+    return await db
+      .select()
+      .from(members)
+      .where(and(...conditions))
+      .orderBy(members.serialNumber);
+  }
+
+  async updateMember(id: number, member: Partial<Member>): Promise<Member> {
+    const [updated] = await db
+      .update(members)
+      .set({
+        ...member,
+        updatedAt: new Date()
+      })
+      .where(eq(members.id, id))
+      .returning();
+    return updated;
+  }
 }
 
 export const storage = new DatabaseStorage();
