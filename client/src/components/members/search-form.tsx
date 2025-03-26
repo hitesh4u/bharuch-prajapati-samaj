@@ -40,75 +40,92 @@ export default function SearchForm({ onSearch }: SearchFormProps) {
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(handleSearch)} className="space-y-4">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <FormField
-            control={form.control}
-            name="name"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t("members.memberDetails.name")}</FormLabel>
-                <FormControl>
-                  <Input placeholder={t("members.search.namePlaceholder")} {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+      <form onSubmit={form.handleSubmit(handleSearch)} className="space-y-6">
+        <div className="bg-muted/30 p-6 rounded-lg border border-border/50">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <FormField
+              control={form.control}
+              name="name"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel className="text-base">{t("members.memberDetails.name")}</FormLabel>
+                  <FormControl>
+                    <Input 
+                      placeholder={t("members.search.namePlaceholder")} 
+                      className="h-10" 
+                      {...field} 
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
-          <FormField
-            control={form.control}
-            name="pincode"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t("members.memberDetails.pincode")}</FormLabel>
-                <FormControl>
-                  <Input placeholder={t("members.search.pincodePlaceholder")} {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-        </div>
+            <FormField
+              control={form.control}
+              name="pincode"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel className="text-base">{t("members.memberDetails.pincode")}</FormLabel>
+                  <FormControl>
+                    <Input 
+                      placeholder={t("members.search.pincodePlaceholder")} 
+                      className="h-10" 
+                      {...field} 
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <FormField
-            control={form.control}
-            name="village"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t("members.memberDetails.village")}</FormLabel>
-                <FormControl>
-                  <Input placeholder={t("members.search.villagePlaceholder") || "Enter village"} {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+            <FormField
+              control={form.control}
+              name="village"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel className="text-base">{t("members.memberDetails.village")}</FormLabel>
+                  <FormControl>
+                    <Input 
+                      placeholder={t("members.search.villagePlaceholder") || "Enter village"} 
+                      className="h-10"
+                      {...field} 
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
-          <FormField
-            control={form.control}
-            name="taluka"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t("members.memberDetails.taluka")}</FormLabel>
-                <FormControl>
-                  <Input placeholder={t("members.search.talukaPlaceholder") || "Enter taluka"} {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-        </div>
+            <FormField
+              control={form.control}
+              name="taluka"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel className="text-base">{t("members.memberDetails.taluka")}</FormLabel>
+                  <FormControl>
+                    <Input 
+                      placeholder={t("members.search.talukaPlaceholder") || "Enter taluka"} 
+                      className="h-10"
+                      {...field} 
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </div>
 
-        <div className="flex justify-end pt-4">
-          <Button 
-            type="submit" 
-            disabled={isSearching}
-            className="w-full md:w-auto"
-          >
-            {isSearching ? t("searching") : t("search")}
-          </Button>
+          <div className="flex justify-end mt-6">
+            <Button 
+              type="submit" 
+              disabled={isSearching}
+              className="w-full md:w-auto px-8"
+              size="lg"
+            >
+              {isSearching ? t("searching") : t("search")}
+            </Button>
+          </div>
         </div>
       </form>
     </Form>

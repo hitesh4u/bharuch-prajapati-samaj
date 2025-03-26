@@ -203,263 +203,231 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
         }}
       >
         {selectedMember && (
-          <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
-            <DialogHeader>
-              <DialogTitle className="text-2xl">{selectedMember.name}</DialogTitle>
-              <DialogDescription>
-                {selectedMember.village}, {selectedMember.district}
-              </DialogDescription>
-            </DialogHeader>
+          <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto p-0">
+            <div className="bg-primary/5 p-6 border-b">
+              <DialogHeader>
+                <DialogTitle className="text-3xl font-bold">{selectedMember.name}</DialogTitle>
+                <DialogDescription className="text-base mt-2">
+                  {selectedMember.village}, {selectedMember.district}
+                </DialogDescription>
+              </DialogHeader>
 
-            {/* View/Edit Mode Toggle */}
-            <div className="flex justify-end mb-4">
-              {!editMode ? (
-                <Button 
-                  variant="outline" 
-                  size="sm" 
-                  onClick={handleEdit}
-                >
-                  <Edit className="h-4 w-4 mr-2" />
-                  {t("edit")}
-                </Button>
-              ) : (
-                <div className="flex gap-2">
+              {/* View/Edit Mode Toggle */}
+              <div className="flex justify-end mt-4">
+                {!editMode ? (
                   <Button 
                     variant="outline" 
                     size="sm" 
-                    onClick={handleCancelEdit}
+                    onClick={handleEdit}
+                    className="hover:bg-primary/10"
                   >
-                    <X className="h-4 w-4 mr-2" />
-                    {t("cancel")}
+                    <Edit className="h-4 w-4 mr-2" />
+                    {t("edit")}
                   </Button>
-                  <Button 
-                    variant="default" 
-                    size="sm" 
-                    onClick={handleUpdate}
-                    disabled={updateMutation.isPending}
-                  >
-                    {updateMutation.isPending ? (
-                      <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                    ) : (
-                      <Save className="h-4 w-4 mr-2" />
-                    )}
-                    {t("save")}
-                  </Button>
-                </div>
-              )}
+                ) : (
+                  <div className="flex gap-2">
+                    <Button 
+                      variant="outline" 
+                      size="sm" 
+                      onClick={handleCancelEdit}
+                    >
+                      <X className="h-4 w-4 mr-2" />
+                      {t("cancel")}
+                    </Button>
+                    <Button 
+                      variant="default" 
+                      size="sm" 
+                      onClick={handleUpdate}
+                      disabled={updateMutation.isPending}
+                    >
+                      {updateMutation.isPending ? (
+                        <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                      ) : (
+                        <Save className="h-4 w-4 mr-2" />
+                      )}
+                      {t("save")}
+                    </Button>
+                  </div>
+                )}
+              </div>
             </div>
 
-            <Card className="w-full">
-              <CardContent className="pt-6">
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  <div className="space-y-4">
-                    <div>
-                      <Label htmlFor="name">{t("name")}</Label>
-                      {!editMode ? (
-                        <p className="mt-1 font-medium">{selectedMember.name}</p>
-                      ) : (
-                        <Input 
-                          id="name"
-                          name="name"
-                          value={editData.name || ''}
-                          onChange={handleChange}
-                          className="mt-1"
-                        />
-                      )}
-                    </div>
-                    
-                    <div>
-                      <Label htmlFor="dateOfBirth">{t("dateOfBirth")}</Label>
-                      {!editMode ? (
-                        <p className="mt-1 font-medium">
-                          {selectedMember.dateOfBirth 
-                            ? new Date(selectedMember.dateOfBirth).toLocaleDateString() 
-                            : t("notProvided")}
-                        </p>
-                      ) : (
-                        <Input 
-                          id="dateOfBirth"
-                          name="dateOfBirth"
-                          type="date"
-                          value={editData.dateOfBirth 
-                            ? new Date(editData.dateOfBirth).toISOString().split('T')[0]
-                            : ''}
-                          onChange={handleChange}
-                          className="mt-1"
-                        />
-                      )}
-                    </div>
-                    
-                    <div>
-                      <Label htmlFor="educationDetail">{t("education")}</Label>
-                      {!editMode ? (
-                        <p className="mt-1 font-medium">
-                          {selectedMember.educationDetail || t("notProvided")}
-                        </p>
-                      ) : (
-                        <Input 
-                          id="educationDetail"
-                          name="educationDetail"
-                          value={editData.educationDetail || ''}
-                          onChange={handleChange}
-                          className="mt-1"
-                        />
-                      )}
-                    </div>
+            <div className="p-6">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div className="space-y-4">
+                  <div className="bg-background border rounded-lg p-3 shadow-sm">
+                    <Label htmlFor="name" className="text-sm text-muted-foreground">{t("name")}</Label>
+                    {!editMode ? (
+                      <p className="text-lg font-medium">{selectedMember.name}</p>
+                    ) : (
+                      <Input 
+                        id="name"
+                        name="name"
+                        value={editData.name || ''}
+                        onChange={handleChange}
+                        className="mt-1 h-10"
+                      />
+                    )}
                   </div>
                   
-                  <div className="space-y-4">
-                    <div>
-                      <Label htmlFor="jobBusiness">{t("occupation")}</Label>
-                      {!editMode ? (
-                        <p className="mt-1 font-medium">
-                          {selectedMember.jobBusiness || t("notProvided")}
-                        </p>
-                      ) : (
-                        <Input 
-                          id="jobBusiness"
-                          name="jobBusiness"
-                          value={editData.jobBusiness || ''}
-                          onChange={handleChange}
-                          className="mt-1"
-                        />
-                      )}
-                    </div>
-                    
-                    <div>
-                      <Label htmlFor="bloodGroup">{t("bloodGroup")}</Label>
-                      {!editMode ? (
-                        <p className="mt-1 font-medium">
-                          {selectedMember.bloodGroup || t("notProvided")}
-                        </p>
-                      ) : (
-                        <Input 
-                          id="bloodGroup"
-                          name="bloodGroup"
-                          value={editData.bloodGroup || ''}
-                          onChange={handleChange}
-                          className="mt-1"
-                        />
-                      )}
-                    </div>
-                    
-                    <div>
-                      <Label htmlFor="mobileNumber">{t("number")}</Label>
-                      {!editMode ? (
-                        <p className="mt-1 font-medium">
-                          {selectedMember.mobileNumber || t("notProvided")}
-                        </p>
-                      ) : (
-                        <Input 
-                          id="mobileNumber"
-                          name="mobileNumber"
-                          value={editData.mobileNumber || ''}
-                          onChange={handleChange}
-                          className="mt-1"
-                        />
-                      )}
-                    </div>
+                  <div className="bg-background border rounded-lg p-3 shadow-sm">
+                    <Label htmlFor="dateOfBirth" className="text-sm text-muted-foreground">{t("dateOfBirth")}</Label>
+                    {!editMode ? (
+                      <p className="text-lg font-medium">
+                        {selectedMember.dateOfBirth 
+                          ? new Date(selectedMember.dateOfBirth).toLocaleDateString() 
+                          : t("notProvided")}
+                      </p>
+                    ) : (
+                      <Input 
+                        id="dateOfBirth"
+                        name="dateOfBirth"
+                        type="date"
+                        value={editData.dateOfBirth 
+                          ? new Date(editData.dateOfBirth).toISOString().split('T')[0]
+                          : ''}
+                        onChange={handleChange}
+                        className="mt-1 h-10"
+                      />
+                    )}
                   </div>
                   
-                  <div className="space-y-4">
-                    <div>
-                      <Label htmlFor="address">{t("address")}</Label>
-                      {!editMode ? (
-                        <p className="mt-1 font-medium">{selectedMember.address}</p>
-                      ) : (
-                        <Input 
-                          id="address"
-                          name="address"
-                          value={editData.address || ''}
-                          onChange={handleChange}
-                          className="mt-1"
-                        />
-                      )}
-                    </div>
-                    
-                    <div>
-                      <Label htmlFor="village">{t("village")}</Label>
-                      {!editMode ? (
-                        <p className="mt-1 font-medium">{selectedMember.village}</p>
-                      ) : (
-                        <Input 
-                          id="village"
-                          name="village"
-                          value={editData.village || ''}
-                          onChange={handleChange}
-                          className="mt-1"
-                        />
-                      )}
-                    </div>
-                    
-                    <div>
-                      <Label htmlFor="pincode">{t("pincode")}</Label>
-                      {!editMode ? (
-                        <p className="mt-1 font-medium">
-                          {selectedMember.pincode || t("notProvided")}
-                        </p>
-                      ) : (
-                        <Input 
-                          id="pincode"
-                          name="pincode"
-                          value={editData.pincode || ''}
-                          onChange={handleChange}
-                          className="mt-1"
-                        />
-                      )}
-                    </div>
-                    
-                    <div>
-                      <Label htmlFor="email">{t("email")}</Label>
-                      {!editMode ? (
-                        <p className="mt-1 font-medium">
-                          {selectedMember.email || t("notProvided")}
-                        </p>
-                      ) : (
-                        <Input 
-                          id="email"
-                          name="email"
-                          type="email"
-                          value={editData.email || ''}
-                          onChange={handleChange}
-                          className="mt-1"
-                        />
-                      )}
-                    </div>
-                    
-                    <div>
-                      <Label htmlFor="taluka">{t("taluka")}</Label>
-                      {!editMode ? (
-                        <p className="mt-1 font-medium">{selectedMember.taluka}</p>
-                      ) : (
-                        <Input 
-                          id="taluka"
-                          name="taluka"
-                          value={editData.taluka || ''}
-                          onChange={handleChange}
-                          className="mt-1"
-                        />
-                      )}
-                    </div>
-                    
-                    <div>
-                      <Label htmlFor="district">{t("district")}</Label>
-                      {!editMode ? (
-                        <p className="mt-1 font-medium">{selectedMember.district}</p>
-                      ) : (
-                        <Input 
-                          id="district"
-                          name="district"
-                          value={editData.district || ''}
-                          onChange={handleChange}
-                          className="mt-1"
-                        />
-                      )}
-                    </div>
+                  <div className="bg-background border rounded-lg p-3 shadow-sm">
+                    <Label htmlFor="educationDetail" className="text-sm text-muted-foreground">{t("education")}</Label>
+                    {!editMode ? (
+                      <p className="text-lg font-medium">
+                        {selectedMember.educationDetail || t("notProvided")}
+                      </p>
+                    ) : (
+                      <Input 
+                        id="educationDetail"
+                        name="educationDetail"
+                        value={editData.educationDetail || ''}
+                        onChange={handleChange}
+                        className="mt-1 h-10"
+                      />
+                    )}
                   </div>
                 </div>
-              </CardContent>
-            </Card>
+                
+                <div className="space-y-4">
+                  <div className="bg-background border rounded-lg p-3 shadow-sm">
+                    <Label htmlFor="jobBusiness" className="text-sm text-muted-foreground">{t("occupation")}</Label>
+                    {!editMode ? (
+                      <p className="text-lg font-medium">
+                        {selectedMember.jobBusiness || t("notProvided")}
+                      </p>
+                    ) : (
+                      <Input 
+                        id="jobBusiness"
+                        name="jobBusiness"
+                        value={editData.jobBusiness || ''}
+                        onChange={handleChange}
+                        className="mt-1 h-10"
+                      />
+                    )}
+                  </div>
+                  
+                  <div className="bg-background border rounded-lg p-3 shadow-sm">
+                    <Label htmlFor="bloodGroup" className="text-sm text-muted-foreground">{t("bloodGroup")}</Label>
+                    {!editMode ? (
+                      <p className="text-lg font-medium">
+                        {selectedMember.bloodGroup || t("notProvided")}
+                      </p>
+                    ) : (
+                      <Input 
+                        id="bloodGroup"
+                        name="bloodGroup"
+                        value={editData.bloodGroup || ''}
+                        onChange={handleChange}
+                        className="mt-1 h-10"
+                      />
+                    )}
+                  </div>
+                  
+                  <div className="bg-background border rounded-lg p-3 shadow-sm">
+                    <Label htmlFor="mobileNumber" className="text-sm text-muted-foreground">{t("number")}</Label>
+                    {!editMode ? (
+                      <p className="text-lg font-medium">
+                        {selectedMember.mobileNumber || t("notProvided")}
+                      </p>
+                    ) : (
+                      <Input 
+                        id="mobileNumber"
+                        name="mobileNumber"
+                        value={editData.mobileNumber || ''}
+                        onChange={handleChange}
+                        className="mt-1 h-10"
+                      />
+                    )}
+                  </div>
+                </div>
+                
+                <div className="space-y-4">
+                  <div className="bg-background border rounded-lg p-3 shadow-sm">
+                    <Label htmlFor="address" className="text-sm text-muted-foreground">{t("address")}</Label>
+                    {!editMode ? (
+                      <p className="text-lg font-medium">{selectedMember.address}</p>
+                    ) : (
+                      <Input 
+                        id="address"
+                        name="address"
+                        value={editData.address || ''}
+                        onChange={handleChange}
+                        className="mt-1 h-10"
+                      />
+                    )}
+                  </div>
+                  
+                  <div className="bg-background border rounded-lg p-3 shadow-sm">
+                    <Label htmlFor="village" className="text-sm text-muted-foreground">{t("village")}</Label>
+                    {!editMode ? (
+                      <p className="text-lg font-medium">{selectedMember.village}</p>
+                    ) : (
+                      <Input 
+                        id="village"
+                        name="village"
+                        value={editData.village || ''}
+                        onChange={handleChange}
+                        className="mt-1 h-10"
+                      />
+                    )}
+                  </div>
+                  
+                  <div className="bg-background border rounded-lg p-3 shadow-sm">
+                    <Label htmlFor="pincode" className="text-sm text-muted-foreground">{t("pincode")}</Label>
+                    {!editMode ? (
+                      <p className="text-lg font-medium">
+                        {selectedMember.pincode || t("notProvided")}
+                      </p>
+                    ) : (
+                      <Input 
+                        id="pincode"
+                        name="pincode"
+                        value={editData.pincode || ''}
+                        onChange={handleChange}
+                        className="mt-1 h-10"
+                      />
+                    )}
+                  </div>
+                  
+                  <div className="bg-background border rounded-lg p-3 shadow-sm">
+                    <Label htmlFor="taluka" className="text-sm text-muted-foreground">{t("taluka")}</Label>
+                    {!editMode ? (
+                      <p className="text-lg font-medium">{selectedMember.taluka}</p>
+                    ) : (
+                      <Input 
+                        id="taluka"
+                        name="taluka"
+                        value={editData.taluka || ''}
+                        onChange={handleChange}
+                        className="mt-1 h-10"
+                      />
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
           </DialogContent>
         )}
       </Dialog>
