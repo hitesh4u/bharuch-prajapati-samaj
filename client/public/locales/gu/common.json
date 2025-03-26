@@ -121,6 +121,7 @@
     },
     "search": {
       "title": "શોધ ફિલ્ટર્સ",
+      "results": "શોધ પરિણામો",
       "serialNumber": "સીરિયલ નંબર",
       "serialNumberPlaceholder": "સીરિયલ નંબર દાખલ કરો",
       "name": "નામ",
@@ -132,6 +133,8 @@
       "address": "સરનામું",
       "addressPlaceholder": "સરનામું દાખલ કરો",
       "pincodePlaceholder": "પિનકોડ દાખલ કરો",
+      "villagePlaceholder": "ગામ દાખલ કરો",
+      "talukaPlaceholder": "તાલુકો દાખલ કરો",
       "searchButton": "સભ્યો શોધો",
       "loading": "લોડ થઈ રહ્યું છે..."
     },

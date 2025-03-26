@@ -18,7 +18,7 @@
   "number": "Number",
   "search": "Search",
   "searching": "Searching...",
-  "members.search.results": "Search Results",
+
   "error": "Error",
   "unknownError": "Unknown Error",
   "success": "Success",
@@ -280,6 +280,7 @@
     },
     "search": {
       "title": "Search Filters",
+      "results": "Search Results",
       "serialNumber": "Serial Number",
       "serialNumberPlaceholder": "Enter serial number",
       "name": "Name",
@@ -291,6 +292,8 @@
       "address": "Address",
       "addressPlaceholder": "Enter address",
       "pincodePlaceholder": "Enter pincode",
+      "villagePlaceholder": "Enter village",
+      "talukaPlaceholder": "Enter taluka",
       "searchButton": "Search Members"
     },
     "update": {

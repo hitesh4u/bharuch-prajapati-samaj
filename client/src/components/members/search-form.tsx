@@ -41,19 +41,35 @@ export default function SearchForm({ onSearch }: SearchFormProps) {
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(handleSearch)} className="space-y-4">
-        <FormField
-          control={form.control}
-          name="name"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>{t("name")}</FormLabel>
-              <FormControl>
-                <Input placeholder={t("namePlaceholder")} {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <FormField
+            control={form.control}
+            name="name"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>{t("name")}</FormLabel>
+                <FormControl>
+                  <Input placeholder={t("members.search.namePlaceholder")} {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
+            name="pincode"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>{t("pincode")}</FormLabel>
+                <FormControl>
+                  <Input placeholder={t("members.search.pincodePlaceholder")} {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <FormField
@@ -63,7 +79,7 @@ export default function SearchForm({ onSearch }: SearchFormProps) {
               <FormItem>
                 <FormLabel>{t("village")}</FormLabel>
                 <FormControl>
-                  <Input placeholder={t("villagePlaceholder")} {...field} />
+                  <Input placeholder={t("members.search.villagePlaceholder") || "Enter village"} {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -77,27 +93,13 @@ export default function SearchForm({ onSearch }: SearchFormProps) {
               <FormItem>
                 <FormLabel>{t("taluka")}</FormLabel>
                 <FormControl>
-                  <Input placeholder={t("talukaPlaceholder")} {...field} />
+                  <Input placeholder={t("members.search.talukaPlaceholder") || "Enter taluka"} {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
             )}
           />
         </div>
-
-        <FormField
-          control={form.control}
-          name="pincode"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>{t("pincode")}</FormLabel>
-              <FormControl>
-                <Input placeholder={t("pincodePlaceholder") || "Enter pincode"} {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
 
         <div className="flex justify-end pt-4">
           <Button 
