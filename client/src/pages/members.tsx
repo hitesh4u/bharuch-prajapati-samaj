@@ -66,12 +66,11 @@ export default function Members() {
                   <Search className="mr-2 h-5 w-5" />
                   {t("members.tabs.search")}
                 </Button>
-                {/* Temporarily hidden with CSS but kept in DOM */}
+                {/* Create Member Information tab */}
                 <Button
                   variant={activeTab === "register" ? "default" : "secondary"}
-                  className={`rounded-b-none py-3 font-medium text-base ${activeTab === "register" ? "bg-background border-b-0 text-amber-700 shadow-sm" : "text-amber-600 hover:text-amber-800 hover:bg-amber-50"} invisible`} /* Using invisible class to hide */
+                  className={`rounded-b-none py-3 font-medium text-base ${activeTab === "register" ? "bg-background border-b-0 text-amber-700 shadow-sm" : "text-amber-600 hover:text-amber-800 hover:bg-amber-50"}`}
                   onClick={() => setActiveTab("register")}
-                  disabled={true}
                 >
                   <UserPlus className="mr-2 h-5 w-5" />
                   {t("members.tabs.update")}
@@ -116,7 +115,7 @@ export default function Members() {
               )}
 
               {activeTab === "register" && (
-                <div className="hidden"> {/* Using hidden class to hide */}
+                <div>
                   <div className="space-y-2 mb-6">
                     <div className="flex items-center">
                       <UserPlus className="h-5 w-5 mr-2 text-amber-600" />
