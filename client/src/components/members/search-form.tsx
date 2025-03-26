@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import {
   Form,
@@ -26,6 +27,7 @@ interface SearchFormProps {
 }
 
 export default function SearchForm({ onSearch }: SearchFormProps) {
+  const { t } = useTranslation();
   const [isSearching, setIsSearching] = useState(false);
 
   const form = useForm<SearchMember>({
@@ -60,9 +62,9 @@ export default function SearchForm({ onSearch }: SearchFormProps) {
           name="name"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Name</FormLabel>
+              <FormLabel>{t("members.search.name")}</FormLabel>
               <FormControl>
-                <Input placeholder="Enter member name" {...field} />
+                <Input placeholder={t("members.search.namePlaceholder")} {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -75,9 +77,9 @@ export default function SearchForm({ onSearch }: SearchFormProps) {
             name="village"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Village/Town</FormLabel>
+                <FormLabel>{t("members.memberDetails.village")}</FormLabel>
                 <FormControl>
-                  <Input placeholder="Enter village or town" {...field} />
+                  <Input placeholder={t("members.search.addressPlaceholder")} {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -89,9 +91,9 @@ export default function SearchForm({ onSearch }: SearchFormProps) {
             name="taluka"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Taluka</FormLabel>
+                <FormLabel>{t("members.memberDetails.taluka")}</FormLabel>
                 <FormControl>
-                  <Input placeholder="Enter taluka" {...field} />
+                  <Input placeholder={t("members.search.addressPlaceholder")} {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -105,18 +107,18 @@ export default function SearchForm({ onSearch }: SearchFormProps) {
             name="bloodGroup"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Blood Group</FormLabel>
+                <FormLabel>{t("donors.search.bloodType")}</FormLabel>
                 <Select
                   onValueChange={field.onChange}
                   value={field.value || "any"}
                 >
                   <FormControl>
                     <SelectTrigger>
-                      <SelectValue placeholder="Select blood group" />
+                      <SelectValue placeholder={t("donors.search.selectBloodType")} />
                     </SelectTrigger>
                   </FormControl>
                   <SelectContent>
-                    <SelectItem value="any">Any</SelectItem>
+                    <SelectItem value="any">{t("donors.search.anyBloodType")}</SelectItem>
                     <SelectItem value="A+">A+</SelectItem>
                     <SelectItem value="A-">A-</SelectItem>
                     <SelectItem value="B+">B+</SelectItem>
@@ -137,11 +139,11 @@ export default function SearchForm({ onSearch }: SearchFormProps) {
             name="serialNumber"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Serial Number</FormLabel>
+                <FormLabel>{t("members.search.serialNumber")}</FormLabel>
                 <FormControl>
                   <Input 
                     type="number"
-                    placeholder="Enter serial number" 
+                    placeholder={t("members.search.serialNumberPlaceholder")} 
                     {...field}
                     onChange={(e) => {
                       const value = e.target.value;
@@ -162,7 +164,7 @@ export default function SearchForm({ onSearch }: SearchFormProps) {
             disabled={isSearching}
             className="w-full md:w-auto"
           >
-            {isSearching ? "Searching..." : "Search Members"}
+            {isSearching ? "Searching..." : t("members.search.searchButton")}
           </Button>
         </div>
       </form>

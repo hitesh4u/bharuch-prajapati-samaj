@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
 import { SearchMember, type Member } from "@shared/schema";
 import { 
   Table, 
@@ -30,6 +31,7 @@ interface MemberListProps {
 }
 
 export default function MemberList({ searchCriteria }: MemberListProps) {
+  const { t } = useTranslation();
   const { toast } = useToast();
   const [selectedMember, setSelectedMember] = useState<Member | null>(null);
 
@@ -39,7 +41,7 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
     isError,
     error,
     refetch,
-  } = useQuery({
+  } = useQuery<Member[]>({
     queryKey: ["members", searchCriteria],
     queryFn: async () => {
       const response = await apiRequest({
@@ -63,7 +65,7 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
     return (
       <div className="flex justify-center items-center p-8">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
-        <span className="ml-2">Loading members...</span>
+        <span className="ml-2">{t("members.search.loading")}</span>
       </div>
     );
   }
@@ -71,7 +73,7 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
   if (isError) {
     return (
       <div className="bg-destructive/10 p-4 rounded-md text-destructive">
-        Error loading members: {error?.message || "Unknown error"}
+        {t("common.error")}: {error?.message || t("common.unknownError")}
       </div>
     );
   }
@@ -79,9 +81,9 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
   if (!members || members.length === 0) {
     return (
       <div className="bg-muted p-8 rounded-md text-center">
-        <p className="text-lg">No members found matching your criteria.</p>
+        <p className="text-lg">{t("matrimonial.search.noResults")}</p>
         <p className="text-sm text-muted-foreground mt-2">
-          Try adjusting your search parameters or contact admin for assistance.
+          {t("matrimonial.search.tryAdjusting")}
         </p>
       </div>
     );
@@ -93,11 +95,11 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead className="w-[100px]">Sr. No.</TableHead>
-              <TableHead>Name</TableHead>
-              <TableHead>Village/Town</TableHead>
-              <TableHead>Mobile</TableHead>
-              <TableHead>Blood Group</TableHead>
+              <TableHead className="w-[100px]">{t("members.memberDetails.serialNumber")}</TableHead>
+              <TableHead>{t("members.memberDetails.name")}</TableHead>
+              <TableHead>{t("members.memberDetails.village")}</TableHead>
+              <TableHead>{t("members.memberDetails.contactNumber")}</TableHead>
+              <TableHead>{t("donors.search.bloodType")}</TableHead>
               <TableHead className="text-right">Actions</TableHead>
             </TableRow>
           </TableHeader>
@@ -133,7 +135,7 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
             <DialogHeader>
               <DialogTitle className="text-2xl">{selectedMember.name}</DialogTitle>
               <DialogDescription>
-                Membership #: {selectedMember.serialNumber}
+                {t("members.memberDetails.serialNumber")}: {selectedMember.serialNumber}
               </DialogDescription>
             </DialogHeader>
 
@@ -143,7 +145,7 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
                   <h3 className="font-semibold text-lg mb-2">Personal Information</h3>
                   <dl className="space-y-2">
                     <div className="flex justify-between">
-                      <dt className="font-medium text-muted-foreground">Name:</dt>
+                      <dt className="font-medium text-muted-foreground">{t("members.memberDetails.name")}:</dt>
                       <dd>{selectedMember.name}</dd>
                     </div>
                     <div className="flex justify-between">
@@ -151,7 +153,7 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
                       <dd>{selectedMember.dateOfBirth ? new Date(selectedMember.dateOfBirth).toLocaleDateString() : "Not provided"}</dd>
                     </div>
                     <div className="flex justify-between">
-                      <dt className="font-medium text-muted-foreground">Blood Group:</dt>
+                      <dt className="font-medium text-muted-foreground">{t("donors.search.bloodType")}:</dt>
                       <dd>{selectedMember.bloodGroup || "Not provided"}</dd>
                     </div>
                     <div className="flex justify-between">
@@ -171,7 +173,7 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
                   <h3 className="font-semibold text-lg mb-2">Contact Information</h3>
                   <dl className="space-y-2">
                     <div className="flex justify-between">
-                      <dt className="font-medium text-muted-foreground">Mobile:</dt>
+                      <dt className="font-medium text-muted-foreground">{t("members.memberDetails.contactNumber")}:</dt>
                       <dd>{selectedMember.mobileNumber || "Not provided"}</dd>
                     </div>
                     <div className="flex justify-between">
@@ -179,19 +181,19 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
                       <dd>{selectedMember.email || "Not provided"}</dd>
                     </div>
                     <div className="flex justify-between">
-                      <dt className="font-medium text-muted-foreground">Address:</dt>
+                      <dt className="font-medium text-muted-foreground">{t("members.memberDetails.address")}:</dt>
                       <dd>{selectedMember.address}</dd>
                     </div>
                     <div className="flex justify-between">
-                      <dt className="font-medium text-muted-foreground">Village/Town:</dt>
+                      <dt className="font-medium text-muted-foreground">{t("members.memberDetails.village")}:</dt>
                       <dd>{selectedMember.village}</dd>
                     </div>
                     <div className="flex justify-between">
-                      <dt className="font-medium text-muted-foreground">Taluka:</dt>
+                      <dt className="font-medium text-muted-foreground">{t("members.memberDetails.taluka")}:</dt>
                       <dd>{selectedMember.taluka}</dd>
                     </div>
                     <div className="flex justify-between">
-                      <dt className="font-medium text-muted-foreground">District:</dt>
+                      <dt className="font-medium text-muted-foreground">{t("members.memberDetails.district")}:</dt>
                       <dd>{selectedMember.district}</dd>
                     </div>
                     <div className="flex justify-between">
