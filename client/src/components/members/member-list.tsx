@@ -300,31 +300,6 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
             </div>
 
             <div className="p-6">
-              <div className="bg-muted/30 p-4 rounded-lg mb-6 border border-muted">
-                <div className="flex items-start gap-3">
-                  <div className="p-2 bg-primary/10 rounded-full text-primary mt-0.5">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                      <circle cx="12" cy="12" r="10"></circle>
-                      <line x1="12" y1="16" x2="12" y2="12"></line>
-                      <line x1="12" y1="8" x2="12.01" y2="8"></line>
-                    </svg>
-                  </div>
-                  <div>
-                    <h4 className="text-sm font-medium">{t("members.memberDetails.infoTitle")}</h4>
-                    <p className="text-sm text-muted-foreground mt-1">{t("members.memberDetails.infoDescription")}</p>
-                    {!editMode && (
-                      <Button 
-                        variant="link" 
-                        size="sm" 
-                        className="px-0 text-primary font-medium" 
-                        onClick={handleEdit}
-                      >
-                        {t("members.memberDetails.editInfo")}
-                      </Button>
-                    )}
-                  </div>
-                </div>
-              </div>
               
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 <div className="space-y-4">
