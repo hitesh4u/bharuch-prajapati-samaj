@@ -186,7 +186,7 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
                     size="sm"
                     onClick={() => setSelectedMember(member)}
                   >
-                    {t("common.viewDetails")}
+                    {t("common.view")}
                   </Button>
                 </TableCell>
               </TableRow>
@@ -300,16 +300,16 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
                         </div>
                         
                         <div>
-                          <Label htmlFor="bloodGroup">{t("members.memberDetails.bloodGroup")}</Label>
+                          <Label htmlFor="pincode">{t("members.memberDetails.pincode")}</Label>
                           {!editMode ? (
                             <p className="mt-1 font-medium">
-                              {selectedMember.bloodGroup || t("common.notProvided")}
+                              {selectedMember.pincode || t("common.notProvided")}
                             </p>
                           ) : (
                             <Input 
-                              id="bloodGroup"
-                              name="bloodGroup"
-                              value={editData.bloodGroup || ''}
+                              id="pincode"
+                              name="pincode"
+                              value={editData.pincode || ''}
                               onChange={handleChange}
                               className="mt-1"
                             />
@@ -346,6 +346,23 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
                               id="jobBusiness"
                               name="jobBusiness"
                               value={editData.jobBusiness || ''}
+                              onChange={handleChange}
+                              className="mt-1"
+                            />
+                          )}
+                        </div>
+                        
+                        <div>
+                          <Label htmlFor="bloodGroup">{t("members.memberDetails.bloodGroup")}</Label>
+                          {!editMode ? (
+                            <p className="mt-1 font-medium">
+                              {selectedMember.bloodGroup || t("common.notProvided")}
+                            </p>
+                          ) : (
+                            <Input 
+                              id="bloodGroup"
+                              name="bloodGroup"
+                              value={editData.bloodGroup || ''}
                               onChange={handleChange}
                               className="mt-1"
                             />
@@ -453,23 +470,6 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
                               id="district"
                               name="district"
                               value={editData.district || ''}
-                              onChange={handleChange}
-                              className="mt-1"
-                            />
-                          )}
-                        </div>
-                        
-                        <div>
-                          <Label htmlFor="pincode">{t("members.memberDetails.pincode")}</Label>
-                          {!editMode ? (
-                            <p className="mt-1 font-medium">
-                              {selectedMember.pincode || t("common.notProvided")}
-                            </p>
-                          ) : (
-                            <Input 
-                              id="pincode"
-                              name="pincode"
-                              value={editData.pincode || ''}
                               onChange={handleChange}
                               className="mt-1"
                             />
