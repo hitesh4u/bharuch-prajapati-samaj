@@ -47,7 +47,8 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
         method: "POST",
         body: searchCriteria,
       });
-      return response as Member[];
+      const data = await response.json();
+      return data as Member[];
     },
     enabled: Object.keys(searchCriteria).length > 0,
   });

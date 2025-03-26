@@ -49,11 +49,12 @@ export default function MemberRegistrationForm() {
 
   const createMutation = useMutation({
     mutationFn: async (data: InsertMember) => {
-      return await apiRequest<Member>({
+      const response = await apiRequest({
         url: "/api/members",
         method: "POST",
         body: data,
       });
+      return response as Member;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin", "members"] });
@@ -186,7 +187,7 @@ export default function MemberRegistrationForm() {
               <FormItem>
                 <FormLabel>Pincode</FormLabel>
                 <FormControl>
-                  <Input placeholder="Enter pincode" {...field} />
+                  <Input placeholder="Enter pincode" {...field} value={field.value || ""} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -200,7 +201,7 @@ export default function MemberRegistrationForm() {
               <FormItem>
                 <FormLabel>Mobile Number</FormLabel>
                 <FormControl>
-                  <Input placeholder="Enter mobile number" {...field} />
+                  <Input placeholder="Enter mobile number" {...field} value={field.value || ""} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -214,7 +215,7 @@ export default function MemberRegistrationForm() {
               <FormItem>
                 <FormLabel>Education Detail</FormLabel>
                 <FormControl>
-                  <Input placeholder="Enter education detail" {...field} />
+                  <Input placeholder="Enter education detail" {...field} value={field.value || ""} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -228,7 +229,7 @@ export default function MemberRegistrationForm() {
               <FormItem>
                 <FormLabel>Job/Business</FormLabel>
                 <FormControl>
-                  <Input placeholder="Enter job or business" {...field} />
+                  <Input placeholder="Enter job or business" {...field} value={field.value || ""} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -264,7 +265,7 @@ export default function MemberRegistrationForm() {
                 <FormLabel>Blood Group</FormLabel>
                 <Select
                   onValueChange={field.onChange}
-                  value={field.value}
+                  value={field.value || ""}
                 >
                   <FormControl>
                     <SelectTrigger>
@@ -299,6 +300,7 @@ export default function MemberRegistrationForm() {
                     type="email" 
                     placeholder="Enter email address" 
                     {...field} 
+                    value={field.value || ""}
                   />
                 </FormControl>
                 <FormMessage />
