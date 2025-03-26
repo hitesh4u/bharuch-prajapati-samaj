@@ -41,7 +41,14 @@ export default function SearchForm({ onSearch }: SearchFormProps) {
 
   const handleSearch = (data: SearchMember) => {
     setIsSearching(true);
-    onSearch(data);
+    
+    // Process the form data before sending to the API
+    const processedData = {
+      ...data,
+      bloodGroup: data.bloodGroup === "any" ? undefined : data.bloodGroup
+    };
+    
+    onSearch(processedData);
     setIsSearching(false);
   };
 
@@ -101,7 +108,7 @@ export default function SearchForm({ onSearch }: SearchFormProps) {
                 <FormLabel>Blood Group</FormLabel>
                 <Select
                   onValueChange={field.onChange}
-                  value={field.value}
+                  value={field.value || "any"}
                 >
                   <FormControl>
                     <SelectTrigger>
@@ -109,7 +116,7 @@ export default function SearchForm({ onSearch }: SearchFormProps) {
                     </SelectTrigger>
                   </FormControl>
                   <SelectContent>
-                    <SelectItem value="">Any</SelectItem>
+                    <SelectItem value="any">Any</SelectItem>
                     <SelectItem value="A+">A+</SelectItem>
                     <SelectItem value="A-">A-</SelectItem>
                     <SelectItem value="B+">B+</SelectItem>

@@ -76,9 +76,11 @@ export default function MemberRegistrationForm() {
 
   const onSubmit = (data: InsertMember) => {
     // Convert dateOfBirth to proper format for API
+    // Handle the "none" value for blood group
     const formattedData = {
       ...data,
       dateOfBirth: data.dateOfBirth ? data.dateOfBirth : undefined,
+      bloodGroup: data.bloodGroup === "none" ? null : data.bloodGroup,
     };
     
     createMutation.mutate(formattedData);
@@ -266,7 +268,7 @@ export default function MemberRegistrationForm() {
                 <FormLabel>Blood Group</FormLabel>
                 <Select
                   onValueChange={field.onChange}
-                  value={field.value || ""}
+                  value={field.value || "none"}
                 >
                   <FormControl>
                     <SelectTrigger>
@@ -274,7 +276,7 @@ export default function MemberRegistrationForm() {
                     </SelectTrigger>
                   </FormControl>
                   <SelectContent>
-                    <SelectItem value="">Select</SelectItem>
+                    <SelectItem value="none">Select</SelectItem>
                     <SelectItem value="A+">A+</SelectItem>
                     <SelectItem value="A-">A-</SelectItem>
                     <SelectItem value="B+">B+</SelectItem>
