@@ -1149,31 +1149,36 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
                 </div>
               </div>
               
-              {/* Native Address Section for Desktop */}
-              <div className="mt-8 mb-4 flex justify-between items-center">
-                <h3 className="text-lg font-semibold border-b pb-2">{t("nativeAddress.title")}</h3>
-                {editMode && (
-                  <div className="flex items-center gap-2">
-                    <Checkbox 
-                      id="sameAsCurrentAddress" 
-                      onCheckedChange={(checked: boolean) => {
-                        if (checked) {
-                          setEditData({
-                            ...editData,
-                            nativeAddress: editData.address,
-                            nativeVillage: editData.village,
-                            nativeTaluka: editData.taluka,
-                            nativeDistrict: editData.district,
-                            nativePincode: editData.pincode
-                          });
-                        }
-                      }}
-                    />
-                    <label htmlFor="sameAsCurrentAddress" className="text-sm font-medium cursor-pointer">
-                      {t("sameAsCurrentAddress")}
-                    </label>
+              {/* Native Address Section with Visual Grouping */}
+              <div className="bg-gradient-to-r from-amber-50/70 to-amber-100/40 p-5 rounded-lg border border-amber-200 mt-6 mb-4">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center mb-3">
+                    <Home className="w-5 h-5 text-amber-600 mr-2" />
+                    <h3 className="text-lg font-semibold text-amber-800">{t("nativeAddress.title")}</h3>
                   </div>
-                )}
+                  {editMode && (
+                    <div className="flex items-center gap-2">
+                      <Checkbox 
+                        id="sameAsCurrentAddress" 
+                        onCheckedChange={(checked: boolean) => {
+                          if (checked) {
+                            setEditData({
+                              ...editData,
+                              nativeAddress: editData.address,
+                              nativeVillage: editData.village,
+                              nativeTaluka: editData.taluka,
+                              nativeDistrict: editData.district,
+                              nativePincode: editData.pincode
+                            });
+                          }
+                        }}
+                      />
+                      <label htmlFor="sameAsCurrentAddress" className="text-sm font-medium cursor-pointer">
+                        {t("sameAsCurrentAddress")}
+                      </label>
+                    </div>
+                  )}
+                </div>
               </div>
               
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
