@@ -53,11 +53,11 @@ export default function RegistrationForm() {
       }, {} as Record<string, any>);
       
       try {
-        const response = await apiRequest({
-          url: "/api/members",
-          method: "POST",
-          data: sanitizedData,
-        });
+        const response = await apiRequest(
+          "POST",
+          "/api/members",
+          sanitizedData
+        );
         
         // Parse the response and return it as InsertMember
         const memberData = await response.json();
