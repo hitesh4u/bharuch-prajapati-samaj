@@ -632,90 +632,13 @@ export function registerRoutes(app: Express) {
     })(req, res, next);
   });
 
-  // Members API Routes
-  app.get("/api/members", async (req, res) => {
-    try {
-      const members = await storage.getMembers();
-      res.json(members);
-    } catch (error) {
-      console.error("Error fetching members:", error);
-      res.status(500).json({ error: "Failed to fetch members" });
-    }
-  });
 
-  app.get("/api/members/:id", async (req, res) => {
-    const memberId = parseInt(req.params.id);
-    
-    if (isNaN(memberId)) {
-      return res.status(400).json({ error: "Invalid member ID" });
-    }
-    
-    try {
-      const member = await storage.getMember(memberId);
-      
-      if (!member) {
-        return res.status(404).json({ error: "Member not found" });
-      }
-      
-      res.json(member);
-    } catch (error) {
-      console.error("Error fetching member:", error);
-      res.status(500).json({ error: "Failed to fetch member" });
-    }
-  });
 
-  app.post("/api/members/search", async (req, res) => {
-    try {
-      const result = searchMemberSchema.safeParse(req.body);
-      if (!result.success) {
-        return res.status(400).json({ error: "Invalid search criteria", errors: result.error.errors });
-      }
 
-      const searchCriteria: SearchMember = result.data;
-      const members = await storage.searchMembers(searchCriteria);
-      
-      res.json(members);
-    } catch (error) {
-      console.error("Error searching members:", error);
-      res.status(500).json({ error: "Failed to search members" });
-    }
-  });
 
-  app.post("/api/members/import", upload.single("file"), async (req, res) => {
-    if (!req.isAuthenticated() || req.user?.role !== "admin") {
-      return res.status(403).json({ error: "Unauthorized" });
-    }
 
-    const uploadedFile = req.file;
-    if (!uploadedFile) {
-      return res.status(400).json({ error: "No file uploaded" });
-    }
 
-    try {
-      // Save the uploaded file temporarily
-      const tempFilePath = `./attached_assets/temp-${Date.now()}.xlsx`;
-      fs.writeFileSync(tempFilePath, uploadedFile.buffer);
 
-      // Import the Excel file using our utility
-      const { importMembersFromExcel } = require('./utils/excel-importer');
-      const result = await importMembersFromExcel(tempFilePath);
-      
-      // Clean up the temp file
-      fs.unlinkSync(tempFilePath);
-
-      res.json({
-        success: true,
-        imported: result.imported,
-        errors: result.errors
-      });
-    } catch (error) {
-      console.error("Excel import error:", error);
-      res.status(500).json({ 
-        error: "Failed to import members",
-        details: error instanceof Error ? error.message : String(error)
-      });
-    }
-  });
 
   const httpServer = createServer(app);
   return httpServer;
