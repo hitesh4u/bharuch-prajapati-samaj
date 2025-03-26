@@ -14,12 +14,16 @@ async function importMembers() {
     console.log('Starting import process...');
     
     // Path to the Excel file
-    const filePath = path.resolve(path.join(__dirname, '../attached_assets/members.xlsx'));
+    const filePath = path.resolve(path.join(__dirname, '../attached_assets/Document from True.xlsx'));
     
     if (!fs.existsSync(filePath)) {
       console.error(`File not found: ${filePath}`);
       return;
     }
+    
+    console.log(`Using file: ${filePath}`);
+    console.log(`File size: ${fs.statSync(filePath).size} bytes`);
+    
     
     // Create form data
     const form = new FormData();
@@ -27,7 +31,7 @@ async function importMembers() {
     
     // Make API call to import endpoint
     console.log('Calling import API endpoint...');
-    const response = await fetch('http://localhost:5000/api/members/import', {
+    const response = await fetch('http://localhost:5000/api/members/upload', {
       method: 'POST',
       body: form,
       headers: {
@@ -38,18 +42,16 @@ async function importMembers() {
     
     const result = await response.json();
     
-    if (result.success) {
+    if (result.count) {
       console.log('Import successful!');
-      console.log(`Imported ${result.imported} members`);
+      console.log(`Imported ${result.count} members`);
+      console.log(`Total records processed: ${result.processedTotal}`);
       
-      if (result.errors && result.errors.length > 0) {
-        console.log(`${result.errors.length} errors occurred:`);
-        result.errors.forEach((error, index) => {
-          console.log(`  Error ${index + 1}: ${error}`);
-        });
+      if (result.invalid > 0) {
+        console.log(`${result.invalid} records skipped due to missing data or duplicates`);
       }
     } else {
-      console.error('Import failed:', result.error);
+      console.error('Import failed:', result.error || 'Unknown error');
     }
   } catch (error) {
     console.error('Error during import:', error);
