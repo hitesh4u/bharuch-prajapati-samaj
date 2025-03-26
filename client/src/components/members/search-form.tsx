@@ -47,7 +47,7 @@ export default function SearchForm({ onSearch }: SearchFormProps) {
             name="name"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>{t("name")}</FormLabel>
+                <FormLabel>{t("members.memberDetails.name")}</FormLabel>
                 <FormControl>
                   <Input placeholder={t("members.search.namePlaceholder")} {...field} />
                 </FormControl>
@@ -61,7 +61,7 @@ export default function SearchForm({ onSearch }: SearchFormProps) {
             name="pincode"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>{t("pincode")}</FormLabel>
+                <FormLabel>{t("members.memberDetails.pincode")}</FormLabel>
                 <FormControl>
                   <Input placeholder={t("members.search.pincodePlaceholder")} {...field} />
                 </FormControl>
@@ -77,7 +77,7 @@ export default function SearchForm({ onSearch }: SearchFormProps) {
             name="village"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>{t("village")}</FormLabel>
+                <FormLabel>{t("members.memberDetails.village")}</FormLabel>
                 <FormControl>
                   <Input placeholder={t("members.search.villagePlaceholder") || "Enter village"} {...field} />
                 </FormControl>
@@ -91,7 +91,7 @@ export default function SearchForm({ onSearch }: SearchFormProps) {
             name="taluka"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>{t("taluka")}</FormLabel>
+                <FormLabel>{t("members.memberDetails.taluka")}</FormLabel>
                 <FormControl>
                   <Input placeholder={t("members.search.talukaPlaceholder") || "Enter taluka"} {...field} />
                 </FormControl>

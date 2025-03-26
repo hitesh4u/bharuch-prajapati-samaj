@@ -30,12 +30,7 @@ export default function Members() {
         <Separator className="my-6" />
 
         <Card className="mb-8 overflow-hidden">
-          <CardHeader className="pb-3">
-            <CardTitle className="flex items-center">
-              <Users className="mr-2 h-5 w-5" />
-              <span>{t("members.title")}</span>
-            </CardTitle>
-          </CardHeader>
+
           <CardContent>
             <Tabs 
               value={activeTab} 
