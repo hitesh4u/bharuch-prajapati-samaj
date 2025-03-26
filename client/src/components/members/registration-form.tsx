@@ -29,6 +29,7 @@ export default function RegistrationForm() {
   const form = useForm<InsertMember>({
     resolver: zodResolver(insertMemberSchema),
     defaultValues: {
+      serialNumber: 0, // This will be auto-generated on the server
       name: "",
       address: "",
       village: "",
@@ -98,6 +99,17 @@ export default function RegistrationForm() {
               <div className="space-y-4">
                 <h3 className="text-lg font-medium">{t("personalInfo")}</h3>
                 <Separator />
+                
+                {/* Hidden field for serialNumber */}
+                <FormField
+                  control={form.control}
+                  name="serialNumber"
+                  render={({ field }) => (
+                    <FormItem>
+                      <Input type="hidden" {...field} value={field.value || 0} />
+                    </FormItem>
+                  )}
+                />
                 
                 <FormField
                   control={form.control}

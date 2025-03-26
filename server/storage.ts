@@ -295,13 +295,24 @@ export class DatabaseStorage implements IStorage {
 
   async createMember(member: InsertMember): Promise<Member> {
     try {
+      // Find the maximum serialNumber in the database
+      const result = await db
+        .select({ maxSerial: sql`MAX(${members.serialNumber})` })
+        .from(members);
+      
+      const maxSerialNumber = Number(result[0].maxSerial) || 0;
+      const newSerialNumber = maxSerialNumber + 1;
+      
+      // Use the generated serialNumber
       const [created] = await db
         .insert(members)
         .values({
           ...member,
+          serialNumber: newSerialNumber,
           createdAt: new Date()
         })
         .returning();
+        
       return created;
     } catch (error: any) {
       if (error.code === '23505' && error.constraint === 'members_serial_number_key') {
