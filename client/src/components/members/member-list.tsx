@@ -535,6 +535,96 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
                       />
                     )}
                   </div>
+
+                  {/* Native Address Section */}
+                  <div className="mt-6 mb-3">
+                    <h3 className="text-lg font-semibold border-b pb-2">{t("nativeAddress.title")}</h3>
+                  </div>
+
+                  <div className="bg-background border rounded-lg p-3 shadow-sm">
+                    <div className="font-medium text-sm mb-1 text-muted-foreground">{t("nativeAddress.address")}</div>
+                    {!editMode ? (
+                      <p className="text-lg font-medium">
+                        {selectedMember.nativeAddress || t("notProvided")}
+                      </p>
+                    ) : (
+                      <Input 
+                        id="nativeAddress"
+                        name="nativeAddress"
+                        value={editData.nativeAddress || ''}
+                        onChange={handleChange}
+                        className="mt-1 h-10"
+                      />
+                    )}
+                  </div>
+                  
+                  <div className="bg-background border rounded-lg p-3 shadow-sm">
+                    <div className="font-medium text-sm mb-1 text-muted-foreground">{t("nativeAddress.village")}</div>
+                    {!editMode ? (
+                      <p className="text-lg font-medium">
+                        {selectedMember.nativeVillage || t("notProvided")}
+                      </p>
+                    ) : (
+                      <Input 
+                        id="nativeVillage"
+                        name="nativeVillage"
+                        value={editData.nativeVillage || ''}
+                        onChange={handleChange}
+                        className="mt-1 h-10"
+                      />
+                    )}
+                  </div>
+                  
+                  <div className="bg-background border rounded-lg p-3 shadow-sm">
+                    <div className="font-medium text-sm mb-1 text-muted-foreground">{t("nativeAddress.taluka")}</div>
+                    {!editMode ? (
+                      <p className="text-lg font-medium">
+                        {selectedMember.nativeTaluka || t("notProvided")}
+                      </p>
+                    ) : (
+                      <Input 
+                        id="nativeTaluka"
+                        name="nativeTaluka"
+                        value={editData.nativeTaluka || ''}
+                        onChange={handleChange}
+                        className="mt-1 h-10"
+                      />
+                    )}
+                  </div>
+                  
+                  <div className="bg-background border rounded-lg p-3 shadow-sm">
+                    <div className="font-medium text-sm mb-1 text-muted-foreground">{t("nativeAddress.district")}</div>
+                    {!editMode ? (
+                      <p className="text-lg font-medium">
+                        {selectedMember.nativeDistrict || t("notProvided")}
+                      </p>
+                    ) : (
+                      <Input 
+                        id="nativeDistrict"
+                        name="nativeDistrict"
+                        value={editData.nativeDistrict || ''}
+                        onChange={handleChange}
+                        className="mt-1 h-10"
+                      />
+                    )}
+                  </div>
+                  
+                  <div className="bg-background border rounded-lg p-3 shadow-sm">
+                    <div className="font-medium text-sm mb-1 text-muted-foreground">{t("nativeAddress.pincode")}</div>
+                    {!editMode ? (
+                      <p className="text-lg font-medium">
+                        {selectedMember.nativePincode || t("notProvided")}
+                      </p>
+                    ) : (
+                      <Input 
+                        id="nativePincode"
+                        name="nativePincode"
+                        value={editData.nativePincode || ''}
+                        onChange={handleChange}
+                        className="mt-1 h-10"
+                      />
+                    )}
+                  </div>
                 </div>
                 
                 {/* Bottom fixed buttons */}

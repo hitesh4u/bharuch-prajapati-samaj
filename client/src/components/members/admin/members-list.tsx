@@ -338,6 +338,71 @@ export default function MembersList() {
             </div>
           </div>
 
+          <div className="border-t mt-6 pt-6">
+            <h3 className="text-md font-medium mb-4">Native Place Information</h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <label htmlFor="nativeAddress" className="text-sm font-medium">
+                  Native Address
+                </label>
+                <Input
+                  id="nativeAddress"
+                  name="nativeAddress"
+                  value={editFormData.nativeAddress || ""}
+                  onChange={handleChange}
+                />
+              </div>
+
+              <div className="space-y-2">
+                <label htmlFor="nativeVillage" className="text-sm font-medium">
+                  Native Village/Town
+                </label>
+                <Input
+                  id="nativeVillage"
+                  name="nativeVillage"
+                  value={editFormData.nativeVillage || ""}
+                  onChange={handleChange}
+                />
+              </div>
+
+              <div className="space-y-2">
+                <label htmlFor="nativeTaluka" className="text-sm font-medium">
+                  Native Taluka
+                </label>
+                <Input
+                  id="nativeTaluka"
+                  name="nativeTaluka"
+                  value={editFormData.nativeTaluka || ""}
+                  onChange={handleChange}
+                />
+              </div>
+
+              <div className="space-y-2">
+                <label htmlFor="nativeDistrict" className="text-sm font-medium">
+                  Native District
+                </label>
+                <Input
+                  id="nativeDistrict"
+                  name="nativeDistrict"
+                  value={editFormData.nativeDistrict || ""}
+                  onChange={handleChange}
+                />
+              </div>
+
+              <div className="space-y-2">
+                <label htmlFor="nativePincode" className="text-sm font-medium">
+                  Native Pincode
+                </label>
+                <Input
+                  id="nativePincode"
+                  name="nativePincode"
+                  value={editFormData.nativePincode || ""}
+                  onChange={handleChange}
+                />
+              </div>
+            </div>
+          </div>
+
           <DialogFooter>
             <Button
               variant="outline"
