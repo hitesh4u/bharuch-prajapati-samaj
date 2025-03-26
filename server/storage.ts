@@ -346,12 +346,8 @@ export class DatabaseStorage implements IStorage {
       conditions.push(ilike(members.taluka, `%${criteria.taluka}%`));
     }
 
-    if (criteria.bloodGroup) {
-      conditions.push(eq(members.bloodGroup, criteria.bloodGroup));
-    }
-
-    if (criteria.serialNumber) {
-      conditions.push(eq(members.serialNumber, criteria.serialNumber));
+    if (criteria.pincode) {
+      conditions.push(ilike(members.pincode, `%${criteria.pincode}%`));
     }
 
     return await db

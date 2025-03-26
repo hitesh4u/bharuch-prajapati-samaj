@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import {
@@ -13,13 +12,6 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { SearchMember, searchMemberSchema } from "@shared/schema";
 
 interface SearchFormProps {
@@ -36,21 +28,13 @@ export default function SearchForm({ onSearch }: SearchFormProps) {
       name: "",
       village: "",
       taluka: "",
-      bloodGroup: undefined,
-      serialNumber: undefined,
+      pincode: "",
     },
   });
 
   const handleSearch = (data: SearchMember) => {
     setIsSearching(true);
-    
-    // Process the form data before sending to the API
-    const processedData = {
-      ...data,
-      bloodGroup: data.bloodGroup === "any" ? undefined : data.bloodGroup
-    };
-    
-    onSearch(processedData);
+    onSearch(data);
     setIsSearching(false);
   };
 
@@ -101,62 +85,19 @@ export default function SearchForm({ onSearch }: SearchFormProps) {
           />
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <FormField
-            control={form.control}
-            name="bloodGroup"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t("donors.search.bloodType")}</FormLabel>
-                <Select
-                  onValueChange={field.onChange}
-                  value={field.value || "any"}
-                >
-                  <FormControl>
-                    <SelectTrigger>
-                      <SelectValue placeholder={t("donors.search.selectBloodType")} />
-                    </SelectTrigger>
-                  </FormControl>
-                  <SelectContent>
-                    <SelectItem value="any">{t("donors.search.anyBloodType")}</SelectItem>
-                    <SelectItem value="A+">A+</SelectItem>
-                    <SelectItem value="A-">A-</SelectItem>
-                    <SelectItem value="B+">B+</SelectItem>
-                    <SelectItem value="B-">B-</SelectItem>
-                    <SelectItem value="AB+">AB+</SelectItem>
-                    <SelectItem value="AB-">AB-</SelectItem>
-                    <SelectItem value="O+">O+</SelectItem>
-                    <SelectItem value="O-">O-</SelectItem>
-                  </SelectContent>
-                </Select>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
-          <FormField
-            control={form.control}
-            name="serialNumber"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t("members.search.serialNumber")}</FormLabel>
-                <FormControl>
-                  <Input 
-                    type="number"
-                    placeholder={t("members.search.serialNumberPlaceholder")} 
-                    {...field}
-                    onChange={(e) => {
-                      const value = e.target.value;
-                      field.onChange(value ? parseInt(value) : undefined);
-                    }}
-                    value={field.value ?? ""}
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-        </div>
+        <FormField
+          control={form.control}
+          name="pincode"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>{t("members.memberDetails.pincode")}</FormLabel>
+              <FormControl>
+                <Input placeholder={t("members.search.pincodePlaceholder") || "Enter pincode"} {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
 
         <div className="flex justify-end pt-4">
           <Button 

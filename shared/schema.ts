@@ -308,15 +308,13 @@ export const insertMemberSchema = createInsertSchema(members)
   .omit({
     id: true,
     createdAt: true,
-    isActive: true,
   });
 
 export const searchMemberSchema = z.object({
   name: z.string().optional(),
   village: z.string().optional(),
   taluka: z.string().optional(),
-  bloodGroup: z.string().optional(),
-  serialNumber: z.number().optional(),
+  pincode: z.string().optional(),
 });
 
 export type InsertMember = z.infer<typeof insertMemberSchema>;
