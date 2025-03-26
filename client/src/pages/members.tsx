@@ -27,15 +27,6 @@ export default function Members() {
       </Helmet>
 
       <div className="container px-4 py-8 mx-auto max-w-6xl">
-        <div className="flex flex-col items-start gap-4 md:flex-row md:justify-between md:items-center">
-          <div>
-            <h1 className="text-3xl font-bold tracking-tight">{t("members.title")}</h1>
-            <p className="text-muted-foreground">
-              {t("members.title")}
-            </p>
-          </div>
-        </div>
-
         <Separator className="my-6" />
 
         <Card className="mb-8 overflow-hidden">
@@ -44,9 +35,6 @@ export default function Members() {
               <Users className="mr-2 h-5 w-5" />
               <span>{t("members.title")}</span>
             </CardTitle>
-            <CardDescription>
-              {t("members.title")}
-            </CardDescription>
           </CardHeader>
           <CardContent>
             <Tabs 
