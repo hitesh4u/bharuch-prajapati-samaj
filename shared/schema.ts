@@ -302,7 +302,6 @@ export const members = pgTable("members", {
   bloodGroup: varchar("bloodGroup", { length: 10 }),
   email: text("email"),
   createdAt: timestamp("createdAt").defaultNow(),
-  isActive: boolean("isActive").default(true),
 });
 
 export const insertMemberSchema = createInsertSchema(members)

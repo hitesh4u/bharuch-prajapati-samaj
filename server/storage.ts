@@ -1,6 +1,6 @@
 import { matrimonialProfiles, type MatrimonialProfile, type InsertMatrimonialProfile, type SearchMatrimonialProfile, type UpdateProfileVisibility, donors, type Donor, type SearchDonor, profileViews, type ProfileView, users, type User, systemSettings, type SystemSetting, members, type Member, type InsertMember, type SearchMember } from "@shared/schema";
 import { db } from "./db";
-import { and, ilike, eq, between, or, sql, desc, count } from "drizzle-orm";
+import { and, ilike, eq, between, or, sql, desc, count, type SQL } from "drizzle-orm";
 
 export interface IStorage {
   // Matrimonial Profile methods
@@ -282,7 +282,6 @@ export class DatabaseStorage implements IStorage {
     return await db
       .select()
       .from(members)
-      .where(eq(members.isActive, true))
       .orderBy(members.serialNumber);
   }
 
@@ -300,8 +299,7 @@ export class DatabaseStorage implements IStorage {
         .insert(members)
         .values({
           ...member,
-          createdAt: new Date(),
-          isActive: true
+          createdAt: new Date()
         })
         .returning();
       return created;
@@ -317,8 +315,7 @@ export class DatabaseStorage implements IStorage {
     try {
       const formattedMembers = membersList.map(member => ({
         ...member,
-        createdAt: new Date(),
-        isActive: true
+        createdAt: new Date()
       }));
       
       const result = await db
@@ -335,7 +332,7 @@ export class DatabaseStorage implements IStorage {
   }
 
   async searchMembers(criteria: SearchMember): Promise<Member[]> {
-    const conditions = [eq(members.isActive, true)];
+    const conditions: SQL<unknown>[] = [];
 
     if (criteria.name) {
       conditions.push(ilike(members.name, `%${criteria.name}%`));
@@ -360,7 +357,7 @@ export class DatabaseStorage implements IStorage {
     return await db
       .select()
       .from(members)
-      .where(and(...conditions))
+      .where(conditions.length > 0 ? and(...conditions) : undefined)
       .orderBy(members.serialNumber);
   }
 
