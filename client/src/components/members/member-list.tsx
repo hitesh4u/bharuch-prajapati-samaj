@@ -521,6 +521,21 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
                   </div>
                   
                   <div className="bg-background border rounded-lg p-3 shadow-sm">
+                    <div className="font-medium text-sm mb-1 text-muted-foreground">{t("district")}</div>
+                    {!editMode ? (
+                      <p className="text-lg font-medium">{selectedMember.district || t("notProvided")}</p>
+                    ) : (
+                      <Input 
+                        id="district"
+                        name="district"
+                        value={editData.district || ''}
+                        onChange={handleChange}
+                        className="mt-1 h-10"
+                      />
+                    )}
+                  </div>
+                  
+                  <div className="bg-background border rounded-lg p-3 shadow-sm">
                     <div className="font-medium text-sm mb-1 text-muted-foreground">{t("pincode")}</div>
                     {!editMode ? (
                       <p className="text-lg font-medium">
@@ -538,8 +553,30 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
                   </div>
 
                   {/* Native Address Section */}
-                  <div className="mt-6 mb-3">
+                  <div className="mt-6 mb-3 flex justify-between items-center">
                     <h3 className="text-lg font-semibold border-b pb-2">{t("nativeAddress.title")}</h3>
+                    {editMode && (
+                      <div className="flex items-center gap-2">
+                        <Checkbox 
+                          id="sameAsCurrentAddressMobile" 
+                          onCheckedChange={(checked: boolean) => {
+                            if (checked) {
+                              setEditData({
+                                ...editData,
+                                nativeAddress: editData.address,
+                                nativeVillage: editData.village,
+                                nativeTaluka: editData.taluka,
+                                nativeDistrict: editData.district,
+                                nativePincode: editData.pincode
+                              });
+                            }
+                          }}
+                        />
+                        <label htmlFor="sameAsCurrentAddressMobile" className="text-sm font-medium cursor-pointer">
+                          {t("sameAsCurrentAddress")}
+                        </label>
+                      </div>
+                    )}
                   </div>
 
                   <div className="bg-background border rounded-lg p-3 shadow-sm">
