@@ -67,7 +67,7 @@ export default function SearchForm({ onSearch }: SearchFormProps) {
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(handleSearch)} className="space-y-6">
-        <div className="bg-muted/10 p-6 rounded-lg border border-border/50 shadow-sm">
+        <div className="bg-amber-50/40 p-6 rounded-lg border border-amber-200 shadow-sm">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <FormField
               control={form.control}
@@ -75,7 +75,7 @@ export default function SearchForm({ onSearch }: SearchFormProps) {
               render={({ field }) => (
                 <FormItem className="space-y-2">
                   <FormLabel className="text-base flex items-center">
-                    <User className="h-4 w-4 mr-1.5 text-primary" />
+                    <User className="h-4 w-4 mr-1.5 text-amber-600" />
                     {t("members.memberDetails.name")}
                   </FormLabel>
                   <FormControl>
@@ -104,7 +104,7 @@ export default function SearchForm({ onSearch }: SearchFormProps) {
               render={({ field }) => (
                 <FormItem className="space-y-2">
                   <FormLabel className="text-base flex items-center">
-                    <MapPin className="h-4 w-4 mr-1.5 text-primary" />
+                    <MapPin className="h-4 w-4 mr-1.5 text-amber-600" />
                     {t("members.memberDetails.pincode")}
                   </FormLabel>
                   <FormControl>
@@ -133,7 +133,7 @@ export default function SearchForm({ onSearch }: SearchFormProps) {
               render={({ field }) => (
                 <FormItem className="space-y-2">
                   <FormLabel className="text-base flex items-center">
-                    <Home className="h-4 w-4 mr-1.5 text-primary" />
+                    <Home className="h-4 w-4 mr-1.5 text-amber-600" />
                     {t("members.memberDetails.village")}
                   </FormLabel>
                   <FormControl>
@@ -179,7 +179,7 @@ export default function SearchForm({ onSearch }: SearchFormProps) {
               render={({ field }) => (
                 <FormItem className="space-y-2">
                   <FormLabel className="text-base flex items-center">
-                    <Building className="h-4 w-4 mr-1.5 text-primary" />
+                    <Building className="h-4 w-4 mr-1.5 text-amber-600" />
                     {t("members.memberDetails.taluka")}
                   </FormLabel>
                   <FormControl>
