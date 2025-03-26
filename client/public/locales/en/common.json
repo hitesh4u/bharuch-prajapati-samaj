@@ -326,16 +326,6 @@
         "description": "Failed to update member information"
       }
     },
-    "update": {
-      "success": {
-        "title": "Success",
-        "description": "Member information updated successfully"
-      },
-      "error": {
-        "title": "Error",
-        "description": "Failed to update member information"
-      }
-    },
     "memberDetails": {
       "serialNumber": "Serial Number",
       "name": "Name",
