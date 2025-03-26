@@ -76,16 +76,18 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
     },
     onSuccess: (updatedMember) => {
       queryClient.invalidateQueries({ queryKey: ["members", searchCriteria] });
-      setSelectedMember(updatedMember);
+      // Auto-close the dialog
+      setSelectedMember(null);
       setEditMode(false);
+      // Show success message
       toast({
-        title: t("members.update.success"),
-        description: t("members.update.successMessage"),
+        title: t("members.update.success.title"),
+        description: t("members.update.success.description"),
       });
     },
     onError: (error: Error) => {
       toast({
-        title: t("members.update.error"),
+        title: t("members.update.error.title"),
         description: error.message || t("common.unknownError"),
         variant: "destructive",
       });
@@ -305,47 +307,6 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
                   </div>
                 </div>
               </DialogHeader>
-
-              <div className="absolute top-4 right-4 flex gap-2">
-                {!editMode ? (
-                  <div className="flex gap-2">
-                    <Button 
-                      variant="outline" 
-                      size="sm" 
-                      onClick={() => setSelectedMember(null)}
-                      className="bg-background/80 hover:bg-background"
-                    >
-                      <X className="h-4 w-4 mr-2" />
-                      {t("close")}
-                    </Button>
-                  </div>
-                ) : (
-                  <div className="flex gap-2">
-                    <Button 
-                      variant="outline" 
-                      size="sm" 
-                      onClick={handleCancelEdit}
-                      className="bg-background/80 hover:bg-background"
-                    >
-                      <X className="h-4 w-4 mr-2" />
-                      {t("close")}
-                    </Button>
-                    <Button 
-                      variant="default" 
-                      size="sm" 
-                      onClick={handleUpdate}
-                      disabled={updateMutation.isPending}
-                    >
-                      {updateMutation.isPending ? (
-                        <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                      ) : (
-                        <Save className="h-4 w-4 mr-2" />
-                      )}
-                      {t("save")}
-                    </Button>
-                  </div>
-                )}
-              </div>
             </div>
 
             <div className="p-6">
@@ -622,6 +583,44 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
                   
 
                 </div>
+              </div>
+              
+              {/* Bottom fixed buttons */}
+              <div className="sticky bottom-0 left-0 right-0 p-4 bg-background border-t border-amber-100 flex justify-end gap-3 mt-6">
+                {!editMode ? (
+                  <Button 
+                    variant="outline" 
+                    onClick={() => setSelectedMember(null)}
+                    className="px-6 border-amber-200 text-amber-700 hover:bg-amber-50"
+                  >
+                    <X className="h-4 w-4 mr-2" />
+                    {t("close")}
+                  </Button>
+                ) : (
+                  <>
+                    <Button 
+                      variant="outline" 
+                      onClick={handleCancelEdit}
+                      className="px-6 border-amber-200 text-amber-700 hover:bg-amber-50"
+                    >
+                      <X className="h-4 w-4 mr-2" />
+                      {t("close")}
+                    </Button>
+                    <Button 
+                      variant="default" 
+                      onClick={handleUpdate}
+                      disabled={updateMutation.isPending}
+                      className="px-6 bg-amber-600 hover:bg-amber-700"
+                    >
+                      {updateMutation.isPending ? (
+                        <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                      ) : (
+                        <Save className="h-4 w-4 mr-2" />
+                      )}
+                      {t("save")}
+                    </Button>
+                  </>
+                )}
               </div>
             </div>
           </DialogContent>
