@@ -356,6 +356,48 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
                       />
                     )}
                   </div>
+                  
+                  <div className="bg-background border rounded-lg p-3 shadow-sm">
+                    <Label htmlFor="email" className="text-sm text-muted-foreground">{t("email")}</Label>
+                    {!editMode ? (
+                      <div className="flex items-center justify-between mt-1">
+                        <p className="text-lg font-medium">
+                          {selectedMember.email || t("notProvided")}
+                        </p>
+                        {selectedMember.email && (
+                          <a 
+                            href={`mailto:${selectedMember.email}`} 
+                            className="text-primary hover:text-primary/80 rounded-full bg-primary/10 p-2"
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            <svg 
+                              xmlns="http://www.w3.org/2000/svg" 
+                              width="16" 
+                              height="16" 
+                              viewBox="0 0 24 24" 
+                              fill="none" 
+                              stroke="currentColor" 
+                              strokeWidth="2" 
+                              strokeLinecap="round" 
+                              strokeLinejoin="round"
+                            >
+                              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                              <polyline points="22,6 12,13 2,6"></polyline>
+                            </svg>
+                          </a>
+                        )}
+                      </div>
+                    ) : (
+                      <Input 
+                        id="email"
+                        name="email"
+                        type="email"
+                        value={editData.email || ''}
+                        onChange={handleChange}
+                        className="mt-1 h-10"
+                      />
+                    )}
+                  </div>
                 </div>
                 
                 <div className="space-y-4">
@@ -432,6 +474,21 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
                       />
                     )}
                   </div>
+                  
+                  <div className="bg-background border rounded-lg p-3 shadow-sm">
+                    <Label htmlFor="taluka" className="text-sm text-muted-foreground">{t("taluka")}</Label>
+                    {!editMode ? (
+                      <p className="text-lg font-medium">{selectedMember.taluka}</p>
+                    ) : (
+                      <Input 
+                        id="taluka"
+                        name="taluka"
+                        value={editData.taluka || ''}
+                        onChange={handleChange}
+                        className="mt-1 h-10"
+                      />
+                    )}
+                  </div>
                 </div>
                 
                 <div className="space-y-4">
@@ -482,62 +539,7 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
                     )}
                   </div>
                   
-                  <div className="bg-background border rounded-lg p-3 shadow-sm">
-                    <Label htmlFor="taluka" className="text-sm text-muted-foreground">{t("taluka")}</Label>
-                    {!editMode ? (
-                      <p className="text-lg font-medium">{selectedMember.taluka}</p>
-                    ) : (
-                      <Input 
-                        id="taluka"
-                        name="taluka"
-                        value={editData.taluka || ''}
-                        onChange={handleChange}
-                        className="mt-1 h-10"
-                      />
-                    )}
-                  </div>
-                  
-                  <div className="bg-background border rounded-lg p-3 shadow-sm">
-                    <Label htmlFor="email" className="text-sm text-muted-foreground">{t("email")}</Label>
-                    {!editMode ? (
-                      <div className="flex items-center justify-between mt-1">
-                        <p className="text-lg font-medium">
-                          {selectedMember.email || t("notProvided")}
-                        </p>
-                        {selectedMember.email && (
-                          <a 
-                            href={`mailto:${selectedMember.email}`} 
-                            className="text-primary hover:text-primary/80 rounded-full bg-primary/10 p-2"
-                            onClick={(e) => e.stopPropagation()}
-                          >
-                            <svg 
-                              xmlns="http://www.w3.org/2000/svg" 
-                              width="16" 
-                              height="16" 
-                              viewBox="0 0 24 24" 
-                              fill="none" 
-                              stroke="currentColor" 
-                              strokeWidth="2" 
-                              strokeLinecap="round" 
-                              strokeLinejoin="round"
-                            >
-                              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
-                              <polyline points="22,6 12,13 2,6"></polyline>
-                            </svg>
-                          </a>
-                        )}
-                      </div>
-                    ) : (
-                      <Input 
-                        id="email"
-                        name="email"
-                        type="email"
-                        value={editData.email || ''}
-                        onChange={handleChange}
-                        className="mt-1 h-10"
-                      />
-                    )}
-                  </div>
+
                 </div>
               </div>
             </div>
