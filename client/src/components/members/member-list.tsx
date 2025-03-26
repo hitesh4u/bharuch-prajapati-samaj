@@ -304,7 +304,7 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 <div className="space-y-4">
                   <div className="bg-background border rounded-lg p-3 shadow-sm">
-                    <Label htmlFor="name" className="text-sm text-muted-foreground">{t("name")}</Label>
+                    <Label htmlFor="name" className="text-sm text-muted-foreground block mb-1">{t("name")}</Label>
                     {!editMode ? (
                       <p className="text-lg font-medium">{selectedMember.name}</p>
                     ) : (
@@ -319,7 +319,7 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
                   </div>
                   
                   <div className="bg-background border rounded-lg p-3 shadow-sm">
-                    <Label htmlFor="dateOfBirth" className="text-sm text-muted-foreground">{t("dateOfBirth")}</Label>
+                    <Label htmlFor="dateOfBirth" className="text-sm text-muted-foreground block mb-1">{t("dateOfBirth")}</Label>
                     {!editMode ? (
                       <p className="text-lg font-medium">
                         {selectedMember.dateOfBirth 
@@ -341,7 +341,7 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
                   </div>
                   
                   <div className="bg-background border rounded-lg p-3 shadow-sm">
-                    <Label htmlFor="educationDetail" className="text-sm text-muted-foreground">{t("education")}</Label>
+                    <Label htmlFor="educationDetail" className="text-sm text-muted-foreground block mb-1">{t("education")}</Label>
                     {!editMode ? (
                       <p className="text-lg font-medium">
                         {selectedMember.educationDetail || t("notProvided")}
@@ -358,7 +358,7 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
                   </div>
                   
                   <div className="bg-background border rounded-lg p-3 shadow-sm">
-                    <Label htmlFor="email" className="text-sm text-muted-foreground">{t("email")}</Label>
+                    <Label htmlFor="email" className="text-sm text-muted-foreground block mb-1">{t("email")}</Label>
                     {!editMode ? (
                       <div className="flex items-center justify-between mt-1">
                         <p className="text-lg font-medium">
@@ -402,7 +402,7 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
                 
                 <div className="space-y-4">
                   <div className="bg-background border rounded-lg p-3 shadow-sm">
-                    <Label htmlFor="jobBusiness" className="text-sm text-muted-foreground">{t("occupation")}</Label>
+                    <Label htmlFor="jobBusiness" className="text-sm text-muted-foreground block mb-1">{t("occupation")}</Label>
                     {!editMode ? (
                       <p className="text-lg font-medium">
                         {selectedMember.jobBusiness || t("notProvided")}
@@ -493,7 +493,7 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
                 
                 <div className="space-y-4">
                   <div className="bg-background border rounded-lg p-3 shadow-sm">
-                    <Label htmlFor="address" className="text-sm text-muted-foreground">{t("address")}</Label>
+                    <Label htmlFor="address" className="text-sm text-muted-foreground block mb-1">{t("address")}</Label>
                     {!editMode ? (
                       <p className="text-lg font-medium">{selectedMember.address}</p>
                     ) : (
