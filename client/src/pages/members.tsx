@@ -4,10 +4,11 @@ import { useTranslation } from "react-i18next";
 import { SearchMember } from "@shared/schema";
 import SearchForm from "@/components/members/search-form";
 import MemberList from "@/components/members/member-list";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import RegistrationForm from "@/components/members/registration-form";
+import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Separator } from "@/components/ui/separator";
-import { Users, Search, UserPlus } from "lucide-react";
+import { Search, UserPlus } from "lucide-react";
 
 export default function Members() {
   const { t } = useTranslation();
@@ -30,7 +31,6 @@ export default function Members() {
         <Separator className="my-6" />
 
         <Card className="mb-8 overflow-hidden">
-
           <CardContent>
             <Tabs 
               value={activeTab} 
@@ -60,13 +60,7 @@ export default function Members() {
               </TabsContent>
 
               <TabsContent value="register">
-                <div className="text-center py-10">
-                  <h3 className="text-lg font-medium mb-4">{t("members.update.title")}</h3>
-                  <p className="text-muted-foreground mb-6">
-                    {t("members.update.description")}
-                  </p>
-                  {/* Registration form will be added here */}
-                </div>
+                <RegistrationForm />
               </TabsContent>
             </Tabs>
           </CardContent>

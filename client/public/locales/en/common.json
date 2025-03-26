@@ -277,7 +277,7 @@
     "title": "Members Directory",
     "tabs": {
       "search": "Find Members",
-      "update": "Update Information"
+      "update": "Create Member Information"
     },
     "search": {
       "title": "Search Filters",
@@ -301,8 +301,8 @@
       "reset": "Reset Search"
     },
     "update": {
-      "title": "Update Member Information",
-      "description": "Use this form to update your information in our directory",
+      "title": "Create Member Information",
+      "description": "Use this form to add new member information to our directory",
       "success": {
         "title": "Success",
         "description": "Member information updated successfully"
