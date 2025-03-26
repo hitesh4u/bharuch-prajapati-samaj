@@ -176,7 +176,7 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
     <div>
       <div className="rounded-md border mb-4 overflow-hidden shadow-sm">
         <Table>
-          <TableHeader className="bg-primary/5">
+          <TableHeader className="bg-amber-50">
             <TableRow className="hover:bg-transparent">
               <TableHead className="font-semibold text-foreground">{t("name")}</TableHead>
               <TableHead className="font-semibold text-foreground">{t("village")}</TableHead>
@@ -195,7 +195,7 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
               >
                 <TableCell className="font-medium">
                   <div className="flex items-center gap-3">
-                    <div className="h-9 w-9 rounded-full bg-primary/10 flex items-center justify-center text-primary text-sm font-semibold">
+                    <div className="h-9 w-9 rounded-full bg-amber-100 flex items-center justify-center text-amber-700 text-sm font-semibold">
                       {member.name.charAt(0).toUpperCase()}
                     </div>
                     <div>
@@ -216,7 +216,7 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
                 </TableCell>
                 <TableCell className="hidden md:table-cell">
                   {member.jobBusiness ? (
-                    <Badge variant="outline" className="bg-primary/5 font-normal">
+                    <Badge variant="outline" className="bg-amber-50 text-amber-700 border-amber-200 font-normal">
                       {member.jobBusiness}
                     </Badge>
                   ) : (
@@ -282,14 +282,14 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
       >
         {selectedMember && (
           <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto p-0">
-            <div className="bg-gradient-to-r from-primary/20 to-primary/5 p-6 border-b relative">
+            <div className="bg-gradient-to-r from-amber-100 to-amber-50 p-6 border-b relative">
               <DialogHeader>
                 <div className="flex items-center gap-4">
-                  <div className="h-20 w-20 rounded-full bg-primary/20 flex items-center justify-center text-primary text-3xl font-bold shadow-sm border border-primary/10">
+                  <div className="h-20 w-20 rounded-full bg-amber-100 flex items-center justify-center text-amber-700 text-3xl font-bold shadow-sm border border-amber-200">
                     {selectedMember.name.charAt(0).toUpperCase()}
                   </div>
                   <div>
-                    <Badge className="mb-2 bg-primary/10 text-primary border-none hover:bg-primary/20 px-3 py-1">ID: {selectedMember.serialNumber}</Badge>
+                    <Badge className="mb-2 bg-amber-100 text-amber-700 border-none hover:bg-amber-200 px-3 py-1">ID: {selectedMember.serialNumber}</Badge>
                     <DialogTitle className="text-3xl font-bold">{selectedMember.name}</DialogTitle>
                     <DialogDescription className="text-base mt-2 flex items-center gap-4">
                       <span className="inline-flex items-center bg-background/80 px-3 py-1 rounded-full">
