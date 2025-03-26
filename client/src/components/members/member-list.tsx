@@ -259,17 +259,17 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
                 </div>
               </DialogHeader>
 
-              {/* View/Edit Mode Toggle */}
+              {/* Close button for View mode or Save/Cancel for Edit mode */}
               <div className="flex justify-end mt-4">
                 {!editMode ? (
                   <Button 
                     variant="outline" 
                     size="sm" 
-                    onClick={handleEdit}
+                    onClick={() => setSelectedMember(null)}
                     className="hover:bg-primary/10"
                   >
-                    <Edit className="h-4 w-4 mr-2" />
-                    {t("edit")}
+                    <X className="h-4 w-4 mr-2" />
+                    {t("close")}
                   </Button>
                 ) : (
                   <div className="flex gap-2">
