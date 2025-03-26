@@ -345,6 +345,15 @@
       "infoDescription": "View complete details of the member or update information if needed.",
       "editInfo": "Edit Information"
     },
+    "nativeAddress": {
+      "title": "Native Address",
+      "address": "Native Address",
+      "village": "Native Village",
+      "taluka": "Native Taluka",
+      "district": "Native District",
+      "pincode": "Native Pincode",
+      "sameAsCurrentAddress": "Same as Current Address"
+    },
     "admin": {
       "title": "Members Management",
       "uploadTitle": "Upload Member Data",
