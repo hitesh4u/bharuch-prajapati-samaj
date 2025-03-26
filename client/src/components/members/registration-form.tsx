@@ -43,17 +43,22 @@ export default function RegistrationForm() {
     },
   });
 
-  const mutation = useMutation({
+  const mutation = useMutation<InsertMember, Error, InsertMember>({
     mutationFn: async (data: InsertMember) => {
-      const response = await apiRequest({
-        url: "/api/members",
-        method: "POST",
-        data,
-      });
-      
-      // Parse the response and return it as InsertMember
-      const memberData = await response.json();
-      return memberData as InsertMember;
+      try {
+        const response = await apiRequest({
+          url: "/api/members",
+          method: "POST",
+          data,
+        });
+        
+        // Parse the response and return it as InsertMember
+        const memberData = await response.json();
+        return memberData;
+      } catch (error) {
+        console.error("Error creating member:", error);
+        throw error;
+      }
     },
     onSuccess: (data) => {
       toast({
@@ -99,7 +104,9 @@ export default function RegistrationForm() {
                   name="name"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>{t("members.memberDetails.name")}</FormLabel>
+                      <FormLabel className="after:content-['*'] after:ml-0.5 after:text-red-500">
+                        {t("members.memberDetails.name")}
+                      </FormLabel>
                       <FormControl>
                         <Input placeholder={t("members.search.namePlaceholder")} {...field} />
                       </FormControl>
@@ -155,7 +162,9 @@ export default function RegistrationForm() {
                   name="email"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>{t("email")}</FormLabel>
+                      <FormLabel className="after:content-[''] after:ml-0.5 after:text-red-500">
+                        {t("email")}
+                      </FormLabel>
                       <FormControl>
                         <Input type="email" placeholder="example@mail.com" {...field} />
                       </FormControl>
@@ -189,7 +198,9 @@ export default function RegistrationForm() {
                   name="address"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>{t("address")}</FormLabel>
+                      <FormLabel className="after:content-['*'] after:ml-0.5 after:text-red-500">
+                        {t("address")}
+                      </FormLabel>
                       <FormControl>
                         <Input placeholder={t("members.search.addressPlaceholder")} {...field} />
                       </FormControl>
@@ -203,7 +214,9 @@ export default function RegistrationForm() {
                   name="village"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>{t("village")}</FormLabel>
+                      <FormLabel className="after:content-['*'] after:ml-0.5 after:text-red-500">
+                        {t("village")}
+                      </FormLabel>
                       <FormControl>
                         <Input placeholder={t("members.search.villagePlaceholder")} {...field} />
                       </FormControl>
@@ -217,7 +230,9 @@ export default function RegistrationForm() {
                   name="taluka"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>{t("taluka")}</FormLabel>
+                      <FormLabel className="after:content-['*'] after:ml-0.5 after:text-red-500">
+                        {t("taluka")}
+                      </FormLabel>
                       <FormControl>
                         <Input placeholder={t("members.search.talukaPlaceholder")} {...field} />
                       </FormControl>
@@ -231,7 +246,9 @@ export default function RegistrationForm() {
                   name="pincode"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>{t("pincode")}</FormLabel>
+                      <FormLabel className="after:content-[''] after:ml-0.5 after:text-red-500">
+                        {t("pincode")}
+                      </FormLabel>
                       <FormControl>
                         <Input placeholder={t("members.search.pincodePlaceholder")} {...field} />
                       </FormControl>
