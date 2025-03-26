@@ -304,7 +304,7 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 <div className="space-y-4">
                   <div className="bg-background border rounded-lg p-3 shadow-sm">
-                    <Label htmlFor="name" className="text-sm text-muted-foreground block mb-1">{t("name")}</Label>
+                    <div className="font-medium text-sm mb-1 text-muted-foreground">{t("name")}</div>
                     {!editMode ? (
                       <p className="text-lg font-medium">{selectedMember.name}</p>
                     ) : (
@@ -319,7 +319,7 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
                   </div>
                   
                   <div className="bg-background border rounded-lg p-3 shadow-sm">
-                    <Label htmlFor="dateOfBirth" className="text-sm text-muted-foreground block mb-1">{t("dateOfBirth")}</Label>
+                    <div className="font-medium text-sm mb-1 text-muted-foreground">{t("dateOfBirth")}</div>
                     {!editMode ? (
                       <p className="text-lg font-medium">
                         {selectedMember.dateOfBirth 
@@ -341,7 +341,7 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
                   </div>
                   
                   <div className="bg-background border rounded-lg p-3 shadow-sm">
-                    <Label htmlFor="educationDetail" className="text-sm text-muted-foreground block mb-1">{t("education")}</Label>
+                    <div className="font-medium text-sm mb-1 text-muted-foreground">{t("education")}</div>
                     {!editMode ? (
                       <p className="text-lg font-medium">
                         {selectedMember.educationDetail || t("notProvided")}
@@ -358,7 +358,7 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
                   </div>
                   
                   <div className="bg-background border rounded-lg p-3 shadow-sm">
-                    <Label htmlFor="email" className="text-sm text-muted-foreground block mb-1">{t("email")}</Label>
+                    <div className="font-medium text-sm mb-1 text-muted-foreground">{t("email")}</div>
                     {!editMode ? (
                       <div className="flex items-center justify-between mt-1">
                         <p className="text-lg font-medium">
@@ -402,7 +402,7 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
                 
                 <div className="space-y-4">
                   <div className="bg-background border rounded-lg p-3 shadow-sm">
-                    <Label htmlFor="jobBusiness" className="text-sm text-muted-foreground block mb-1">{t("occupation")}</Label>
+                    <div className="font-medium text-sm mb-1 text-muted-foreground">{t("occupation")}</div>
                     {!editMode ? (
                       <p className="text-lg font-medium">
                         {selectedMember.jobBusiness || t("notProvided")}
@@ -419,7 +419,7 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
                   </div>
                   
                   <div className="bg-background border rounded-lg p-3 shadow-sm">
-                    <Label htmlFor="bloodGroup" className="text-sm text-muted-foreground block mb-1">{t("bloodGroup")}</Label>
+                    <div className="font-medium text-sm mb-1 text-muted-foreground">{t("bloodGroup")}</div>
                     {!editMode ? (
                       <p className="text-lg font-medium">
                         {selectedMember.bloodGroup || t("notProvided")}
@@ -436,7 +436,7 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
                   </div>
                   
                   <div className="bg-background border rounded-lg p-3 shadow-sm">
-                    <Label htmlFor="mobileNumber" className="text-sm text-muted-foreground block mb-1">{t("number")}</Label>
+                    <div className="font-medium text-sm mb-1 text-muted-foreground">{t("number")}</div>
                     {!editMode ? (
                       <div className="flex items-center justify-between mt-1">
                         <p className="text-lg font-medium">
@@ -476,7 +476,7 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
                   </div>
                   
                   <div className="bg-background border rounded-lg p-3 shadow-sm">
-                    <Label htmlFor="taluka" className="text-sm text-muted-foreground block mb-1">{t("taluka")}</Label>
+                    <div className="font-medium text-sm mb-1 text-muted-foreground">{t("taluka")}</div>
                     {!editMode ? (
                       <p className="text-lg font-medium">{selectedMember.taluka}</p>
                     ) : (
@@ -493,7 +493,7 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
                 
                 <div className="space-y-4">
                   <div className="bg-background border rounded-lg p-3 shadow-sm">
-                    <Label htmlFor="address" className="text-sm text-muted-foreground block mb-1">{t("address")}</Label>
+                    <div className="font-medium text-sm mb-1 text-muted-foreground">{t("address")}</div>
                     {!editMode ? (
                       <p className="text-lg font-medium">{selectedMember.address}</p>
                     ) : (
@@ -508,7 +508,7 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
                   </div>
                   
                   <div className="bg-background border rounded-lg p-3 shadow-sm">
-                    <Label htmlFor="village" className="text-sm text-muted-foreground block mb-1">{t("village")}</Label>
+                    <div className="font-medium text-sm mb-1 text-muted-foreground">{t("village")}</div>
                     {!editMode ? (
                       <p className="text-lg font-medium">{selectedMember.village}</p>
                     ) : (
