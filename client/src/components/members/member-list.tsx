@@ -27,10 +27,11 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
-import { Loader2, Edit, Save, X } from "lucide-react";
+import { Loader2, Edit, Save, X, Phone, Mail } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 interface MemberListProps {
   searchCriteria: SearchMember;
@@ -40,6 +41,7 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
   const { t } = useTranslation();
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const isMobile = useIsMobile();
   const [selectedMember, setSelectedMember] = useState<Member | null>(null);
   const [editMode, setEditMode] = useState(false);
   const [editData, setEditData] = useState<Partial<Member>>({});
@@ -76,18 +78,18 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
     },
     onSuccess: (updatedMember) => {
       queryClient.invalidateQueries({ queryKey: ["members", searchCriteria] });
-      // Auto-close the dialog
+      // Auto-close the dialog after successful update
       setSelectedMember(null);
       setEditMode(false);
       // Show success message
       toast({
-        title: t("success"),
+        title: t("members.update.success.title"),
         description: t("members.update.success.description"),
       });
     },
     onError: (error: Error) => {
       toast({
-        title: t("error"),
+        title: t("members.update.error.title"),
         description: error.message || t("common.unknownError"),
         variant: "destructive",
       });
@@ -174,6 +176,413 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
     );
   }
 
+  // For mobile, display a card layout
+  if (isMobile) {
+    return (
+      <div>
+        <div className="grid grid-cols-1 gap-4">
+          {members.map((member) => (
+            <Card 
+              key={member.id} 
+              className="overflow-hidden border-amber-100 hover:shadow-md transition-shadow duration-200"
+              onClick={() => setSelectedMember(member)}
+            >
+              <CardContent className="p-0">
+                <div className="bg-gradient-to-r from-amber-50 to-amber-100/60 p-4 border-b">
+                  <div className="flex items-center gap-3">
+                    <div className="h-12 w-12 rounded-full bg-amber-100 flex items-center justify-center text-amber-700 text-xl font-bold shadow-sm border border-amber-200">
+                      {member.name.charAt(0).toUpperCase()}
+                    </div>
+                    <div className="flex-1">
+                      <div className="font-medium text-lg">{member.name}</div>
+                      <div className="text-sm text-muted-foreground flex items-center gap-1">
+                        <span className="h-1.5 w-1.5 rounded-full bg-green-500"></span>
+                        {member.village}, {member.district}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div className="p-4 space-y-2">
+                  {member.educationDetail && (
+                    <div className="flex items-start gap-2">
+                      <span className="text-muted-foreground text-sm w-24">{t("education")}:</span>
+                      <span className="text-sm font-medium">{member.educationDetail}</span>
+                    </div>
+                  )}
+                  {member.jobBusiness && (
+                    <div className="flex items-start gap-2">
+                      <span className="text-muted-foreground text-sm w-24">{t("occupation")}:</span>
+                      <Badge variant="outline" className="bg-amber-50 text-amber-700 border-amber-200 font-normal text-sm">
+                        {member.jobBusiness}
+                      </Badge>
+                    </div>
+                  )}
+                  {member.mobileNumber && (
+                    <div className="flex items-start gap-2">
+                      <span className="text-muted-foreground text-sm w-24">{t("number")}:</span>
+                      <div className="flex items-center">
+                        <span className="text-sm font-medium mr-2">{member.mobileNumber}</span>
+                        <a 
+                          href={`tel:${member.mobileNumber}`} 
+                          className="text-amber-600 hover:text-amber-700 rounded-full bg-amber-50 p-1.5"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <Phone size={14} />
+                        </a>
+                      </div>
+                    </div>
+                  )}
+                </div>
+                <CardFooter className="flex justify-between p-4 pt-0">
+                  <Button 
+                    variant="ghost" 
+                    size="sm"
+                    className="text-amber-600 hover:text-amber-700 hover:bg-amber-50 px-2 h-8"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setSelectedMember(member);
+                    }}
+                  >
+                    {t("view")}
+                  </Button>
+                  <Button 
+                    variant="ghost" 
+                    size="sm"
+                    className="text-amber-600 hover:text-amber-700 hover:bg-amber-50 px-2 h-8"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setSelectedMember(member);
+                      setEditMode(true);
+                    }}
+                  >
+                    {t("edit")}
+                  </Button>
+                </CardFooter>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+
+        <Dialog 
+          open={selectedMember !== null} 
+          onOpenChange={(open) => {
+            if (!open) {
+              setSelectedMember(null);
+              setEditMode(false);
+            }
+          }}
+        >
+          {selectedMember && (
+            <DialogContent className="max-w-full w-[95vw] max-h-[90vh] overflow-y-auto p-0">
+              <div className="bg-gradient-to-r from-amber-100 to-amber-50 p-6 border-b relative">
+                <DialogHeader>
+                  <div className="flex items-center gap-4">
+                    <div className="h-16 w-16 rounded-full bg-amber-100 flex items-center justify-center text-amber-700 text-2xl font-bold shadow-sm border border-amber-200">
+                      {selectedMember.name.charAt(0).toUpperCase()}
+                    </div>
+                    <div>
+                      <Badge className="mb-2 bg-amber-100 text-amber-700 border-none hover:bg-amber-200 px-3 py-1">ID: {selectedMember.serialNumber}</Badge>
+                      <DialogTitle className="text-2xl font-bold">{selectedMember.name}</DialogTitle>
+                      <DialogDescription className="text-base mt-2 flex items-center gap-4">
+                        <span className="inline-flex items-center bg-background/80 px-3 py-1 rounded-full">
+                          <span className="h-2 w-2 rounded-full bg-green-400 mr-2"></span>
+                          {selectedMember.village}, {selectedMember.district}
+                        </span>
+                        {selectedMember.bloodGroup && (
+                          <Badge variant="outline" className="bg-red-50 text-red-500 border-red-100">
+                            {selectedMember.bloodGroup}
+                          </Badge>
+                        )}
+                      </DialogDescription>
+                    </div>
+                  </div>
+                </DialogHeader>
+              </div>
+
+              <div className="p-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-4 gap-3">
+                  <h3 className="text-lg font-semibold">{t("memberDetails")}</h3>
+                  {!editMode && (
+                    <div className="flex flex-wrap gap-2">
+                      {selectedMember.email && (
+                        <a 
+                          href={`mailto:${selectedMember.email}`} 
+                          className="inline-flex items-center justify-center rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 border border-amber-200 bg-amber-50 text-amber-700 hover:bg-amber-100 h-9 px-3"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <Mail className="h-4 w-4 mr-2" />
+                          {t("sendEmail")}
+                        </a>
+                      )}
+                      {selectedMember.mobileNumber && (
+                        <a 
+                          href={`tel:${selectedMember.mobileNumber}`} 
+                          className="inline-flex items-center justify-center rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 border border-amber-200 bg-amber-50 text-amber-700 hover:bg-amber-100 h-9 px-3"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <Phone className="h-4 w-4 mr-2" />
+                          {t("call")}
+                        </a>
+                      )}
+                    </div>
+                  )}
+                </div>
+                
+                <div className="grid grid-cols-1 gap-4">
+                  <div className="bg-background border rounded-lg p-3 shadow-sm">
+                    <div className="font-medium text-sm mb-1 text-muted-foreground">{t("name")}</div>
+                    {!editMode ? (
+                      <p className="text-lg font-medium">{selectedMember.name}</p>
+                    ) : (
+                      <Input 
+                        id="name"
+                        name="name"
+                        value={editData.name || ''}
+                        onChange={handleChange}
+                        className="mt-1 h-10"
+                      />
+                    )}
+                  </div>
+                  
+                  <div className="bg-background border rounded-lg p-3 shadow-sm">
+                    <div className="font-medium text-sm mb-1 text-muted-foreground">{t("dateOfBirth")}</div>
+                    {!editMode ? (
+                      <p className="text-lg font-medium">
+                        {selectedMember.dateOfBirth 
+                          ? new Date(selectedMember.dateOfBirth).toLocaleDateString() 
+                          : t("notProvided")}
+                      </p>
+                    ) : (
+                      <Input 
+                        id="dateOfBirth"
+                        name="dateOfBirth"
+                        type="date"
+                        value={editData.dateOfBirth 
+                          ? new Date(editData.dateOfBirth).toISOString().split('T')[0]
+                          : ''}
+                        onChange={handleChange}
+                        className="mt-1 h-10"
+                      />
+                    )}
+                  </div>
+                  
+                  <div className="bg-background border rounded-lg p-3 shadow-sm">
+                    <div className="font-medium text-sm mb-1 text-muted-foreground">{t("education")}</div>
+                    {!editMode ? (
+                      <p className="text-lg font-medium">
+                        {selectedMember.educationDetail || t("notProvided")}
+                      </p>
+                    ) : (
+                      <Input 
+                        id="educationDetail"
+                        name="educationDetail"
+                        value={editData.educationDetail || ''}
+                        onChange={handleChange}
+                        className="mt-1 h-10"
+                      />
+                    )}
+                  </div>
+                  
+                  <div className="bg-background border rounded-lg p-3 shadow-sm">
+                    <div className="font-medium text-sm mb-1 text-muted-foreground">{t("email")}</div>
+                    {!editMode ? (
+                      <div className="flex items-center justify-between mt-1">
+                        <p className="text-lg font-medium">
+                          {selectedMember.email || t("notProvided")}
+                        </p>
+                        {selectedMember.email && (
+                          <a 
+                            href={`mailto:${selectedMember.email}`} 
+                            className="text-amber-600 hover:text-amber-700 rounded-full bg-amber-50 p-2"
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            <Mail className="h-4 w-4" />
+                          </a>
+                        )}
+                      </div>
+                    ) : (
+                      <Input 
+                        id="email"
+                        name="email"
+                        type="email"
+                        value={editData.email || ''}
+                        onChange={handleChange}
+                        className="mt-1 h-10"
+                      />
+                    )}
+                  </div>
+                  
+                  <div className="bg-background border rounded-lg p-3 shadow-sm">
+                    <div className="font-medium text-sm mb-1 text-muted-foreground">{t("occupation")}</div>
+                    {!editMode ? (
+                      <p className="text-lg font-medium">
+                        {selectedMember.jobBusiness || t("notProvided")}
+                      </p>
+                    ) : (
+                      <Input 
+                        id="jobBusiness"
+                        name="jobBusiness"
+                        value={editData.jobBusiness || ''}
+                        onChange={handleChange}
+                        className="mt-1 h-10"
+                      />
+                    )}
+                  </div>
+                  
+                  <div className="bg-background border rounded-lg p-3 shadow-sm">
+                    <div className="font-medium text-sm mb-1 text-muted-foreground">{t("bloodGroup")}</div>
+                    {!editMode ? (
+                      <p className="text-lg font-medium">
+                        {selectedMember.bloodGroup || t("notProvided")}
+                      </p>
+                    ) : (
+                      <Input 
+                        id="bloodGroup"
+                        name="bloodGroup"
+                        value={editData.bloodGroup || ''}
+                        onChange={handleChange}
+                        className="mt-1 h-10"
+                      />
+                    )}
+                  </div>
+                  
+                  <div className="bg-background border rounded-lg p-3 shadow-sm">
+                    <div className="font-medium text-sm mb-1 text-muted-foreground">{t("number")}</div>
+                    {!editMode ? (
+                      <div className="flex items-center justify-between mt-1">
+                        <p className="text-lg font-medium">
+                          {selectedMember.mobileNumber || t("notProvided")}
+                        </p>
+                        {selectedMember.mobileNumber && (
+                          <a 
+                            href={`tel:${selectedMember.mobileNumber}`} 
+                            className="text-amber-600 hover:text-amber-700 rounded-full bg-amber-50 p-2"
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            <Phone className="h-4 w-4" />
+                          </a>
+                        )}
+                      </div>
+                    ) : (
+                      <Input 
+                        id="mobileNumber"
+                        name="mobileNumber"
+                        value={editData.mobileNumber || ''}
+                        onChange={handleChange}
+                        className="mt-1 h-10"
+                      />
+                    )}
+                  </div>
+                  
+                  <div className="bg-background border rounded-lg p-3 shadow-sm">
+                    <div className="font-medium text-sm mb-1 text-muted-foreground">{t("address")}</div>
+                    {!editMode ? (
+                      <p className="text-lg font-medium">{selectedMember.address}</p>
+                    ) : (
+                      <Input 
+                        id="address"
+                        name="address"
+                        value={editData.address || ''}
+                        onChange={handleChange}
+                        className="mt-1 h-10"
+                      />
+                    )}
+                  </div>
+                  
+                  <div className="bg-background border rounded-lg p-3 shadow-sm">
+                    <div className="font-medium text-sm mb-1 text-muted-foreground">{t("village")}</div>
+                    {!editMode ? (
+                      <p className="text-lg font-medium">{selectedMember.village}</p>
+                    ) : (
+                      <Input 
+                        id="village"
+                        name="village"
+                        value={editData.village || ''}
+                        onChange={handleChange}
+                        className="mt-1 h-10"
+                      />
+                    )}
+                  </div>
+                  
+                  <div className="bg-background border rounded-lg p-3 shadow-sm">
+                    <div className="font-medium text-sm mb-1 text-muted-foreground">{t("taluka")}</div>
+                    {!editMode ? (
+                      <p className="text-lg font-medium">{selectedMember.taluka}</p>
+                    ) : (
+                      <Input 
+                        id="taluka"
+                        name="taluka"
+                        value={editData.taluka || ''}
+                        onChange={handleChange}
+                        className="mt-1 h-10"
+                      />
+                    )}
+                  </div>
+                  
+                  <div className="bg-background border rounded-lg p-3 shadow-sm">
+                    <div className="font-medium text-sm mb-1 text-muted-foreground">{t("pincode")}</div>
+                    {!editMode ? (
+                      <p className="text-lg font-medium">
+                        {selectedMember.pincode || t("notProvided")}
+                      </p>
+                    ) : (
+                      <Input 
+                        id="pincode"
+                        name="pincode"
+                        value={editData.pincode || ''}
+                        onChange={handleChange}
+                        className="mt-1 h-10"
+                      />
+                    )}
+                  </div>
+                </div>
+                
+                {/* Bottom fixed buttons */}
+                <div className="sticky bottom-0 left-0 right-0 p-4 bg-background border-t border-amber-100 flex justify-end gap-3 mt-6">
+                  {!editMode ? (
+                    <Button 
+                      variant="outline" 
+                      onClick={() => setSelectedMember(null)}
+                      className="px-6 border-amber-200 text-amber-700 hover:bg-amber-50"
+                    >
+                      <X className="h-4 w-4 mr-2" />
+                      {t("close")}
+                    </Button>
+                  ) : (
+                    <>
+                      <Button 
+                        variant="outline" 
+                        onClick={handleCancelEdit}
+                        className="px-6 border-amber-200 text-amber-700 hover:bg-amber-50"
+                      >
+                        <X className="h-4 w-4 mr-2" />
+                        {t("close")}
+                      </Button>
+                      <Button 
+                        variant="default" 
+                        onClick={handleUpdate}
+                        disabled={updateMutation.isPending}
+                        className="px-6 bg-amber-600 hover:bg-amber-700"
+                      >
+                        {updateMutation.isPending ? (
+                          <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                        ) : (
+                          <Save className="h-4 w-4 mr-2" />
+                        )}
+                        {t("save")}
+                      </Button>
+                    </>
+                  )}
+                </div>
+              </div>
+            </DialogContent>
+          )}
+        </Dialog>
+      </div>
+    );
+  }
+
+  // Desktop view with table
   return (
     <div>
       <div className="rounded-md border mb-4 overflow-hidden shadow-sm">
@@ -320,10 +729,7 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
                         className="inline-flex items-center justify-center rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 border border-amber-200 bg-amber-50 text-amber-700 hover:bg-amber-100 h-9 px-3"
                         onClick={(e) => e.stopPropagation()}
                       >
-                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mr-2">
-                          <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
-                          <polyline points="22,6 12,13 2,6"></polyline>
-                        </svg>
+                        <Mail className="h-4 w-4 mr-2" />
                         {t("sendEmail")}
                       </a>
                     )}
@@ -333,9 +739,7 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
                         className="inline-flex items-center justify-center rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 border border-amber-200 bg-amber-50 text-amber-700 hover:bg-amber-100 h-9 px-3"
                         onClick={(e) => e.stopPropagation()}
                       >
-                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mr-2">
-                          <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
-                        </svg>
+                        <Phone className="h-4 w-4 mr-2" />
                         {t("call")}
                       </a>
                     )}
@@ -412,20 +816,7 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
                             className="text-amber-600 hover:text-amber-700 rounded-full bg-amber-50 p-2"
                             onClick={(e) => e.stopPropagation()}
                           >
-                            <svg 
-                              xmlns="http://www.w3.org/2000/svg" 
-                              width="16" 
-                              height="16" 
-                              viewBox="0 0 24 24" 
-                              fill="none" 
-                              stroke="currentColor" 
-                              strokeWidth="2" 
-                              strokeLinecap="round" 
-                              strokeLinejoin="round"
-                            >
-                              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
-                              <polyline points="22,6 12,13 2,6"></polyline>
-                            </svg>
+                            <Mail className="h-4 w-4" />
                           </a>
                         )}
                       </div>
@@ -490,19 +881,7 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
                             className="text-amber-600 hover:text-amber-700 rounded-full bg-amber-50 p-2"
                             onClick={(e) => e.stopPropagation()}
                           >
-                            <svg 
-                              xmlns="http://www.w3.org/2000/svg" 
-                              width="16" 
-                              height="16" 
-                              viewBox="0 0 24 24" 
-                              fill="none" 
-                              stroke="currentColor" 
-                              strokeWidth="2" 
-                              strokeLinecap="round" 
-                              strokeLinejoin="round"
-                            >
-                              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
-                            </svg>
+                            <Phone className="h-4 w-4" />
                           </a>
                         )}
                       </div>
@@ -580,8 +959,6 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
                       />
                     )}
                   </div>
-                  
-
                 </div>
               </div>
               

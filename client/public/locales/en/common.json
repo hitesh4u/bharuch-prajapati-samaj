@@ -19,6 +19,11 @@
   "number": "Number",
   "search": "Search",
   "searching": "Searching...",
+  "memberDetails": "Member Details",
+  "call": "Call",
+  "sendEmail": "Send Email",
+  "name": "Name",
+  "address": "Address",
 
   "error": "Error",
   "unknownError": "Unknown Error",
@@ -306,11 +311,22 @@
       "noResults": "No members found",
       "tryAdjusting": "Try adjusting your search filters or try a different search term.",
       "reset": "Reset Search",
-      "filtered": "Filtered Results"
+      "filtered": "Filtered Results",
+      "loading": "Loading..."
     },
     "update": {
       "title": "Create Member Information",
       "description": "Use this form to add new member information to our directory",
+      "success": {
+        "title": "Success",
+        "description": "Member information updated successfully"
+      },
+      "error": {
+        "title": "Error",
+        "description": "Failed to update member information"
+      }
+    },
+    "update": {
       "success": {
         "title": "Success",
         "description": "Member information updated successfully"
