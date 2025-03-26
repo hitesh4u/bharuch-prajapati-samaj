@@ -314,7 +314,8 @@
       "district": "District",
       "memberId": "Member ID",
       "businessAddress": "Business Address",
-      "familyId": "Family ID"
+      "familyId": "Family ID",
+      "pincode": "Pincode"
     },
     "admin": {
       "title": "Members Management",

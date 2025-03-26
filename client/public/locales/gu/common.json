@@ -158,7 +158,8 @@
       "district": "જિલ્લો",
       "memberId": "સભ્ય ID",
       "businessAddress": "વ્યાપાર સરનામું",
-      "familyId": "પરિવાર ID"
+      "familyId": "પરિવાર ID",
+      "pincode": "પિનકોડ"
     },
     "admin": {
       "title": "સભ્ય વ્યવસ્થાપન",
