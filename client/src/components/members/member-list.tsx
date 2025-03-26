@@ -81,13 +81,13 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
       setEditMode(false);
       // Show success message
       toast({
-        title: t("members.update.success.title"),
+        title: t("success"),
         description: t("members.update.success.description"),
       });
     },
     onError: (error: Error) => {
       toast({
-        title: t("members.update.error.title"),
+        title: t("error"),
         description: error.message || t("common.unknownError"),
         variant: "destructive",
       });
