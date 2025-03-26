@@ -198,17 +198,31 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
                 <TableCell>{member.mobileNumber || t("notProvided")}</TableCell>
                 <TableCell>{member.pincode || t("notProvided")}</TableCell>
                 <TableCell className="text-right">
-                  <Button 
-                    variant="outline" 
-                    size="sm"
-                    className="hover:bg-primary/10"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setSelectedMember(member);
-                    }}
-                  >
-                    {t("view")}
-                  </Button>
+                  <div className="flex justify-end gap-2">
+                    <Button 
+                      variant="outline" 
+                      size="sm"
+                      className="hover:bg-primary/10"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setSelectedMember(member);
+                      }}
+                    >
+                      {t("view")}
+                    </Button>
+                    <Button 
+                      variant="outline" 
+                      size="sm"
+                      className="hover:bg-primary/10"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setSelectedMember(member);
+                        setEditMode(true);
+                      }}
+                    >
+                      {t("edit")}
+                    </Button>
+                  </div>
                 </TableCell>
               </TableRow>
             ))}
