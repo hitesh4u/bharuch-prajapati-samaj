@@ -39,12 +39,8 @@ function Router() {
             </ProtectedRoute>
           </Route>
 
-          {/* Members routes */}
-          <Route path="/members">
-            <ProtectedRoute>
-              <Members />
-            </ProtectedRoute>
-          </Route>
+          {/* Members routes - public access */}
+          <Route path="/members" component={Members} />
 
           {/* Admin routes - protected with adminOnly */}
           <Route path="/admin">
