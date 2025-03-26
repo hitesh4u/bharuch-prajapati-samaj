@@ -395,11 +395,11 @@ export default function RegistrationForm() {
                     htmlFor="sameAsCurrentAddress"
                     className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
                   >
-                    {t("members.nativeAddress.sameAsCurrentAddress")}
+                    {t("nativeAddress.sameAsCurrentAddress")}
                   </label>
                 </div>
 
-                <h3 className="text-lg font-medium mb-2">{t("members.nativeAddress.title")}</h3>
+                <h3 className="text-lg font-medium mb-2">{t("nativeAddress.title")}</h3>
                 <Separator className="mb-4" />
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -409,7 +409,7 @@ export default function RegistrationForm() {
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>
-                          {t("members.nativeAddress.address")}
+                          {t("nativeAddress.address")}
                         </FormLabel>
                         <FormControl>
                           <Input 
@@ -430,7 +430,7 @@ export default function RegistrationForm() {
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>
-                          {t("members.nativeAddress.village")}
+                          {t("nativeAddress.village")}
                         </FormLabel>
                         <FormControl>
                           <Input 
@@ -451,7 +451,7 @@ export default function RegistrationForm() {
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>
-                          {t("members.nativeAddress.taluka")}
+                          {t("nativeAddress.taluka")}
                         </FormLabel>
                         <FormControl>
                           <Input 
@@ -472,7 +472,7 @@ export default function RegistrationForm() {
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>
-                          {t("members.nativeAddress.district")}
+                          {t("nativeAddress.district")}
                         </FormLabel>
                         <FormControl>
                           <Input 
@@ -493,7 +493,7 @@ export default function RegistrationForm() {
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>
-                          {t("members.nativeAddress.pincode")}
+                          {t("nativeAddress.pincode")}
                         </FormLabel>
                         <FormControl>
                           <Input 
