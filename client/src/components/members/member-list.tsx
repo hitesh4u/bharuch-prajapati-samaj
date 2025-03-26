@@ -278,12 +278,12 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
                         </div>
                         
                         <div>
-                          <Label htmlFor="dateOfBirth">{t("common.dateOfBirth")}</Label>
+                          <Label htmlFor="dateOfBirth">{t("dateOfBirth")}</Label>
                           {!editMode ? (
                             <p className="mt-1 font-medium">
                               {selectedMember.dateOfBirth 
                                 ? new Date(selectedMember.dateOfBirth).toLocaleDateString() 
-                                : t("common.notProvided")}
+                                : t("notProvided")}
                             </p>
                           ) : (
                             <Input 
@@ -303,7 +303,7 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
                           <Label htmlFor="pincode">{t("pincode")}</Label>
                           {!editMode ? (
                             <p className="mt-1 font-medium">
-                              {selectedMember.pincode || t("common.notProvided")}
+                              {selectedMember.pincode || t("notProvided")}
                             </p>
                           ) : (
                             <Input 
@@ -319,10 +319,10 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
                       
                       <div className="space-y-4">
                         <div>
-                          <Label htmlFor="educationDetail">{t("common.education")}</Label>
+                          <Label htmlFor="educationDetail">{t("education")}</Label>
                           {!editMode ? (
                             <p className="mt-1 font-medium">
-                              {selectedMember.educationDetail || t("common.notProvided")}
+                              {selectedMember.educationDetail || t("notProvided")}
                             </p>
                           ) : (
                             <Input 
@@ -336,10 +336,10 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
                         </div>
                         
                         <div>
-                          <Label htmlFor="jobBusiness">{t("common.occupation")}</Label>
+                          <Label htmlFor="jobBusiness">{t("occupation")}</Label>
                           {!editMode ? (
                             <p className="mt-1 font-medium">
-                              {selectedMember.jobBusiness || t("common.notProvided")}
+                              {selectedMember.jobBusiness || t("notProvided")}
                             </p>
                           ) : (
                             <Input 
@@ -353,7 +353,7 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
                         </div>
                         
                         <div>
-                          <Label htmlFor="bloodGroup">{t("common.bloodGroup")}</Label>
+                          <Label htmlFor="bloodGroup">{t("bloodGroup")}</Label>
                           {!editMode ? (
                             <p className="mt-1 font-medium">
                               {selectedMember.bloodGroup || t("common.notProvided")}
@@ -397,7 +397,7 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
                         </div>
                         
                         <div>
-                          <Label htmlFor="email">{t("common.email")}</Label>
+                          <Label htmlFor="email">{t("email")}</Label>
                           {!editMode ? (
                             <p className="mt-1 font-medium">
                               {selectedMember.email || t("common.notProvided")}
