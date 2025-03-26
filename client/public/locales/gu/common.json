@@ -6,6 +6,12 @@
   "save": "સાચવો",
   "cancel": "રદ કરો",
   "notProvided": "પ્રદાન કરેલ નથી",
+  "personalInfo": "વ્યક્તિગત માહિતી",
+  "contactInfo": "સંપર્ક માહિતી",
+  "education": "શિક્ષણ",
+  "occupation": "વ્યવસાય",
+  "dateOfBirth": "જન્મ તારીખ",
+  "actions": "ક્રિયાઓ",
   "nav": {
     "home": "હોમ",
     "donors": "રક્તદાતાઓ",

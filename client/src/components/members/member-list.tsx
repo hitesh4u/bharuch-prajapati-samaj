@@ -253,8 +253,8 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
 
             <Tabs defaultValue="personal" className="w-full">
               <TabsList className="grid grid-cols-2">
-                <TabsTrigger value="personal">{t("members.memberDetails.personalInfo")}</TabsTrigger>
-                <TabsTrigger value="contact">{t("members.memberDetails.contactInfo")}</TabsTrigger>
+                <TabsTrigger value="personal">{t("common.personalInfo")}</TabsTrigger>
+                <TabsTrigger value="contact">{t("common.contactInfo")}</TabsTrigger>
               </TabsList>
               
               <TabsContent value="personal" className="p-1">
@@ -278,7 +278,7 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
                         </div>
                         
                         <div>
-                          <Label htmlFor="dateOfBirth">{t("members.memberDetails.dateOfBirth")}</Label>
+                          <Label htmlFor="dateOfBirth">{t("common.dateOfBirth")}</Label>
                           {!editMode ? (
                             <p className="mt-1 font-medium">
                               {selectedMember.dateOfBirth 
@@ -319,7 +319,7 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
                       
                       <div className="space-y-4">
                         <div>
-                          <Label htmlFor="educationDetail">{t("members.memberDetails.education")}</Label>
+                          <Label htmlFor="educationDetail">{t("common.education")}</Label>
                           {!editMode ? (
                             <p className="mt-1 font-medium">
                               {selectedMember.educationDetail || t("common.notProvided")}
@@ -336,7 +336,7 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
                         </div>
                         
                         <div>
-                          <Label htmlFor="jobBusiness">{t("members.memberDetails.occupation")}</Label>
+                          <Label htmlFor="jobBusiness">{t("common.occupation")}</Label>
                           {!editMode ? (
                             <p className="mt-1 font-medium">
                               {selectedMember.jobBusiness || t("common.notProvided")}

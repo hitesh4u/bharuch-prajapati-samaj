@@ -6,6 +6,12 @@
   "save": "Save",
   "cancel": "Cancel",
   "notProvided": "Not Provided",
+  "personalInfo": "Personal Information",
+  "contactInfo": "Contact Information",
+  "education": "Education",
+  "occupation": "Occupation",
+  "dateOfBirth": "Date of Birth",
+  "actions": "Actions",
   "nav": {
     "home": "Home",
     "donors": "Blood Donors",
