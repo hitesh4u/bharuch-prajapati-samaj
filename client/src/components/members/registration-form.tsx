@@ -46,11 +46,17 @@ export default function RegistrationForm() {
 
   const mutation = useMutation<InsertMember, Error, InsertMember>({
     mutationFn: async (data: InsertMember) => {
+      // Ensure empty strings are used instead of null values
+      const sanitizedData = Object.entries(data).reduce((acc, [key, value]) => {
+        acc[key] = value === null ? "" : value;
+        return acc;
+      }, {} as Record<string, any>);
+      
       try {
         const response = await apiRequest({
           url: "/api/members",
           method: "POST",
-          data,
+          data: sanitizedData,
         });
         
         // Parse the response and return it as InsertMember
@@ -134,7 +140,7 @@ export default function RegistrationForm() {
                     <FormItem>
                       <FormLabel>{t("bloodGroup")}</FormLabel>
                       <FormControl>
-                        <Input placeholder="A+, B+, O+, AB+, etc." {...field} />
+                        <Input placeholder="A+, B+, O+, AB+, etc." {...field} value={field.value || ""} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -148,7 +154,7 @@ export default function RegistrationForm() {
                     <FormItem>
                       <FormLabel>{t("education")}</FormLabel>
                       <FormControl>
-                        <Input placeholder="B.E., M.B.A., etc." {...field} />
+                        <Input placeholder="B.E., M.B.A., etc." {...field} value={field.value || ""} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -162,7 +168,7 @@ export default function RegistrationForm() {
                     <FormItem>
                       <FormLabel>{t("occupation")}</FormLabel>
                       <FormControl>
-                        <Input placeholder="Service, Business, etc." {...field} />
+                        <Input placeholder="Service, Business, etc." {...field} value={field.value || ""} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -178,7 +184,7 @@ export default function RegistrationForm() {
                         {t("email")}
                       </FormLabel>
                       <FormControl>
-                        <Input type="email" placeholder="example@mail.com" {...field} />
+                        <Input type="email" placeholder="example@mail.com" {...field} value={field.value || ""} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -200,7 +206,7 @@ export default function RegistrationForm() {
                         {t("number")}
                       </FormLabel>
                       <FormControl>
-                        <Input placeholder="9876543210" {...field} />
+                        <Input placeholder="9876543210" {...field} value={field.value || ""} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -216,7 +222,7 @@ export default function RegistrationForm() {
                         {t("address")}
                       </FormLabel>
                       <FormControl>
-                        <Input placeholder={t("members.search.addressPlaceholder")} {...field} />
+                        <Input placeholder={t("members.search.addressPlaceholder")} {...field} value={field.value || ""} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -232,7 +238,7 @@ export default function RegistrationForm() {
                         {t("village")}
                       </FormLabel>
                       <FormControl>
-                        <Input placeholder={t("members.search.villagePlaceholder")} {...field} />
+                        <Input placeholder={t("members.search.villagePlaceholder")} {...field} value={field.value || ""} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -248,7 +254,7 @@ export default function RegistrationForm() {
                         {t("taluka")}
                       </FormLabel>
                       <FormControl>
-                        <Input placeholder={t("members.search.talukaPlaceholder")} {...field} />
+                        <Input placeholder={t("members.search.talukaPlaceholder")} {...field} value={field.value || ""} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -264,7 +270,7 @@ export default function RegistrationForm() {
                         {t("pincode")}
                       </FormLabel>
                       <FormControl>
-                        <Input placeholder={t("members.search.pincodePlaceholder")} {...field} />
+                        <Input placeholder={t("members.search.pincodePlaceholder")} {...field} value={field.value || ""} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
