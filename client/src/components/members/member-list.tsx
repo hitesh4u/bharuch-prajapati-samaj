@@ -245,7 +245,7 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
                     ) : (
                       <Save className="h-4 w-4 mr-2" />
                     )}
-                    {t("common.save")}
+                    {t("save")}
                   </Button>
                 </div>
               )}
@@ -253,8 +253,8 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
 
             <Tabs defaultValue="personal" className="w-full">
               <TabsList className="grid grid-cols-2">
-                <TabsTrigger value="personal">{t("common.personalInfo")}</TabsTrigger>
-                <TabsTrigger value="contact">{t("common.contactInfo")}</TabsTrigger>
+                <TabsTrigger value="personal">{t("personalInfo")}</TabsTrigger>
+                <TabsTrigger value="contact">{t("contactInfo")}</TabsTrigger>
               </TabsList>
               
               <TabsContent value="personal" className="p-1">
