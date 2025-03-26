@@ -61,7 +61,7 @@ export default function SearchForm({ onSearch }: SearchFormProps) {
             name="village"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>{t("members.memberDetails.village")}</FormLabel>
+                <FormLabel>{t("memberDetails.village")}</FormLabel>
                 <FormControl>
                   <Input placeholder={t("members.search.addressPlaceholder")} {...field} />
                 </FormControl>
@@ -75,7 +75,7 @@ export default function SearchForm({ onSearch }: SearchFormProps) {
             name="taluka"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>{t("members.memberDetails.taluka")}</FormLabel>
+                <FormLabel>{t("memberDetails.taluka")}</FormLabel>
                 <FormControl>
                   <Input placeholder={t("members.search.addressPlaceholder")} {...field} />
                 </FormControl>
