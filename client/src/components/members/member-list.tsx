@@ -169,7 +169,7 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
               <TableHead>{t("village")}</TableHead>
               <TableHead>{t("contactNumber")}</TableHead>
               <TableHead>{t("pincode")}</TableHead>
-              <TableHead className="text-right">{t("common.actions")}</TableHead>
+              <TableHead className="text-right">{t("actions")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -178,15 +178,15 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
                 <TableCell className="font-medium">{member.serialNumber}</TableCell>
                 <TableCell>{member.name}</TableCell>
                 <TableCell>{member.village}</TableCell>
-                <TableCell>{member.mobileNumber || t("common.notProvided")}</TableCell>
-                <TableCell>{member.pincode || t("common.notProvided")}</TableCell>
+                <TableCell>{member.mobileNumber || t("notProvided")}</TableCell>
+                <TableCell>{member.pincode || t("notProvided")}</TableCell>
                 <TableCell className="text-right">
                   <Button 
                     variant="outline" 
                     size="sm"
                     onClick={() => setSelectedMember(member)}
                   >
-                    {t("common.view")}
+                    {t("view")}
                   </Button>
                 </TableCell>
               </TableRow>
@@ -222,7 +222,7 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
                   onClick={handleEdit}
                 >
                   <Edit className="h-4 w-4 mr-2" />
-                  {t("common.edit")}
+                  {t("edit")}
                 </Button>
               ) : (
                 <div className="flex gap-2">
@@ -232,7 +232,7 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
                     onClick={handleCancelEdit}
                   >
                     <X className="h-4 w-4 mr-2" />
-                    {t("common.cancel")}
+                    {t("cancel")}
                   </Button>
                   <Button 
                     variant="default" 
@@ -356,7 +356,7 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
                           <Label htmlFor="bloodGroup">{t("bloodGroup")}</Label>
                           {!editMode ? (
                             <p className="mt-1 font-medium">
-                              {selectedMember.bloodGroup || t("common.notProvided")}
+                              {selectedMember.bloodGroup || t("notProvided")}
                             </p>
                           ) : (
                             <Input 
@@ -383,7 +383,7 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
                           <Label htmlFor="mobileNumber">{t("contactNumber")}</Label>
                           {!editMode ? (
                             <p className="mt-1 font-medium">
-                              {selectedMember.mobileNumber || t("common.notProvided")}
+                              {selectedMember.mobileNumber || t("notProvided")}
                             </p>
                           ) : (
                             <Input 
@@ -400,7 +400,7 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
                           <Label htmlFor="email">{t("email")}</Label>
                           {!editMode ? (
                             <p className="mt-1 font-medium">
-                              {selectedMember.email || t("common.notProvided")}
+                              {selectedMember.email || t("notProvided")}
                             </p>
                           ) : (
                             <Input 
