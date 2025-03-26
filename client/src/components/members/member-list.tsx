@@ -900,6 +900,14 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
                 )}
               </div>
               
+              {/* Member basic details */}
+              <div className="bg-gradient-to-r from-amber-50/70 to-amber-100/40 p-5 rounded-lg border border-amber-200 mt-6 mb-4">
+                <div className="flex items-center">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5 text-amber-600 mr-2" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                  <h3 className="text-lg font-semibold text-amber-800">{t("personalDetails")}</h3>
+                </div>
+              </div>
+              
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 <div className="space-y-4">
                   <div className="bg-background border rounded-lg p-3 shadow-sm">
@@ -938,7 +946,9 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
                       />
                     )}
                   </div>
-                  
+                </div>
+                
+                <div className="space-y-4">
                   <div className="bg-background border rounded-lg p-3 shadow-sm">
                     <div className="font-medium text-sm mb-1 text-muted-foreground">{t("education")}</div>
                     {!editMode ? (
@@ -956,6 +966,25 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
                     )}
                   </div>
                   
+                  <div className="bg-background border rounded-lg p-3 shadow-sm">
+                    <div className="font-medium text-sm mb-1 text-muted-foreground">{t("occupation")}</div>
+                    {!editMode ? (
+                      <p className="text-lg font-medium">
+                        {selectedMember.jobBusiness || t("notProvided")}
+                      </p>
+                    ) : (
+                      <Input 
+                        id="jobBusiness"
+                        name="jobBusiness"
+                        value={editData.jobBusiness || ''}
+                        onChange={handleChange}
+                        className="mt-1 h-10"
+                      />
+                    )}
+                  </div>
+                </div>
+                
+                <div className="space-y-4">
                   <div className="bg-background border rounded-lg p-3 shadow-sm">
                     <div className="font-medium text-sm mb-1 text-muted-foreground">{t("email")}</div>
                     {!editMode ? (
@@ -979,42 +1008,6 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
                         name="email"
                         type="email"
                         value={editData.email || ''}
-                        onChange={handleChange}
-                        className="mt-1 h-10"
-                      />
-                    )}
-                  </div>
-                </div>
-                
-                <div className="space-y-4">
-                  <div className="bg-background border rounded-lg p-3 shadow-sm">
-                    <div className="font-medium text-sm mb-1 text-muted-foreground">{t("occupation")}</div>
-                    {!editMode ? (
-                      <p className="text-lg font-medium">
-                        {selectedMember.jobBusiness || t("notProvided")}
-                      </p>
-                    ) : (
-                      <Input 
-                        id="jobBusiness"
-                        name="jobBusiness"
-                        value={editData.jobBusiness || ''}
-                        onChange={handleChange}
-                        className="mt-1 h-10"
-                      />
-                    )}
-                  </div>
-                  
-                  <div className="bg-background border rounded-lg p-3 shadow-sm">
-                    <div className="font-medium text-sm mb-1 text-muted-foreground">{t("bloodGroup")}</div>
-                    {!editMode ? (
-                      <p className="text-lg font-medium">
-                        {selectedMember.bloodGroup || t("notProvided")}
-                      </p>
-                    ) : (
-                      <Input 
-                        id="bloodGroup"
-                        name="bloodGroup"
-                        value={editData.bloodGroup || ''}
                         onChange={handleChange}
                         className="mt-1 h-10"
                       />
@@ -1048,26 +1041,23 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
                       />
                     )}
                   </div>
-                  
-                  <div className="bg-background border rounded-lg p-3 shadow-sm">
-                    <div className="font-medium text-sm mb-1 text-muted-foreground">{t("taluka")}</div>
-                    {!editMode ? (
-                      <p className="text-lg font-medium">{selectedMember.taluka}</p>
-                    ) : (
-                      <Input 
-                        id="taluka"
-                        name="taluka"
-                        value={editData.taluka || ''}
-                        onChange={handleChange}
-                        className="mt-1 h-10"
-                      />
-                    )}
+                </div>
+              </div>
+              
+              {/* Current Address Section with Visual Grouping */}
+              <div className="bg-gradient-to-r from-amber-50/70 to-amber-100/40 p-5 rounded-lg border border-amber-200 mt-6 mb-4">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center mb-3">
+                    <MapPin className="w-5 h-5 text-amber-600 mr-2" />
+                    <h3 className="text-lg font-semibold text-amber-800">{t("currentAddress.title")}</h3>
                   </div>
                 </div>
-                
+              </div>
+              
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 <div className="space-y-4">
                   <div className="bg-background border rounded-lg p-3 shadow-sm">
-                    <div className="font-medium text-sm mb-1 text-muted-foreground">{t("address")}</div>
+                    <div className="font-medium text-sm mb-1 text-muted-foreground">{t("currentAddress.address")}</div>
                     {!editMode ? (
                       <p className="text-lg font-medium">{selectedMember.address}</p>
                     ) : (
@@ -1082,7 +1072,7 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
                   </div>
                   
                   <div className="bg-background border rounded-lg p-3 shadow-sm">
-                    <div className="font-medium text-sm mb-1 text-muted-foreground">{t("village")}</div>
+                    <div className="font-medium text-sm mb-1 text-muted-foreground">{t("currentAddress.village")}</div>
                     {!editMode ? (
                       <p className="text-lg font-medium">{selectedMember.village}</p>
                     ) : (
@@ -1099,7 +1089,7 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
                 
                 <div className="space-y-4">
                   <div className="bg-background border rounded-lg p-3 shadow-sm">
-                    <div className="font-medium text-sm mb-1 text-muted-foreground">{t("taluka")}</div>
+                    <div className="font-medium text-sm mb-1 text-muted-foreground">{t("currentAddress.taluka")}</div>
                     {!editMode ? (
                       <p className="text-lg font-medium">{selectedMember.taluka}</p>
                     ) : (
@@ -1114,7 +1104,7 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
                   </div>
                   
                   <div className="bg-background border rounded-lg p-3 shadow-sm">
-                    <div className="font-medium text-sm mb-1 text-muted-foreground">{t("district")}</div>
+                    <div className="font-medium text-sm mb-1 text-muted-foreground">{t("currentAddress.district")}</div>
                     {!editMode ? (
                       <p className="text-lg font-medium">{selectedMember.district || t("notProvided")}</p>
                     ) : (
@@ -1131,7 +1121,7 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
                 
                 <div className="space-y-4">
                   <div className="bg-background border rounded-lg p-3 shadow-sm">
-                    <div className="font-medium text-sm mb-1 text-muted-foreground">{t("pincode")}</div>
+                    <div className="font-medium text-sm mb-1 text-muted-foreground">{t("currentAddress.pincode")}</div>
                     {!editMode ? (
                       <p className="text-lg font-medium">
                         {selectedMember.pincode || t("notProvided")}
