@@ -241,7 +241,7 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
                         setSelectedMember(member);
                       }}
                     >
-                      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-muted-foreground hover:text-primary">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-muted-foreground hover:text-amber-600">
                         <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path>
                         <circle cx="12" cy="12" r="3"></circle>
                       </svg>
@@ -257,7 +257,7 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
                         setEditMode(true);
                       }}
                     >
-                      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-muted-foreground hover:text-primary">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-muted-foreground hover:text-amber-600">
                         <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"></path>
                         <path d="m15 5 4 4"></path>
                       </svg>
@@ -365,7 +365,7 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
                     {selectedMember.email && (
                       <a 
                         href={`mailto:${selectedMember.email}`} 
-                        className="inline-flex items-center justify-center rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-9 px-3"
+                        className="inline-flex items-center justify-center rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 border border-amber-200 bg-amber-50 text-amber-700 hover:bg-amber-100 h-9 px-3"
                         onClick={(e) => e.stopPropagation()}
                       >
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mr-2">
@@ -378,7 +378,7 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
                     {selectedMember.mobileNumber && (
                       <a 
                         href={`tel:${selectedMember.mobileNumber}`} 
-                        className="inline-flex items-center justify-center rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-9 px-3"
+                        className="inline-flex items-center justify-center rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 border border-amber-200 bg-amber-50 text-amber-700 hover:bg-amber-100 h-9 px-3"
                         onClick={(e) => e.stopPropagation()}
                       >
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mr-2">
@@ -457,7 +457,7 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
                         {selectedMember.email && (
                           <a 
                             href={`mailto:${selectedMember.email}`} 
-                            className="text-primary hover:text-primary/80 rounded-full bg-primary/10 p-2"
+                            className="text-amber-600 hover:text-amber-700 rounded-full bg-amber-50 p-2"
                             onClick={(e) => e.stopPropagation()}
                           >
                             <svg 
@@ -535,7 +535,7 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
                         {selectedMember.mobileNumber && (
                           <a 
                             href={`tel:${selectedMember.mobileNumber}`} 
-                            className="text-primary hover:text-primary/80 rounded-full bg-primary/10 p-2"
+                            className="text-amber-600 hover:text-amber-700 rounded-full bg-amber-50 p-2"
                             onClick={(e) => e.stopPropagation()}
                           >
                             <svg 
