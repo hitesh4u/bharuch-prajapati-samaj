@@ -54,6 +54,11 @@ export default function Nav() {
           {t("careerGuidance.title")}
         </span>
       </Link>
+      <Link href="/members">
+        <span className={`cursor-pointer ${location === "/members" ? "text-red-600" : ""}`}>
+          {t("nav.members")}
+        </span>
+      </Link>
       {showMatrimonialLink && (
         <Link href="/matrimonial">
           <span className={`cursor-pointer ${location === "/matrimonial" ? "text-red-600" : ""}`}>
@@ -98,6 +103,15 @@ export default function Nav() {
           className={`justify-start w-full px-2 ${location === "/career-guidance" ? "text-red-600 font-medium" : ""}`}
         >
           {t("careerGuidance.title")}
+        </Button>
+      </Link>
+      <Link href="/members">
+        <Button 
+          variant="ghost" 
+          size="sm" 
+          className={`justify-start w-full px-2 ${location === "/members" ? "text-red-600 font-medium" : ""}`}
+        >
+          {t("nav.members")}
         </Button>
       </Link>
       {showMatrimonialLink && (
