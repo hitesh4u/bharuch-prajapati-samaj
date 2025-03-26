@@ -100,7 +100,7 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
               <TableHead>{t("members.memberDetails.village")}</TableHead>
               <TableHead>{t("members.memberDetails.contactNumber")}</TableHead>
               <TableHead>{t("donors.search.bloodType")}</TableHead>
-              <TableHead className="text-right">Actions</TableHead>
+              <TableHead className="text-right">{t("common.actions")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -109,15 +109,15 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
                 <TableCell className="font-medium">{member.serialNumber}</TableCell>
                 <TableCell>{member.name}</TableCell>
                 <TableCell>{member.village}</TableCell>
-                <TableCell>{member.mobileNumber || "Not provided"}</TableCell>
-                <TableCell>{member.bloodGroup || "Unknown"}</TableCell>
+                <TableCell>{member.mobileNumber || t("common.notProvided")}</TableCell>
+                <TableCell>{member.bloodGroup || t("common.unknown")}</TableCell>
                 <TableCell className="text-right">
                   <Button 
                     variant="outline" 
                     size="sm"
                     onClick={() => setSelectedMember(member)}
                   >
-                    View Details
+                    {t("common.viewDetails")}
                   </Button>
                 </TableCell>
               </TableRow>
@@ -142,27 +142,27 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-4">
               <Card>
                 <CardContent className="pt-6">
-                  <h3 className="font-semibold text-lg mb-2">Personal Information</h3>
+                  <h3 className="font-semibold text-lg mb-2">{t("members.memberDetails.personalInfo")}</h3>
                   <dl className="space-y-2">
                     <div className="flex justify-between">
                       <dt className="font-medium text-muted-foreground">{t("members.memberDetails.name")}:</dt>
                       <dd>{selectedMember.name}</dd>
                     </div>
                     <div className="flex justify-between">
-                      <dt className="font-medium text-muted-foreground">Date of Birth:</dt>
-                      <dd>{selectedMember.dateOfBirth ? new Date(selectedMember.dateOfBirth).toLocaleDateString() : "Not provided"}</dd>
+                      <dt className="font-medium text-muted-foreground">{t("members.memberDetails.dateOfBirth")}:</dt>
+                      <dd>{selectedMember.dateOfBirth ? new Date(selectedMember.dateOfBirth).toLocaleDateString() : t("common.notProvided")}</dd>
                     </div>
                     <div className="flex justify-between">
                       <dt className="font-medium text-muted-foreground">{t("donors.search.bloodType")}:</dt>
-                      <dd>{selectedMember.bloodGroup || "Not provided"}</dd>
+                      <dd>{selectedMember.bloodGroup || t("common.notProvided")}</dd>
                     </div>
                     <div className="flex justify-between">
-                      <dt className="font-medium text-muted-foreground">Education:</dt>
-                      <dd>{selectedMember.educationDetail || "Not provided"}</dd>
+                      <dt className="font-medium text-muted-foreground">{t("members.memberDetails.education")}:</dt>
+                      <dd>{selectedMember.educationDetail || t("common.notProvided")}</dd>
                     </div>
                     <div className="flex justify-between">
-                      <dt className="font-medium text-muted-foreground">Occupation:</dt>
-                      <dd>{selectedMember.jobBusiness || "Not provided"}</dd>
+                      <dt className="font-medium text-muted-foreground">{t("members.memberDetails.occupation")}:</dt>
+                      <dd>{selectedMember.jobBusiness || t("common.notProvided")}</dd>
                     </div>
                   </dl>
                 </CardContent>
@@ -170,15 +170,15 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
 
               <Card>
                 <CardContent className="pt-6">
-                  <h3 className="font-semibold text-lg mb-2">Contact Information</h3>
+                  <h3 className="font-semibold text-lg mb-2">{t("members.memberDetails.contactInfo")}</h3>
                   <dl className="space-y-2">
                     <div className="flex justify-between">
                       <dt className="font-medium text-muted-foreground">{t("members.memberDetails.contactNumber")}:</dt>
-                      <dd>{selectedMember.mobileNumber || "Not provided"}</dd>
+                      <dd>{selectedMember.mobileNumber || t("common.notProvided")}</dd>
                     </div>
                     <div className="flex justify-between">
-                      <dt className="font-medium text-muted-foreground">Email:</dt>
-                      <dd>{selectedMember.email || "Not provided"}</dd>
+                      <dt className="font-medium text-muted-foreground">{t("members.memberDetails.email")}:</dt>
+                      <dd>{selectedMember.email || t("common.notProvided")}</dd>
                     </div>
                     <div className="flex justify-between">
                       <dt className="font-medium text-muted-foreground">{t("members.memberDetails.address")}:</dt>
@@ -197,8 +197,8 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
                       <dd>{selectedMember.district}</dd>
                     </div>
                     <div className="flex justify-between">
-                      <dt className="font-medium text-muted-foreground">Pincode:</dt>
-                      <dd>{selectedMember.pincode || "Not provided"}</dd>
+                      <dt className="font-medium text-muted-foreground">{t("members.memberDetails.pincode")}:</dt>
+                      <dd>{selectedMember.pincode || t("common.notProvided")}</dd>
                     </div>
                   </dl>
                 </CardContent>
