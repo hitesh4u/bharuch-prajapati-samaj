@@ -61,31 +61,6 @@ async function runMigration() {
         updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
         user_id INTEGER REFERENCES users(id)
       );
-      
-      CREATE TABLE IF NOT EXISTS members (
-        id SERIAL PRIMARY KEY,
-        name_guj TEXT,
-        name_eng TEXT,
-        father_name_guj TEXT,
-        father_name_eng TEXT,
-        surname_guj TEXT,
-        surname_eng TEXT,
-        address TEXT,
-        mobile_no VARCHAR(15),
-        phone_no VARCHAR(15),
-        email TEXT,
-        birth_date TEXT,
-        blood_group VARCHAR(10),
-        education TEXT,
-        business TEXT,
-        business_address TEXT,
-        mother_name_guj TEXT,
-        mother_name_eng TEXT,
-        native_place TEXT,
-        imported_from TEXT,
-        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-      );
     `);
 
     log("Database migration completed successfully", "db");
