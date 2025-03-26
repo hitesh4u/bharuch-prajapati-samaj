@@ -301,7 +301,6 @@ export class DatabaseStorage implements IStorage {
         .values({
           ...member,
           createdAt: new Date(),
-          updatedAt: new Date(),
           isActive: true
         })
         .returning();
@@ -319,7 +318,6 @@ export class DatabaseStorage implements IStorage {
       const formattedMembers = membersList.map(member => ({
         ...member,
         createdAt: new Date(),
-        updatedAt: new Date(),
         isActive: true
       }));
       
@@ -370,8 +368,7 @@ export class DatabaseStorage implements IStorage {
     const [updated] = await db
       .update(members)
       .set({
-        ...member,
-        updatedAt: new Date()
+        ...member
       })
       .where(eq(members.id, id))
       .returning();
