@@ -164,11 +164,11 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead className="w-[100px]">{t("members.memberDetails.serialNumber")}</TableHead>
-              <TableHead>{t("members.search.name")}</TableHead>
+              <TableHead className="w-[100px]">{t("serialNumber")}</TableHead>
+              <TableHead>{t("name")}</TableHead>
               <TableHead>{t("village")}</TableHead>
-              <TableHead>{t("members.search.contactNumber")}</TableHead>
-              <TableHead>{t("common.pincode")}</TableHead>
+              <TableHead>{t("contactNumber")}</TableHead>
+              <TableHead>{t("pincode")}</TableHead>
               <TableHead className="text-right">{t("common.actions")}</TableHead>
             </TableRow>
           </TableHeader>
@@ -209,7 +209,7 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
             <DialogHeader>
               <DialogTitle className="text-2xl">{selectedMember.name}</DialogTitle>
               <DialogDescription>
-                {t("members.memberDetails.serialNumber")}: {selectedMember.serialNumber}
+                {t("serialNumber")}: {selectedMember.serialNumber}
               </DialogDescription>
             </DialogHeader>
 
@@ -263,7 +263,7 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div className="space-y-4">
                         <div>
-                          <Label htmlFor="name">{t("members.search.name")}</Label>
+                          <Label htmlFor="name">{t("name")}</Label>
                           {!editMode ? (
                             <p className="mt-1 font-medium">{selectedMember.name}</p>
                           ) : (
@@ -380,7 +380,7 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div className="space-y-4">
                         <div>
-                          <Label htmlFor="mobileNumber">{t("members.search.contactNumber")}</Label>
+                          <Label htmlFor="mobileNumber">{t("contactNumber")}</Label>
                           {!editMode ? (
                             <p className="mt-1 font-medium">
                               {selectedMember.mobileNumber || t("common.notProvided")}
@@ -415,7 +415,7 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
                         </div>
                         
                         <div>
-                          <Label htmlFor="address">{t("members.search.address")}</Label>
+                          <Label htmlFor="address">{t("address")}</Label>
                           {!editMode ? (
                             <p className="mt-1 font-medium">{selectedMember.address}</p>
                           ) : (
