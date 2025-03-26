@@ -25,6 +25,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { Loader2, Edit, Save, X, Phone, Mail } from "lucide-react";
@@ -1032,7 +1033,41 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
                       />
                     )}
                   </div>
+                </div>
+                
+                <div className="space-y-4">
+                  <div className="bg-background border rounded-lg p-3 shadow-sm">
+                    <div className="font-medium text-sm mb-1 text-muted-foreground">{t("taluka")}</div>
+                    {!editMode ? (
+                      <p className="text-lg font-medium">{selectedMember.taluka}</p>
+                    ) : (
+                      <Input 
+                        id="taluka"
+                        name="taluka"
+                        value={editData.taluka || ''}
+                        onChange={handleChange}
+                        className="mt-1 h-10"
+                      />
+                    )}
+                  </div>
                   
+                  <div className="bg-background border rounded-lg p-3 shadow-sm">
+                    <div className="font-medium text-sm mb-1 text-muted-foreground">{t("district")}</div>
+                    {!editMode ? (
+                      <p className="text-lg font-medium">{selectedMember.district || t("notProvided")}</p>
+                    ) : (
+                      <Input 
+                        id="district"
+                        name="district"
+                        value={editData.district || ''}
+                        onChange={handleChange}
+                        className="mt-1 h-10"
+                      />
+                    )}
+                  </div>
+                </div>
+                
+                <div className="space-y-4">
                   <div className="bg-background border rounded-lg p-3 shadow-sm">
                     <div className="font-medium text-sm mb-1 text-muted-foreground">{t("pincode")}</div>
                     {!editMode ? (
@@ -1053,8 +1088,30 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
               </div>
               
               {/* Native Address Section for Desktop */}
-              <div className="mt-8 mb-4">
+              <div className="mt-8 mb-4 flex justify-between items-center">
                 <h3 className="text-lg font-semibold border-b pb-2">{t("nativeAddress.title")}</h3>
+                {editMode && (
+                  <div className="flex items-center gap-2">
+                    <Checkbox 
+                      id="sameAsCurrentAddress" 
+                      onCheckedChange={(checked: boolean) => {
+                        if (checked) {
+                          setEditData({
+                            ...editData,
+                            nativeAddress: editData.address,
+                            nativeVillage: editData.village,
+                            nativeTaluka: editData.taluka,
+                            nativeDistrict: editData.district,
+                            nativePincode: editData.pincode
+                          });
+                        }
+                      }}
+                    />
+                    <label htmlFor="sameAsCurrentAddress" className="text-sm font-medium cursor-pointer">
+                      {t("sameAsCurrentAddress")}
+                    </label>
+                  </div>
+                )}
               </div>
               
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
