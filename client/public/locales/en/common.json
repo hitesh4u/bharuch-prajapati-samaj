@@ -15,6 +15,7 @@
   "occupation": "Occupation",
   "dateOfBirth": "Date of Birth",
   "actions": "Actions",
+  "number": "Number",
   "error": "Error",
   "unknownError": "Unknown Error",
   "success": "Success",

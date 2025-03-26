@@ -164,10 +164,9 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead className="w-[100px]">{t("serialNumber")}</TableHead>
               <TableHead>{t("name")}</TableHead>
               <TableHead>{t("village")}</TableHead>
-              <TableHead>{t("contactNumber")}</TableHead>
+              <TableHead>{t("number")}</TableHead>
               <TableHead>{t("pincode")}</TableHead>
               <TableHead className="text-right">{t("actions")}</TableHead>
             </TableRow>
@@ -175,8 +174,7 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
           <TableBody>
             {members.map((member) => (
               <TableRow key={member.id}>
-                <TableCell className="font-medium">{member.serialNumber}</TableCell>
-                <TableCell>{member.name}</TableCell>
+                <TableCell className="font-medium">{member.name}</TableCell>
                 <TableCell>{member.village}</TableCell>
                 <TableCell>{member.mobileNumber || t("notProvided")}</TableCell>
                 <TableCell>{member.pincode || t("notProvided")}</TableCell>
@@ -251,236 +249,217 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
               )}
             </div>
 
-            <Tabs defaultValue="personal" className="w-full">
-              <TabsList className="grid grid-cols-2">
-                <TabsTrigger value="personal">{t("personalInfo")}</TabsTrigger>
-                <TabsTrigger value="contact">{t("contactInfo")}</TabsTrigger>
-              </TabsList>
-              
-              <TabsContent value="personal" className="p-1">
-                <Card>
-                  <CardContent className="pt-6">
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <div className="space-y-4">
-                        <div>
-                          <Label htmlFor="name">{t("name")}</Label>
-                          {!editMode ? (
-                            <p className="mt-1 font-medium">{selectedMember.name}</p>
-                          ) : (
-                            <Input 
-                              id="name"
-                              name="name"
-                              value={editData.name || ''}
-                              onChange={handleChange}
-                              className="mt-1"
-                            />
-                          )}
-                        </div>
-                        
-                        <div>
-                          <Label htmlFor="dateOfBirth">{t("dateOfBirth")}</Label>
-                          {!editMode ? (
-                            <p className="mt-1 font-medium">
-                              {selectedMember.dateOfBirth 
-                                ? new Date(selectedMember.dateOfBirth).toLocaleDateString() 
-                                : t("notProvided")}
-                            </p>
-                          ) : (
-                            <Input 
-                              id="dateOfBirth"
-                              name="dateOfBirth"
-                              type="date"
-                              value={editData.dateOfBirth 
-                                ? new Date(editData.dateOfBirth).toISOString().split('T')[0]
-                                : ''}
-                              onChange={handleChange}
-                              className="mt-1"
-                            />
-                          )}
-                        </div>
-                        
-                        <div>
-                          <Label htmlFor="pincode">{t("pincode")}</Label>
-                          {!editMode ? (
-                            <p className="mt-1 font-medium">
-                              {selectedMember.pincode || t("notProvided")}
-                            </p>
-                          ) : (
-                            <Input 
-                              id="pincode"
-                              name="pincode"
-                              value={editData.pincode || ''}
-                              onChange={handleChange}
-                              className="mt-1"
-                            />
-                          )}
-                        </div>
-                      </div>
-                      
-                      <div className="space-y-4">
-                        <div>
-                          <Label htmlFor="educationDetail">{t("education")}</Label>
-                          {!editMode ? (
-                            <p className="mt-1 font-medium">
-                              {selectedMember.educationDetail || t("notProvided")}
-                            </p>
-                          ) : (
-                            <Input 
-                              id="educationDetail"
-                              name="educationDetail"
-                              value={editData.educationDetail || ''}
-                              onChange={handleChange}
-                              className="mt-1"
-                            />
-                          )}
-                        </div>
-                        
-                        <div>
-                          <Label htmlFor="jobBusiness">{t("occupation")}</Label>
-                          {!editMode ? (
-                            <p className="mt-1 font-medium">
-                              {selectedMember.jobBusiness || t("notProvided")}
-                            </p>
-                          ) : (
-                            <Input 
-                              id="jobBusiness"
-                              name="jobBusiness"
-                              value={editData.jobBusiness || ''}
-                              onChange={handleChange}
-                              className="mt-1"
-                            />
-                          )}
-                        </div>
-                        
-                        <div>
-                          <Label htmlFor="bloodGroup">{t("bloodGroup")}</Label>
-                          {!editMode ? (
-                            <p className="mt-1 font-medium">
-                              {selectedMember.bloodGroup || t("notProvided")}
-                            </p>
-                          ) : (
-                            <Input 
-                              id="bloodGroup"
-                              name="bloodGroup"
-                              value={editData.bloodGroup || ''}
-                              onChange={handleChange}
-                              className="mt-1"
-                            />
-                          )}
-                        </div>
-                      </div>
+            <Card className="w-full">
+              <CardContent className="pt-6">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div className="space-y-4">
+                    <div>
+                      <Label htmlFor="name">{t("name")}</Label>
+                      {!editMode ? (
+                        <p className="mt-1 font-medium">{selectedMember.name}</p>
+                      ) : (
+                        <Input 
+                          id="name"
+                          name="name"
+                          value={editData.name || ''}
+                          onChange={handleChange}
+                          className="mt-1"
+                        />
+                      )}
                     </div>
-                  </CardContent>
-                </Card>
-              </TabsContent>
-              
-              <TabsContent value="contact" className="p-1">
-                <Card>
-                  <CardContent className="pt-6">
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <div className="space-y-4">
-                        <div>
-                          <Label htmlFor="mobileNumber">{t("contactNumber")}</Label>
-                          {!editMode ? (
-                            <p className="mt-1 font-medium">
-                              {selectedMember.mobileNumber || t("notProvided")}
-                            </p>
-                          ) : (
-                            <Input 
-                              id="mobileNumber"
-                              name="mobileNumber"
-                              value={editData.mobileNumber || ''}
-                              onChange={handleChange}
-                              className="mt-1"
-                            />
-                          )}
-                        </div>
-                        
-                        <div>
-                          <Label htmlFor="email">{t("email")}</Label>
-                          {!editMode ? (
-                            <p className="mt-1 font-medium">
-                              {selectedMember.email || t("notProvided")}
-                            </p>
-                          ) : (
-                            <Input 
-                              id="email"
-                              name="email"
-                              type="email"
-                              value={editData.email || ''}
-                              onChange={handleChange}
-                              className="mt-1"
-                            />
-                          )}
-                        </div>
-                        
-                        <div>
-                          <Label htmlFor="address">{t("address")}</Label>
-                          {!editMode ? (
-                            <p className="mt-1 font-medium">{selectedMember.address}</p>
-                          ) : (
-                            <Input 
-                              id="address"
-                              name="address"
-                              value={editData.address || ''}
-                              onChange={handleChange}
-                              className="mt-1"
-                            />
-                          )}
-                        </div>
-                      </div>
-                      
-                      <div className="space-y-4">
-                        <div>
-                          <Label htmlFor="village">{t("village")}</Label>
-                          {!editMode ? (
-                            <p className="mt-1 font-medium">{selectedMember.village}</p>
-                          ) : (
-                            <Input 
-                              id="village"
-                              name="village"
-                              value={editData.village || ''}
-                              onChange={handleChange}
-                              className="mt-1"
-                            />
-                          )}
-                        </div>
-                        
-                        <div>
-                          <Label htmlFor="taluka">{t("taluka")}</Label>
-                          {!editMode ? (
-                            <p className="mt-1 font-medium">{selectedMember.taluka}</p>
-                          ) : (
-                            <Input 
-                              id="taluka"
-                              name="taluka"
-                              value={editData.taluka || ''}
-                              onChange={handleChange}
-                              className="mt-1"
-                            />
-                          )}
-                        </div>
-                        
-                        <div>
-                          <Label htmlFor="district">{t("district")}</Label>
-                          {!editMode ? (
-                            <p className="mt-1 font-medium">{selectedMember.district}</p>
-                          ) : (
-                            <Input 
-                              id="district"
-                              name="district"
-                              value={editData.district || ''}
-                              onChange={handleChange}
-                              className="mt-1"
-                            />
-                          )}
-                        </div>
-                      </div>
+                    
+                    <div>
+                      <Label htmlFor="dateOfBirth">{t("dateOfBirth")}</Label>
+                      {!editMode ? (
+                        <p className="mt-1 font-medium">
+                          {selectedMember.dateOfBirth 
+                            ? new Date(selectedMember.dateOfBirth).toLocaleDateString() 
+                            : t("notProvided")}
+                        </p>
+                      ) : (
+                        <Input 
+                          id="dateOfBirth"
+                          name="dateOfBirth"
+                          type="date"
+                          value={editData.dateOfBirth 
+                            ? new Date(editData.dateOfBirth).toISOString().split('T')[0]
+                            : ''}
+                          onChange={handleChange}
+                          className="mt-1"
+                        />
+                      )}
                     </div>
-                  </CardContent>
-                </Card>
-              </TabsContent>
-            </Tabs>
+                    
+                    <div>
+                      <Label htmlFor="educationDetail">{t("education")}</Label>
+                      {!editMode ? (
+                        <p className="mt-1 font-medium">
+                          {selectedMember.educationDetail || t("notProvided")}
+                        </p>
+                      ) : (
+                        <Input 
+                          id="educationDetail"
+                          name="educationDetail"
+                          value={editData.educationDetail || ''}
+                          onChange={handleChange}
+                          className="mt-1"
+                        />
+                      )}
+                    </div>
+                  </div>
+                  
+                  <div className="space-y-4">
+                    <div>
+                      <Label htmlFor="jobBusiness">{t("occupation")}</Label>
+                      {!editMode ? (
+                        <p className="mt-1 font-medium">
+                          {selectedMember.jobBusiness || t("notProvided")}
+                        </p>
+                      ) : (
+                        <Input 
+                          id="jobBusiness"
+                          name="jobBusiness"
+                          value={editData.jobBusiness || ''}
+                          onChange={handleChange}
+                          className="mt-1"
+                        />
+                      )}
+                    </div>
+                    
+                    <div>
+                      <Label htmlFor="bloodGroup">{t("bloodGroup")}</Label>
+                      {!editMode ? (
+                        <p className="mt-1 font-medium">
+                          {selectedMember.bloodGroup || t("notProvided")}
+                        </p>
+                      ) : (
+                        <Input 
+                          id="bloodGroup"
+                          name="bloodGroup"
+                          value={editData.bloodGroup || ''}
+                          onChange={handleChange}
+                          className="mt-1"
+                        />
+                      )}
+                    </div>
+                    
+                    <div>
+                      <Label htmlFor="mobileNumber">{t("number")}</Label>
+                      {!editMode ? (
+                        <p className="mt-1 font-medium">
+                          {selectedMember.mobileNumber || t("notProvided")}
+                        </p>
+                      ) : (
+                        <Input 
+                          id="mobileNumber"
+                          name="mobileNumber"
+                          value={editData.mobileNumber || ''}
+                          onChange={handleChange}
+                          className="mt-1"
+                        />
+                      )}
+                    </div>
+                  </div>
+                  
+                  <div className="space-y-4">
+                    <div>
+                      <Label htmlFor="address">{t("address")}</Label>
+                      {!editMode ? (
+                        <p className="mt-1 font-medium">{selectedMember.address}</p>
+                      ) : (
+                        <Input 
+                          id="address"
+                          name="address"
+                          value={editData.address || ''}
+                          onChange={handleChange}
+                          className="mt-1"
+                        />
+                      )}
+                    </div>
+                    
+                    <div>
+                      <Label htmlFor="village">{t("village")}</Label>
+                      {!editMode ? (
+                        <p className="mt-1 font-medium">{selectedMember.village}</p>
+                      ) : (
+                        <Input 
+                          id="village"
+                          name="village"
+                          value={editData.village || ''}
+                          onChange={handleChange}
+                          className="mt-1"
+                        />
+                      )}
+                    </div>
+                    
+                    <div>
+                      <Label htmlFor="pincode">{t("pincode")}</Label>
+                      {!editMode ? (
+                        <p className="mt-1 font-medium">
+                          {selectedMember.pincode || t("notProvided")}
+                        </p>
+                      ) : (
+                        <Input 
+                          id="pincode"
+                          name="pincode"
+                          value={editData.pincode || ''}
+                          onChange={handleChange}
+                          className="mt-1"
+                        />
+                      )}
+                    </div>
+                    
+                    <div>
+                      <Label htmlFor="email">{t("email")}</Label>
+                      {!editMode ? (
+                        <p className="mt-1 font-medium">
+                          {selectedMember.email || t("notProvided")}
+                        </p>
+                      ) : (
+                        <Input 
+                          id="email"
+                          name="email"
+                          type="email"
+                          value={editData.email || ''}
+                          onChange={handleChange}
+                          className="mt-1"
+                        />
+                      )}
+                    </div>
+                    
+                    <div>
+                      <Label htmlFor="taluka">{t("taluka")}</Label>
+                      {!editMode ? (
+                        <p className="mt-1 font-medium">{selectedMember.taluka}</p>
+                      ) : (
+                        <Input 
+                          id="taluka"
+                          name="taluka"
+                          value={editData.taluka || ''}
+                          onChange={handleChange}
+                          className="mt-1"
+                        />
+                      )}
+                    </div>
+                    
+                    <div>
+                      <Label htmlFor="district">{t("district")}</Label>
+                      {!editMode ? (
+                        <p className="mt-1 font-medium">{selectedMember.district}</p>
+                      ) : (
+                        <Input 
+                          id="district"
+                          name="district"
+                          value={editData.district || ''}
+                          onChange={handleChange}
+                          className="mt-1"
+                        />
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
           </DialogContent>
         )}
       </Dialog>
