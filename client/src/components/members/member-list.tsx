@@ -397,7 +397,7 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
                         </div>
                         
                         <div>
-                          <Label htmlFor="email">{t("members.memberDetails.email")}</Label>
+                          <Label htmlFor="email">{t("common.email")}</Label>
                           {!editMode ? (
                             <p className="mt-1 font-medium">
                               {selectedMember.email || t("common.notProvided")}

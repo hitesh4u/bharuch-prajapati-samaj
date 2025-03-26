@@ -15,6 +15,7 @@
   "error": "Error",
   "unknownError": "Unknown Error",
   "success": "Success",
+  "email": "Email",
   "nav": {
     "home": "Home",
     "donors": "Blood Donors",
