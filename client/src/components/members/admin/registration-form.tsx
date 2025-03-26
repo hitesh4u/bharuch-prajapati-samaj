@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   Form,
   FormControl,
@@ -27,6 +28,7 @@ import { InsertMember, insertMemberSchema, type Member } from "@shared/schema";
 export default function MemberRegistrationForm() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const [sameAsCurrentAddress, setSameAsCurrentAddress] = useState(false);
 
   const form = useForm<InsertMember>({
     resolver: zodResolver(insertMemberSchema),
@@ -44,8 +46,24 @@ export default function MemberRegistrationForm() {
       dateOfBirth: undefined,
       bloodGroup: "",
       email: "",
+      nativeAddress: "",
+      nativeVillage: "",
+      nativeTaluka: "",
+      nativeDistrict: "",
+      nativePincode: "",
     },
   });
+
+  useEffect(() => {
+    if (sameAsCurrentAddress) {
+      const { address, village, taluka, district, pincode } = form.getValues();
+      form.setValue('nativeAddress', address);
+      form.setValue('nativeVillage', village);
+      form.setValue('nativeTaluka', taluka);
+      form.setValue('nativeDistrict', district);
+      form.setValue('nativePincode', pincode);
+    }
+  }, [sameAsCurrentAddress, form]);
 
   const createMutation = useMutation({
     mutationFn: async (data: InsertMember) => {
@@ -310,6 +328,125 @@ export default function MemberRegistrationForm() {
               </FormItem>
             )}
           />
+        </div>
+
+        <div className="space-y-6">
+          <div className="border-t pt-6">
+            <h3 className="text-lg font-medium mb-4">Native Place Information</h3>
+            
+            <div className="flex items-center mb-4">
+              <Checkbox 
+                id="sameAsCurrentAddress" 
+                checked={sameAsCurrentAddress}
+                onCheckedChange={(checked) => {
+                  setSameAsCurrentAddress(checked as boolean);
+                }}
+              />
+              <label 
+                htmlFor="sameAsCurrentAddress" 
+                className="ml-2 text-sm font-medium cursor-pointer"
+              >
+                Same as Current Address
+              </label>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <FormField
+                control={form.control}
+                name="nativeAddress"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Native Address</FormLabel>
+                    <FormControl>
+                      <Input 
+                        placeholder="Enter native address" 
+                        {...field} 
+                        value={field.value || ""} 
+                        disabled={sameAsCurrentAddress}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="nativeVillage"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Native Village/Town</FormLabel>
+                    <FormControl>
+                      <Input 
+                        placeholder="Enter native village or town" 
+                        {...field} 
+                        value={field.value || ""} 
+                        disabled={sameAsCurrentAddress}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="nativeTaluka"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Native Taluka</FormLabel>
+                    <FormControl>
+                      <Input 
+                        placeholder="Enter native taluka" 
+                        {...field} 
+                        value={field.value || ""} 
+                        disabled={sameAsCurrentAddress}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="nativeDistrict"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Native District</FormLabel>
+                    <FormControl>
+                      <Input 
+                        placeholder="Enter native district" 
+                        {...field} 
+                        value={field.value || ""} 
+                        disabled={sameAsCurrentAddress}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="nativePincode"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Native Pincode</FormLabel>
+                    <FormControl>
+                      <Input 
+                        placeholder="Enter native pincode" 
+                        {...field} 
+                        value={field.value || ""} 
+                        disabled={sameAsCurrentAddress}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+          </div>
         </div>
 
         <div className="flex justify-end">
