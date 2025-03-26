@@ -523,7 +523,7 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
                   </div>
                   
                   <div className="bg-background border rounded-lg p-3 shadow-sm">
-                    <Label htmlFor="pincode" className="text-sm text-muted-foreground block mb-1">{t("pincode")}</Label>
+                    <div className="font-medium text-sm mb-1 text-muted-foreground">{t("pincode")}</div>
                     {!editMode ? (
                       <p className="text-lg font-medium">
                         {selectedMember.pincode || t("notProvided")}
