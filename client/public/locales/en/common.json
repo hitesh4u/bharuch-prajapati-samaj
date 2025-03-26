@@ -275,6 +275,7 @@
   },
   "members": {
     "title": "Members Directory",
+    "membersLabel": "Members",
     "description": "Find members of our community or register as a new member",
     "tabs": {
       "search": "Find Members",

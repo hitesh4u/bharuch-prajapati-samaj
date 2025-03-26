@@ -47,7 +47,7 @@ export default function Members() {
             <div className="flex gap-2 items-center bg-white/20 p-2 rounded-lg backdrop-blur-sm">
               <Badge variant="outline" className="bg-white/30 text-white border-white/50 px-3 py-1.5 text-sm font-medium">
                 <ScrollText className="h-4 w-4 mr-1" />
-                {t("totalMembers")}
+                {t("members.membersLabel")}
               </Badge>
               <ChevronRight className="h-4 w-4 text-amber-100" />
               <Badge className="px-3 py-1.5 bg-amber-100 text-amber-900">1220+</Badge>
