@@ -6,11 +6,13 @@ import NotFound from "@/pages/not-found";
 import HomePage from "@/pages/home-page";
 import Donors from "@/pages/donors";
 import Matrimonial from "@/pages/matrimonial";
+import Members from "@/pages/members";
 import AdminDashboard from "@/pages/admin/dashboard";
 import AdminMatrimonial from "@/pages/admin/matrimonial";
 import AdminUsers from "@/pages/admin/users";
 import AdminSettings from "@/pages/admin/settings";
 import AdminCareerGuidance from "@/pages/admin/career-guidance";
+import AdminMembers from "@/pages/admin/members";
 import Profile from "@/pages/profile";
 import AuthPage from "@/pages/auth-page";
 import CareerGuidance from "@/pages/career-guidance";
@@ -34,6 +36,13 @@ function Router() {
           <Route path="/matrimonial">
             <ProtectedRoute>
               <Matrimonial />
+            </ProtectedRoute>
+          </Route>
+
+          {/* Members routes */}
+          <Route path="/members">
+            <ProtectedRoute>
+              <Members />
             </ProtectedRoute>
           </Route>
 
@@ -61,6 +70,12 @@ function Router() {
           <Route path="/admin/career-guidance">
             <ProtectedRoute adminOnly>
               <AdminCareerGuidance />
+            </ProtectedRoute>
+          </Route>
+          
+          <Route path="/admin/members">
+            <ProtectedRoute adminOnly>
+              <AdminMembers />
             </ProtectedRoute>
           </Route>
 
