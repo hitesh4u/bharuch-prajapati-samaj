@@ -322,7 +322,10 @@
       "memberId": "Member ID",
       "businessAddress": "Business Address",
       "familyId": "Family ID",
-      "pincode": "Pincode"
+      "pincode": "Pincode",
+      "infoTitle": "Member Details",
+      "infoDescription": "View complete details of the member or update information if needed.",
+      "editInfo": "Edit Information"
     },
     "admin": {
       "title": "Members Management",
