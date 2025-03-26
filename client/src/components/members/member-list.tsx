@@ -311,15 +311,6 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
                   <div className="flex gap-2">
                     <Button 
                       variant="outline" 
-                      size="sm"
-                      onClick={() => setEditMode(true)} 
-                      className="bg-background/80 hover:bg-background"
-                    >
-                      <Edit className="h-4 w-4 mr-2" />
-                      {t("edit")}
-                    </Button>
-                    <Button 
-                      variant="outline" 
                       size="sm" 
                       onClick={() => setSelectedMember(null)}
                       className="bg-background/80 hover:bg-background"
@@ -337,7 +328,7 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
                       className="bg-background/80 hover:bg-background"
                     >
                       <X className="h-4 w-4 mr-2" />
-                      {t("cancel")}
+                      {t("close")}
                     </Button>
                     <Button 
                       variant="default" 
