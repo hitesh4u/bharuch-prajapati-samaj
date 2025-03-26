@@ -116,17 +116,22 @@
   },
   "members": {
     "title": "સભ્ય ડિરેક્ટરી",
+    "description": "અમારા સમાજના સભ્યો શોધો અથવા નવા સભ્ય તરીકે નોંધણી કરો",
     "tabs": {
       "search": "સભ્યો શોધો",
       "update": "સભ્ય માહિતી બનાવો"
     },
     "search": {
       "title": "શોધ ફિલ્ટર્સ",
+      "filterTitle": "સભ્યો શોધો",
+      "filterDescription": "નામ, સ્થળ અથવા અન્ય વિગતો દ્વારા સભ્યો શોધવા માટે નીચેના ફિલ્ટર્સનો ઉપયોગ કરો",
+      "quickFilter": "ઝડપી ફિલ્ટર્સ",
       "results": "શોધ પરિણામો",
       "serialNumber": "સીરિયલ નંબર",
       "serialNumberPlaceholder": "સીરિયલ નંબર દાખલ કરો",
       "name": "નામ",
       "namePlaceholder": "નામ દાખલ કરો",
+      "nameHelp": "શોધવા માટે પૂરું નામ અથવા નામનો ભાગ દાખલ કરો",
       "contactNumber": "મોબાઈલ નંબર",
       "contactNumberPlaceholder": "મોબાઈલ નંબર દાખલ કરો",
       "area": "વિસ્તાર",
@@ -134,13 +139,15 @@
       "address": "સરનામું",
       "addressPlaceholder": "સરનામું દાખલ કરો",
       "pincodePlaceholder": "પિનકોડ દાખલ કરો",
+      "pincodeHelp": "ચોક્કસ વિસ્તારમાં સભ્યો શોધવા માટે પિનકોડ દાખલ કરો",
       "villagePlaceholder": "ગામ દાખલ કરો",
       "talukaPlaceholder": "તાલુકો દાખલ કરો",
       "searchButton": "સભ્યો શોધો",
       "loading": "લોડ થઈ રહ્યું છે...",
       "noResults": "કોઈ સભ્યો મળ્યા નથી",
       "tryAdjusting": "તમારા શોધ ફિલ્ટર્સ બદલો અથવા અલગ શોધ શબ્દ અજમાવો.",
-      "reset": "શોધ રીસેટ કરો"
+      "reset": "શોધ રીસેટ કરો",
+      "filtered": "ફિલ્ટર કરેલા પરિણામો"
     },
     "update": {
       "title": "સભ્ય માહિતી બનાવો",

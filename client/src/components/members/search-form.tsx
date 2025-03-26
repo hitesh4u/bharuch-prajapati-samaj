@@ -228,10 +228,10 @@ export default function SearchForm({ onSearch }: SearchFormProps) {
                   variant="ghost" 
                   size="sm"
                   onClick={handleReset}
-                  className="text-muted-foreground hover:text-foreground"
+                  className="text-muted-foreground hover:text-foreground hover:bg-secondary/50"
                 >
                   <RotateCcw className="h-3.5 w-3.5 mr-1.5" />
-                  {t("resetFilters")}
+                  {t("members.search.reset")}
                 </Button>
               )}
             </div>
@@ -240,14 +240,15 @@ export default function SearchForm({ onSearch }: SearchFormProps) {
                 type="reset" 
                 variant="outline"
                 onClick={handleReset}
-                className="px-4"
+                className="px-4 font-medium"
               >
-                {t("clear")}
+                <RotateCcw className="h-4 w-4 mr-2" />
+                {t("members.search.reset")}
               </Button>
               <Button 
                 type="submit" 
                 disabled={isSearching}
-                className="px-8"
+                className="px-8 font-medium"
                 size="default"
               >
                 {isSearching ? (
@@ -258,7 +259,7 @@ export default function SearchForm({ onSearch }: SearchFormProps) {
                 ) : (
                   <>
                     <Search className="mr-2 h-4 w-4" />
-                    {t("search")}
+                    {t("members.search.searchButton")}
                   </>
                 )}
               </Button>

@@ -275,17 +275,22 @@
   },
   "members": {
     "title": "Members Directory",
+    "description": "Find members of our community or register as a new member",
     "tabs": {
       "search": "Find Members",
       "update": "Create Member Information"
     },
     "search": {
       "title": "Search Filters",
+      "filterTitle": "Search Members",
+      "filterDescription": "Use the filters below to find members by name, location, or other details",
+      "quickFilter": "Quick Filters",
       "results": "Search Results",
       "serialNumber": "Serial Number",
       "serialNumberPlaceholder": "Enter serial number",
       "name": "Name",
       "namePlaceholder": "Enter name",
+      "nameHelp": "Enter the full name or part of the name to search",
       "contactNumber": "Contact Number",
       "contactNumberPlaceholder": "Enter contact number",
       "area": "Area",
@@ -293,12 +298,14 @@
       "address": "Address",
       "addressPlaceholder": "Enter address",
       "pincodePlaceholder": "Enter pincode",
+      "pincodeHelp": "Enter pincode to find members in a specific area",
       "villagePlaceholder": "Enter village",
       "talukaPlaceholder": "Enter taluka",
       "searchButton": "Search Members",
       "noResults": "No members found",
       "tryAdjusting": "Try adjusting your search filters or try a different search term.",
-      "reset": "Reset Search"
+      "reset": "Reset Search",
+      "filtered": "Filtered Results"
     },
     "update": {
       "title": "Create Member Information",

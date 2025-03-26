@@ -55,19 +55,19 @@ export default function Members() {
           <CardHeader className="bg-muted/10 pb-0">
             <div className="grid grid-cols-2 gap-1 p-1 rounded-md bg-muted/20">
               <Button
-                variant={activeTab === "search" ? "default" : "ghost"}
-                className={`rounded-b-none py-3 ${activeTab === "search" ? "bg-background border-b-0" : ""}`}
+                variant={activeTab === "search" ? "default" : "secondary"}
+                className={`rounded-b-none py-3 font-medium text-base ${activeTab === "search" ? "bg-background border-b-0 text-primary shadow-sm" : "text-muted-foreground hover:text-foreground"}`}
                 onClick={() => setActiveTab("search")}
               >
-                <Search className="mr-2 h-4 w-4" />
+                <Search className="mr-2 h-5 w-5" />
                 {t("members.tabs.search")}
               </Button>
               <Button
-                variant={activeTab === "register" ? "default" : "ghost"}
-                className={`rounded-b-none py-3 ${activeTab === "register" ? "bg-background border-b-0" : ""}`}
+                variant={activeTab === "register" ? "default" : "secondary"}
+                className={`rounded-b-none py-3 font-medium text-base ${activeTab === "register" ? "bg-background border-b-0 text-primary shadow-sm" : "text-muted-foreground hover:text-foreground"}`}
                 onClick={() => setActiveTab("register")}
               >
-                <UserPlus className="mr-2 h-4 w-4" />
+                <UserPlus className="mr-2 h-5 w-5" />
                 {t("members.tabs.update")}
               </Button>
             </div>
