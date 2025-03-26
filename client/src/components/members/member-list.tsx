@@ -28,7 +28,7 @@ import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
-import { Loader2, Edit, Save, X, Phone, Mail } from "lucide-react";
+import { Loader2, Edit, Save, X, Phone, Mail, MapPin, Home } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -475,193 +475,218 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
                     )}
                   </div>
                   
-                  <div className="bg-background border rounded-lg p-3 shadow-sm">
-                    <div className="font-medium text-sm mb-1 text-muted-foreground">{t("address")}</div>
-                    {!editMode ? (
-                      <p className="text-lg font-medium">{selectedMember.address}</p>
-                    ) : (
-                      <Input 
-                        id="address"
-                        name="address"
-                        value={editData.address || ''}
-                        onChange={handleChange}
-                        className="mt-1 h-10"
-                      />
-                    )}
-                  </div>
-                  
-                  <div className="bg-background border rounded-lg p-3 shadow-sm">
-                    <div className="font-medium text-sm mb-1 text-muted-foreground">{t("village")}</div>
-                    {!editMode ? (
-                      <p className="text-lg font-medium">{selectedMember.village}</p>
-                    ) : (
-                      <Input 
-                        id="village"
-                        name="village"
-                        value={editData.village || ''}
-                        onChange={handleChange}
-                        className="mt-1 h-10"
-                      />
-                    )}
-                  </div>
-                  
-                  <div className="bg-background border rounded-lg p-3 shadow-sm">
-                    <div className="font-medium text-sm mb-1 text-muted-foreground">{t("taluka")}</div>
-                    {!editMode ? (
-                      <p className="text-lg font-medium">{selectedMember.taluka}</p>
-                    ) : (
-                      <Input 
-                        id="taluka"
-                        name="taluka"
-                        value={editData.taluka || ''}
-                        onChange={handleChange}
-                        className="mt-1 h-10"
-                      />
-                    )}
-                  </div>
-                  
-                  <div className="bg-background border rounded-lg p-3 shadow-sm">
-                    <div className="font-medium text-sm mb-1 text-muted-foreground">{t("district")}</div>
-                    {!editMode ? (
-                      <p className="text-lg font-medium">{selectedMember.district || t("notProvided")}</p>
-                    ) : (
-                      <Input 
-                        id="district"
-                        name="district"
-                        value={editData.district || ''}
-                        onChange={handleChange}
-                        className="mt-1 h-10"
-                      />
-                    )}
-                  </div>
-                  
-                  <div className="bg-background border rounded-lg p-3 shadow-sm">
-                    <div className="font-medium text-sm mb-1 text-muted-foreground">{t("pincode")}</div>
-                    {!editMode ? (
-                      <p className="text-lg font-medium">
-                        {selectedMember.pincode || t("notProvided")}
-                      </p>
-                    ) : (
-                      <Input 
-                        id="pincode"
-                        name="pincode"
-                        value={editData.pincode || ''}
-                        onChange={handleChange}
-                        className="mt-1 h-10"
-                      />
-                    )}
+                  {/* Current Address Group */}
+                  <div className="bg-gradient-to-r from-amber-50 to-amber-100/50 p-4 rounded-lg border border-amber-200 mb-4">
+                    <div className="flex items-center mb-3">
+                      <MapPin className="w-5 h-5 text-amber-600 mr-2" />
+                      <h4 className="font-semibold text-amber-800">{t("currentAddressGroup")}</h4>
+                    </div>
+                    
+                    <div className="space-y-3">
+                      <div className="bg-background border rounded-lg p-3 shadow-sm">
+                        <div className="font-medium text-sm mb-1 text-muted-foreground">{t("address")}</div>
+                        {!editMode ? (
+                          <p className="text-lg font-medium">{selectedMember.address}</p>
+                        ) : (
+                          <Input 
+                            id="address"
+                            name="address"
+                            value={editData.address || ''}
+                            onChange={handleChange}
+                            className="mt-1 h-10"
+                          />
+                        )}
+                      </div>
+                      
+                      <div className="grid grid-cols-2 gap-3">
+                        <div className="bg-background border rounded-lg p-3 shadow-sm">
+                          <div className="font-medium text-sm mb-1 text-muted-foreground">{t("village")}</div>
+                          {!editMode ? (
+                            <p className="text-lg font-medium">{selectedMember.village}</p>
+                          ) : (
+                            <Input 
+                              id="village"
+                              name="village"
+                              value={editData.village || ''}
+                              onChange={handleChange}
+                              className="mt-1 h-10"
+                            />
+                          )}
+                        </div>
+                        
+                        <div className="bg-background border rounded-lg p-3 shadow-sm">
+                          <div className="font-medium text-sm mb-1 text-muted-foreground">{t("taluka")}</div>
+                          {!editMode ? (
+                            <p className="text-lg font-medium">{selectedMember.taluka}</p>
+                          ) : (
+                            <Input 
+                              id="taluka"
+                              name="taluka"
+                              value={editData.taluka || ''}
+                              onChange={handleChange}
+                              className="mt-1 h-10"
+                            />
+                          )}
+                        </div>
+                      </div>
+                      
+                      <div className="grid grid-cols-2 gap-3">
+                        <div className="bg-background border rounded-lg p-3 shadow-sm">
+                          <div className="font-medium text-sm mb-1 text-muted-foreground">{t("district")}</div>
+                          {!editMode ? (
+                            <p className="text-lg font-medium">{selectedMember.district || t("notProvided")}</p>
+                          ) : (
+                            <Input 
+                              id="district"
+                              name="district"
+                              value={editData.district || ''}
+                              onChange={handleChange}
+                              className="mt-1 h-10"
+                            />
+                          )}
+                        </div>
+                        
+                        <div className="bg-background border rounded-lg p-3 shadow-sm">
+                          <div className="font-medium text-sm mb-1 text-muted-foreground">{t("pincode")}</div>
+                          {!editMode ? (
+                            <p className="text-lg font-medium">
+                              {selectedMember.pincode || t("notProvided")}
+                            </p>
+                          ) : (
+                            <Input 
+                              id="pincode"
+                              name="pincode"
+                              value={editData.pincode || ''}
+                              onChange={handleChange}
+                              className="mt-1 h-10"
+                            />
+                          )}
+                        </div>
+                      </div>
+                    </div>
                   </div>
 
                   {/* Native Address Section */}
-                  <div className="mt-6 mb-3 flex justify-between items-center">
-                    <h3 className="text-lg font-semibold border-b pb-2">{t("nativeAddress.title")}</h3>
-                    {editMode && (
-                      <div className="flex items-center gap-2">
-                        <Checkbox 
-                          id="sameAsCurrentAddressMobile" 
-                          onCheckedChange={(checked: boolean) => {
-                            if (checked) {
-                              setEditData({
-                                ...editData,
-                                nativeAddress: editData.address,
-                                nativeVillage: editData.village,
-                                nativeTaluka: editData.taluka,
-                                nativeDistrict: editData.district,
-                                nativePincode: editData.pincode
-                              });
-                            }
-                          }}
-                        />
-                        <label htmlFor="sameAsCurrentAddressMobile" className="text-sm font-medium cursor-pointer">
-                          {t("sameAsCurrentAddress")}
-                        </label>
+                  <div className="bg-gradient-to-r from-amber-50/70 to-amber-100/40 p-4 rounded-lg border border-amber-200 mt-6">
+                    <div className="flex items-center justify-between mb-3">
+                      <div className="flex items-center">
+                        <Home className="w-5 h-5 text-amber-600 mr-2" />
+                        <h4 className="font-semibold text-amber-800">{t("nativeAddress.title")}</h4>
                       </div>
-                    )}
-                  </div>
-
-                  <div className="bg-background border rounded-lg p-3 shadow-sm">
-                    <div className="font-medium text-sm mb-1 text-muted-foreground">{t("nativeAddress.address")}</div>
-                    {!editMode ? (
-                      <p className="text-lg font-medium">
-                        {selectedMember.nativeAddress || t("notProvided")}
-                      </p>
-                    ) : (
-                      <Input 
-                        id="nativeAddress"
-                        name="nativeAddress"
-                        value={editData.nativeAddress || ''}
-                        onChange={handleChange}
-                        className="mt-1 h-10"
-                      />
-                    )}
-                  </div>
-                  
-                  <div className="bg-background border rounded-lg p-3 shadow-sm">
-                    <div className="font-medium text-sm mb-1 text-muted-foreground">{t("nativeAddress.village")}</div>
-                    {!editMode ? (
-                      <p className="text-lg font-medium">
-                        {selectedMember.nativeVillage || t("notProvided")}
-                      </p>
-                    ) : (
-                      <Input 
-                        id="nativeVillage"
-                        name="nativeVillage"
-                        value={editData.nativeVillage || ''}
-                        onChange={handleChange}
-                        className="mt-1 h-10"
-                      />
-                    )}
-                  </div>
-                  
-                  <div className="bg-background border rounded-lg p-3 shadow-sm">
-                    <div className="font-medium text-sm mb-1 text-muted-foreground">{t("nativeAddress.taluka")}</div>
-                    {!editMode ? (
-                      <p className="text-lg font-medium">
-                        {selectedMember.nativeTaluka || t("notProvided")}
-                      </p>
-                    ) : (
-                      <Input 
-                        id="nativeTaluka"
-                        name="nativeTaluka"
-                        value={editData.nativeTaluka || ''}
-                        onChange={handleChange}
-                        className="mt-1 h-10"
-                      />
-                    )}
-                  </div>
-                  
-                  <div className="bg-background border rounded-lg p-3 shadow-sm">
-                    <div className="font-medium text-sm mb-1 text-muted-foreground">{t("nativeAddress.district")}</div>
-                    {!editMode ? (
-                      <p className="text-lg font-medium">
-                        {selectedMember.nativeDistrict || t("notProvided")}
-                      </p>
-                    ) : (
-                      <Input 
-                        id="nativeDistrict"
-                        name="nativeDistrict"
-                        value={editData.nativeDistrict || ''}
-                        onChange={handleChange}
-                        className="mt-1 h-10"
-                      />
-                    )}
-                  </div>
-                  
-                  <div className="bg-background border rounded-lg p-3 shadow-sm">
-                    <div className="font-medium text-sm mb-1 text-muted-foreground">{t("nativeAddress.pincode")}</div>
-                    {!editMode ? (
-                      <p className="text-lg font-medium">
-                        {selectedMember.nativePincode || t("notProvided")}
-                      </p>
-                    ) : (
-                      <Input 
-                        id="nativePincode"
-                        name="nativePincode"
-                        value={editData.nativePincode || ''}
-                        onChange={handleChange}
-                        className="mt-1 h-10"
-                      />
-                    )}
+                      {editMode && (
+                        <div className="flex items-center gap-2">
+                          <Checkbox 
+                            id="sameAsCurrentAddressMobile" 
+                            onCheckedChange={(checked: boolean) => {
+                              if (checked) {
+                                setEditData({
+                                  ...editData,
+                                  nativeAddress: editData.address,
+                                  nativeVillage: editData.village,
+                                  nativeTaluka: editData.taluka,
+                                  nativeDistrict: editData.district,
+                                  nativePincode: editData.pincode
+                                });
+                              }
+                            }}
+                          />
+                          <label htmlFor="sameAsCurrentAddressMobile" className="text-sm font-medium cursor-pointer">
+                            {t("sameAsCurrentAddress")}
+                          </label>
+                        </div>
+                      )}
+                    </div>
+                    
+                    <div className="space-y-3">
+                      <div className="bg-background border rounded-lg p-3 shadow-sm">
+                        <div className="font-medium text-sm mb-1 text-muted-foreground">{t("nativeAddress.address")}</div>
+                        {!editMode ? (
+                          <p className="text-lg font-medium">
+                            {selectedMember.nativeAddress || t("notProvided")}
+                          </p>
+                        ) : (
+                          <Input 
+                            id="nativeAddress"
+                            name="nativeAddress"
+                            value={editData.nativeAddress || ''}
+                            onChange={handleChange}
+                            className="mt-1 h-10"
+                          />
+                        )}
+                      </div>
+                      
+                      <div className="grid grid-cols-2 gap-3">
+                        <div className="bg-background border rounded-lg p-3 shadow-sm">
+                          <div className="font-medium text-sm mb-1 text-muted-foreground">{t("nativeAddress.village")}</div>
+                          {!editMode ? (
+                            <p className="text-lg font-medium">
+                              {selectedMember.nativeVillage || t("notProvided")}
+                            </p>
+                          ) : (
+                            <Input 
+                              id="nativeVillage"
+                              name="nativeVillage"
+                              value={editData.nativeVillage || ''}
+                              onChange={handleChange}
+                              className="mt-1 h-10"
+                            />
+                          )}
+                        </div>
+                        
+                        <div className="bg-background border rounded-lg p-3 shadow-sm">
+                          <div className="font-medium text-sm mb-1 text-muted-foreground">{t("nativeAddress.taluka")}</div>
+                          {!editMode ? (
+                            <p className="text-lg font-medium">
+                              {selectedMember.nativeTaluka || t("notProvided")}
+                            </p>
+                          ) : (
+                            <Input 
+                              id="nativeTaluka"
+                              name="nativeTaluka"
+                              value={editData.nativeTaluka || ''}
+                              onChange={handleChange}
+                              className="mt-1 h-10"
+                            />
+                          )}
+                        </div>
+                      </div>
+                      
+                      <div className="grid grid-cols-2 gap-3">
+                        <div className="bg-background border rounded-lg p-3 shadow-sm">
+                          <div className="font-medium text-sm mb-1 text-muted-foreground">{t("nativeAddress.district")}</div>
+                          {!editMode ? (
+                            <p className="text-lg font-medium">
+                              {selectedMember.nativeDistrict || t("notProvided")}
+                            </p>
+                          ) : (
+                            <Input 
+                              id="nativeDistrict"
+                              name="nativeDistrict"
+                              value={editData.nativeDistrict || ''}
+                              onChange={handleChange}
+                              className="mt-1 h-10"
+                            />
+                          )}
+                        </div>
+                        
+                        <div className="bg-background border rounded-lg p-3 shadow-sm">
+                          <div className="font-medium text-sm mb-1 text-muted-foreground">{t("nativeAddress.pincode")}</div>
+                          {!editMode ? (
+                            <p className="text-lg font-medium">
+                              {selectedMember.nativePincode || t("notProvided")}
+                            </p>
+                          ) : (
+                            <Input 
+                              id="nativePincode"
+                              name="nativePincode"
+                              value={editData.nativePincode || ''}
+                              onChange={handleChange}
+                              className="mt-1 h-10"
+                            />
+                          )}
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 </div>
                 
