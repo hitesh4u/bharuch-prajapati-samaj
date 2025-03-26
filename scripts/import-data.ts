@@ -7,6 +7,7 @@ import { db } from '../server/db';
 import { members } from '../shared/schema';
 import { eq } from 'drizzle-orm';
 import { storage } from '../server/storage';
+import { Pool } from 'pg';
 
 // Get current file path in ESM
 const __filename = fileURLToPath(import.meta.url);
