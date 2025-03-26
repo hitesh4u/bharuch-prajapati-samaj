@@ -1,4 +1,4 @@
-import { matrimonialProfiles, type MatrimonialProfile, type InsertMatrimonialProfile, type SearchMatrimonialProfile, type UpdateProfileVisibility, donors, type Donor, type SearchDonor, profileViews, type ProfileView, users, type User, systemSettings, type SystemSetting, members, type Member, type InsertMember, type SearchMember } from "@shared/schema";
+import { matrimonialProfiles, type MatrimonialProfile, type InsertMatrimonialProfile, type SearchMatrimonialProfile, type UpdateProfileVisibility, donors, type Donor, type SearchDonor, profileViews, type ProfileView, users, type User, systemSettings, type SystemSetting } from "@shared/schema";
 import { db } from "./db";
 import { and, ilike, eq, between, or, sql, desc, count } from "drizzle-orm";
 
@@ -24,12 +24,7 @@ export interface IStorage {
   trackProfileView(userId: number, profileId: number): Promise<void>;
   getProfileViewLimit(userId?: number): Promise<number>;
   
-  // Members methods
-  getMembers(): Promise<Member[]>;
-  getMember(id: number): Promise<Member | undefined>;
-  createMember(member: InsertMember): Promise<Member>;
-  createManyMembers(membersList: InsertMember[]): Promise<{ count: number }>;
-  searchMembers(criteria: SearchMember): Promise<Member[]>;
+
 }
 
 export class DatabaseStorage implements IStorage {
@@ -276,115 +271,7 @@ export class DatabaseStorage implements IStorage {
     return setting ? parseInt(setting.value) : 3; // Default limit is 3
   }
 
-  // Member methods implementation
-  async getMembers(): Promise<Member[]> {
-    return await db
-      .select()
-      .from(members)
-      .orderBy(desc(members.createdAt));
-  }
 
-  async getMember(id: number): Promise<Member | undefined> {
-    const [member] = await db
-      .select()
-      .from(members)
-      .where(eq(members.id, id));
-    return member;
-  }
-
-  async createMember(member: InsertMember): Promise<Member> {
-    try {
-      // Create a safe copy of the member data for insertion
-      const memberData = { ...member };
-      
-      const [created] = await db
-        .insert(members)
-        .values(memberData)
-        .returning();
-      
-      return created;
-    } catch (error: any) {
-      console.error('Error creating member:', error);
-      throw error;
-    }
-  }
-
-  async createManyMembers(membersList: InsertMember[]): Promise<{ count: number }> {
-    try {
-      // Simply pass the member data to the database
-      const result = await db
-        .insert(members)
-        .values(membersList)
-        .returning();
-      
-      return { count: result.length };
-    } catch (error: any) {
-      console.error('Error creating multiple members:', error);
-      throw error;
-    }
-  }
-
-  async searchMembers(criteria: SearchMember): Promise<Member[]> {
-    const conditions = [];
-
-    if (criteria.name) {
-      conditions.push(
-        or(
-          ilike(members.nameGuj, `%${criteria.name}%`),
-          ilike(members.nameEng, `%${criteria.name}%`)
-        )
-      );
-    }
-
-    if (criteria.fatherName) {
-      conditions.push(
-        or(
-          ilike(members.fatherNameGuj, `%${criteria.fatherName}%`),
-          ilike(members.fatherNameEng, `%${criteria.fatherName}%`)
-        )
-      );
-    }
-
-    if (criteria.surname) {
-      conditions.push(
-        or(
-          ilike(members.surnameGuj, `%${criteria.surname}%`),
-          ilike(members.surnameEng, `%${criteria.surname}%`)
-        )
-      );
-    }
-
-    if (criteria.mobileNo) {
-      conditions.push(ilike(members.mobileNo, `%${criteria.mobileNo}%`));
-    }
-
-    if (criteria.bloodGroup) {
-      conditions.push(eq(members.bloodGroup, criteria.bloodGroup));
-    }
-
-    if (criteria.nativePlace) {
-      conditions.push(ilike(members.nativePlace, `%${criteria.nativePlace}%`));
-    }
-
-    if (criteria.education) {
-      conditions.push(ilike(members.education, `%${criteria.education}%`));
-    }
-
-    if (criteria.business) {
-      conditions.push(ilike(members.business, `%${criteria.business}%`));
-    }
-
-    // If no conditions were provided, return all members
-    if (conditions.length === 0) {
-      return this.getMembers();
-    }
-
-    return await db
-      .select()
-      .from(members)
-      .where(and(...conditions))
-      .orderBy(desc(members.createdAt));
-  }
 }
 
 export const storage = new DatabaseStorage();
