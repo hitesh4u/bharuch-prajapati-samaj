@@ -11,6 +11,10 @@ import {
   careerGuidanceRegistrations,
   insertCareerGuidanceRegistrationSchema,
   type InsertCareerGuidanceRegistration,
+  insertMemberSchema,
+  searchMemberSchema,
+  type InsertMember,
+  type SearchMember,
 } from "@shared/schema";
 import { storage } from "./storage";
 import { db } from "./db";
@@ -632,13 +636,150 @@ export function registerRoutes(app: Express) {
     })(req, res, next);
   });
 
+  // Members Routes
+  app.get("/api/members", async (req, res) => {
+    try {
+      const members = await storage.getMembers();
+      res.json(members);
+    } catch (error) {
+      console.error("Error fetching members:", error);
+      res.status(500).json({ error: "Failed to fetch members" });
+    }
+  });
 
+  app.get("/api/members/:id", async (req, res) => {
+    try {
+      const memberId = parseInt(req.params.id);
+      if (isNaN(memberId)) {
+        return res.status(400).json({ error: "Invalid member ID" });
+      }
 
+      const member = await storage.getMember(memberId);
+      if (!member) {
+        return res.status(404).json({ error: "Member not found" });
+      }
 
+      res.json(member);
+    } catch (error) {
+      console.error("Error fetching member:", error);
+      res.status(500).json({ error: "Failed to fetch member" });
+    }
+  });
 
+  app.post("/api/members/search", async (req, res) => {
+    try {
+      const result = searchMemberSchema.safeParse(req.body);
+      if (!result.success) {
+        return res.status(400).json({ error: "Invalid search criteria", details: result.error });
+      }
 
+      const members = await storage.searchMembers(result.data);
+      res.json(members);
+    } catch (error) {
+      console.error("Error searching members:", error);
+      res.status(500).json({ error: "Failed to search members" });
+    }
+  });
 
+  app.post("/api/members", async (req, res) => {
+    try {
+      const result = insertMemberSchema.safeParse(req.body);
+      if (!result.success) {
+        return res.status(400).json({ error: "Invalid member data", details: result.error });
+      }
 
+      const member = await storage.createMember(result.data);
+      res.status(201).json(member);
+    } catch (error: any) {
+      console.error("Error creating member:", error);
+      res.status(500).json({ 
+        error: "Failed to create member", 
+        message: error.message || "Unknown error" 
+      });
+    }
+  });
+
+  app.patch("/api/members/:id", async (req, res) => {
+    try {
+      const memberId = parseInt(req.params.id);
+      if (isNaN(memberId)) {
+        return res.status(400).json({ error: "Invalid member ID" });
+      }
+
+      // Partial validation for updates
+      const result = insertMemberSchema.partial().safeParse(req.body);
+      if (!result.success) {
+        return res.status(400).json({ error: "Invalid member data", details: result.error });
+      }
+
+      const member = await storage.updateMember(memberId, result.data);
+      res.json(member);
+    } catch (error) {
+      console.error("Error updating member:", error);
+      res.status(500).json({ error: "Failed to update member" });
+    }
+  });
+
+  app.post("/api/members/upload", upload.single("file"), async (req, res) => {
+    if (!req.isAuthenticated() || req.user?.role !== "admin") {
+      return res.status(403).json({ error: "Unauthorized" });
+    }
+
+    const uploadedFile = req.file;
+    if (!uploadedFile) {
+      return res.status(400).json({ error: "No file uploaded" });
+    }
+
+    try {
+      const workbook = XLSX.read(uploadedFile.buffer);
+      const sheet = workbook.Sheets[workbook.SheetNames[0]];
+      const rows = XLSX.utils.sheet_to_json(sheet);
+
+      // Transform Excel rows to member objects
+      const members = rows.map((row: any) => ({
+        serialNumber: parseInt(row["Member Serial Number"] || "0"),
+        name: row["Member Name"] || "",
+        address: row["Address"] || "",
+        village: row["Village/Town"] || "",
+        taluka: row["Taluka"] || "",
+        district: row["District"] || "",
+        pincode: row["Pincode"]?.toString() || "",
+        mobileNumber: row["Mobile Number"]?.toString() || "",
+        educationDetail: row["Education Detail"] || "",
+        jobBusiness: row["Job/Business"] || "",
+        dateOfBirth: row["Date of Birth"] ? row["Date of Birth"].toString() : null,
+        bloodGroup: row["Blood Group"] || "",
+        email: row["E-mail ID"] || ""
+      }));
+
+      // Filter out invalid members (those with missing required fields)
+      const validMembers = members.filter(m => 
+        m.serialNumber > 0 && 
+        m.name && 
+        m.address &&
+        m.village &&
+        m.taluka &&
+        m.district
+      );
+
+      if (validMembers.length === 0) {
+        return res.status(400).json({ 
+          error: "No valid members found in the file", 
+          details: "Each member must have a serial number, name, address, village, taluka, and district" 
+        });
+      }
+
+      const result = await storage.createManyMembers(validMembers);
+      res.json({
+        ...result,
+        processedTotal: members.length,
+        invalid: members.length - validMembers.length
+      });
+    } catch (error) {
+      console.error("Excel parsing error:", error);
+      res.status(500).json({ error: "Failed to process file" });
+    }
+  });
 
   const httpServer = createServer(app);
   return httpServer;

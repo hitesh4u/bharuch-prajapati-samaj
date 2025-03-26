@@ -61,6 +61,26 @@ async function runMigration() {
         updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
         user_id INTEGER REFERENCES users(id)
       );
+      
+      CREATE TABLE IF NOT EXISTS members (
+        id SERIAL PRIMARY KEY,
+        serial_number INTEGER NOT NULL UNIQUE,
+        name TEXT NOT NULL,
+        address TEXT NOT NULL,
+        village TEXT NOT NULL,
+        taluka TEXT NOT NULL,
+        district TEXT NOT NULL,
+        pincode VARCHAR(10),
+        mobile_number VARCHAR(15),
+        education_detail TEXT,
+        job_business TEXT,
+        date_of_birth DATE,
+        blood_group VARCHAR(10),
+        email TEXT,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        is_active BOOLEAN DEFAULT true
+      );
     `);
 
     log("Database migration completed successfully", "db");
