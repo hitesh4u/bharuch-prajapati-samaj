@@ -349,10 +349,10 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
             </div>
 
             <div className="p-6">
-              <div className="flex justify-between items-center mb-6">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-6 gap-3">
                 <h3 className="text-lg font-semibold">{t("memberDetails")}</h3>
                 {!editMode && (
-                  <div className="flex gap-2">
+                  <div className="flex flex-wrap gap-2">
                     {selectedMember.email && (
                       <a 
                         href={`mailto:${selectedMember.email}`} 

@@ -33,24 +33,24 @@ export default function Members() {
       <div className="absolute top-40 left-0 w-1/4 h-[300px] bg-gradient-to-br from-amber-50 to-transparent -z-10 opacity-30"></div>
 
       <div className="container px-4 py-6 mx-auto max-w-7xl">
-        <div className="bg-gradient-to-r from-amber-500 to-orange-600 text-white p-8 rounded-lg mb-8 shadow-md">
+        <div className="bg-gradient-to-r from-amber-500 to-orange-600 text-white p-6 sm:p-8 rounded-lg mb-8 shadow-md">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
-              <h1 className="text-3xl font-bold text-white flex items-center">
-                <Users className="h-8 w-8 mr-3 text-amber-100" />
+              <h1 className="text-2xl sm:text-3xl font-bold text-white flex items-center">
+                <Users className="h-6 w-6 sm:h-8 sm:w-8 mr-2 sm:mr-3 text-amber-100" />
                 {t("members.title")}
               </h1>
-              <p className="text-amber-100 mt-2 max-w-2xl">
+              <p className="text-amber-100 mt-2 max-w-2xl text-sm sm:text-base">
                 {t("members.description")}
               </p>
             </div>
-            <div className="flex gap-2 items-center bg-white/20 p-2 rounded-lg backdrop-blur-sm">
-              <Badge variant="outline" className="bg-white/30 text-white border-white/50 px-3 py-1.5 text-sm font-medium">
-                <ScrollText className="h-4 w-4 mr-1" />
+            <div className="flex gap-2 items-center bg-white/20 p-2 rounded-lg backdrop-blur-sm mt-4 md:mt-0 self-start md:self-auto">
+              <Badge variant="outline" className="bg-white/30 text-white border-white/50 px-2 sm:px-3 py-1 sm:py-1.5 text-xs sm:text-sm font-medium whitespace-nowrap">
+                <ScrollText className="h-3 w-3 sm:h-4 sm:w-4 mr-1" />
                 {t("members.membersLabel")}
               </Badge>
-              <ChevronRight className="h-4 w-4 text-amber-100" />
-              <Badge className="px-3 py-1.5 bg-amber-100 text-amber-900">1220+</Badge>
+              <ChevronRight className="h-3 w-3 sm:h-4 sm:w-4 text-amber-100" />
+              <Badge className="px-2 sm:px-3 py-1 sm:py-1.5 bg-amber-100 text-amber-900 text-xs sm:text-sm">1220+</Badge>
             </div>
           </div>
         </div>
