@@ -209,7 +209,7 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
             <DialogHeader>
               <DialogTitle className="text-2xl">{selectedMember.name}</DialogTitle>
               <DialogDescription>
-                {t("memberDetails.serialNumber")}: {selectedMember.serialNumber}
+                {t("members.memberDetails.serialNumber")}: {selectedMember.serialNumber}
               </DialogDescription>
             </DialogHeader>
 
@@ -263,7 +263,7 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div className="space-y-4">
                         <div>
-                          <Label htmlFor="name">{t("memberDetails.name")}</Label>
+                          <Label htmlFor="name">{t("members.search.name")}</Label>
                           {!editMode ? (
                             <p className="mt-1 font-medium">{selectedMember.name}</p>
                           ) : (
@@ -380,7 +380,7 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div className="space-y-4">
                         <div>
-                          <Label htmlFor="mobileNumber">{t("memberDetails.contactNumber")}</Label>
+                          <Label htmlFor="mobileNumber">{t("members.search.contactNumber")}</Label>
                           {!editMode ? (
                             <p className="mt-1 font-medium">
                               {selectedMember.mobileNumber || t("common.notProvided")}
@@ -415,7 +415,7 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
                         </div>
                         
                         <div>
-                          <Label htmlFor="address">{t("memberDetails.address")}</Label>
+                          <Label htmlFor="address">{t("members.search.address")}</Label>
                           {!editMode ? (
                             <p className="mt-1 font-medium">{selectedMember.address}</p>
                           ) : (
@@ -432,7 +432,7 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
                       
                       <div className="space-y-4">
                         <div>
-                          <Label htmlFor="village">{t("memberDetails.village")}</Label>
+                          <Label htmlFor="village">{t("village")}</Label>
                           {!editMode ? (
                             <p className="mt-1 font-medium">{selectedMember.village}</p>
                           ) : (
@@ -447,7 +447,7 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
                         </div>
                         
                         <div>
-                          <Label htmlFor="taluka">{t("memberDetails.taluka")}</Label>
+                          <Label htmlFor="taluka">{t("taluka")}</Label>
                           {!editMode ? (
                             <p className="mt-1 font-medium">{selectedMember.taluka}</p>
                           ) : (
@@ -462,7 +462,7 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
                         </div>
                         
                         <div>
-                          <Label htmlFor="district">{t("memberDetails.district")}</Label>
+                          <Label htmlFor="district">{t("district")}</Label>
                           {!editMode ? (
                             <p className="mt-1 font-medium">{selectedMember.district}</p>
                           ) : (
