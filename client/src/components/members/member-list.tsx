@@ -207,7 +207,7 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
             <DialogHeader>
               <DialogTitle className="text-2xl">{selectedMember.name}</DialogTitle>
               <DialogDescription>
-                {t("serialNumber")}: {selectedMember.serialNumber}
+                {selectedMember.village}, {selectedMember.district}
               </DialogDescription>
             </DialogHeader>
 
