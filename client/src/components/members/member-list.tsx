@@ -301,32 +301,37 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
               </div>
 
               <div className="p-4">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-4 gap-3">
-                  <h3 className="text-lg font-semibold">{t("memberDetails")}</h3>
-                  {!editMode && (
-                    <div className="flex flex-wrap gap-2">
-                      {selectedMember.email && (
-                        <a 
-                          href={`mailto:${selectedMember.email}`} 
-                          className="inline-flex items-center justify-center rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 border border-amber-200 bg-amber-50 text-amber-700 hover:bg-amber-100 h-9 px-3"
-                          onClick={(e) => e.stopPropagation()}
-                        >
-                          <Mail className="h-4 w-4 mr-2" />
-                          {t("sendEmail")}
-                        </a>
-                      )}
-                      {selectedMember.mobileNumber && (
-                        <a 
-                          href={`tel:${selectedMember.mobileNumber}`} 
-                          className="inline-flex items-center justify-center rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 border border-amber-200 bg-amber-50 text-amber-700 hover:bg-amber-100 h-9 px-3"
-                          onClick={(e) => e.stopPropagation()}
-                        >
-                          <Phone className="h-4 w-4 mr-2" />
-                          {t("call")}
-                        </a>
-                      )}
-                    </div>
-                  )}
+                {!editMode && (
+                  <div className="flex flex-wrap gap-2 mb-4">
+                    {selectedMember.email && (
+                      <a 
+                        href={`mailto:${selectedMember.email}`} 
+                        className="inline-flex items-center justify-center rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 border border-amber-200 bg-amber-50 text-amber-700 hover:bg-amber-100 h-9 px-3"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        <Mail className="h-4 w-4 mr-2" />
+                        {t("sendEmail")}
+                      </a>
+                    )}
+                    {selectedMember.mobileNumber && (
+                      <a 
+                        href={`tel:${selectedMember.mobileNumber}`} 
+                        className="inline-flex items-center justify-center rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 border border-amber-200 bg-amber-50 text-amber-700 hover:bg-amber-100 h-9 px-3"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        <Phone className="h-4 w-4 mr-2" />
+                        {t("call")}
+                      </a>
+                    )}
+                  </div>
+                )}
+                
+                {/* Personal Details Section */}
+                <div className="bg-gradient-to-r from-amber-50/70 to-amber-100/40 p-4 rounded-lg border border-amber-200 mb-4">
+                  <div className="flex items-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5 text-amber-600 mr-2" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                    <h3 className="font-semibold text-amber-800">{t("personalDetails")}</h3>
+                  </div>
                 </div>
                 
                 <div className="grid grid-cols-1 gap-4">
