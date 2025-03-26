@@ -298,5 +298,147 @@ async function importExcelDirectly() {
   }
 }
 
+// Create a direct SQL insertion function for the case where storage.createManyMembers doesn't work
+async function importUsingDirectSQL() {
+  try {
+    // Process both Excel files
+    const membersFromDocumentTrue = await processDocumentFromTrue();
+    const membersFromMembersExcel = await processMembersExcel();
+    
+    // Combine the results, preferring the more complete data when duplicates exist
+    const memberMap = new Map();
+    
+    // First add members from Document from True.xlsx
+    membersFromDocumentTrue.forEach(member => {
+      if (member.serialNumber > 0 && member.name && member.name.trim() !== "") {
+        memberMap.set(member.serialNumber, member);
+      }
+    });
+    
+    // Then supplement with data from members.xlsx, but don't overwrite existing complete entries
+    membersFromMembersExcel.forEach(member => {
+      if (member.serialNumber > 0 && member.name && member.name.trim() !== "") {
+        if (!memberMap.has(member.serialNumber)) {
+          memberMap.set(member.serialNumber, member);
+        } else {
+          // If entry already exists, fill in any missing fields
+          const existingMember = memberMap.get(member.serialNumber);
+          const updatedMember = { ...existingMember };
+          
+          // For each field in the member object, use the new value if the existing one is empty
+          Object.keys(member).forEach(key => {
+            if (!existingMember[key] && member[key]) {
+              updatedMember[key] = member[key];
+            }
+          });
+          
+          memberMap.set(member.serialNumber, updatedMember);
+        }
+      }
+    });
+    
+    // Convert map to array
+    const validMembers = Array.from(memberMap.values());
+    
+    console.log(`Combined ${membersFromDocumentTrue.length} members from Document from True.xlsx and ${membersFromMembersExcel.length} members from members.xlsx`);
+    console.log(`Total unique valid members: ${validMembers.length}`);
+    
+    if (validMembers.length === 0) {
+      console.error("No valid members found in the files. Each member must have a serial number and name.");
+      return;
+    }
+    
+    // Connect to the database directly
+    const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+    
+    // First, check if we need to clear the existing data
+    const existingResult = await pool.query('SELECT COUNT(*) FROM members');
+    const existingCount = parseInt(existingResult.rows[0].count);
+    
+    if (existingCount > 0) {
+      console.log(`Found ${existingCount} existing members in the database.`);
+      const confirmation = process.argv.includes('--force');
+      
+      if (!confirmation) {
+        console.error('Database already contains members. Run with --force parameter to clear existing data.');
+        pool.end();
+        return;
+      }
+      
+      console.log('Clearing existing members data as --force flag is present...');
+      await pool.query('DELETE FROM members');
+      console.log('Existing data cleared successfully.');
+    }
+    
+    // Insert directly using SQL
+    console.log('Inserting members into the database using direct SQL...');
+    
+    const BATCH_SIZE = 100;
+    let inserted = 0;
+    
+    for (let i = 0; i < validMembers.length; i += BATCH_SIZE) {
+      const batch = validMembers.slice(i, i + BATCH_SIZE);
+      
+      // Create a VALUES string for a multi-row insert
+      const values = batch.map((member, index) => {
+        return `($${index*13 + 1}, $${index*13 + 2}, $${index*13 + 3}, $${index*13 + 4}, $${index*13 + 5}, 
+                $${index*13 + 6}, $${index*13 + 7}, $${index*13 + 8}, $${index*13 + 9}, $${index*13 + 10}, 
+                $${index*13 + 11}, $${index*13 + 12}, $${index*13 + 13})`;
+      }).join(', ');
+      
+      // Flat array of values in the correct order for parameterized query
+      const valueParams = batch.flatMap(member => [
+        member.serialNumber,
+        member.name,
+        member.address || '',
+        member.village || '',
+        member.taluka || '',
+        member.district || '',
+        member.pincode || '',
+        member.mobileNumber || '',
+        member.educationDetail || '',
+        member.jobBusiness || '',
+        member.dateOfBirth || null,
+        member.bloodGroup || '',
+        member.email || ''
+      ]);
+      
+      const insertQuery = `
+        INSERT INTO members (
+          "serialNumber", name, address, village, taluka, district, pincode, 
+          "mobileNumber", "educationDetail", "jobBusiness", "dateOfBirth", "bloodGroup", email
+        ) 
+        VALUES ${values}
+        ON CONFLICT ("serialNumber") DO NOTHING
+        RETURNING id
+      `;
+      
+      const result = await pool.query(insertQuery, valueParams);
+      inserted += result.rowCount;
+      
+      console.log(`Inserted batch ${Math.floor(i/BATCH_SIZE) + 1}/${Math.ceil(validMembers.length/BATCH_SIZE)}: ${result.rowCount} members`);
+    }
+    
+    console.log(`Imported ${inserted} members successfully using direct SQL.`);
+    
+    // Close the database connection
+    await pool.end();
+    
+  } catch (error) {
+    console.error('Error during direct SQL import:', error);
+  }
+}
+
+// Try the storage interface first, if that fails, use direct SQL
+async function importMembersWithFallback() {
+  try {
+    console.log('Attempting import using storage interface...');
+    await importExcelDirectly();
+  } catch (error) {
+    console.error('Storage interface method failed, trying direct SQL...');
+    await importUsingDirectSQL();
+  }
+}
+
 // Execute the import function
-importExcelDirectly().catch(console.error);
+importMembersWithFallback().catch(console.error);
