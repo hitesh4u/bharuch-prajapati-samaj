@@ -10,9 +10,13 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
+  FormDescription,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { SearchMember, searchMemberSchema } from "@shared/schema";
+import { Loader2, Search, RotateCcw, MapPin, Building, Home, User } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 interface SearchFormProps {
   onSearch: (criteria: SearchMember) => void;
@@ -21,6 +25,7 @@ interface SearchFormProps {
 export default function SearchForm({ onSearch }: SearchFormProps) {
   const { t } = useTranslation();
   const [isSearching, setIsSearching] = useState(false);
+  const [hasFilters, setHasFilters] = useState(false);
 
   const form = useForm<SearchMember>({
     resolver: zodResolver(searchMemberSchema),
@@ -34,28 +39,60 @@ export default function SearchForm({ onSearch }: SearchFormProps) {
 
   const handleSearch = (data: SearchMember) => {
     setIsSearching(true);
+    
+    // Check if any filters are applied
+    const hasAnyFilter = Object.values(data).some(value => value && value.trim() !== "");
+    setHasFilters(hasAnyFilter);
+    
     onSearch(data);
     setIsSearching(false);
   };
 
+  const handleReset = () => {
+    form.reset({
+      name: "",
+      village: "",
+      taluka: "",
+      pincode: "",
+    });
+    setHasFilters(false);
+  };
+
+  const popularLocations = [
+    { value: "Bharuch", label: t("locations.bharuch") },
+    { value: "Ankleshwar", label: t("locations.ankleshwar") },
+    { value: "Jambusar", label: t("locations.jambusar") },
+  ];
+
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(handleSearch)} className="space-y-6">
-        <div className="bg-muted/30 p-6 rounded-lg border border-border/50">
+        <div className="bg-muted/10 p-6 rounded-lg border border-border/50 shadow-sm">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <FormField
               control={form.control}
               name="name"
               render={({ field }) => (
-                <FormItem>
-                  <FormLabel className="text-base">{t("members.memberDetails.name")}</FormLabel>
+                <FormItem className="space-y-2">
+                  <FormLabel className="text-base flex items-center">
+                    <User className="h-4 w-4 mr-1.5 text-primary" />
+                    {t("members.memberDetails.name")}
+                  </FormLabel>
                   <FormControl>
-                    <Input 
-                      placeholder={t("members.search.namePlaceholder")} 
-                      className="h-10" 
-                      {...field} 
-                    />
+                    <div className="relative">
+                      <Input 
+                        placeholder={t("members.search.namePlaceholder")} 
+                        className="h-10 pl-9" 
+                        {...field} 
+                      />
+                      <div className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground">
+                        <User className="h-4 w-4" />
+                      </div>
+                    </div>
                   </FormControl>
+                  <FormDescription className="text-xs">
+                    {t("members.search.nameHelp")}
+                  </FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
@@ -65,15 +102,26 @@ export default function SearchForm({ onSearch }: SearchFormProps) {
               control={form.control}
               name="pincode"
               render={({ field }) => (
-                <FormItem>
-                  <FormLabel className="text-base">{t("members.memberDetails.pincode")}</FormLabel>
+                <FormItem className="space-y-2">
+                  <FormLabel className="text-base flex items-center">
+                    <MapPin className="h-4 w-4 mr-1.5 text-primary" />
+                    {t("members.memberDetails.pincode")}
+                  </FormLabel>
                   <FormControl>
-                    <Input 
-                      placeholder={t("members.search.pincodePlaceholder")} 
-                      className="h-10" 
-                      {...field} 
-                    />
+                    <div className="relative">
+                      <Input 
+                        placeholder={t("members.search.pincodePlaceholder")} 
+                        className="h-10 pl-9" 
+                        {...field} 
+                      />
+                      <div className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground">
+                        <MapPin className="h-4 w-4" />
+                      </div>
+                    </div>
                   </FormControl>
+                  <FormDescription className="text-xs">
+                    {t("members.search.pincodeHelp")}
+                  </FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
@@ -83,15 +131,43 @@ export default function SearchForm({ onSearch }: SearchFormProps) {
               control={form.control}
               name="village"
               render={({ field }) => (
-                <FormItem>
-                  <FormLabel className="text-base">{t("members.memberDetails.village")}</FormLabel>
+                <FormItem className="space-y-2">
+                  <FormLabel className="text-base flex items-center">
+                    <Home className="h-4 w-4 mr-1.5 text-primary" />
+                    {t("members.memberDetails.village")}
+                  </FormLabel>
                   <FormControl>
-                    <Input 
-                      placeholder={t("members.search.villagePlaceholder") || "Enter village"} 
-                      className="h-10"
-                      {...field} 
-                    />
+                    <div className="relative">
+                      <Input 
+                        placeholder={t("members.search.villagePlaceholder") || "Enter village"} 
+                        className="h-10 pl-9"
+                        {...field} 
+                      />
+                      <div className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground">
+                        <Home className="h-4 w-4" />
+                      </div>
+                    </div>
                   </FormControl>
+                  <div className="flex flex-wrap gap-1.5 mt-1">
+                    {popularLocations.map(location => (
+                      <TooltipProvider key={location.value}>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <Badge 
+                              variant="outline" 
+                              className="cursor-pointer hover:bg-primary/5"
+                              onClick={() => form.setValue('village', location.value)}
+                            >
+                              {location.label}
+                            </Badge>
+                          </TooltipTrigger>
+                          <TooltipContent>
+                            <p>{t("quickSelect")}</p>
+                          </TooltipContent>
+                        </Tooltip>
+                      </TooltipProvider>
+                    ))}
+                  </div>
                   <FormMessage />
                 </FormItem>
               )}
@@ -101,30 +177,92 @@ export default function SearchForm({ onSearch }: SearchFormProps) {
               control={form.control}
               name="taluka"
               render={({ field }) => (
-                <FormItem>
-                  <FormLabel className="text-base">{t("members.memberDetails.taluka")}</FormLabel>
+                <FormItem className="space-y-2">
+                  <FormLabel className="text-base flex items-center">
+                    <Building className="h-4 w-4 mr-1.5 text-primary" />
+                    {t("members.memberDetails.taluka")}
+                  </FormLabel>
                   <FormControl>
-                    <Input 
-                      placeholder={t("members.search.talukaPlaceholder") || "Enter taluka"} 
-                      className="h-10"
-                      {...field} 
-                    />
+                    <div className="relative">
+                      <Input 
+                        placeholder={t("members.search.talukaPlaceholder") || "Enter taluka"} 
+                        className="h-10 pl-9"
+                        {...field} 
+                      />
+                      <div className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground">
+                        <Building className="h-4 w-4" />
+                      </div>
+                    </div>
                   </FormControl>
+                  <div className="flex flex-wrap gap-1.5 mt-1">
+                    {popularLocations.map(location => (
+                      <TooltipProvider key={location.value}>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <Badge 
+                              variant="outline" 
+                              className="cursor-pointer hover:bg-primary/5"
+                              onClick={() => form.setValue('taluka', location.value)}
+                            >
+                              {location.label}
+                            </Badge>
+                          </TooltipTrigger>
+                          <TooltipContent>
+                            <p>{t("quickSelect")}</p>
+                          </TooltipContent>
+                        </Tooltip>
+                      </TooltipProvider>
+                    ))}
+                  </div>
                   <FormMessage />
                 </FormItem>
               )}
             />
           </div>
 
-          <div className="flex justify-end mt-6">
-            <Button 
-              type="submit" 
-              disabled={isSearching}
-              className="w-full md:w-auto px-8"
-              size="lg"
-            >
-              {isSearching ? t("searching") : t("search")}
-            </Button>
+          <div className="flex flex-wrap justify-between items-center gap-4 mt-6">
+            <div>
+              {hasFilters && (
+                <Button 
+                  type="button" 
+                  variant="ghost" 
+                  size="sm"
+                  onClick={handleReset}
+                  className="text-muted-foreground hover:text-foreground"
+                >
+                  <RotateCcw className="h-3.5 w-3.5 mr-1.5" />
+                  {t("resetFilters")}
+                </Button>
+              )}
+            </div>
+            <div className="flex gap-3">
+              <Button 
+                type="reset" 
+                variant="outline"
+                onClick={handleReset}
+                className="px-4"
+              >
+                {t("clear")}
+              </Button>
+              <Button 
+                type="submit" 
+                disabled={isSearching}
+                className="px-8"
+                size="default"
+              >
+                {isSearching ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    {t("searching")}
+                  </>
+                ) : (
+                  <>
+                    <Search className="mr-2 h-4 w-4" />
+                    {t("search")}
+                  </>
+                )}
+              </Button>
+            </div>
           </div>
         </div>
       </form>

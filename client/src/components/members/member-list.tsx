@@ -173,54 +173,94 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
 
   return (
     <div>
-      <div className="rounded-md border mb-4 overflow-hidden">
+      <div className="rounded-md border mb-4 overflow-hidden shadow-sm">
         <Table>
-          <TableHeader className="bg-muted/50">
-            <TableRow>
-              <TableHead className="font-semibold">{t("name")}</TableHead>
-              <TableHead className="font-semibold">{t("village")}</TableHead>
-              <TableHead className="font-semibold">{t("occupation")}</TableHead>
-              <TableHead className="font-semibold">{t("number")}</TableHead>
-              <TableHead className="font-semibold">{t("pincode")}</TableHead>
-              <TableHead className="text-right font-semibold">{t("actions")}</TableHead>
+          <TableHeader className="bg-primary/5">
+            <TableRow className="hover:bg-transparent">
+              <TableHead className="font-semibold text-foreground">{t("name")}</TableHead>
+              <TableHead className="font-semibold text-foreground">{t("village")}</TableHead>
+              <TableHead className="font-semibold text-foreground hidden md:table-cell">{t("occupation")}</TableHead>
+              <TableHead className="font-semibold text-foreground">{t("number")}</TableHead>
+              <TableHead className="font-semibold text-foreground hidden md:table-cell">{t("pincode")}</TableHead>
+              <TableHead className="text-right font-semibold text-foreground">{t("actions")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
-            {members.map((member) => (
+            {members.map((member, index) => (
               <TableRow 
                 key={member.id}
-                className="hover:bg-muted/30 transition-colors cursor-pointer"
+                className={`hover:bg-muted/30 transition-colors cursor-pointer ${index % 2 === 0 ? 'bg-muted/5' : ''}`}
                 onClick={() => setSelectedMember(member)}
               >
-                <TableCell className="font-medium">{member.name}</TableCell>
-                <TableCell>{member.village}</TableCell>
-                <TableCell>{member.jobBusiness || t("notProvided")}</TableCell>
-                <TableCell>{member.mobileNumber || t("notProvided")}</TableCell>
-                <TableCell>{member.pincode || t("notProvided")}</TableCell>
+                <TableCell className="font-medium">
+                  <div className="flex items-center gap-3">
+                    <div className="h-9 w-9 rounded-full bg-primary/10 flex items-center justify-center text-primary text-sm font-semibold">
+                      {member.name.charAt(0).toUpperCase()}
+                    </div>
+                    <div>
+                      <div className="font-medium">{member.name}</div>
+                      <div className="text-xs text-muted-foreground">
+                        {member.educationDetail || t("notProvided")}
+                      </div>
+                    </div>
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <div className="flex items-center">
+                    <div className="flex flex-col">
+                      <span>{member.village}</span>
+                      <span className="text-xs text-muted-foreground">{member.district}</span>
+                    </div>
+                  </div>
+                </TableCell>
+                <TableCell className="hidden md:table-cell">
+                  {member.jobBusiness ? (
+                    <Badge variant="outline" className="bg-primary/5 font-normal">
+                      {member.jobBusiness}
+                    </Badge>
+                  ) : (
+                    <span className="text-muted-foreground text-sm">{t("notProvided")}</span>
+                  )}
+                </TableCell>
+                <TableCell>
+                  <div className="flex items-center gap-2">
+                    <div className="h-2 w-2 rounded-full bg-green-500"></div>
+                    {member.mobileNumber || t("notProvided")}
+                  </div>
+                </TableCell>
+                <TableCell className="hidden md:table-cell">{member.pincode || t("notProvided")}</TableCell>
                 <TableCell className="text-right">
                   <div className="flex justify-end gap-2">
                     <Button 
-                      variant="outline" 
+                      variant="ghost" 
                       size="sm"
-                      className="hover:bg-primary/10"
+                      className="h-8 w-8 p-0"
                       onClick={(e) => {
                         e.stopPropagation();
                         setSelectedMember(member);
                       }}
                     >
-                      {t("view")}
+                      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-muted-foreground hover:text-primary">
+                        <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path>
+                        <circle cx="12" cy="12" r="3"></circle>
+                      </svg>
+                      <span className="sr-only">{t("view")}</span>
                     </Button>
                     <Button 
-                      variant="outline" 
+                      variant="ghost" 
                       size="sm"
-                      className="hover:bg-primary/10"
+                      className="h-8 w-8 p-0"
                       onClick={(e) => {
                         e.stopPropagation();
                         setSelectedMember(member);
                         setEditMode(true);
                       }}
                     >
-                      {t("edit")}
+                      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-muted-foreground hover:text-primary">
+                        <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"></path>
+                        <path d="m15 5 4 4"></path>
+                      </svg>
+                      <span className="sr-only">{t("edit")}</span>
                     </Button>
                   </div>
                 </TableCell>
