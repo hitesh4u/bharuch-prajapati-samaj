@@ -1,4 +1,11 @@
 {
+  "bloodGroup": "Blood Group",
+  "pincode": "Pincode",
+  "view": "View",
+  "edit": "Edit",
+  "save": "Save",
+  "cancel": "Cancel",
+  "notProvided": "Not Provided",
   "nav": {
     "home": "Home",
     "donors": "Blood Donors",

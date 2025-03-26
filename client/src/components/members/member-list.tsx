@@ -300,7 +300,7 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
                         </div>
                         
                         <div>
-                          <Label htmlFor="pincode">{t("members.memberDetails.pincode")}</Label>
+                          <Label htmlFor="pincode">{t("common.pincode")}</Label>
                           {!editMode ? (
                             <p className="mt-1 font-medium">
                               {selectedMember.pincode || t("common.notProvided")}
@@ -353,7 +353,7 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
                         </div>
                         
                         <div>
-                          <Label htmlFor="bloodGroup">{t("members.memberDetails.bloodGroup")}</Label>
+                          <Label htmlFor="bloodGroup">{t("common.bloodGroup")}</Label>
                           {!editMode ? (
                             <p className="mt-1 font-medium">
                               {selectedMember.bloodGroup || t("common.notProvided")}
