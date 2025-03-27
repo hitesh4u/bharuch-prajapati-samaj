@@ -18,7 +18,7 @@ import {
 } from "@shared/schema";
 import { storage } from "./storage";
 import { db } from "./db";
-import { eq } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 import multer from "multer";
 import * as XLSX from "xlsx";
 import { z } from "zod";
@@ -599,6 +599,71 @@ export function registerRoutes(app: Express) {
     } catch (error) {
       console.error("Error fetching career guidance registrations:", error);
       res.status(500).json({ error: "Failed to fetch registrations" });
+    }
+  });
+
+  // Delete a single career guidance registration
+  app.delete("/api/admin/career-guidance/registrations/:id", async (req, res) => {
+    if (!req.isAuthenticated() || req.user?.role !== "admin") {
+      return res.status(403).json({ error: "Unauthorized" });
+    }
+
+    try {
+      const id = parseInt(req.params.id);
+      if (isNaN(id)) {
+        return res.status(400).json({ error: "Invalid ID" });
+      }
+
+      const deleted = await db
+        .delete(careerGuidanceRegistrations)
+        .where(eq(careerGuidanceRegistrations.id, id))
+        .returning();
+
+      if (deleted.length === 0) {
+        return res.status(404).json({ error: "Registration not found" });
+      }
+
+      res.json({ success: true, message: "Registration deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting career guidance registration:", error);
+      res.status(500).json({ error: "Failed to delete registration" });
+    }
+  });
+
+  // Delete multiple career guidance registrations
+  app.delete("/api/admin/career-guidance/registrations", async (req, res) => {
+    if (!req.isAuthenticated() || req.user?.role !== "admin") {
+      return res.status(403).json({ error: "Unauthorized" });
+    }
+
+    try {
+      const { ids } = req.body;
+      
+      if (!Array.isArray(ids) || ids.length === 0) {
+        return res.status(400).json({ error: "Invalid or empty ID list" });
+      }
+
+      // Convert all IDs to numbers and filter out invalid ones
+      const validIds = ids
+        .map(id => parseInt(id))
+        .filter(id => !isNaN(id));
+
+      if (validIds.length === 0) {
+        return res.status(400).json({ error: "No valid IDs provided" });
+      }
+
+      const deleted = await db
+        .delete(careerGuidanceRegistrations)
+        .where(inArray(careerGuidanceRegistrations.id, validIds))
+        .returning();
+
+      res.json({ 
+        success: true, 
+        message: `${deleted.length} registrations deleted successfully` 
+      });
+    } catch (error) {
+      console.error("Error deleting multiple career guidance registrations:", error);
+      res.status(500).json({ error: "Failed to delete registrations" });
     }
   });
 
