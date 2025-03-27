@@ -28,10 +28,16 @@
   "emailAddress": "ઈમેલ એડ્રેસ",
   "jobBusiness": "વ્યવસાય / ધંધો",
   "businessAddress": "ધંધાનું સરનામું",
+  "currentAddressGroup": "હાલનું સરનામું",
   
   "currentAddress": {
     "title": "હાલનું સરનામું",
-    "label": "હાલના સરનામાની વિગતો"
+    "label": "હાલના સરનામાની વિગતો",
+    "address": "સરનામું",
+    "village": "ગામ",
+    "taluka": "તાલુકો",
+    "district": "જિલ્લો",
+    "pincode": "પિનકોડ"
   },
 
   "nativeAddress": {

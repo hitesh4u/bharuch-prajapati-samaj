@@ -28,10 +28,16 @@
   "emailAddress": "Email Address",
   "jobBusiness": "Occupation / Business",
   "businessAddress": "Business Address",
+  "currentAddressGroup": "Current Address",
   
   "currentAddress": {
     "title": "Current Address",
-    "label": "Current Address Details"
+    "label": "Current Address Details",
+    "address": "Address",
+    "village": "Village",
+    "taluka": "Taluka",
+    "district": "District",
+    "pincode": "Pincode"
   },
 
   "nativeAddress": {
