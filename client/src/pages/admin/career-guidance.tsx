@@ -31,7 +31,9 @@ import {
   Loader2,
   Search,
   Trash2,
-  AlertTriangle
+  AlertTriangle,
+  FileDown,
+  Download,
 } from "lucide-react";
 import {
   Popover,
@@ -53,6 +55,7 @@ import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import type { CareerGuidanceRegistration } from "@shared/schema";
 import { useState } from "react";
+import * as XLSX from "xlsx";
 
 export default function AdminCareerGuidance() {
   const { user } = useAuth();
@@ -282,15 +285,102 @@ export default function AdminCareerGuidance() {
   }
 
   const selectedCount = Object.keys(rowSelection).length;
+  const [isExporting, setIsExporting] = useState(false);
+
+  // Function to export data to Excel
+  const handleExportToExcel = async () => {
+    if (!registrations || registrations.length === 0) {
+      toast({
+        title: "Nothing to export",
+        description: "There are no registrations to export.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    try {
+      setIsExporting(true);
+      
+      // Fetch formatted data from server
+      const response = await apiRequest(
+        "GET",
+        "/api/admin/career-guidance/registrations/export",
+        undefined
+      );
+      
+      if (!response.ok) {
+        throw new Error("Failed to export data");
+      }
+      
+      const exportData = await response.json();
+      
+      // Create workbook and worksheet
+      const wb = XLSX.utils.book_new();
+      const ws = XLSX.utils.json_to_sheet(exportData);
+      
+      // Add worksheet to workbook
+      XLSX.utils.book_append_sheet(wb, ws, "Registrations");
+      
+      // Generate Excel file
+      const excelBuffer = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+      const blob = new Blob([excelBuffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      
+      // Create download link
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `career-guidance-registrations-${new Date().toISOString().split('T')[0]}.xlsx`;
+      document.body.appendChild(a);
+      a.click();
+      
+      // Cleanup
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      
+      toast({
+        title: "Export successful",
+        description: "Career guidance registrations have been exported to Excel."
+      });
+    } catch (error) {
+      console.error("Export error:", error);
+      toast({
+        title: "Export failed",
+        description: "Failed to export data. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsExporting(false);
+    }
+  };
 
   return (
     <div className="container py-8">
       <div className="max-w-[95%] mx-auto">
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold">Career Guidance Registrations</h1>
-          <p className="text-muted-foreground mt-1">
-            View and manage student registrations for career guidance program
-          </p>
+        <div className="mb-8 flex justify-between items-center">
+          <div>
+            <h1 className="text-3xl font-bold">Career Guidance Registrations</h1>
+            <p className="text-muted-foreground mt-1">
+              View and manage student registrations for career guidance program
+            </p>
+          </div>
+          <Button 
+            variant="outline"
+            className="gap-2"
+            onClick={handleExportToExcel}
+            disabled={isExporting || !registrations || registrations.length === 0}
+          >
+            {isExporting ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" />
+                Exporting...
+              </>
+            ) : (
+              <>
+                <FileDown className="h-4 w-4" />
+                Export to Excel
+              </>
+            )}
+          </Button>
         </div>
 
         {selectedCount > 0 && (

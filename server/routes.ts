@@ -666,6 +666,46 @@ export function registerRoutes(app: Express) {
       res.status(500).json({ error: "Failed to delete registrations" });
     }
   });
+  
+  // Export career guidance registrations to Excel
+  app.get("/api/admin/career-guidance/registrations/export", async (req, res) => {
+    if (!req.isAuthenticated() || req.user?.role !== "admin") {
+      return res.status(403).json({ error: "Unauthorized" });
+    }
+
+    try {
+      console.log("Exporting career guidance registrations...");
+      
+      const registrations = await db
+        .select()
+        .from(careerGuidanceRegistrations)
+        .orderBy(careerGuidanceRegistrations.registeredAt);
+      
+      if (registrations.length === 0) {
+        return res.status(404).json({ error: "No registrations found" });
+      }
+      
+      // Transform the data to a format suitable for Excel
+      const exportData = registrations.map(reg => ({
+        "ID": reg.id,
+        "Name": reg.name,
+        "Standard": reg.standard,
+        "Stream": reg.stream || "",
+        "Mobile Number": reg.mobileNo,
+        "Address": reg.address,
+        "Location": reg.location,
+        "Higher Education Goal": reg.higherEducationGoal,
+        "Society Opinion": reg.societyOpinion,
+        "Accompanying Members": reg.accompanyingMembers,
+        "Registration Date": reg.registeredAt ? new Date(reg.registeredAt).toLocaleString() : ""
+      }));
+      
+      res.json(exportData);
+    } catch (error) {
+      console.error("Error exporting career guidance registrations:", error);
+      res.status(500).json({ error: "Failed to export registrations" });
+    }
+  });
 
   // Add the login route
   app.post("/api/login", (req, res, next) => {
