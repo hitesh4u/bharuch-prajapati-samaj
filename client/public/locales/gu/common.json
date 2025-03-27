@@ -24,6 +24,26 @@
   "sendEmail": "ઈમેલ મોકલો",
   "name": "નામ",
   "address": "સરનામું",
+  "mobileNumber": "મોબાઈલ નંબર",
+  "emailAddress": "ઈમેલ એડ્રેસ",
+  "jobBusiness": "વ્યવસાય / ધંધો",
+  "businessAddress": "ધંધાનું સરનામું",
+  
+  "currentAddress": {
+    "title": "હાલનું સરનામું",
+    "label": "હાલના સરનામાની વિગતો"
+  },
+
+  "nativeAddress": {
+    "title": "મૂળ સરનામું",
+    "address": "મૂળ સરનામું",
+    "village": "મૂળ ગામ",
+    "taluka": "મૂળ તાલુકો",
+    "district": "મૂળ જિલ્લો",
+    "pincode": "મૂળ પિનકોડ",
+    "sameAsCurrentAddress": "હાલના સરનામાં જેવું જ"
+  },
+  
   "error": "ભૂલ",
   "unknownError": "અજ્ઞાત ભૂલ",
   "success": "સફળતા",

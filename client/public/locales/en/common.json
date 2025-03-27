@@ -24,6 +24,25 @@
   "sendEmail": "Send Email",
   "name": "Name",
   "address": "Address",
+  "mobileNumber": "Mobile Number",
+  "emailAddress": "Email Address",
+  "jobBusiness": "Occupation / Business",
+  "businessAddress": "Business Address",
+  
+  "currentAddress": {
+    "title": "Current Address",
+    "label": "Current Address Details"
+  },
+
+  "nativeAddress": {
+    "title": "Native Address",
+    "address": "Native Address",
+    "village": "Native Village",
+    "taluka": "Native Taluka",
+    "district": "Native District",
+    "pincode": "Native Pincode",
+    "sameAsCurrentAddress": "Same as Current Address"
+  },
 
   "error": "Error",
   "unknownError": "Unknown Error",
