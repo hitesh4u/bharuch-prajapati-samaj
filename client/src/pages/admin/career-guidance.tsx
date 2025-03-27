@@ -67,6 +67,7 @@ export default function AdminCareerGuidance() {
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [multipleDeleteDialogOpen, setMultipleDeleteDialogOpen] = useState(false);
   const [registrationToDelete, setRegistrationToDelete] = useState<CareerGuidanceRegistration | null>(null);
+  const [isExporting, setIsExporting] = useState(false);
   
   // Query to fetch career guidance registrations
   const { data: registrations, isLoading, error } = useQuery<CareerGuidanceRegistration[]>({
@@ -285,7 +286,6 @@ export default function AdminCareerGuidance() {
   }
 
   const selectedCount = Object.keys(rowSelection).length;
-  const [isExporting, setIsExporting] = useState(false);
 
   // Function to export data to Excel
   const handleExportToExcel = async () => {
