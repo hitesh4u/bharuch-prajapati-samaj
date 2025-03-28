@@ -28,7 +28,7 @@ import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
-import { Loader2, Edit, Save, X, Phone, Mail, MapPin, Home } from "lucide-react";
+import { Loader2, Edit, Save, X, Phone, Mail, MapPin, Home, Eye, EyeOff } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -46,6 +46,7 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
   const [selectedMember, setSelectedMember] = useState<Member | null>(null);
   const [editMode, setEditMode] = useState(false);
   const [editData, setEditData] = useState<Partial<Member>>({});
+  const [showSensitiveData, setShowSensitiveData] = useState(false);
 
   const {
     data: members,
@@ -135,6 +136,23 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
       [name]: value,
     }));
   };
+  
+  // Function to mask sensitive data
+  const maskData = (data: string | null | undefined): string => {
+    if (!data) return t("notProvided");
+    
+    // If showing sensitive data, return the original data
+    if (showSensitiveData) return data;
+    
+    // Otherwise mask it, keeping first 2 and last 2 characters visible
+    if (data.length <= 4) return data;
+    
+    const firstTwo = data.substring(0, 2);
+    const lastTwo = data.substring(data.length - 2);
+    const masked = 'X'.repeat(data.length - 4);
+    
+    return `${firstTwo}${masked}${lastTwo}`;
+  };
 
   if (isLoading) {
     return (
@@ -222,7 +240,7 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
                     <div className="flex items-start gap-2">
                       <span className="text-muted-foreground text-sm w-24">{t("number")}:</span>
                       <div className="flex items-center">
-                        <span className="text-sm font-medium mr-2">{member.mobileNumber}</span>
+                        <span className="text-sm font-medium mr-2">{maskData(member.mobileNumber)}</span>
                         <a 
                           href={`tel:${member.mobileNumber}`} 
                           className="text-amber-600 hover:text-amber-700 rounded-full bg-amber-50 p-1.5"
@@ -743,14 +761,45 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
   // Desktop view with table
   return (
     <div>
+      <div className="flex justify-between items-center mb-2">
+        <div className="text-sm text-muted-foreground">{t("totalResults", { count: members.length })}</div>
+        <Button
+          variant="outline"
+          size="sm"
+          className="flex items-center gap-1"
+          onClick={() => setShowSensitiveData(!showSensitiveData)}
+        >
+          {showSensitiveData ? (
+            <>
+              <EyeOff size={16} />
+              <span>{t("hideSensitiveData")}</span>
+            </>
+          ) : (
+            <>
+              <Eye size={16} />
+              <span>{t("showSensitiveData")}</span>
+            </>
+          )}
+        </Button>
+      </div>
       <div className="rounded-md border mb-4 overflow-hidden shadow-sm">
+        <div className="flex justify-end mb-2">
+          <Button
+            variant="outline"
+            size="sm"
+            className="flex items-center gap-1"
+            onClick={() => setShowSensitiveData(!showSensitiveData)}
+          >
+            {showSensitiveData ? <EyeOff size={14} className="mr-1" /> : <Eye size={14} className="mr-1" />}
+            {showSensitiveData ? t("hideSensitiveData") : t("showSensitiveData")}
+          </Button>
+        </div>
         <Table>
           <TableHeader className="bg-amber-50">
             <TableRow className="hover:bg-transparent">
               <TableHead className="font-semibold text-foreground">{t("name")}</TableHead>
               <TableHead className="font-semibold text-foreground">{t("village")}</TableHead>
               <TableHead className="font-semibold text-foreground hidden md:table-cell">{t("occupation")}</TableHead>
-              <TableHead className="font-semibold text-foreground">{t("number")}</TableHead>
               <TableHead className="font-semibold text-foreground hidden md:table-cell">{t("pincode")}</TableHead>
               <TableHead className="text-right font-semibold text-foreground">{t("actions")}</TableHead>
             </TableRow>
@@ -791,12 +840,6 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
                   ) : (
                     <span className="text-muted-foreground text-sm">{t("notProvided")}</span>
                   )}
-                </TableCell>
-                <TableCell>
-                  <div className="flex items-center gap-2">
-                    <div className="h-2 w-2 rounded-full bg-green-500"></div>
-                    {member.mobileNumber || t("notProvided")}
-                  </div>
                 </TableCell>
                 <TableCell className="hidden md:table-cell">{member.pincode || t("notProvided")}</TableCell>
                 <TableCell className="text-right">
