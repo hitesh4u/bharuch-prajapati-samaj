@@ -43,15 +43,35 @@ function BloodTypeDisplay({ bloodType }: BloodTypeDisplayProps) {
 }
 
 export default function DonorList({ searchCriteria }: DonorListProps) {
-  const { data, isLoading } = useQuery<DonorResponse>({
+  // Check if search criteria is empty
+  const hasSearchCriteria = Object.keys(searchCriteria).length > 0;
+  
+  // Fetch all donors when no search criteria is provided
+  const { data: allDonorsData, isLoading: isLoadingAll } = useQuery<Donor[]>({
+    queryKey: ["/api/donors"],
+    queryFn: async () => {
+      const res = await apiRequest("GET", "/api/donors");
+      return res.json();
+    },
+    // Only fetch all donors when no search criteria is provided
+    enabled: !hasSearchCriteria,
+  });
+  
+  // Fetch donors by search criteria
+  const { data: searchData, isLoading: isLoadingSearch } = useQuery<DonorResponse>({
     queryKey: ["/api/donors/search", searchCriteria],
     queryFn: async () => {
+      console.log("Making POST request to /api/donors/search", searchCriteria);
       const res = await apiRequest("POST", "/api/donors/search", searchCriteria);
       return res.json();
     },
+    // Only fetch when search criteria is provided
+    enabled: hasSearchCriteria,
   });
-
-  const donors = data?.donors || [];
+  
+  // Determine the donors to display and loading state
+  const isLoading = hasSearchCriteria ? isLoadingSearch : isLoadingAll;
+  const donors = hasSearchCriteria ? (searchData?.donors || []) : (allDonorsData || []);
 
   if (isLoading) {
     return (
@@ -59,7 +79,9 @@ export default function DonorList({ searchCriteria }: DonorListProps) {
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
             <Search className="h-5 w-5 text-red-500" />
-            <h2 className="text-lg font-semibold">Search Results</h2>
+            <h2 className="text-lg font-semibold">
+              {hasSearchCriteria ? "Searching Donors..." : "Loading Donors..."}
+            </h2>
           </div>
           <div className="animate-pulse">
             <div className="h-6 w-24 bg-gray-200 rounded-full"></div>
@@ -103,12 +125,16 @@ export default function DonorList({ searchCriteria }: DonorListProps) {
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2">
           <Search className="h-5 w-5 text-red-500" />
-          <h2 className="text-lg font-semibold">Search Results</h2>
+          <h2 className="text-lg font-semibold">
+            {hasSearchCriteria ? "Search Results" : "All Blood Donors"}
+          </h2>
         </div>
         <div className="flex items-center gap-2">
           <span className="text-sm text-muted-foreground mr-2">Found:</span>
           <AnimatedCountBadge count={donors.length} maxCount={100} />
-          <span className="text-sm text-muted-foreground ml-1">matching donors</span>
+          <span className="text-sm text-muted-foreground ml-1">
+            {hasSearchCriteria ? "matching donors" : "donors"}
+          </span>
         </div>
       </div>
 

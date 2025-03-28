@@ -56,23 +56,87 @@ export const donors = pgTable("donors", {
   isActive: boolean("is_active").default(true).notNull(),
 });
 
+// Improved donor schema with validation to prevent SQL injection
 export const insertDonorSchema = createInsertSchema(donors)
   .omit({
     id: true,
   })
   .extend({
+    // Field-specific validation
+    name: z.string()
+      .min(2, "Name must be at least 2 characters")
+      .max(100, "Name cannot exceed 100 characters")
+      .regex(/^[A-Za-z\s\.]+$/, "Name should only contain letters, spaces and periods")
+      .transform(val => val.trim()),
+      
+    bloodType: z.string()
+      .min(1, "Blood type is required")
+      .max(3, "Blood type cannot exceed 3 characters")
+      .regex(/^(A|B|AB|O)[+-]$/, "Invalid blood type format (must be A+, A-, B+, B-, AB+, AB-, O+ or O-)")
+      .transform(val => val.toUpperCase()),
+      
+    contact: z.string()
+      .min(10, "Contact must be at least 10 digits")
+      .max(15, "Contact cannot exceed 15 digits")
+      .regex(/^[0-9+]+$/, "Contact should only contain numbers and + sign")
+      .transform(val => val.trim()),
+      
+    location: z.string()
+      .min(2, "Location must be at least 2 characters")
+      .max(50, "Location cannot exceed 50 characters")
+      .regex(/^[A-Za-z\s-]+$/, "Location should only contain letters, spaces and hyphens")
+      .transform(val => val.trim()),
+      
+    age: z.string()
+      .regex(/^[0-9]+$/, "Age must be a number")
+      .transform(val => val.trim())
+      .refine(val => parseInt(val) >= 18 && parseInt(val) <= 70, "Age must be between 18 and 70"),
+      
+    sex: z.string()
+      .length(1, "Sex must be a single character (M/F)")
+      .regex(/^[MF]$/, "Sex must be either M or F")
+      .transform(val => val.toUpperCase()),
+      
+    lastDonation: z.string().optional().nullable(),
+    
     isActive: z.boolean().optional().default(true),
   });
 
+// Enhanced search schema with validation to prevent SQL injection
 export const searchDonorSchema = z.object({
-  name: z.string().optional(),
-  bloodType: z.string().optional(),
-  location: z.string().optional(),
-  sex: z.string().optional(),
+  name: z.string()
+    .max(100, "Name search cannot exceed 100 characters")
+    .regex(/^[A-Za-z\s\.]*$/, "Name search should only contain letters, spaces and periods")
+    .transform(val => val.trim())
+    .optional(),
+    
+  bloodType: z.string()
+    .max(3, "Blood type cannot exceed 3 characters")
+    .regex(/^(A|B|AB|O)[+-]?$/, "Invalid blood type format")
+    .transform(val => val.toUpperCase())
+    .optional(),
+    
+  location: z.string()
+    .max(50, "Location search cannot exceed 50 characters")
+    .regex(/^[A-Za-z\s-]*$/, "Location should only contain letters, spaces and hyphens")
+    .transform(val => val.trim())
+    .optional(),
+    
+  sex: z.string()
+    .length(1, "Sex must be a single character (M/F)")
+    .regex(/^[MF]$/, "Sex must be either M or F")
+    .transform(val => val.toUpperCase())
+    .optional(),
+    
   ageRange: z.object({
-    min: z.number().optional(),
-    max: z.number().optional(),
-  }).optional(),
+    min: z.number().int("Minimum age must be a whole number").min(18).max(70).optional(),
+    max: z.number().int("Maximum age must be a whole number").min(18).max(70).optional(),
+  })
+  .refine(data => !data.min || !data.max || data.min <= data.max, {
+    message: "Minimum age must be less than or equal to maximum age",
+    path: ["min"]
+  })
+  .optional(),
 });
 
 export type InsertDonor = z.infer<typeof insertDonorSchema>;

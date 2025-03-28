@@ -1,4 +1,4 @@
-import { matrimonialProfiles, type MatrimonialProfile, type InsertMatrimonialProfile, type SearchMatrimonialProfile, type UpdateProfileVisibility, donors, type Donor, type SearchDonor, profileViews, type ProfileView, users, type User, systemSettings, type SystemSetting, members, type Member, type InsertMember, type SearchMember } from "@shared/schema";
+import { matrimonialProfiles, type MatrimonialProfile, type InsertMatrimonialProfile, type SearchMatrimonialProfile, type UpdateProfileVisibility, donors, type Donor, type SearchDonor, type InsertDonor, profileViews, type ProfileView, users, type User, systemSettings, type SystemSetting, members, type Member, type InsertMember, type SearchMember } from "@shared/schema";
 import { db } from "./db";
 import { and, ilike, eq, between, or, sql, desc, count, type SQL } from "drizzle-orm";
 
@@ -16,8 +16,8 @@ export interface IStorage {
   // Blood Donor methods
   getDonors(): Promise<Donor[]>;
   searchDonors(criteria: SearchDonor): Promise<Donor[]>;
-  createDonor(donor: Donor): Promise<Donor>;
-  createManyDonors(donors: Donor[]): Promise<{ count: number }>;
+  createDonor(donor: InsertDonor): Promise<Donor>;
+  createManyDonors(donors: InsertDonor[]): Promise<{ count: number }>;
 
   // Profile view methods
   getProfileViewCount(userId: number): Promise<number>;
@@ -204,18 +204,30 @@ export class DatabaseStorage implements IStorage {
       .orderBy(desc(donors.id));
   }
 
-  async createDonor(donor: Donor): Promise<Donor> {
+  async createDonor(donor: InsertDonor): Promise<Donor> {
+    // Ensure lastDonation is properly handled
+    const processedDonor = {
+      ...donor,
+      lastDonation: donor.lastDonation || null
+    };
+    
     const [created] = await db
       .insert(donors)
-      .values(donor)
+      .values(processedDonor)
       .returning();
     return created;
   }
 
-  async createManyDonors(donorsList: Donor[]): Promise<{ count: number }> {
+  async createManyDonors(donorsList: InsertDonor[]): Promise<{ count: number }> {
+    // Process each donor object to ensure proper format
+    const processedDonors = donorsList.map(donor => ({
+      ...donor,
+      lastDonation: donor.lastDonation || null
+    }));
+    
     const result = await db
       .insert(donors)
-      .values(donorsList)
+      .values(processedDonors)
       .returning();
     return { count: result.length };
   }

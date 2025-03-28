@@ -34,27 +34,101 @@ const upload = multer({
 });
 
 function cleanName(name: string): string {
+  if (!name || typeof name !== 'string') {
+    return '';
+  }
+  
+  // Trim the input and convert to uppercase for standardization
+  let cleanedName = name.trim().toUpperCase();
+  
+  // Remove common suffixes
   const suffixesToRemove = [
     "PRAJAPATI SAMAJ BHARUCH",
     "PRAJAPATI SAMAJ EDUCATION AND CHERITABLE TRUST BHARUCH",
     "PRAJAPATI PRAJAPATI SAMAJ EDUCATION AND CHERITABLE TRUST BHARUCH"
   ];
 
-  let cleanedName = name;
   for (const suffix of suffixesToRemove) {
     cleanedName = cleanedName.replace(suffix, "").trim();
   }
+  
+  // Remove multiple spaces and standardize capitalization
+  cleanedName = cleanedName.replace(/\s+/g, " ");
+  
+  // Convert to title case (capitalize first letter of each word)
+  if (cleanedName.length > 0) {
+    cleanedName = cleanedName
+      .split(' ')
+      .map(word => word.charAt(0) + (word.length > 1 ? word.slice(1).toLowerCase() : ''))
+      .join(' ');
+  }
+  
+  // Remove any non-alphanumeric characters except spaces and periods
+  // This helps prevent SQL injection or script injection via names
+  cleanedName = cleanedName.replace(/[^a-zA-Z0-9\s\.]/g, "");
+  
   return cleanedName;
 }
 
 function standardizeBloodType(bloodType: string): string {
-  let cleaned = bloodType.trim().toUpperCase();
+  if (!bloodType || typeof bloodType !== 'string') {
+    return '';
+  }
+  
+  // First, clean the input by removing all whitespace and converting to uppercase
+  let cleaned = bloodType.trim().toUpperCase().replace(/\s+/g, "");
+  
+  // Apply standard replacements
   if (cleaned.includes("+ VE")) cleaned = cleaned.replace("+ VE", "+");
   if (cleaned.includes("- VE")) cleaned = cleaned.replace("- VE", "-");
   if (cleaned.includes("NEG")) cleaned = cleaned.replace("NEG", "-");
-  cleaned = cleaned.replace(/\s+/g, "");
   if (cleaned.includes("++")) cleaned = cleaned.replace("++", "+");
-  return cleaned;
+  if (cleaned.includes("POS")) cleaned = cleaned.replace("POS", "+");
+  
+  // Ensure the blood type matches one of the valid formats
+  const validBloodTypes = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
+  
+  // If it's already a valid format, return it
+  if (validBloodTypes.includes(cleaned)) {
+    return cleaned;
+  }
+  
+  // Try to extract a valid blood type from the input
+  let bloodGroup = "";
+  let rhFactor = "";
+  
+  // Extract blood group (A, B, AB, O)
+  if (cleaned.includes("AB")) {
+    bloodGroup = "AB";
+  } else if (cleaned.includes("A")) {
+    bloodGroup = "A";
+  } else if (cleaned.includes("B")) {
+    bloodGroup = "B";
+  } else if (cleaned.includes("O") || cleaned.includes("0")) { // Sometimes O is mistyped as 0
+    bloodGroup = "O";
+  }
+  
+  // Extract Rh factor (+ or -)
+  if (cleaned.includes("+")) {
+    rhFactor = "+";
+  } else if (cleaned.includes("-")) {
+    rhFactor = "-";
+  } else {
+    // Default to positive if no Rh factor is specified
+    rhFactor = "+";
+  }
+  
+  // Combine blood group and Rh factor
+  const standardized = bloodGroup + rhFactor;
+  
+  // Verify the result is a valid blood type
+  if (validBloodTypes.includes(standardized)) {
+    return standardized;
+  }
+  
+  // If we couldn't extract a valid blood type, return an empty string
+  // or alternatively could return a default, but empty is safer
+  return '';
 }
 
 export function registerRoutes(app: Express) {
@@ -65,54 +139,218 @@ export function registerRoutes(app: Express) {
   });
 
   app.post("/api/donors/search", async (req, res) => {
-    const result = searchDonorSchema.safeParse(req.body);
-    if (!result.success) {
-      return res.status(400).json({ error: "Invalid search criteria" });
-    }
+    try {
+      // Sanitize the input data to prevent any potential injection
+      const sanitizedData = {
+        ...req.body,
+        name: typeof req.body.name === 'string' ? req.body.name.trim() : undefined,
+        bloodType: typeof req.body.bloodType === 'string' ? req.body.bloodType.toUpperCase().trim() : undefined,
+        location: typeof req.body.location === 'string' ? req.body.location.trim() : undefined,
+        sex: typeof req.body.sex === 'string' ? req.body.sex.toUpperCase().trim() : undefined,
+        ageRange: req.body.ageRange ? {
+          min: typeof req.body.ageRange.min === 'number' ? req.body.ageRange.min : undefined,
+          max: typeof req.body.ageRange.max === 'number' ? req.body.ageRange.max : undefined
+        } : undefined
+      };
 
-    const donors = await storage.searchDonors(result.data);
-    res.json({
-      donors,
-      message: "For more details about blood donors, please contact: 9429427319"
-    });
+      // Validate search criteria with schema
+      const result = searchDonorSchema.safeParse(sanitizedData);
+      
+      if (!result.success) {
+        const formattedErrors = result.error.format();
+        return res.status(400).json({ 
+          error: "Invalid search criteria", 
+          details: formattedErrors 
+        });
+      }
+      
+      // Check if at least one search parameter is provided
+      const hasSearchCriteria = Object.values(result.data).some(value => 
+        value !== undefined && 
+        (typeof value !== 'object' || Object.values(value).some(v => v !== undefined))
+      );
+      
+      if (!hasSearchCriteria) {
+        return res.status(400).json({ 
+          error: "At least one search criterion must be provided" 
+        });
+      }
+
+      // Perform the search with validated data
+      const donors = await storage.searchDonors(result.data);
+      
+      // Return search results with metadata
+      res.json({
+        success: true,
+        count: donors.length,
+        donors,
+        message: "For more details about blood donors, please contact: 9429427319"
+      });
+    } catch (error) {
+      console.error("Error searching donors:", error);
+      res.status(500).json({ 
+        error: "Failed to search donor records",
+        details: error instanceof Error ? error.message : String(error)
+      });
+    }
   });
 
   app.post("/api/donors", async (req, res) => {
-    const result = insertDonorSchema.safeParse(req.body);
-    if (!result.success) {
-      return res.status(400).json({ error: "Invalid donor data" });
+    try {
+      // Sanitize the input data to prevent any potential injection
+      const sanitizedData = {
+        name: typeof req.body.name === 'string' ? req.body.name.trim() : '',
+        bloodType: typeof req.body.bloodType === 'string' ? req.body.bloodType.toUpperCase().trim() : '',
+        contact: typeof req.body.contact === 'string' ? req.body.contact.trim() : '',
+        location: typeof req.body.location === 'string' ? req.body.location.trim() : '',
+        age: typeof req.body.age === 'string' ? req.body.age.trim() : '',
+        sex: typeof req.body.sex === 'string' ? req.body.sex.toUpperCase().trim() : '',
+        lastDonation: req.body.lastDonation || null,
+        isActive: req.body.isActive !== false // Default to true if not explicitly set to false
+      };
+
+      // Apply the schema validation with detailed error reporting
+      const result = insertDonorSchema.safeParse(sanitizedData);
+      
+      if (!result.success) {
+        const formattedErrors = result.error.format();
+        return res.status(400).json({ 
+          error: "Invalid donor data", 
+          details: formattedErrors 
+        });
+      }
+      
+      // Create the donor with validated data
+      const donor = await storage.createDonor(result.data);
+      
+      res.json({
+        success: true,
+        message: "Blood donor record created successfully",
+        donor
+      });
+    } catch (error) {
+      console.error("Error creating donor:", error);
+      res.status(500).json({ 
+        error: "Failed to create blood donor record",
+        details: error instanceof Error ? error.message : String(error)
+      });
     }
-    const donor = await storage.createDonor(result.data);
-    res.json(donor);
   });
 
   app.post("/api/donors/upload", upload.single("file"), async (req, res) => {
+    // Check authentication if needed
+    // if (!req.isAuthenticated() || req.user?.role !== "admin") {
+    //   return res.status(403).json({ error: "Unauthorized" });
+    // }
+
     const uploadedFile = req.file;
     if (!uploadedFile) {
       return res.status(400).json({ error: "No file uploaded" });
     }
 
+    // Check file type
+    const mimeTypes = ['application/vnd.ms-excel', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'];
+    if (!mimeTypes.includes(uploadedFile.mimetype)) {
+      return res.status(400).json({ error: "Invalid file type. Please upload an Excel file (.xlsx or .xls)" });
+    }
+
     try {
       const workbook = XLSX.read(uploadedFile.buffer);
+      
+      // Check if workbook has sheets
+      if (!workbook.SheetNames || workbook.SheetNames.length === 0) {
+        return res.status(400).json({ error: "Excel file contains no sheets" });
+      }
+      
       const sheet = workbook.Sheets[workbook.SheetNames[0]];
       const rows = XLSX.utils.sheet_to_json(sheet);
+      
+      // Check if sheet has data
+      if (!rows || rows.length === 0) {
+        return res.status(400).json({ error: "Excel sheet contains no data" });
+      }
 
-      const donors = rows.map((row: any) => ({
-        name: cleanName(row["Name"] || ""),
-        bloodType: standardizeBloodType(row["Blood Type"] || ""),
-        contact: row["Mobile"]?.toString() || "",
-        location: row["City"] || "",
-        age: row["Age"]?.toString() || "",
-        sex: (row["Sex"] || "").toString().toUpperCase(),
-        lastDonation: null,
-        isActive: true
-      }));
+      // Validate required columns
+      const requiredColumns = ["Name", "Blood Type", "Mobile", "City", "Age", "Sex"];
+      const firstRow = rows[0] as any;
+      const missingColumns = requiredColumns.filter(col => !(col in firstRow));
+      
+      if (missingColumns.length > 0) {
+        return res.status(400).json({ 
+          error: `Excel file is missing required columns: ${missingColumns.join(', ')}` 
+        });
+      }
 
-      const result = await storage.createManyDonors(donors);
-      res.json(result);
+      // Process and validate each row
+      const validDonors = [];
+      const invalidRows = [];
+      
+      for (let i = 0; i < rows.length; i++) {
+        const row = rows[i] as any;
+        const rowNumber = i + 2; // +2 because Excel starts at 1 and there's a header row
+        
+        // Apply basic cleaning/standardization
+        const cleanedName = cleanName(row["Name"] || "");
+        const standardizedBloodType = standardizeBloodType(row["Blood Type"] || "");
+        const contactStr = row["Mobile"]?.toString() || "";
+        const locationStr = row["City"] || "";
+        const ageStr = row["Age"]?.toString() || "";
+        const sexStr = (row["Sex"] || "").toString().toUpperCase();
+        
+        // Create donor object with validated fields
+        const donor = {
+          name: cleanedName,
+          bloodType: standardizedBloodType,
+          contact: contactStr,
+          location: locationStr,
+          age: ageStr,
+          sex: sexStr,
+          lastDonation: null,
+          isActive: true
+        };
+        
+        // Validate using Zod schema
+        const result = insertDonorSchema.safeParse(donor);
+        
+        if (result.success) {
+          validDonors.push(result.data); // Use the validated data
+        } else {
+          // Store invalid rows with error messages for reporting
+          invalidRows.push({
+            rowNumber,
+            data: row,
+            errors: result.error.format()
+          });
+        }
+      }
+      
+      // If no valid donors found
+      if (validDonors.length === 0) {
+        return res.status(400).json({ 
+          error: "No valid donor records found in the file",
+          invalidRows
+        });
+      }
+      
+      // Proceed with inserting valid donors
+      const result = await storage.createManyDonors(validDonors);
+      
+      // Return detailed response
+      res.json({
+        success: true,
+        message: `Successfully processed ${validDonors.length} donor records`,
+        totalRows: rows.length,
+        validRows: validDonors.length,
+        invalidRows: invalidRows.length,
+        invalidDetails: invalidRows.length > 0 ? invalidRows : undefined,
+        result
+      });
     } catch (error) {
       console.error("Excel parsing error:", error);
-      res.status(400).json({ error: "Invalid Excel file" });
+      res.status(400).json({ 
+        error: "Failed to process Excel file",
+        details: error instanceof Error ? error.message : String(error)
+      });
     }
   });
 
