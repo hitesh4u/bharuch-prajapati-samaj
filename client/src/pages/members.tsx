@@ -3,7 +3,7 @@ import { Helmet } from "react-helmet";
 import { useTranslation } from "react-i18next";
 import { SearchMember } from "@shared/schema";
 import SearchForm from "@/components/members/search-form";
-import MemberList from "@/components/members/member-list";
+import MemberList from "@/components/members/member-list-enhanced";
 import RegistrationForm from "@/components/members/registration-form";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Search, UserPlus, Users, Filter, ScrollText, ChevronRight } from "lucide-react";
