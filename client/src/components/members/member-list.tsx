@@ -236,21 +236,7 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
                       </Badge>
                     </div>
                   )}
-                  {member.mobileNumber && (
-                    <div className="flex items-start gap-2">
-                      <span className="text-muted-foreground text-sm w-24">{t("number")}:</span>
-                      <div className="flex items-center">
-                        <span className="text-sm font-medium mr-2">{maskData(member.mobileNumber)}</span>
-                        <a 
-                          href={`tel:${member.mobileNumber}`} 
-                          className="text-amber-600 hover:text-amber-700 rounded-full bg-amber-50 p-1.5"
-                          onClick={(e) => e.stopPropagation()}
-                        >
-                          <Phone size={14} />
-                        </a>
-                      </div>
-                    </div>
-                  )}
+                  {/* Hide Number column as requested */}
                 </div>
                 <CardFooter className="flex justify-between p-4 pt-0">
                   <Button 
@@ -801,7 +787,18 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
               <TableHead className="font-semibold text-foreground">{t("village")}</TableHead>
               <TableHead className="font-semibold text-foreground hidden md:table-cell">{t("occupation")}</TableHead>
               <TableHead className="font-semibold text-foreground hidden md:table-cell">{t("pincode")}</TableHead>
-              <TableHead className="text-right font-semibold text-foreground">{t("actions")}</TableHead>
+              <TableHead className="font-semibold text-foreground flex items-center justify-between">
+                <span>{t("actions")}</span>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="h-7 w-7 p-0 ml-2"
+                  onClick={() => setShowSensitiveData(!showSensitiveData)}
+                  title={showSensitiveData ? t("hideSensitiveData") : t("showSensitiveData")}
+                >
+                  {showSensitiveData ? <EyeOff size={14} /> : <Eye size={14} />}
+                </Button>
+              </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
