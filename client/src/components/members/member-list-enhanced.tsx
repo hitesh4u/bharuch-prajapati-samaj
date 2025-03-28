@@ -617,19 +617,6 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
             <TableHead className="font-medium">{t("occupation")}</TableHead>
             <TableHead className="font-medium">
               <div className="flex items-center space-x-2">
-                {t("phoneNumber")} 
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="ml-1 h-7 w-7 p-0"
-                  onClick={() => setShowSensitiveData(!showSensitiveData)}
-                >
-                  {showSensitiveData ? <EyeOff size={14} /> : <Eye size={14} />}
-                </Button>
-              </div>
-            </TableHead>
-            <TableHead className="font-medium">
-              <div className="flex items-center space-x-2">
                 {t("email")} 
                 <Button
                   variant="ghost"
@@ -674,13 +661,7 @@ export default function MemberList({ searchCriteria }: MemberListProps) {
                   <span className="text-muted-foreground text-sm">{t("notProvided")}</span>
                 )}
               </TableCell>
-              <TableCell>
-                {member.mobileNumber ? (
-                  <span>{maskData(member.mobileNumber)}</span>
-                ) : (
-                  <span className="text-muted-foreground text-sm">{t("notProvided")}</span>
-                )}
-              </TableCell>
+
               <TableCell>
                 {member.email ? (
                   <span>{maskData(member.email)}</span>
