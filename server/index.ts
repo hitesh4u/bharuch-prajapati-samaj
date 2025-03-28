@@ -104,8 +104,8 @@ app.use((req, res, next) => {
     }
 
     const PORT = parseInt(process.env.PORT || "5000");
-    server.listen(PORT, () => {
-      log(`Server started and serving on port ${PORT}`);
+    server.listen(PORT, "0.0.0.0", () => {
+      log(`Server started and serving on 0.0.0.0:${PORT}`);
     });
   } catch (error) {
     console.error("Failed to start server:", error);
