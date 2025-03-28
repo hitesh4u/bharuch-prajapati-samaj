@@ -800,12 +800,35 @@ export function registerRoutes(app: Express) {
   // Career Guidance Routes
   app.post("/api/career-guidance/register", async (req, res) => {
     try {
-      const result = insertCareerGuidanceRegistrationSchema.safeParse(req.body);
+      // Sanitize and prepare the input data
+      const sanitizedData = {
+        ...req.body,
+        name: typeof req.body.name === 'string' ? req.body.name.trim() : '',
+        standard: typeof req.body.standard === 'string' ? req.body.standard.trim() : '',
+        stream: typeof req.body.stream === 'string' ? req.body.stream.trim() : undefined,
+        address: typeof req.body.address === 'string' ? req.body.address.trim() : '',
+        mobileNo: typeof req.body.mobileNo === 'string' ? req.body.mobileNo.trim() : '',
+        location: typeof req.body.location === 'string' ? req.body.location.trim() : '',
+        higherEducationGoal: typeof req.body.higherEducationGoal === 'string' ? req.body.higherEducationGoal.trim() : '',
+        societyOpinion: typeof req.body.societyOpinion === 'string' ? req.body.societyOpinion.trim() : '',
+        accompanyingMembers: typeof req.body.accompanyingMembers === 'number' ? 
+          req.body.accompanyingMembers : 
+          (typeof req.body.accompanyingMembers === 'string' ? parseInt(req.body.accompanyingMembers) || 0 : 0)
+      };
+
+      // Validate with schema
+      const result = insertCareerGuidanceRegistrationSchema.safeParse(sanitizedData);
 
       if (!result.success) {
-        return res.status(400).json({ error: "Invalid registration data" });
+        // Format the validation errors to be more user-friendly
+        const formattedErrors = result.error.format();
+        return res.status(400).json({ 
+          error: "Invalid registration data", 
+          details: formattedErrors 
+        });
       }
 
+      // Save the validated data to the database
       const registration = await db
         .insert(careerGuidanceRegistrations)
         .values(result.data)

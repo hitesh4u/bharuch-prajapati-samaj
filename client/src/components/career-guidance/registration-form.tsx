@@ -47,9 +47,28 @@ export default function RegistrationForm() {
   const { mutate, isPending } = useMutation({
     mutationFn: async (data: InsertCareerGuidanceRegistration) => {
       const res = await apiRequest("POST", "/api/career-guidance/register", data);
+      
       if (!res.ok) {
-        throw new Error("Failed to register");
+        // Try to parse the error details from the response
+        const errorData = await res.json().catch(() => ({ error: "Failed to register" }));
+        
+        // If the server returned validation errors, set them in the form
+        if (errorData.details) {
+          // For each field with errors, set the error in the form
+          Object.keys(errorData.details).forEach(field => {
+            if (field !== "_errors") {
+              const message = errorData.details[field]?._errors?.[0] || "Invalid field";
+              form.setError(field as any, { message });
+            }
+          });
+          
+          // Throw a generic error to trigger the onError handler
+          throw new Error(errorData.error || "Validation failed");
+        }
+        
+        throw new Error(errorData.error || "Failed to register");
       }
+      
       return res.json();
     },
     onSuccess: () => {
@@ -59,10 +78,10 @@ export default function RegistrationForm() {
       });
       form.reset();
     },
-    onError: () => {
+    onError: (error: Error) => {
       toast({
         title: t("careerGuidance.registration.error.title"),
-        description: t("careerGuidance.registration.error.description"),
+        description: error.message || t("careerGuidance.registration.error.description"),
         variant: "destructive",
       });
     },

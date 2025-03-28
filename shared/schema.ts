@@ -322,13 +322,49 @@ export const careerGuidanceRegistrations = pgTable("career_guidance_registration
 
 export const insertCareerGuidanceRegistrationSchema = createInsertSchema(careerGuidanceRegistrations)
   .extend({
+    // Name validation: only allow letters, spaces, and periods
+    name: z.string()
+      .min(3, { message: "Name must be at least 3 characters" })
+      .max(100, { message: "Name must be less than 100 characters" })
+      .regex(/^[A-Za-z\s.]+$/, { 
+        message: "Name can only contain letters, spaces, and periods" 
+      }),
+    
+    // Standard must be one of the predefined values
     standard: z.enum([
       "Standard-10",
       "Standard-12",
       "Graduation",
       "Others"
-    ]),
-    stream: z.string().optional(),
+    ], { 
+      errorMap: () => ({ message: "Please select a valid standard" }) 
+    }),
+    
+    // Stream is optional but when provided must be valid
+    stream: z.string()
+      .regex(/^[A-Za-z0-9\s.,-]+$/, { 
+        message: "Stream can only contain letters, numbers, spaces, and basic punctuation" 
+      })
+      .max(50, { message: "Stream must be less than 50 characters" })
+      .optional(),
+    
+    // Address validation to prevent SQL injection
+    address: z.string()
+      .min(5, { message: "Address must be at least 5 characters" })
+      .max(200, { message: "Address must be less than 200 characters" })
+      .regex(/^[A-Za-z0-9\s.,\-/#]+$/, { 
+        message: "Address can only contain letters, numbers, spaces, and common punctuation" 
+      }),
+    
+    // Mobile number validation
+    mobileNo: z.string()
+      .min(10, { message: "Mobile number must be at least 10 digits" })
+      .max(15, { message: "Mobile number must be less than 15 digits" })
+      .regex(/^[0-9+]+$/, { 
+        message: "Mobile number can only contain numbers and '+' symbol" 
+      }),
+    
+    // Location must be one of the predefined values
     location: z.enum([
       "Bharuch",
       "Ankleshwer",
@@ -338,8 +374,31 @@ export const insertCareerGuidanceRegistrationSchema = createInsertSchema(careerG
       "Valia",
       "Zadeshwar",
       "Jhagadia"
-    ]),
-    accompanyingMembers: z.number().min(0).max(10)
+    ], { 
+      errorMap: () => ({ message: "Please select a valid location" }) 
+    }),
+    
+    // Higher education goal validation
+    higherEducationGoal: z.string()
+      .min(3, { message: "Higher education goal must be at least 3 characters" })
+      .max(500, { message: "Higher education goal must be less than 500 characters" })
+      .regex(/^[A-Za-z0-9\s.,\-/#&()]+$/, { 
+        message: "Higher education goal can only contain letters, numbers, spaces, and common punctuation" 
+      }),
+    
+    // Society opinion validation
+    societyOpinion: z.string()
+      .min(3, { message: "Society opinion must be at least 3 characters" })
+      .max(500, { message: "Society opinion must be less than 500 characters" })
+      .regex(/^[A-Za-z0-9\s.,\-/#&()]+$/, { 
+        message: "Society opinion can only contain letters, numbers, spaces, and common punctuation" 
+      }),
+    
+    // Accompanying members validation
+    accompanyingMembers: z.number()
+      .int({ message: "Accompanying members must be a whole number" })
+      .min(0, { message: "Accompanying members must be at least 0" })
+      .max(10, { message: "Accompanying members cannot exceed 10" })
   })
   .omit({
     id: true,
