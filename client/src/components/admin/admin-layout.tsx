@@ -1,0 +1,109 @@
+import React from 'react';
+import { useLocation, Link } from 'wouter';
+import { useAuth } from '@/hooks/use-auth';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { Users, Heart, Settings, Home, ChevronRight, GraduationCap, MessageCircle } from 'lucide-react';
+
+const AdminLayout = ({ children }: { children: React.ReactNode }) => {
+  const [location] = useLocation();
+  const { user } = useAuth();
+
+  // Define sidebar navigation items
+  const navItems = [
+    {
+      title: "Dashboard",
+      href: "/admin",
+      icon: Home,
+    },
+    {
+      title: "User Management",
+      href: "/admin/users",
+      icon: Users,
+    },
+    {
+      title: "Career Guidance",
+      href: "/admin/career-guidance",
+      icon: GraduationCap,
+    },
+    {
+      title: "Matrimonial Management",
+      href: "/admin/matrimonial",
+      icon: Heart,
+    },
+    {
+      title: "WhatsApp Broadcast",
+      href: "/admin/whatsapp-broadcast",
+      icon: MessageCircle,
+    },
+    {
+      title: "Settings",
+      href: "/admin/settings",
+      icon: Settings,
+    },
+  ];
+
+  return (
+    <div className="flex min-h-screen bg-muted/10">
+      {/* Sidebar */}
+      <div className="hidden md:flex md:w-64 md:flex-col">
+        <div className="flex flex-col flex-grow overflow-y-auto border-r border-muted/30 bg-white p-4">
+          <div className="mb-4 p-4 border-b">
+            <h2 className="text-lg font-semibold">Admin Panel</h2>
+            <p className="text-sm text-muted-foreground">
+              {user?.username}
+            </p>
+          </div>
+          <div className="space-y-1">
+            {navItems.map((item) => (
+              <Link key={item.href} href={item.href}>
+                <Button
+                  variant={location === item.href ? "secondary" : "ghost"}
+                  className="w-full justify-start"
+                >
+                  <item.icon className="mr-2 h-4 w-4" />
+                  {item.title}
+                </Button>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Mobile navigation */}
+      <div className="md:hidden w-full bg-white p-4 border-b">
+        <div className="flex justify-between items-center">
+          <h2 className="text-lg font-semibold">Admin Panel</h2>
+          <Link href="/admin">
+            <Button variant="outline" size="sm">
+              <Home className="h-4 w-4" />
+            </Button>
+          </Link>
+        </div>
+        <div className="flex overflow-x-auto py-2 gap-2">
+          {navItems.map((item) => (
+            <Link key={item.href} href={item.href}>
+              <Button
+                variant={location === item.href ? "secondary" : "outline"}
+                size="sm"
+                className="flex-shrink-0"
+              >
+                <item.icon className="mr-1 h-4 w-4" />
+                {item.title}
+              </Button>
+            </Link>
+          ))}
+        </div>
+      </div>
+
+      {/* Main content */}
+      <div className="flex-1 flex flex-col">
+        <main className="flex-1 bg-muted/10">
+          {children}
+        </main>
+      </div>
+    </div>
+  );
+};
+
+export default AdminLayout;

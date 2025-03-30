@@ -451,3 +451,55 @@ export type InsertMember = z.infer<typeof insertMemberSchema>;
 export type Member = typeof members.$inferSelect;
 export type SearchMember = z.infer<typeof searchMemberSchema>;
 
+// WhatsApp broadcast messages
+export const whatsappBroadcasts = pgTable("whatsapp_broadcasts", {
+  id: serial("id").primaryKey(),
+  title: text("title").notNull(),
+  message: text("message").notNull(),
+  scheduledFor: timestamp("scheduled_for"),
+  sentAt: timestamp("sent_at"),
+  status: text("status").default("draft").notNull(), // draft, scheduled, sent, failed
+  recipientType: text("recipient_type").default("all").notNull(), // all, filtered
+  filterCriteria: jsonb("filter_criteria"), // For storing filter criteria like village, taluka, etc.
+  createdAt: timestamp("created_at").defaultNow(),
+  createdBy: integer("created_by").references(() => users.id),
+  totalRecipients: integer("total_recipients"),
+  successCount: integer("success_count").default(0),
+  failureCount: integer("failure_count").default(0),
+});
+
+export const insertWhatsappBroadcastSchema = createInsertSchema(whatsappBroadcasts)
+  .extend({
+    // Title validation
+    title: z.string()
+      .min(3, { message: "Title must be at least 3 characters" })
+      .max(100, { message: "Title must be less than 100 characters" }),
+      
+    // Message validation
+    message: z.string()
+      .min(5, { message: "Message must be at least 5 characters" })
+      .max(4096, { message: "Message must be less than 4096 characters" }),
+      
+    // Optional scheduled time
+    scheduledFor: z.string().transform(str => new Date(str)).optional(),
+    
+    // Filter criteria as an object
+    filterCriteria: z.object({
+      village: z.string().optional(),
+      taluka: z.string().optional(),
+      district: z.string().optional(),
+    }).optional().nullable(),
+  })
+  .omit({
+    id: true,
+    sentAt: true,
+    status: true,
+    createdAt: true,
+    totalRecipients: true,
+    successCount: true,
+    failureCount: true,
+  });
+
+export type WhatsappBroadcast = typeof whatsappBroadcasts.$inferSelect;
+export type InsertWhatsappBroadcast = z.infer<typeof insertWhatsappBroadcastSchema>;
+

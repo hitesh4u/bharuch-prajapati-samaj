@@ -1,4 +1,4 @@
-import { matrimonialProfiles, type MatrimonialProfile, type InsertMatrimonialProfile, type SearchMatrimonialProfile, type UpdateProfileVisibility, donors, type Donor, type SearchDonor, type InsertDonor, profileViews, type ProfileView, users, type User, systemSettings, type SystemSetting, members, type Member, type InsertMember, type SearchMember } from "@shared/schema";
+import { matrimonialProfiles, type MatrimonialProfile, type InsertMatrimonialProfile, type SearchMatrimonialProfile, type UpdateProfileVisibility, donors, type Donor, type SearchDonor, type InsertDonor, profileViews, type ProfileView, users, type User, systemSettings, type SystemSetting, members, type Member, type InsertMember, type SearchMember, whatsappBroadcasts, type WhatsappBroadcast, type InsertWhatsappBroadcast } from "@shared/schema";
 import { db } from "./db";
 import { and, ilike, eq, between, or, sql, desc, count, type SQL } from "drizzle-orm";
 
@@ -31,6 +31,14 @@ export interface IStorage {
   createManyMembers(members: InsertMember[]): Promise<{ count: number }>;
   searchMembers(criteria: SearchMember): Promise<Member[]>;
   updateMember(id: number, member: Partial<Member>): Promise<Member>;
+  
+  // WhatsApp Broadcast methods
+  getWhatsappBroadcasts(): Promise<WhatsappBroadcast[]>;
+  getWhatsappBroadcast(id: number): Promise<WhatsappBroadcast | undefined>;
+  createWhatsappBroadcast(broadcast: InsertWhatsappBroadcast, userId: number): Promise<WhatsappBroadcast>;
+  updateWhatsappBroadcast(id: number, broadcast: Partial<WhatsappBroadcast>): Promise<WhatsappBroadcast>;
+  deleteWhatsappBroadcast(id: number): Promise<void>;
+  sendWhatsappBroadcast(id: number): Promise<{ success: boolean; message: string }>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -389,6 +397,245 @@ export class DatabaseStorage implements IStorage {
       .where(eq(members.id, id))
       .returning();
     return updated;
+  }
+  
+  // WhatsApp Broadcast methods implementation
+  async getWhatsappBroadcasts(): Promise<WhatsappBroadcast[]> {
+    return await db
+      .select()
+      .from(whatsappBroadcasts)
+      .orderBy(desc(whatsappBroadcasts.createdAt));
+  }
+  
+  async getWhatsappBroadcast(id: number): Promise<WhatsappBroadcast | undefined> {
+    const [broadcast] = await db
+      .select()
+      .from(whatsappBroadcasts)
+      .where(eq(whatsappBroadcasts.id, id));
+    return broadcast;
+  }
+  
+  async createWhatsappBroadcast(broadcast: InsertWhatsappBroadcast, userId: number): Promise<WhatsappBroadcast> {
+    try {
+      // Calculate total recipients based on filter criteria
+      let totalRecipients = 0;
+      
+      if (broadcast.recipientType === 'all') {
+        // Count all members with mobile numbers
+        const result = await db
+          .select({ count: sql`COUNT(*)` })
+          .from(members)
+          .where(sql`${members.mobileNumber} IS NOT NULL`);
+        totalRecipients = Number(result[0].count) || 0;
+      } else if (broadcast.filterCriteria) {
+        // Apply filters to count recipients
+        const conditions: SQL<unknown>[] = [sql`${members.mobileNumber} IS NOT NULL`];
+        
+        const typedFilterCriteria = broadcast.filterCriteria as { village?: string; taluka?: string; district?: string };
+        
+        if (typedFilterCriteria.village) {
+          conditions.push(ilike(members.village, `%${typedFilterCriteria.village}%`));
+        }
+        
+        if (typedFilterCriteria.taluka) {
+          conditions.push(ilike(members.taluka, `%${typedFilterCriteria.taluka}%`));
+        }
+        
+        if (typedFilterCriteria.district) {
+          conditions.push(ilike(members.district, `%${typedFilterCriteria.district}%`));
+        }
+        
+        const result = await db
+          .select({ count: sql`COUNT(*)` })
+          .from(members)
+          .where(and(...conditions));
+        totalRecipients = Number(result[0].count) || 0;
+      }
+      
+      // Insert the broadcast with total recipients count
+      const [created] = await db
+        .insert(whatsappBroadcasts)
+        .values({
+          title: broadcast.title,
+          message: broadcast.message,
+          scheduledFor: broadcast.scheduledFor,
+          status: broadcast.scheduledFor ? 'scheduled' : 'draft',
+          recipientType: broadcast.recipientType || 'all',
+          filterCriteria: broadcast.filterCriteria || null,
+          createdAt: new Date(),
+          createdBy: userId,
+          totalRecipients,
+          successCount: 0,
+          failureCount: 0
+        })
+        .returning();
+      
+      return created;
+    } catch (error) {
+      console.error('Error creating WhatsApp broadcast:', error);
+      throw error;
+    }
+  }
+  
+  async updateWhatsappBroadcast(id: number, broadcast: Partial<WhatsappBroadcast>): Promise<WhatsappBroadcast> {
+    try {
+      // Recalculate total recipients if filter criteria changed
+      let updateValues: Partial<WhatsappBroadcast> = {
+        ...broadcast
+      };
+      
+      if (broadcast.recipientType === 'all' || broadcast.filterCriteria) {
+        let totalRecipients = 0;
+        
+        if (broadcast.recipientType === 'all') {
+          // Count all members with mobile numbers
+          const result = await db
+            .select({ count: sql`COUNT(*)` })
+            .from(members)
+            .where(sql`${members.mobileNumber} IS NOT NULL`);
+          totalRecipients = Number(result[0].count) || 0;
+        } else if (broadcast.filterCriteria) {
+          // Apply filters to count recipients
+          const conditions: SQL<unknown>[] = [sql`${members.mobileNumber} IS NOT NULL`];
+          
+          const typedFilterCriteria = broadcast.filterCriteria as { village?: string; taluka?: string; district?: string };
+          
+          if (typedFilterCriteria.village) {
+            conditions.push(ilike(members.village || '', `%${typedFilterCriteria.village}%`));
+          }
+          
+          if (typedFilterCriteria.taluka) {
+            conditions.push(ilike(members.taluka || '', `%${typedFilterCriteria.taluka}%`));
+          }
+          
+          if (typedFilterCriteria.district) {
+            conditions.push(ilike(members.district || '', `%${typedFilterCriteria.district}%`));
+          }
+          
+          const result = await db
+            .select({ count: sql`COUNT(*)` })
+            .from(members)
+            .where(and(...conditions));
+          totalRecipients = Number(result[0].count) || 0;
+        }
+        
+        updateValues.totalRecipients = totalRecipients;
+      }
+      
+      // Update status if scheduledFor is changed
+      if (broadcast.scheduledFor) {
+        updateValues.status = 'scheduled';
+      }
+      
+      const [updated] = await db
+        .update(whatsappBroadcasts)
+        .set(updateValues)
+        .where(eq(whatsappBroadcasts.id, id))
+        .returning();
+      
+      return updated;
+    } catch (error) {
+      console.error('Error updating WhatsApp broadcast:', error);
+      throw error;
+    }
+  }
+  
+  async deleteWhatsappBroadcast(id: number): Promise<void> {
+    await db
+      .delete(whatsappBroadcasts)
+      .where(eq(whatsappBroadcasts.id, id));
+  }
+  
+  async sendWhatsappBroadcast(id: number): Promise<{ success: boolean; message: string }> {
+    try {
+      // Get the broadcast information
+      const [broadcast] = await db
+        .select()
+        .from(whatsappBroadcasts)
+        .where(eq(whatsappBroadcasts.id, id));
+      
+      if (!broadcast) {
+        return { success: false, message: 'Broadcast not found' };
+      }
+      
+      // Check if broadcast is already sent
+      if (broadcast.status === 'sent') {
+        return { success: false, message: 'Broadcast already sent' };
+      }
+      
+      // Get the recipients based on filters
+      let recipientsQuery = db
+        .select({ mobileNumber: members.mobileNumber })
+        .from(members)
+        .where(sql`${members.mobileNumber} IS NOT NULL`);
+      
+      if (broadcast.recipientType === 'filtered' && broadcast.filterCriteria) {
+        const conditions: SQL<unknown>[] = [];
+        
+        const typedFilterCriteria = broadcast.filterCriteria as { village?: string; taluka?: string; district?: string };
+        
+        if (typedFilterCriteria.village) {
+          conditions.push(ilike(members.village || '', `%${typedFilterCriteria.village}%`));
+        }
+        
+        if (typedFilterCriteria.taluka) {
+          conditions.push(ilike(members.taluka || '', `%${typedFilterCriteria.taluka}%`));
+        }
+        
+        if (typedFilterCriteria.district) {
+          conditions.push(ilike(members.district || '', `%${typedFilterCriteria.district}%`));
+        }
+        
+        if (conditions.length > 0) {
+          // Using standard where conditions instead of modifying the query directly
+          for (const condition of conditions) {
+            recipientsQuery = db.select({ mobileNumber: members.mobileNumber })
+              .from(members)
+              .where(and(sql`${members.mobileNumber} IS NOT NULL`, condition));
+          }
+        }
+      }
+      
+      const recipients = await recipientsQuery;
+      
+      // This is a placeholder for the actual WhatsApp API integration
+      // In a real implementation, you would call a WhatsApp API service here
+      console.log(`Would send message "${broadcast.message}" to ${recipients.length} recipients`);
+      
+      // For testing, simulate a successful broadcast
+      // Update the broadcast record
+      const [updated] = await db
+        .update(whatsappBroadcasts)
+        .set({
+          status: 'sent',
+          sentAt: new Date(),
+          successCount: recipients.length,
+          failureCount: 0
+        })
+        .where(eq(whatsappBroadcasts.id, id))
+        .returning();
+      
+      return { 
+        success: true, 
+        message: `Broadcast sent to ${recipients.length} recipients` 
+      };
+    } catch (error) {
+      console.error('Error sending WhatsApp broadcast:', error);
+      
+      // Update broadcast as failed
+      await db
+        .update(whatsappBroadcasts)
+        .set({
+          status: 'failed',
+          sentAt: new Date()
+        })
+        .where(eq(whatsappBroadcasts.id, id));
+      
+      return { 
+        success: false, 
+        message: `Failed to send broadcast: ${error instanceof Error ? error.message : 'Unknown error'}` 
+      };
+    }
   }
 }
 

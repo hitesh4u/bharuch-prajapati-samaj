@@ -15,6 +15,9 @@ import {
   searchMemberSchema,
   type InsertMember,
   type SearchMember,
+  insertWhatsappBroadcastSchema,
+  type InsertWhatsappBroadcast,
+  type WhatsappBroadcast,
 } from "@shared/schema";
 import { storage } from "./storage";
 import { db } from "./db";
@@ -1144,6 +1147,169 @@ export function registerRoutes(app: Express) {
     } catch (error) {
       console.error("Excel parsing error:", error);
       res.status(500).json({ error: "Failed to process file" });
+    }
+  });
+
+  // WhatsApp Broadcast Routes
+  app.get("/api/whatsapp/broadcasts", async (req, res) => {
+    try {
+      // This endpoint should be admin-only
+      if (!req.isAuthenticated() || req.user?.role !== "admin") {
+        return res.status(403).json({ error: "Unauthorized" });
+      }
+      
+      const broadcasts = await storage.getWhatsappBroadcasts();
+      res.json(broadcasts);
+    } catch (error) {
+      console.error("Error fetching WhatsApp broadcasts:", error);
+      res.status(500).json({ error: "Failed to fetch WhatsApp broadcasts" });
+    }
+  });
+
+  app.get("/api/whatsapp/broadcasts/:id", async (req, res) => {
+    try {
+      // This endpoint should be admin-only
+      if (!req.isAuthenticated() || req.user?.role !== "admin") {
+        return res.status(403).json({ error: "Unauthorized" });
+      }
+      
+      const id = parseInt(req.params.id);
+      if (isNaN(id)) {
+        return res.status(400).json({ error: "Invalid broadcast ID" });
+      }
+      
+      const broadcast = await storage.getWhatsappBroadcast(id);
+      if (!broadcast) {
+        return res.status(404).json({ error: "Broadcast not found" });
+      }
+      
+      res.json(broadcast);
+    } catch (error) {
+      console.error("Error fetching WhatsApp broadcast:", error);
+      res.status(500).json({ error: "Failed to fetch WhatsApp broadcast" });
+    }
+  });
+
+  app.post("/api/whatsapp/broadcasts", async (req, res) => {
+    try {
+      // This endpoint should be admin-only
+      if (!req.isAuthenticated() || req.user?.role !== "admin") {
+        return res.status(403).json({ error: "Unauthorized" });
+      }
+      
+      const userId = req.user.id;
+      const result = insertWhatsappBroadcastSchema.safeParse(req.body);
+      
+      if (!result.success) {
+        return res.status(400).json({ 
+          error: "Invalid broadcast data", 
+          details: result.error.format() 
+        });
+      }
+      
+      const broadcast = await storage.createWhatsappBroadcast(result.data, userId);
+      res.status(201).json(broadcast);
+    } catch (error) {
+      console.error("Error creating WhatsApp broadcast:", error);
+      res.status(500).json({ 
+        error: "Failed to create WhatsApp broadcast",
+        message: error instanceof Error ? error.message : String(error)
+      });
+    }
+  });
+
+  app.patch("/api/whatsapp/broadcasts/:id", async (req, res) => {
+    try {
+      // This endpoint should be admin-only
+      if (!req.isAuthenticated() || req.user?.role !== "admin") {
+        return res.status(403).json({ error: "Unauthorized" });
+      }
+      
+      const id = parseInt(req.params.id);
+      if (isNaN(id)) {
+        return res.status(400).json({ error: "Invalid broadcast ID" });
+      }
+      
+      // Make sure the broadcast exists
+      const existingBroadcast = await storage.getWhatsappBroadcast(id);
+      if (!existingBroadcast) {
+        return res.status(404).json({ error: "Broadcast not found" });
+      }
+      
+      // Don't allow modifying broadcasts that have already been sent
+      if (existingBroadcast.status === 'sent') {
+        return res.status(400).json({ error: "Cannot modify a broadcast that has already been sent" });
+      }
+      
+      const broadcast = await storage.updateWhatsappBroadcast(id, req.body);
+      res.json(broadcast);
+    } catch (error) {
+      console.error("Error updating WhatsApp broadcast:", error);
+      res.status(500).json({ 
+        error: "Failed to update WhatsApp broadcast",
+        message: error instanceof Error ? error.message : String(error)
+      });
+    }
+  });
+
+  app.delete("/api/whatsapp/broadcasts/:id", async (req, res) => {
+    try {
+      // This endpoint should be admin-only
+      if (!req.isAuthenticated() || req.user?.role !== "admin") {
+        return res.status(403).json({ error: "Unauthorized" });
+      }
+      
+      const id = parseInt(req.params.id);
+      if (isNaN(id)) {
+        return res.status(400).json({ error: "Invalid broadcast ID" });
+      }
+      
+      // Make sure the broadcast exists
+      const existingBroadcast = await storage.getWhatsappBroadcast(id);
+      if (!existingBroadcast) {
+        return res.status(404).json({ error: "Broadcast not found" });
+      }
+      
+      // Don't allow deleting broadcasts that have already been sent
+      if (existingBroadcast.status === 'sent') {
+        return res.status(400).json({ error: "Cannot delete a broadcast that has already been sent" });
+      }
+      
+      await storage.deleteWhatsappBroadcast(id);
+      res.status(204).end();
+    } catch (error) {
+      console.error("Error deleting WhatsApp broadcast:", error);
+      res.status(500).json({ 
+        error: "Failed to delete WhatsApp broadcast",
+        message: error instanceof Error ? error.message : String(error)
+      });
+    }
+  });
+  
+  app.post("/api/whatsapp/broadcasts/:id/send", async (req, res) => {
+    try {
+      // This endpoint should be admin-only
+      if (!req.isAuthenticated() || req.user?.role !== "admin") {
+        return res.status(403).json({ error: "Unauthorized" });
+      }
+      
+      const id = parseInt(req.params.id);
+      if (isNaN(id)) {
+        return res.status(400).json({ error: "Invalid broadcast ID" });
+      }
+      
+      const result = await storage.sendWhatsappBroadcast(id);
+      if (!result.success) {
+        return res.status(400).json({ error: result.message });
+      }
+      
+      res.json(result);
+    } catch (error) {
+      console.error("Error sending WhatsApp broadcast:", error);
+      res.status(500).json({ 
+        error: "Failed to send WhatsApp broadcast",
+        message: error instanceof Error ? error.message : String(error)
+      });
     }
   });
 
