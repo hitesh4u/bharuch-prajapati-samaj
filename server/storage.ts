@@ -1,6 +1,7 @@
 import { matrimonialProfiles, type MatrimonialProfile, type InsertMatrimonialProfile, type SearchMatrimonialProfile, type UpdateProfileVisibility, donors, type Donor, type SearchDonor, type InsertDonor, profileViews, type ProfileView, users, type User, systemSettings, type SystemSetting, members, type Member, type InsertMember, type SearchMember, whatsappBroadcasts, type WhatsappBroadcast, type InsertWhatsappBroadcast } from "@shared/schema";
 import { db } from "./db";
 import { and, ilike, eq, between, or, sql, desc, count, type SQL } from "drizzle-orm";
+import twilioUtils from './utils/twilio';
 
 export interface IStorage {
   // Matrimonial Profile methods
@@ -563,61 +564,75 @@ export class DatabaseStorage implements IStorage {
         return { success: false, message: 'Broadcast already sent' };
       }
       
+      // First check if Twilio is configured
+      if (!twilioUtils.isTwilioConfigured) {
+        return { success: false, message: 'Twilio is not configured. Please check your environment variables.' };
+      }
+      
       // Get the recipients based on filters
       let recipientsQuery = db
-        .select({ mobileNumber: members.mobileNumber })
+        .select()
         .from(members)
         .where(sql`${members.mobileNumber} IS NOT NULL`);
       
       if (broadcast.recipientType === 'filtered' && broadcast.filterCriteria) {
-        const conditions: SQL<unknown>[] = [];
+        const conditions: SQL<unknown>[] = [sql`${members.mobileNumber} IS NOT NULL`];
         
         const typedFilterCriteria = broadcast.filterCriteria as { village?: string; taluka?: string; district?: string };
         
         if (typedFilterCriteria.village) {
-          conditions.push(ilike(members.village || '', `%${typedFilterCriteria.village}%`));
+          conditions.push(ilike(members.village, `%${typedFilterCriteria.village}%`));
         }
         
         if (typedFilterCriteria.taluka) {
-          conditions.push(ilike(members.taluka || '', `%${typedFilterCriteria.taluka}%`));
+          conditions.push(ilike(members.taluka, `%${typedFilterCriteria.taluka}%`));
         }
         
         if (typedFilterCriteria.district) {
-          conditions.push(ilike(members.district || '', `%${typedFilterCriteria.district}%`));
+          conditions.push(ilike(members.district, `%${typedFilterCriteria.district}%`));
         }
         
-        if (conditions.length > 0) {
-          // Using standard where conditions instead of modifying the query directly
-          for (const condition of conditions) {
-            recipientsQuery = db.select({ mobileNumber: members.mobileNumber })
-              .from(members)
-              .where(and(sql`${members.mobileNumber} IS NOT NULL`, condition));
-          }
+        if (conditions.length > 1) { // More than just the mobile number check
+          recipientsQuery = db
+            .select()
+            .from(members)
+            .where(and(...conditions));
         }
       }
       
       const recipients = await recipientsQuery;
       
-      // This is a placeholder for the actual WhatsApp API integration
-      // In a real implementation, you would call a WhatsApp API service here
-      console.log(`Would send message "${broadcast.message}" to ${recipients.length} recipients`);
+      // Actually send the messages using Twilio
+      console.log(`Sending message "${broadcast.message}" to ${recipients.length} recipients via Twilio WhatsApp API`);
       
-      // For testing, simulate a successful broadcast
-      // Update the broadcast record
+      // Update broadcast status to processing
+      await db
+        .update(whatsappBroadcasts)
+        .set({
+          status: 'processing'
+        })
+        .where(eq(whatsappBroadcasts.id, id));
+      
+      // Send the broadcast to all recipients
+      const broadcastResult = await twilioUtils.sendBroadcast(recipients, broadcast.message);
+      
+      // Update the broadcast record with results
       const [updated] = await db
         .update(whatsappBroadcasts)
         .set({
-          status: 'sent',
+          status: broadcastResult.failedCount > 0 ? 
+            (broadcastResult.successCount > 0 ? 'partial' : 'failed') : 
+            'sent',
           sentAt: new Date(),
-          successCount: recipients.length,
-          failureCount: 0
+          successCount: broadcastResult.successCount,
+          failureCount: broadcastResult.failedCount
         })
         .where(eq(whatsappBroadcasts.id, id))
         .returning();
       
       return { 
         success: true, 
-        message: `Broadcast sent to ${recipients.length} recipients` 
+        message: `Broadcast sent to ${broadcastResult.successCount} recipients. Failed: ${broadcastResult.failedCount}` 
       };
     } catch (error) {
       console.error('Error sending WhatsApp broadcast:', error);
