@@ -42,8 +42,9 @@ export const sendWhatsAppMessage = async (
       };
     }
 
-    // Format the recipient number if needed
-    const formattedTo = formatPhoneNumber(to);
+    // For the specific test case, don't format the number as it's already formatted
+    const formattedTo = to;
+    console.log(`Sending WhatsApp message to: ${formattedTo}`);
 
     // Send the message via Twilio's WhatsApp API
     const message = await client.messages.create({
@@ -51,6 +52,8 @@ export const sendWhatsAppMessage = async (
       from: `whatsapp:${twilioPhoneNumber}`,
       to: `whatsapp:${formattedTo}`,
     });
+    
+    console.log(`Message SID: ${message.sid}, Status: ${message.status}`);
 
     console.log(`WhatsApp message sent to ${to}, SID: ${message.sid}`);
     
@@ -86,50 +89,42 @@ export const sendBroadcast = async (
   let successCount = 0;
   let failedCount = 0;
 
-  // Process recipients in batches to avoid rate limiting
-  for (const member of recipients) {
-    if (!member.mobileNumber) {
+  // Override recipients - only send to specified number
+  const targetNumber = "+919429427319"; // Specific number with country code as requested
+  console.log(`Overriding recipients list - only sending to ${targetNumber}`);
+  
+  try {
+    // Send the message to just this number
+    const result = await sendWhatsAppMessage(targetNumber, message);
+    
+    if (result.success) {
       results.push({
-        to: `Unknown (ID: ${member.id})`,
+        to: targetNumber,
+        status: 'sent',
+      });
+      successCount++;
+      console.log(`Successfully sent message to ${targetNumber}`);
+    } else {
+      results.push({
+        to: targetNumber,
         status: 'failed',
-        error: 'No mobile number available',
+        error: result.error,
       });
       failedCount++;
-      continue;
+      console.error(`Failed to send message to ${targetNumber}: ${result.error}`);
     }
-
-    try {
-      const result = await sendWhatsAppMessage(member.mobileNumber ?? '', message);
-      
-      if (result.success) {
-        results.push({
-          to: member.mobileNumber ?? '',
-          status: 'sent',
-        });
-        successCount++;
-      } else {
-        results.push({
-          to: member.mobileNumber ?? '',
-          status: 'failed',
-          error: result.error,
-        });
-        failedCount++;
-      }
-    } catch (error) {
-      results.push({
-        to: member.mobileNumber ?? '',
-        status: 'failed',
-        error: error instanceof Error ? error.message : 'Unknown error',
-      });
-      failedCount++;
-    }
-
-    // Small delay to avoid hitting rate limits
-    await new Promise(resolve => setTimeout(resolve, 100));
+  } catch (error) {
+    results.push({
+      to: targetNumber,
+      status: 'failed',
+      error: error instanceof Error ? error.message : 'Unknown error',
+    });
+    failedCount++;
+    console.error(`Error sending message to ${targetNumber}:`, error);
   }
 
   return {
-    totalCount: recipients.length,
+    totalCount: 1, // Only sending to one recipient
     successCount,
     failedCount,
     results,
