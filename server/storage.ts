@@ -606,29 +606,40 @@ export class DatabaseStorage implements IStorage {
       console.log(`Sending message "${broadcast.message}" to ${recipients.length} recipients via Twilio WhatsApp API`);
       
       // Update broadcast status to processing
-      await db
-        .update(whatsappBroadcasts)
-        .set({
-          status: 'processing'
-        })
-        .where(eq(whatsappBroadcasts.id, id));
+      try {
+        await db
+          .update(whatsappBroadcasts)
+          .set({
+            status: 'processing'
+          })
+          .where(eq(whatsappBroadcasts.id, id));
+      } catch (err) {
+        console.error('Error updating broadcast status to processing:', err);
+      }
       
       // Send the broadcast to all recipients
       const broadcastResult = await twilioUtils.sendBroadcast(recipients, broadcast.message);
       
       // Update the broadcast record with results
-      const [updated] = await db
-        .update(whatsappBroadcasts)
-        .set({
-          status: broadcastResult.failedCount > 0 ? 
-            (broadcastResult.successCount > 0 ? 'partial' : 'failed') : 
-            'sent',
-          sentAt: new Date(),
-          successCount: broadcastResult.successCount,
-          failureCount: broadcastResult.failedCount
-        })
-        .where(eq(whatsappBroadcasts.id, id))
-        .returning();
+      let updated;
+      try {
+        const result = await db
+          .update(whatsappBroadcasts)
+          .set({
+            status: broadcastResult.failedCount > 0 ? 
+              (broadcastResult.successCount > 0 ? 'partial' : 'failed') : 
+              'sent',
+            sentAt: new Date(),
+            successCount: broadcastResult.successCount,
+            failureCount: broadcastResult.failedCount
+          })
+          .where(eq(whatsappBroadcasts.id, id))
+          .returning();
+        
+        updated = result[0];
+      } catch (err) {
+        console.error('Error updating broadcast with results:', err);
+      }
       
       return { 
         success: true, 
@@ -638,13 +649,17 @@ export class DatabaseStorage implements IStorage {
       console.error('Error sending WhatsApp broadcast:', error);
       
       // Update broadcast as failed
-      await db
-        .update(whatsappBroadcasts)
-        .set({
-          status: 'failed',
-          sentAt: new Date()
-        })
-        .where(eq(whatsappBroadcasts.id, id));
+      try {
+        await db
+          .update(whatsappBroadcasts)
+          .set({
+            status: 'failed',
+            sentAt: new Date()
+          })
+          .where(eq(whatsappBroadcasts.id, id));
+      } catch (updateErr) {
+        console.error('Error updating broadcast status to failed:', updateErr);
+      }
       
       return { 
         success: false, 
