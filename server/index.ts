@@ -5,6 +5,7 @@ import { setupAuth } from "./auth";
 import path from "path";
 import { fileURLToPath } from 'url';
 import { dirname } from 'path';
+import { whatsappScheduler } from './whatsapp-scheduler';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -107,6 +108,9 @@ app.use((req, res, next) => {
     server.listen(PORT, "0.0.0.0", () => {
       log(`Server started and serving on 0.0.0.0:${PORT}`);
       log(`Repl URL: ${process.env.REPL_SLUG} - Please open this URL in your browser.`);
+      
+      // Start the WhatsApp broadcast scheduler
+      whatsappScheduler.start();
     });
   } catch (error) {
     console.error("Failed to start server:", error);

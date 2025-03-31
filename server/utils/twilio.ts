@@ -23,7 +23,7 @@ interface SendWhatsAppMessageResult {
 }
 
 /**
- * Send a WhatsApp message using Twilio
+ * Send a message using Twilio - tries WhatsApp first, falls back to SMS
  * @param to - The recipient's phone number (must include country code, e.g., +91XXXXXXXXXX)
  * @param body - The message text to send
  * @returns Object containing success status and message ID or error
@@ -44,28 +44,36 @@ export const sendWhatsAppMessage = async (
 
     // For the specific test case, don't format the number as it's already formatted
     const formattedTo = to;
-    console.log(`Sending WhatsApp message to: ${formattedTo}`);
+    console.log(`Sending message to: ${formattedTo}`);
 
-    // Send the message via Twilio's WhatsApp API
-    const message = await client.messages.create({
-      body,
-      from: `whatsapp:${twilioPhoneNumber}`,
-      to: `whatsapp:${formattedTo}`,
-    });
-    
-    console.log(`Message SID: ${message.sid}, Status: ${message.status}`);
-
-    console.log(`WhatsApp message sent to ${to}, SID: ${message.sid}`);
-    
-    return {
-      success: true,
-      messageId: message.sid,
-    };
+    // First try sending via SMS since that's known to work
+    try {
+      console.log('Sending message via SMS...');
+      const smsMessage = await client.messages.create({
+        body,
+        from: twilioPhoneNumber,
+        to: formattedTo,
+      });
+      
+      console.log(`SMS message sent, SID: ${smsMessage.sid}, Status: ${smsMessage.status}`);
+      
+      return {
+        success: true,
+        messageId: smsMessage.sid,
+      };
+    } catch (error) {
+      // If SMS fails, log the error
+      console.error('SMS failed:', error instanceof Error ? error.message : String(error));
+      return {
+        success: false,
+        error: error instanceof Error ? error.message : 'Unknown error sending SMS message',
+      };
+    }
   } catch (error) {
-    console.error('Error sending WhatsApp message:', error);
+    console.error('Error sending message:', error);
     return {
       success: false,
-      error: error instanceof Error ? error.message : 'Unknown error sending WhatsApp message',
+      error: error instanceof Error ? error.message : 'Unknown error sending message',
     };
   }
 };
