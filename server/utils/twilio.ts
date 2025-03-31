@@ -1,6 +1,6 @@
 import twilio from 'twilio';
+import { Member } from '@shared/schema';
 import dotenv from 'dotenv';
-import type { Member } from '@shared/schema';
 
 // Load environment variables
 dotenv.config();
@@ -9,9 +9,14 @@ dotenv.config();
 const accountSid = process.env.TWILIO_ACCOUNT_SID;
 const authToken = process.env.TWILIO_AUTH_TOKEN;
 const twilioPhoneNumber = process.env.TWILIO_PHONE_NUMBER;
+const twilioWhatsAppBusinessProfileId = process.env.TWILIO_WHATSAPP_BUSINESS_PROFILE_ID;
 
 // Check if Twilio credentials are available
 const isTwilioConfigured = !!(accountSid && authToken && twilioPhoneNumber);
+const isWhatsAppConfigured = !!(twilioWhatsAppBusinessProfileId);
+
+console.log(`Twilio configuration status: ${isTwilioConfigured ? 'Configured' : 'Not Configured'}`);
+console.log(`WhatsApp configuration status: ${isWhatsAppConfigured ? 'Configured' : 'Not Configured'}`);
 
 // Create Twilio client only if all credentials are available
 const client = isTwilioConfigured ? twilio(accountSid, authToken) : null;
@@ -28,7 +33,7 @@ interface SendWhatsAppMessageResult {
  * @param body - The message text to send
  * @returns Object containing success status and message ID or error
  */
-export const sendWhatsAppMessage = async (
+const sendWhatsAppMessage = async (
   to: string,
   body: string
 ): Promise<SendWhatsAppMessageResult> => {
@@ -42,13 +47,45 @@ export const sendWhatsAppMessage = async (
       };
     }
 
-    // For the specific test case, don't format the number as it's already formatted
+    // Format the recipient's phone number
     const formattedTo = to;
     console.log(`Sending message to: ${formattedTo}`);
 
-    // First try sending via SMS since that's known to work
+    // First try sending via WhatsApp if configured
+    if (isWhatsAppConfigured) {
+      try {
+        console.log('Sending message via WhatsApp using business profile...');
+        
+        // If using a template, we'd prepare it here
+        // This example uses direct message which requires business approval
+        const whatsappMessage = await client.messages.create({
+          body,
+          from: `whatsapp:${twilioPhoneNumber}`,
+          to: `whatsapp:${formattedTo}`,
+          // Optionally add WhatsApp specific parameters if using templates
+          // contentSid: templateId,
+          // contentVariables: JSON.stringify({...})
+        });
+        
+        console.log(`WhatsApp message sent, SID: ${whatsappMessage.sid}, Status: ${whatsappMessage.status}`);
+        
+        return {
+          success: true,
+          messageId: whatsappMessage.sid,
+        };
+      } catch (error) {
+        // If WhatsApp fails, log the error and try SMS as fallback
+        console.error('WhatsApp failed:', error instanceof Error ? error.message : String(error));
+        console.log('Falling back to SMS...');
+      }
+    } else {
+      console.log('WhatsApp Business API not configured, skipping WhatsApp attempt');
+    }
+    
+    // If we reach here, either WhatsApp isn't configured or the attempt failed
+    console.log('Sending message via SMS...');
+    
     try {
-      console.log('Sending message via SMS...');
       const smsMessage = await client.messages.create({
         body,
         from: twilioPhoneNumber,
@@ -61,12 +98,12 @@ export const sendWhatsAppMessage = async (
         success: true,
         messageId: smsMessage.sid,
       };
-    } catch (error) {
-      // If SMS fails, log the error
-      console.error('SMS failed:', error instanceof Error ? error.message : String(error));
+    } catch (smsError) {
+      // If SMS also fails, log the error
+      console.error('SMS failed:', smsError instanceof Error ? smsError.message : String(smsError));
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Unknown error sending SMS message',
+        error: smsError instanceof Error ? smsError.message : 'Failed to send message via both WhatsApp and SMS',
       };
     }
   } catch (error) {
@@ -84,7 +121,7 @@ export const sendWhatsAppMessage = async (
  * @param message - The message to send
  * @returns Array of results for each recipient
  */
-export const sendBroadcast = async (
+const sendBroadcast = async (
   recipients: Member[],
   message: string
 ): Promise<{
@@ -97,42 +134,69 @@ export const sendBroadcast = async (
   let successCount = 0;
   let failedCount = 0;
 
-  // Override recipients - only send to specified number
-  const targetNumber = "+919429427319"; // Specific number with country code as requested
-  console.log(`Overriding recipients list - only sending to ${targetNumber}`);
+  // For testing purposes, we'll still allow an override option
+  const useTestMode = process.env.NODE_ENV === 'test' || process.env.WHATSAPP_TEST_MODE === 'true';
+  const testTargetNumber = "+919429427319"; // Test number with country code
   
-  try {
-    // Send the message to just this number
-    const result = await sendWhatsAppMessage(targetNumber, message);
+  // Determine the actual recipients list
+  const actualRecipients = useTestMode 
+    ? [{ mobileNumber: testTargetNumber, firstName: 'Test', lastName: 'User' }] 
+    : recipients;
+  
+  if (useTestMode) {
+    console.log(`TEST MODE: Overriding recipients list - only sending to ${testTargetNumber}`);
+  } else {
+    console.log(`Sending WhatsApp broadcast to ${actualRecipients.length} recipients`);
+  }
+  
+  // Process each recipient
+  for (const recipient of actualRecipients) {
+    // Skip if recipient has no mobile number
+    if (!recipient.mobileNumber) {
+      console.log(`Skipping recipient with no mobile number`);
+      continue;
+    }
     
-    if (result.success) {
+    const to = formatPhoneNumber(recipient.mobileNumber);
+    
+    try {
+      // Send the message
+      const result = await sendWhatsAppMessage(to, message);
+      
+      if (result.success) {
+        results.push({
+          to,
+          status: 'sent',
+        });
+        successCount++;
+        console.log(`Successfully sent message to ${to}`);
+      } else {
+        results.push({
+          to,
+          status: 'failed',
+          error: result.error,
+        });
+        failedCount++;
+        console.error(`Failed to send message to ${to}: ${result.error}`);
+      }
+    } catch (error) {
       results.push({
-        to: targetNumber,
-        status: 'sent',
-      });
-      successCount++;
-      console.log(`Successfully sent message to ${targetNumber}`);
-    } else {
-      results.push({
-        to: targetNumber,
+        to,
         status: 'failed',
-        error: result.error,
+        error: error instanceof Error ? error.message : 'Unknown error',
       });
       failedCount++;
-      console.error(`Failed to send message to ${targetNumber}: ${result.error}`);
+      console.error(`Error sending message to ${to}:`, error);
     }
-  } catch (error) {
-    results.push({
-      to: targetNumber,
-      status: 'failed',
-      error: error instanceof Error ? error.message : 'Unknown error',
-    });
-    failedCount++;
-    console.error(`Error sending message to ${targetNumber}:`, error);
+    
+    // Add a small delay between messages to avoid rate limiting
+    if (actualRecipients.length > 1) {
+      await new Promise(resolve => setTimeout(resolve, 1000));
+    }
   }
 
   return {
-    totalCount: 1, // Only sending to one recipient
+    totalCount: actualRecipients.length,
     successCount,
     failedCount,
     results,
@@ -167,8 +231,10 @@ function formatPhoneNumber(phoneNumber: string): string {
   return phoneNumber;
 }
 
-export default {
+// Export the utility functions
+export {
   sendWhatsAppMessage,
   sendBroadcast,
   isTwilioConfigured,
+  isWhatsAppConfigured
 };

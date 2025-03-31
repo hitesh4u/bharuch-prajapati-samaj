@@ -1,7 +1,7 @@
 import { matrimonialProfiles, type MatrimonialProfile, type InsertMatrimonialProfile, type SearchMatrimonialProfile, type UpdateProfileVisibility, donors, type Donor, type SearchDonor, type InsertDonor, profileViews, type ProfileView, users, type User, systemSettings, type SystemSetting, members, type Member, type InsertMember, type SearchMember, whatsappBroadcasts, type WhatsappBroadcast, type InsertWhatsappBroadcast } from "@shared/schema";
 import { db } from "./db";
 import { and, ilike, eq, between, or, sql, desc, count, type SQL } from "drizzle-orm";
-import twilioUtils from './utils/twilio';
+import { sendBroadcast, isTwilioConfigured } from './utils/twilio';
 
 export interface IStorage {
   // Matrimonial Profile methods
@@ -565,7 +565,7 @@ export class DatabaseStorage implements IStorage {
       }
       
       // First check if Twilio is configured
-      if (!twilioUtils.isTwilioConfigured) {
+      if (!isTwilioConfigured) {
         return { success: false, message: 'Twilio is not configured. Please check your environment variables.' };
       }
       
@@ -618,7 +618,7 @@ export class DatabaseStorage implements IStorage {
       }
       
       // Send the broadcast to all recipients
-      const broadcastResult = await twilioUtils.sendBroadcast(recipients, broadcast.message);
+      const broadcastResult = await sendBroadcast(recipients, broadcast.message);
       
       // Update the broadcast record with results
       let updated;
