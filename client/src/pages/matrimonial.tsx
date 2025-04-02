@@ -46,10 +46,12 @@ export default function Matrimonial() {
       )}
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-        <TabsList className="grid w-full grid-cols-2 mb-4">
-          <TabsTrigger value="search" disabled={!hasSearchAccess}>
-            {t("matrimonial.tabs.search")}
-          </TabsTrigger>
+        <TabsList className={`grid w-full ${hasSearchAccess ? 'grid-cols-2' : 'grid-cols-1'} mb-4`}>
+          {hasSearchAccess && (
+            <TabsTrigger value="search">
+              {t("matrimonial.tabs.search")}
+            </TabsTrigger>
+          )}
           <TabsTrigger value="register">
             {t("matrimonial.tabs.register")}
           </TabsTrigger>
