@@ -185,7 +185,7 @@ export default function Nav() {
                     {user ? (
                       <UserSettingsDropdown />
                     ) : (
-                      <Link href="/login">
+                      <Link href="/auth">
                         <Button 
                           variant="default" 
                           size="sm" 
@@ -206,7 +206,7 @@ export default function Nav() {
               {user ? (
                 <UserSettingsDropdown />
               ) : (
-                <Link href="/login">
+                <Link href="/auth">
                   <Button 
                     variant="default" 
                     size="sm"
