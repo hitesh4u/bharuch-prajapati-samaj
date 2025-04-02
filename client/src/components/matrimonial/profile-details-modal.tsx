@@ -5,7 +5,7 @@ import {
   AlertCircle, Heart, Home, Droplets, Utensils, Star, Users, UserCircle, 
   ScrollText, Building, SquareUser, Info, Cake, Scale, Ruler, ChefHat, 
   Activity, BookOpen, Landmark, HelpCircle, CaseSensitive, Coins, Award,
-  ImageIcon
+  ImageIcon, ChevronLeft, ChevronRight
 } from "lucide-react";
 import type { MatrimonialProfile, Sibling } from "@shared/schema";
 import { useTranslation } from "react-i18next";
@@ -44,6 +44,10 @@ export default function ProfileDetailsModal({
   // For regular users, show profile photo and 2 additional photos (blurred)
   const displayPhotos = profile.photos || [];
   const displayProfilePhoto = profile.profilePhoto || null;
+  
+  // State for image viewer
+  const [activePhotoIndex, setActivePhotoIndex] = useState<number>(-1);
+  const allPhotos = [displayProfilePhoto, ...displayPhotos].filter(Boolean) as string[];
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -55,75 +59,195 @@ export default function ProfileDetailsModal({
             </Button>
           </DialogClose>
         </div>
-
-        <DialogHeader className="pb-2">
-          <div className="flex items-center gap-4">
-            <Avatar className="h-16 w-16 border-2 border-primary/20">
-              {profile.profilePhoto ? (
-                <img src={profile.profilePhoto} alt={profile.name} className="rounded-full" />
-              ) : (
-                <User className="h-10 w-10" />
+        
+        {/* Photo Lightbox */}
+        {activePhotoIndex >= 0 && (
+          <div 
+            className="fixed inset-0 bg-black/90 z-[100] flex items-center justify-center p-4"
+            onClick={() => setActivePhotoIndex(-1)}
+          >
+            <div className="absolute top-4 right-4">
+              <Button 
+                variant="ghost" 
+                size="icon" 
+                className="h-10 w-10 rounded-full bg-black/50 hover:bg-black/70 text-white"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setActivePhotoIndex(-1);
+                }}
+              >
+                <X className="h-6 w-6" />
+              </Button>
+            </div>
+            
+            <div className="relative max-w-5xl max-h-[90vh] w-full">
+              <img 
+                src={allPhotos[activePhotoIndex]} 
+                alt={`Photo ${activePhotoIndex + 1}`}
+                className="object-contain w-full h-full max-h-[80vh] mx-auto"
+              />
+              
+              {allPhotos.length > 1 && (
+                <div className="absolute bottom-4 left-0 right-0 flex justify-center gap-2">
+                  {allPhotos.map((_, index) => (
+                    <Button
+                      key={index}
+                      variant={index === activePhotoIndex ? "default" : "outline"}
+                      size="icon"
+                      className="h-8 w-8 rounded-full"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setActivePhotoIndex(index);
+                      }}
+                    >
+                      {index + 1}
+                    </Button>
+                  ))}
+                </div>
               )}
-            </Avatar>
-            <div>
-              <DialogTitle className="text-2xl font-semibold">{profile.name}</DialogTitle>
-              <div className="flex flex-wrap gap-2 mt-1">
-                <span className="text-muted-foreground text-sm">
+              
+              {allPhotos.length > 1 && (
+                <>
+                  {activePhotoIndex > 0 && (
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="absolute left-4 top-1/2 transform -translate-y-1/2 h-10 w-10 rounded-full bg-black/50 hover:bg-black/70 text-white"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setActivePhotoIndex(prev => prev - 1);
+                      }}
+                    >
+                      <ChevronLeft className="h-6 w-6" />
+                    </Button>
+                  )}
+                  
+                  {activePhotoIndex < allPhotos.length - 1 && (
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="absolute right-4 top-1/2 transform -translate-y-1/2 h-10 w-10 rounded-full bg-black/50 hover:bg-black/70 text-white"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setActivePhotoIndex(prev => prev + 1);
+                      }}
+                    >
+                      <ChevronRight className="h-6 w-6" />
+                    </Button>
+                  )}
+                </>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* Photo Gallery Section at the top */}
+        <div className="mb-6 overflow-hidden rounded-lg border shadow">
+          <div 
+            className="relative bg-accent/20 aspect-[16/9] overflow-hidden cursor-pointer"
+            onClick={() => profile.profilePhoto && setActivePhotoIndex(0)}
+          >
+            {profile.profilePhoto ? (
+              <img 
+                src={profile.profilePhoto} 
+                alt={profile.name} 
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              <div className="flex items-center justify-center w-full h-full bg-muted">
+                <User className="h-20 w-20 text-muted-foreground/50" />
+              </div>
+            )}
+            
+            <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent p-4">
+              <h2 className="text-xl sm:text-2xl font-bold text-white">{profile.name}</h2>
+              <div className="flex flex-wrap gap-2 mt-1 text-white/80">
+                <span className="text-sm">
                   {calculateAge(new Date(profile.birthDate))} years | {profile.maritalStatus}
                 </span>
-                <span className="text-muted-foreground text-sm">•</span>
-                <span className="text-muted-foreground text-sm">{profile.location}</span>
+                <span className="text-sm">•</span>
+                <span className="text-sm">{profile.location}</span>
               </div>
             </div>
           </div>
           
-          <div className="flex flex-wrap gap-2 mt-2">
-            {profile.isMangar && (
-              <TooltipProvider>
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <Badge variant="outline" className="bg-green-100 text-green-800 hover:bg-green-200">
-                      Mangal
-                    </Badge>
-                  </TooltipTrigger>
-                  <TooltipContent>
-                    <p>Manglik status</p>
-                  </TooltipContent>
-                </Tooltip>
-              </TooltipProvider>
-            )}
-            {profile.isSani && (
-              <TooltipProvider>
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <Badge variant="outline" className="bg-blue-100 text-blue-800 hover:bg-blue-200">
-                      Shani
-                    </Badge>
-                  </TooltipTrigger>
-                  <TooltipContent>
-                    <p>Shani dosha in horoscope</p>
-                  </TooltipContent>
-                </Tooltip>
-              </TooltipProvider>
-            )}
-            {profile.isVegetarian !== undefined && (
-              <Badge variant="outline" className={profile.isVegetarian ? "bg-green-100 text-green-800" : "bg-orange-100 text-orange-800"}>
-                <Utensils className="mr-1 h-3 w-3" />
-                {profile.isVegetarian ? "Vegetarian" : "Non-Vegetarian"}
-              </Badge>
-            )}
-          </div>
-        </DialogHeader>
+          {/* Thumbnail Row */}
+          {displayPhotos && displayPhotos.length > 0 && (
+            <div className="flex overflow-x-auto scrollbar-hide bg-card p-2 gap-2">
+              {/* Profile photo thumbnail */}
+              {profile.profilePhoto && (
+                <div 
+                  className="flex-shrink-0 w-16 h-16 sm:w-20 sm:h-20 rounded overflow-hidden ring-2 ring-primary cursor-pointer"
+                  onClick={() => setActivePhotoIndex(0)}
+                >
+                  <img 
+                    src={profile.profilePhoto}
+                    alt="Profile"
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+              )}
+              
+              {/* Other photos thumbnails */}
+              {displayPhotos.map((photo, index) => (
+                <div 
+                  key={index}
+                  className="flex-shrink-0 w-16 h-16 sm:w-20 sm:h-20 rounded overflow-hidden border hover:ring-2 hover:ring-primary cursor-pointer"
+                  onClick={() => setActivePhotoIndex(profile.profilePhoto ? index + 1 : index)}
+                >
+                  <img 
+                    src={photo}
+                    alt={`Photo ${index+1}`}
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+        
+        <div className="flex flex-wrap items-center gap-2 mb-4">
+          {profile.isMangar && (
+            <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Badge variant="outline" className="bg-green-100 text-green-800 hover:bg-green-200">
+                    Mangal
+                  </Badge>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>Manglik status</p>
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
+          )}
+          {profile.isSani && (
+            <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Badge variant="outline" className="bg-blue-100 text-blue-800 hover:bg-blue-200">
+                    Shani
+                  </Badge>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>Shani dosha in horoscope</p>
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
+          )}
+          {profile.isVegetarian !== undefined && (
+            <Badge variant="outline" className={profile.isVegetarian ? "bg-green-100 text-green-800" : "bg-orange-100 text-orange-800"}>
+              <Utensils className="mr-1 h-3 w-3" />
+              {profile.isVegetarian ? "Vegetarian" : "Non-Vegetarian"}
+            </Badge>
+          )}
+        </div>
 
         <Tabs defaultValue="profile" className="mt-2" onValueChange={setActiveTab}>
-          <TabsList className="grid grid-cols-5 w-full mb-4">
+          <TabsList className="grid grid-cols-4 w-full mb-4">
             <TabsTrigger value="profile" className="flex gap-1 items-center">
               <User className="h-4 w-4" />
               <span className="hidden sm:inline">Profile</span>
-            </TabsTrigger>
-            <TabsTrigger value="photos" className="flex gap-1 items-center">
-              <ImageIcon className="h-4 w-4" />
-              <span className="hidden sm:inline">Photos</span>
             </TabsTrigger>
             <TabsTrigger value="career" className="flex gap-1 items-center">
               <Briefcase className="h-4 w-4" />
@@ -267,20 +391,7 @@ export default function ProfileDetailsModal({
             )}
           </TabsContent>
 
-          <TabsContent value="photos" className="mt-0">
-            <div className="bg-card p-5 rounded-lg border shadow-sm">
-              <div className="flex items-center gap-2 mb-4">
-                <ImageIcon className="h-5 w-5 text-primary" />
-                <h3 className="text-lg font-semibold">Photos</h3>
-              </div>
-              
-              <ProfilePhotoGallery
-                photos={displayPhotos}
-                profilePhoto={displayProfilePhoto}
-                showFullGallery={true}
-              />
-            </div>
-          </TabsContent>
+
 
           <TabsContent value="career" className="mt-0 space-y-4">
             {/* Education Information */}
