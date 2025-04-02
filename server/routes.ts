@@ -610,13 +610,12 @@ export function registerRoutes(app: Express) {
 
   // Role management endpoints
   app.post("/api/admin/users/:id/role/:action", async (req, res) => {
-    if (!req.isAuthenticated || !req.user?.roles) {
+    if (!req.isAuthenticated || !req.user?.role) {
       return res.status(403).json({ error: "Unauthorized" });
     }
     
-    // Check if user has admin role in the roles array
-    const adminRoles = JSON.parse(req.user.roles);
-    if (!adminRoles.includes("admin")) {
+    // Check if user has admin role
+    if (req.user.role !== "admin") {
       return res.status(403).json({ error: "Unauthorized" });
     }
 
@@ -632,12 +631,12 @@ export function registerRoutes(app: Express) {
       return res.status(400).json({ error: "Invalid role" });
     }
 
-    if (action !== 'add' && action !== 'remove') {
-      return res.status(400).json({ error: "Invalid action" });
+    if (action !== 'set') {
+      return res.status(400).json({ error: "Invalid action. Use 'set' to change role." });
     }
 
     try {
-      // First, get the current user's roles
+      // First, get the current user
       const [targetUser] = await db
         .select()
         .from(users)
@@ -647,42 +646,10 @@ export function registerRoutes(app: Express) {
         return res.status(404).json({ error: "User not found" });
       }
 
-      // Parse current roles or initialize as empty array
-      let currentRoles = [];
-      try {
-        currentRoles = targetUser.roles ? JSON.parse(targetUser.roles as string) : [];
-      } catch (e) {
-        console.error("Error parsing user roles:", e);
-        currentRoles = [];
-      }
-
-      // Add or remove the role
-      let updatedRoles;
-      if (action === 'add') {
-        // Only add if it doesn't already exist
-        if (!currentRoles.includes(role)) {
-          updatedRoles = [...currentRoles, role];
-        } else {
-          return res.status(400).json({ error: "User already has this role" });
-        }
-      } else {
-        // Don't allow removing the last role
-        if (currentRoles.length <= 1) {
-          return res.status(400).json({ error: "Cannot remove the last role from a user" });
-        }
-        
-        // Only remove if it exists
-        if (currentRoles.includes(role)) {
-          updatedRoles = currentRoles.filter(r => r !== role);
-        } else {
-          return res.status(400).json({ error: "User doesn't have this role" });
-        }
-      }
-
-      // Update the user in the database
+      // Update the user in the database with the new role
       const [updatedUser] = await db
         .update(users)
-        .set({ roles: JSON.stringify(updatedRoles) })
+        .set({ role })
         .where(eq(users.id, userId))
         .returning();
 
@@ -763,13 +730,12 @@ export function registerRoutes(app: Express) {
   });
 
   app.post("/api/settings/profile-view-limit", async (req, res) => {
-    if (!req.isAuthenticated() || !req.user?.roles) {
+    if (!req.isAuthenticated() || !req.user?.role) {
       return res.status(403).json({ error: "Unauthorized" });
     }
     
-    // Check if user has admin role in the roles array
-    const userRoles = JSON.parse(req.user.roles);
-    if (!userRoles.includes("admin")) {
+    // Check if user has admin role
+    if (req.user.role !== "admin") {
       return res.status(403).json({ error: "Unauthorized" });
     }
 

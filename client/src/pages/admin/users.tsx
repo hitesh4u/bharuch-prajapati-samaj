@@ -62,14 +62,12 @@ export default function AdminUsers() {
   const updateUserRole = useMutation({
     mutationFn: async ({ 
       userId, 
-      role, 
-      action 
+      role 
     }: { 
       userId: number; 
       role: string;
-      action: 'add' | 'remove'; 
     }) => {
-      const res = await apiRequest("POST", `/api/admin/users/${userId}/role/${action}`, { role });
+      const res = await apiRequest("POST", `/api/admin/users/${userId}/role/set`, { role });
       return res.json();
     },
     onSuccess: () => {
@@ -123,11 +121,11 @@ export default function AdminUsers() {
                 <TableCell>{user.email}</TableCell>
                 <TableCell>
                   <div className="flex flex-wrap gap-1">
-                    {user.roles && JSON.parse(user.roles as string).map((role: string) => (
-                      <Badge key={role} variant={role === UserRoles.ADMIN ? "default" : role === UserRoles.MATRIMONIAL ? "outline" : "secondary"}>
-                        {role}
-                      </Badge>
-                    ))}
+                    <Badge 
+                      variant={user.role === UserRoles.ADMIN ? "default" : user.role === UserRoles.MATRIMONIAL ? "outline" : "secondary"}
+                    >
+                      {user.role}
+                    </Badge>
                   </div>
                 </TableCell>
                 <TableCell>
@@ -219,48 +217,39 @@ export default function AdminUsers() {
                           {/* Admin role toggle */}
                           <DropdownMenuItem 
                             onClick={() => {
-                              const userRoles = JSON.parse(user.roles as string);
-                              const hasRole = userRoles.includes(UserRoles.ADMIN);
                               updateUserRole.mutate({ 
                                 userId: user.id, 
-                                role: UserRoles.ADMIN, 
-                                action: hasRole ? 'remove' : 'add' 
+                                role: UserRoles.ADMIN
                               });
                             }}
                           >
-                            <Shield className={`h-4 w-4 mr-2 ${JSON.parse(user.roles as string).includes(UserRoles.ADMIN) ? 'text-primary' : 'text-muted-foreground'}`} />
+                            <Shield className={`h-4 w-4 mr-2 ${user.role === UserRoles.ADMIN ? 'text-primary' : 'text-muted-foreground'}`} />
                             Admin Role
                           </DropdownMenuItem>
                           
                           {/* Matrimonial role toggle */}
                           <DropdownMenuItem 
                             onClick={() => {
-                              const userRoles = JSON.parse(user.roles as string);
-                              const hasRole = userRoles.includes(UserRoles.MATRIMONIAL);
                               updateUserRole.mutate({ 
                                 userId: user.id, 
-                                role: UserRoles.MATRIMONIAL, 
-                                action: hasRole ? 'remove' : 'add' 
+                                role: UserRoles.MATRIMONIAL
                               });
                             }}
                           >
-                            <Heart className={`h-4 w-4 mr-2 ${JSON.parse(user.roles as string).includes(UserRoles.MATRIMONIAL) ? 'text-primary' : 'text-muted-foreground'}`} />
+                            <Heart className={`h-4 w-4 mr-2 ${user.role === UserRoles.MATRIMONIAL ? 'text-primary' : 'text-muted-foreground'}`} />
                             Matrimonial Role
                           </DropdownMenuItem>
                           
                           {/* User role toggle */}
                           <DropdownMenuItem 
                             onClick={() => {
-                              const userRoles = JSON.parse(user.roles as string);
-                              const hasRole = userRoles.includes(UserRoles.USER);
                               updateUserRole.mutate({ 
                                 userId: user.id, 
-                                role: UserRoles.USER, 
-                                action: hasRole ? 'remove' : 'add' 
+                                role: UserRoles.USER
                               });
                             }}
                           >
-                            <UserIcon className={`h-4 w-4 mr-2 ${JSON.parse(user.roles as string).includes(UserRoles.USER) ? 'text-primary' : 'text-muted-foreground'}`} />
+                            <UserIcon className={`h-4 w-4 mr-2 ${user.role === UserRoles.USER ? 'text-primary' : 'text-muted-foreground'}`} />
                             Basic User Role
                           </DropdownMenuItem>
                         </DropdownMenuContent>

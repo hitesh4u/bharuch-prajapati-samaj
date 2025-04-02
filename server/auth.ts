@@ -144,7 +144,7 @@ export function setupAuth(app: Express) {
           username: req.body.username,
           password: hashedPassword,
           email: req.body.email,
-          roles: JSON.stringify(["user"]), // Default role as array
+          role: "user", // Default role
           isApproved: false,
           isBlocked: false,
         })
@@ -157,7 +157,7 @@ export function setupAuth(app: Express) {
       console.log("User created successfully:", {
         id: user.id,
         username: user.username,
-        roles: user.roles,
+        role: user.role,
       });
 
       // Omit password from response

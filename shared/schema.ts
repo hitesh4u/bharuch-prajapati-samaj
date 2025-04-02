@@ -8,8 +8,8 @@ export const users = pgTable("users", {
   username: varchar("username", { length: 15 }).notNull().unique("users_username_key"), // Modified for mobile number
   password: text("password").notNull(),
   email: text("email").notNull().unique("users_email_key"),
-  // Replaced single role with roles array to support multiple roles
-  roles: text("roles").default('["user"]').notNull(),
+  // Using the existing role column
+  role: text("role").default('user').notNull(),
   isApproved: boolean("is_approved").default(false),
   isBlocked: boolean("is_blocked").default(false),
   createdAt: timestamp("created_at").defaultNow(),
@@ -26,7 +26,7 @@ export const insertUserSchema = createInsertSchema(users)
   })
   .omit({
     id: true,
-    roles: true,
+    role: true,
     isApproved: true,
     isBlocked: true,
     createdAt: true,
@@ -39,7 +39,7 @@ export const updateUserStatusSchema = z.object({
   isApproved: z.boolean(),
   isBlocked: z.boolean(),
   adminComment: z.string().optional(),
-  roles: z.array(z.string()).optional(),
+  role: z.string().optional(),
 });
 
 // Define valid user roles for the system

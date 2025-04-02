@@ -128,10 +128,10 @@ export function useAuth() {
   }
   
   // Utility functions to check user roles
-  const userRoles = context.user?.roles ? JSON.parse(context.user.roles as string) : [];
+  const userRole = context.user?.role || '';
   
   const hasRole = (role: string) => {
-    return userRoles.includes(role);
+    return userRole === role;
   };
   
   const isAdmin = () => hasRole(UserRoles.ADMIN);
@@ -145,6 +145,6 @@ export function useAuth() {
     isAdmin,
     isMatrimonialUser,
     isRegularUser,
-    userRoles
+    userRole
   };
 }
