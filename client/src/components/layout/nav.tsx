@@ -182,8 +182,18 @@ export default function Nav() {
                   </SheetHeader>
                   <div className="flex flex-col gap-4 py-4">
                     <MobileNavLinks />
-                    {user && (
+                    {user ? (
                       <UserSettingsDropdown />
+                    ) : (
+                      <Link href="/login">
+                        <Button 
+                          variant="default" 
+                          size="sm" 
+                          className="w-full"
+                        >
+                          {t("auth.login")}
+                        </Button>
+                      </Link>
                     )}
                   </div>
                 </SheetContent>
@@ -193,8 +203,17 @@ export default function Nav() {
             <div className="flex items-center gap-6">
               <NavLinks />
               <LanguageSwitcher />
-              {user && (
+              {user ? (
                 <UserSettingsDropdown />
+              ) : (
+                <Link href="/login">
+                  <Button 
+                    variant="default" 
+                    size="sm"
+                  >
+                    {t("auth.login")}
+                  </Button>
+                </Link>
               )}
             </div>
           )}
