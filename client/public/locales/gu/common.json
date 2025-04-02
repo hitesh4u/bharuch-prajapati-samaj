@@ -190,7 +190,20 @@
         "motherOccupation": "માતાનો વ્યવસાય",
         "motherOccupationPlaceholder": "તમારી માતાનો વ્યવસાય દાખલ કરો",
         "siblings": "ભાઈ-બહેનની વિગતો",
-        "siblingsPlaceholder": "તમારા ભાઈ-બહેનની વિગતો દાખલ કરો"
+        "siblingsPlaceholder": "તમારા ભાઈ-બહેનની વિગતો દાખલ કરો",
+        "addSibling": "ભાઈ-બહેન ઉમેરો",
+        "siblingName": "ભાઈ-બહેનનું નામ",
+        "siblingNamePlaceholder": "ભાઈ-બહેનનું નામ દાખલ કરો",
+        "siblingOccupation": "ભાઈ-બહેનનો વ્યવસાય",
+        "siblingOccupationPlaceholder": "ભાઈ-બહેનનો વ્યવસાય દાખલ કરો",
+        "siblingMaritalStatus": "લગ્ન સ્થિતિ",
+        "isSiblingMarried": "શું આ ભાઈ-બહેન પરિણીત છે?",
+        "remove": "દૂર કરો",
+        "birthTime": "જન્મ સમય",
+        "basicInformation": "મૂળભૂત માહિતી",
+        "profilePhoto": "પ્રોફાઇલ ફોટો",
+        "haveYouMangal": "શું તમને મંગળ છે?",
+        "haveYouShani": "શું તમને શનિ છે?"
       }
     }
   },
