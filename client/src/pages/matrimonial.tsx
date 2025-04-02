@@ -2,23 +2,31 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation } from "wouter";
+import { Alert, AlertDescription } from "@/components/ui/alert"; 
 import type { SearchMatrimonialProfile } from "@shared/schema";
 import MatrimonialSearchForm from "@/components/matrimonial/search-form";
 import MatrimonialProfileList from "@/components/matrimonial/profile-list";
 import RegistrationForm from "@/components/matrimonial/registration-form";
+import { useAuth } from "@/hooks/use-auth";
 
 export default function Matrimonial() {
   const [searchCriteria, setSearchCriteria] = useState<SearchMatrimonialProfile>({});
   const { t } = useTranslation();
   const [location] = useLocation();
   const [activeTab, setActiveTab] = useState<string>("search");
+  const { isMatrimonialUser, isAdmin, isRegularUser } = useAuth();
+
+  // User with just "user" role can only access the registration tab
+  // Admin and Matrimonial users can access both search and register tabs
+  const hasSearchAccess = isMatrimonialUser() || isAdmin();
+  const registerOnly = isRegularUser() && !isMatrimonialUser() && !isAdmin();
 
   useEffect(() => {
     const params = new URLSearchParams(location.split('?')[1]);
-    if (params.get('register') === 'true') {
+    if (params.get('register') === 'true' || registerOnly) {
       setActiveTab("register");
     }
-  }, [location]);
+  }, [location, registerOnly]);
 
   const handleSearch = (criteria: SearchMatrimonialProfile) => {
     setSearchCriteria(criteria);
@@ -28,16 +36,31 @@ export default function Matrimonial() {
     <div className="max-w-4xl mx-auto px-4">
       <h1 className="text-3xl font-bold mb-8">{t("matrimonial.title")}</h1>
 
+      {registerOnly && (
+        <Alert className="mb-6">
+          <AlertDescription>
+            You currently have access to create matrimonial profiles. To view and search other profiles, 
+            you need the Matrimonial role. Please contact an administrator for access.
+          </AlertDescription>
+        </Alert>
+      )}
+
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
         <TabsList className="grid w-full grid-cols-2 mb-4">
-          <TabsTrigger value="search">{t("matrimonial.tabs.search")}</TabsTrigger>
-          <TabsTrigger value="register">{t("matrimonial.tabs.register")}</TabsTrigger>
+          <TabsTrigger value="search" disabled={!hasSearchAccess}>
+            {t("matrimonial.tabs.search")}
+          </TabsTrigger>
+          <TabsTrigger value="register">
+            {t("matrimonial.tabs.register")}
+          </TabsTrigger>
         </TabsList>
 
-        <TabsContent value="search" className="space-y-6">
-          <MatrimonialSearchForm onSearch={handleSearch} />
-          <MatrimonialProfileList searchCriteria={searchCriteria} />
-        </TabsContent>
+        {hasSearchAccess && (
+          <TabsContent value="search" className="space-y-6">
+            <MatrimonialSearchForm onSearch={handleSearch} />
+            <MatrimonialProfileList searchCriteria={searchCriteria} />
+          </TabsContent>
+        )}
 
         <TabsContent value="register">
           <RegistrationForm />

@@ -1,6 +1,6 @@
 import { createContext, ReactNode, useContext } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { insertUserSchema, type User, type InsertUser } from "@shared/schema";
+import { insertUserSchema, type User, type InsertUser, UserRoles } from "@shared/schema";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 
@@ -126,5 +126,25 @@ export function useAuth() {
   if (!context) {
     throw new Error("useAuth must be used within an AuthProvider");
   }
-  return context;
+  
+  // Utility functions to check user roles
+  const userRoles = context.user?.roles ? JSON.parse(context.user.roles as string) : [];
+  
+  const hasRole = (role: string) => {
+    return userRoles.includes(role);
+  };
+  
+  const isAdmin = () => hasRole(UserRoles.ADMIN);
+  const isMatrimonialUser = () => hasRole(UserRoles.MATRIMONIAL);
+  const isRegularUser = () => hasRole(UserRoles.USER);
+  
+  return {
+    ...context,
+    // Add role checking utilities
+    hasRole,
+    isAdmin,
+    isMatrimonialUser,
+    isRegularUser,
+    userRoles
+  };
 }

@@ -526,8 +526,15 @@ export function registerRoutes(app: Express) {
 
   // Admin User Management Routes
   app.get("/api/admin/users", async (req, res) => {
-    if (!req.isAuthenticated || req.user?.role !== "admin") {
+    if (!req.isAuthenticated || !req.user?.roles) {
       console.log("Unauthorized access attempt to admin users:", req.user);
+      return res.status(403).json({ error: "Unauthorized" });
+    }
+    
+    // Check if user has admin role in the roles array
+    const userRoles = JSON.parse(req.user.roles);
+    if (!userRoles.includes("admin")) {
+      console.log("Non-admin attempt to access admin users:", req.user);
       return res.status(403).json({ error: "Unauthorized" });
     }
 
@@ -547,7 +554,13 @@ export function registerRoutes(app: Express) {
   });
 
   app.post("/api/admin/users/:id/:action", async (req, res) => {
-    if (!req.isAuthenticated || req.user?.role !== "admin") {
+    if (!req.isAuthenticated || !req.user?.roles) {
+      return res.status(403).json({ error: "Unauthorized" });
+    }
+    
+    // Check if user has admin role in the roles array
+    const userRoles = JSON.parse(req.user.roles);
+    if (!userRoles.includes("admin")) {
       return res.status(403).json({ error: "Unauthorized" });
     }
 
@@ -592,6 +605,91 @@ export function registerRoutes(app: Express) {
     } catch (error) {
       console.error(`Error ${action} user:`, error);
       res.status(500).json({ error: `Failed to ${action} user` });
+    }
+  });
+
+  // Role management endpoints
+  app.post("/api/admin/users/:id/role/:action", async (req, res) => {
+    if (!req.isAuthenticated || !req.user?.roles) {
+      return res.status(403).json({ error: "Unauthorized" });
+    }
+    
+    // Check if user has admin role in the roles array
+    const adminRoles = JSON.parse(req.user.roles);
+    if (!adminRoles.includes("admin")) {
+      return res.status(403).json({ error: "Unauthorized" });
+    }
+
+    const userId = parseInt(req.params.id);
+    const action = req.params.action;
+    const { role } = req.body;
+
+    if (isNaN(userId)) {
+      return res.status(400).json({ error: "Invalid user ID" });
+    }
+
+    if (!role || typeof role !== 'string') {
+      return res.status(400).json({ error: "Invalid role" });
+    }
+
+    if (action !== 'add' && action !== 'remove') {
+      return res.status(400).json({ error: "Invalid action" });
+    }
+
+    try {
+      // First, get the current user's roles
+      const [targetUser] = await db
+        .select()
+        .from(users)
+        .where(eq(users.id, userId));
+
+      if (!targetUser) {
+        return res.status(404).json({ error: "User not found" });
+      }
+
+      // Parse current roles or initialize as empty array
+      let currentRoles = [];
+      try {
+        currentRoles = targetUser.roles ? JSON.parse(targetUser.roles as string) : [];
+      } catch (e) {
+        console.error("Error parsing user roles:", e);
+        currentRoles = [];
+      }
+
+      // Add or remove the role
+      let updatedRoles;
+      if (action === 'add') {
+        // Only add if it doesn't already exist
+        if (!currentRoles.includes(role)) {
+          updatedRoles = [...currentRoles, role];
+        } else {
+          return res.status(400).json({ error: "User already has this role" });
+        }
+      } else {
+        // Don't allow removing the last role
+        if (currentRoles.length <= 1) {
+          return res.status(400).json({ error: "Cannot remove the last role from a user" });
+        }
+        
+        // Only remove if it exists
+        if (currentRoles.includes(role)) {
+          updatedRoles = currentRoles.filter(r => r !== role);
+        } else {
+          return res.status(400).json({ error: "User doesn't have this role" });
+        }
+      }
+
+      // Update the user in the database
+      const [updatedUser] = await db
+        .update(users)
+        .set({ roles: JSON.stringify(updatedRoles) })
+        .where(eq(users.id, userId))
+        .returning();
+
+      res.json(updatedUser);
+    } catch (error) {
+      console.error(`Error managing user role:`, error);
+      res.status(500).json({ error: "Failed to update user role" });
     }
   });
 
@@ -665,7 +763,13 @@ export function registerRoutes(app: Express) {
   });
 
   app.post("/api/settings/profile-view-limit", async (req, res) => {
-    if (!req.isAuthenticated() || req.user?.role !== "admin") {
+    if (!req.isAuthenticated() || !req.user?.roles) {
+      return res.status(403).json({ error: "Unauthorized" });
+    }
+    
+    // Check if user has admin role in the roles array
+    const userRoles = JSON.parse(req.user.roles);
+    if (!userRoles.includes("admin")) {
       return res.status(403).json({ error: "Unauthorized" });
     }
 

@@ -8,7 +8,8 @@ export const users = pgTable("users", {
   username: varchar("username", { length: 15 }).notNull().unique("users_username_key"), // Modified for mobile number
   password: text("password").notNull(),
   email: text("email").notNull().unique("users_email_key"),
-  role: text("role").default("user").notNull(),
+  // Replaced single role with roles array to support multiple roles
+  roles: text("roles").default('["user"]').notNull(),
   isApproved: boolean("is_approved").default(false),
   isBlocked: boolean("is_blocked").default(false),
   createdAt: timestamp("created_at").defaultNow(),
@@ -25,7 +26,7 @@ export const insertUserSchema = createInsertSchema(users)
   })
   .omit({
     id: true,
-    role: true,
+    roles: true,
     isApproved: true,
     isBlocked: true,
     createdAt: true,
@@ -38,7 +39,18 @@ export const updateUserStatusSchema = z.object({
   isApproved: z.boolean(),
   isBlocked: z.boolean(),
   adminComment: z.string().optional(),
+  roles: z.array(z.string()).optional(),
 });
+
+// Define valid user roles for the system
+export const UserRoles = {
+  ADMIN: "admin",
+  USER: "user", 
+  MATRIMONIAL: "matrimonial"
+} as const;
+
+// Type for user roles
+export type UserRole = typeof UserRoles[keyof typeof UserRoles];
 
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;

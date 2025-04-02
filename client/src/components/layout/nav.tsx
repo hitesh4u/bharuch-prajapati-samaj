@@ -33,7 +33,11 @@ export default function Nav() {
     retry: false,
   });
 
-  const showMatrimonialLink = settings?.visible ?? false;
+  // Check if user has matrimonial role
+  const { isAdmin, isMatrimonialUser } = useAuth();
+  
+  // Show matrimonial link if system setting is enabled AND user has proper role
+  const showMatrimonialLink = (settings?.visible ?? false) && (isAdmin() || isMatrimonialUser());
 
   // No max width restriction for title text - will show full text
 
@@ -66,7 +70,7 @@ export default function Nav() {
           </span>
         </Link>
       )}
-      {user?.role === 'admin' && (
+      {isAdmin() && (
         <Link href="/admin">
           <span className={`cursor-pointer ${location.startsWith("/admin") ? "text-red-600" : ""}`}>
             Admin Panel
@@ -125,7 +129,7 @@ export default function Nav() {
           </Button>
         </Link>
       )}
-      {user?.role === 'admin' && (
+      {isAdmin() && (
         <Link href="/admin">
           <Button 
             variant="ghost" 

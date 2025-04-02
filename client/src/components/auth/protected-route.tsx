@@ -2,14 +2,22 @@ import { useAuth } from "@/hooks/use-auth";
 import { Loader2 } from "lucide-react";
 import { Redirect } from "wouter";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { UserRoles } from "@shared/schema";
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
   adminOnly?: boolean;
+  matrimonialOnly?: boolean;
+  requiredRoles?: string[];
 }
 
-export function ProtectedRoute({ children, adminOnly = false }: ProtectedRouteProps) {
-  const { user, isLoading } = useAuth();
+export function ProtectedRoute({ 
+  children, 
+  adminOnly = false, 
+  matrimonialOnly = false,
+  requiredRoles = []
+}: ProtectedRouteProps) {
+  const { user, isLoading, hasRole, isAdmin, isMatrimonialUser } = useAuth();
 
   if (isLoading) {
     return (
@@ -25,12 +33,38 @@ export function ProtectedRoute({ children, adminOnly = false }: ProtectedRoutePr
   }
 
   // Check for admin access if route is admin-only
-  if (adminOnly && user.role !== 'admin') {
+  if (adminOnly && !isAdmin()) {
     return (
       <div className="max-w-2xl mx-auto p-4">
         <Alert variant="destructive">
           <AlertDescription>
             You do not have permission to access this page. This section is restricted to administrators only.
+          </AlertDescription>
+        </Alert>
+      </div>
+    );
+  }
+
+  // Check for matrimonial access if route is matrimonial-only
+  if (matrimonialOnly && !isAdmin() && !isMatrimonialUser()) {
+    return (
+      <div className="max-w-2xl mx-auto p-4">
+        <Alert variant="destructive">
+          <AlertDescription>
+            You do not have permission to access this page. This section is restricted to users with matrimonial access.
+          </AlertDescription>
+        </Alert>
+      </div>
+    );
+  }
+
+  // Check for specific required roles
+  if (requiredRoles.length > 0 && !requiredRoles.some(role => hasRole(role)) && !isAdmin()) {
+    return (
+      <div className="max-w-2xl mx-auto p-4">
+        <Alert variant="destructive">
+          <AlertDescription>
+            You do not have permission to access this page. This section requires specific role permissions.
           </AlertDescription>
         </Alert>
       </div>
