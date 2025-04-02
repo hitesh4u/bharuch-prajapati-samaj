@@ -23,8 +23,8 @@ export default function MatrimonialProfileList({ searchCriteria }: ProfileListPr
   const { toast } = useToast();
   const [selectedProfile, setSelectedProfile] = useState<MatrimonialProfile | null>(null);
   
-  // Determine if the user should see full contact info based on role
-  const canViewFullContactInfo = isAdmin() || isMatrimonialUser();
+  // Show full contact info to all users as per client requirement
+  const canViewFullContactInfo = true;
 
   // Fetch profiles
   const { data: profiles, isLoading: profilesLoading } = useQuery<MatrimonialProfile[]>({

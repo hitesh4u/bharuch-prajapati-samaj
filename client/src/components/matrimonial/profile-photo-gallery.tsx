@@ -35,8 +35,9 @@ export default function ProfilePhotoGallery({
   // Use uploaded photos or fallback to defaults based on gender
   const defaultPhotos = gender === 'F' ? DEFAULT_FEMALE_PHOTOS : DEFAULT_MALE_PHOTOS;
   const allPhotos = [profilePhoto, ...photos].filter(Boolean) as string[];
-  const displayPhotos = allPhotos.length >= 3 ? allPhotos.slice(0, 3) : defaultPhotos;
-  const hasMorePhotos = allPhotos.length > 3;
+  // Show all photos since we've enabled full access
+  const displayPhotos = allPhotos.length > 0 ? allPhotos : defaultPhotos;
+  const hasMorePhotos = false; // Set to false as we're showing all photos
 
   const handlePrevious = () => {
     setSelectedPhotoIndex((prev) =>
@@ -52,7 +53,12 @@ export default function ProfilePhotoGallery({
 
   return (
     <>
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+      <div className={cn(
+        "grid gap-4",
+        displayPhotos.length === 1 && "grid-cols-1",
+        displayPhotos.length === 2 && "grid-cols-1 sm:grid-cols-2",
+        displayPhotos.length >= 3 && "grid-cols-1 sm:grid-cols-2 md:grid-cols-3"
+      )}>
         {displayPhotos.map((photo, index) => (
           <div
             key={index}
@@ -63,23 +69,12 @@ export default function ProfilePhotoGallery({
               alt={`Photo ${index + 1}`}
               className={cn(
                 "w-full h-full object-cover transition-transform group-hover:scale-105",
-                index === 0 && allPhotos.length > 0 && "ring-2 ring-primary ring-offset-2",
-                !showFullGallery && index > 0 && allPhotos.length > 0 && "blur-[12px]"
+                index === 0 && allPhotos.length > 0 && "ring-2 ring-primary ring-offset-2"
               )}
             />
             {index === 0 && allPhotos.length > 0 && (
               <div className="absolute top-2 left-2 bg-primary/80 text-primary-foreground text-xs px-2 py-1 rounded-full">
                 Profile Photo
-              </div>
-            )}
-            {!showFullGallery && index > 0 && allPhotos.length > 0 && (
-              <div className="absolute inset-0 flex items-center justify-center bg-black/40">
-                <div className="text-center space-y-2">
-                  <Lock className="h-6 w-6 text-white/80" />
-                  <p className="text-white text-sm px-3 py-1 bg-black/50 rounded">
-                    Contact Admin
-                  </p>
-                </div>
               </div>
             )}
             <button
@@ -92,16 +87,7 @@ export default function ProfilePhotoGallery({
           </div>
         ))}
 
-        {hasMorePhotos && !showFullGallery && (
-          <div className="relative aspect-[4/5] rounded-lg bg-muted/50 flex items-center justify-center">
-            <div className="text-center space-y-2">
-              <Lock className="h-8 w-8 mx-auto text-muted-foreground" />
-              <p className="text-sm text-muted-foreground px-4">
-                {allPhotos.length - 3} more photos available
-              </p>
-            </div>
-          </div>
-        )}
+        {/* All photos are now visible by default, no need to show this message */}
       </div>
 
       <Dialog open={selectedPhotoIndex !== null} onOpenChange={() => setSelectedPhotoIndex(null)}>
@@ -121,19 +107,8 @@ export default function ProfilePhotoGallery({
                 <img
                   src={displayPhotos[selectedPhotoIndex]}
                   alt={`Photo ${selectedPhotoIndex + 1}`}
-                  className={cn(
-                    "max-h-[80vh] object-contain",
-                    !showFullGallery && selectedPhotoIndex > 0 && allPhotos.length > 0 && "blur-[12px]"
-                  )}
+                  className="max-h-[80vh] object-contain"
                 />
-              )}
-              {!showFullGallery && selectedPhotoIndex !== null && selectedPhotoIndex > 0 && allPhotos.length > 0 && (
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <div className="text-center space-y-4 bg-black/60 p-6 rounded-lg">
-                    <Lock className="h-12 w-12 mx-auto text-white" />
-                    <p className="text-white text-lg">Contact admin to view full photos</p>
-                  </div>
-                </div>
               )}
             </div>
 

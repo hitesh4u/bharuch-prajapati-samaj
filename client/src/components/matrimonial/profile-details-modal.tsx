@@ -46,7 +46,7 @@ export default function ProfileDetailsModal({
           <ProfilePhotoGallery
             photos={displayPhotos}
             profilePhoto={displayProfilePhoto}
-            showFullGallery={showFullContactInfo}
+            showFullGallery={true}
           />
 
           <div className="flex flex-col sm:flex-row items-start gap-4">
@@ -127,22 +127,13 @@ export default function ProfileDetailsModal({
           <div className="bg-accent/50 p-4 rounded-lg space-y-3">
             <h4 className="font-semibold">Contact Information</h4>
             
-            {!showFullContactInfo && (
-              <Alert className="bg-amber-50 border-amber-200">
-                <AlertCircle className="h-4 w-4 text-amber-600" />
-                <AlertDescription className="text-amber-800 text-sm">
-                  {t('matrimonial.limitedAccessNotice', 'Contact information is partially hidden. For full access, please contact an administrator.')}
-                </AlertDescription>
-              </Alert>
-            )}
-            
             <p className="flex items-center gap-2">
               <Phone className="h-4 w-4" />
-              {showFullContactInfo ? profile.contact : maskContactInfo(profile.contact)}
+              {profile.contact}
             </p>
             <p className="flex items-center gap-2">
               <Mail className="h-4 w-4" />
-              {showFullContactInfo ? profile.email : maskContactInfo(profile.email)}
+              {profile.email}
             </p>
           </div>
         </div>
