@@ -151,6 +151,12 @@
       "search": "Find Matches",
       "register": "Create Profile"
     },
+    "profile": {
+      "maritalStatus": "Marital Status",
+      "married": "Married",
+      "unmarried": "Unmarried",
+      "occupation": "Occupation"
+    },
     "search": {
       "title": "Search Filters",
       "gender": "Looking For",

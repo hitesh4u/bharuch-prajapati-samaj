@@ -489,7 +489,7 @@ export default function ProfileDetailsModal({
             </div>
             
             {/* Siblings */}
-            {profile.siblings && profile.siblings.length > 0 && (
+            {profile.siblings && Array.isArray(profile.siblings) && profile.siblings.length > 0 && (
               <div className="bg-card p-5 rounded-lg border shadow-sm">
                 <div className="flex items-center gap-2 mb-4">
                   <Users className="h-5 w-5 text-primary" />
@@ -497,20 +497,21 @@ export default function ProfileDetailsModal({
                 </div>
                 
                 <div className="space-y-3">
-                  {profile.siblings.map((sibling: any, index: number) => (
+                  {(profile.siblings as Sibling[]).map((sibling, index) => (
                     <div key={index} className="flex items-start gap-3 p-3 bg-accent/30 rounded-md">
                       <SquareUser className="h-5 w-5 text-primary/70 mt-1" />
                       <div>
                         <div className="font-medium">
-                          {sibling.name} - {sibling.relation}
+                          {sibling.name}
                         </div>
                         <div className="text-sm">
-                          Age: {sibling.age} years
-                          {sibling.maritalStatus && ` • Marital Status: ${sibling.maritalStatus}`}
+                          {t("matrimonial.profile.maritalStatus")}: {sibling.isMarried ? 
+                            t("matrimonial.profile.married") : 
+                            t("matrimonial.profile.unmarried")}
                         </div>
                         {sibling.occupation && (
                           <div className="text-xs text-muted-foreground mt-1">
-                            Occupation: {sibling.occupation}
+                            {t("matrimonial.profile.occupation")}: {sibling.occupation}
                           </div>
                         )}
                       </div>

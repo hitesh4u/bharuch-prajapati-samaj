@@ -91,6 +91,12 @@
       "search": "પાત્ર શોધો",
       "register": "પ્રોફાઇલ બનાવો"
     },
+    "profile": {
+      "maritalStatus": "વૈવાહિક સ્થિતિ",
+      "married": "પરિણીત",
+      "unmarried": "અપરિણીત",
+      "occupation": "વ્યવસાય"
+    },
     "search": {
       "title": "શોધ ફિલ્ટર્સ",
       "gender": "શોધવાનું",
