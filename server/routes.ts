@@ -526,14 +526,13 @@ export function registerRoutes(app: Express) {
 
   // Admin User Management Routes
   app.get("/api/admin/users", async (req, res) => {
-    if (!req.isAuthenticated || !req.user?.roles) {
+    if (!req.isAuthenticated || !req.user?.role) {
       console.log("Unauthorized access attempt to admin users:", req.user);
       return res.status(403).json({ error: "Unauthorized" });
     }
     
-    // Check if user has admin role in the roles array
-    const userRoles = JSON.parse(req.user.roles);
-    if (!userRoles.includes("admin")) {
+    // Check if user has admin role
+    if (req.user.role !== "admin") {
       console.log("Non-admin attempt to access admin users:", req.user);
       return res.status(403).json({ error: "Unauthorized" });
     }
@@ -554,13 +553,12 @@ export function registerRoutes(app: Express) {
   });
 
   app.post("/api/admin/users/:id/:action", async (req, res) => {
-    if (!req.isAuthenticated || !req.user?.roles) {
+    if (!req.isAuthenticated || !req.user?.role) {
       return res.status(403).json({ error: "Unauthorized" });
     }
     
-    // Check if user has admin role in the roles array
-    const userRoles = JSON.parse(req.user.roles);
-    if (!userRoles.includes("admin")) {
+    // Check if user has admin role
+    if (req.user.role !== "admin") {
       return res.status(403).json({ error: "Unauthorized" });
     }
 
