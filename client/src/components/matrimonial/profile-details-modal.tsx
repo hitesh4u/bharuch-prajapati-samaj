@@ -3,7 +3,9 @@ import { Avatar } from "@/components/ui/avatar";
 import { 
   User, MapPin, GraduationCap, Briefcase, Mail, Phone, Calendar, Clock, X, 
   AlertCircle, Heart, Home, Droplets, Utensils, Star, Users, UserCircle, 
-  ScrollText, Building, SquareUser
+  ScrollText, Building, SquareUser, Info, Cake, Scale, Ruler, ChefHat, 
+  Activity, BookOpen, Landmark, HelpCircle, CaseSensitive, Coins, Award,
+  ImageIcon
 } from "lucide-react";
 import type { MatrimonialProfile, Sibling } from "@shared/schema";
 import { useTranslation } from "react-i18next";
@@ -13,6 +15,15 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import ProfilePhotoGallery from "./profile-photo-gallery";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useState } from "react";
+import { cn } from "@/lib/utils";
+import { 
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 interface ProfileDetailsModalProps {
   profile: MatrimonialProfile;
@@ -28,6 +39,7 @@ export default function ProfileDetailsModal({
   showFullContactInfo = false
 }: ProfileDetailsModalProps) {
   const { t } = useTranslation();
+  const [activeTab, setActiveTab] = useState<string>("profile");
   
   // For regular users, show profile photo and 2 additional photos (blurred)
   const displayPhotos = profile.photos || [];
@@ -35,7 +47,7 @@ export default function ProfileDetailsModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
         <div className="fixed top-4 right-4 z-50">
           <DialogClose asChild>
             <Button variant="ghost" className="h-6 w-6 p-0 rounded-full bg-background/80 backdrop-blur-sm hover:bg-background/90">
@@ -44,231 +56,351 @@ export default function ProfileDetailsModal({
           </DialogClose>
         </div>
 
-        <DialogHeader className="pt-6 sm:pt-8">
-          <DialogTitle className="text-2xl font-semibold">{profile.name}</DialogTitle>
-        </DialogHeader>
-
-        <div className="space-y-6 pb-6">
-          <ProfilePhotoGallery
-            photos={displayPhotos}
-            profilePhoto={displayProfilePhoto}
-            showFullGallery={true}
-          />
-
-          <div className="flex flex-col sm:flex-row items-start gap-4">
-            <Avatar className="h-24 w-24">
+        <DialogHeader className="pb-2">
+          <div className="flex items-center gap-4">
+            <Avatar className="h-16 w-16 border-2 border-primary/20">
               {profile.profilePhoto ? (
                 <img src={profile.profilePhoto} alt={profile.name} className="rounded-full" />
               ) : (
-                <User className="h-12 w-12" />
+                <User className="h-10 w-10" />
               )}
             </Avatar>
-            <div className="space-y-2">
-              <h3 className="text-xl font-semibold">{profile.name}</h3>
-              <p className="text-muted-foreground">
-                {calculateAge(new Date(profile.birthDate))} years | {profile.maritalStatus}
-              </p>
-              <div className="flex flex-wrap gap-2 text-sm">
-                {profile.isMangar && (
-                  <Badge variant="outline" className="bg-green-100 text-green-800 hover:bg-green-200">
-                    Mangal
-                  </Badge>
-                )}
-                {profile.isSani && (
-                  <Badge variant="outline" className="bg-blue-100 text-blue-800 hover:bg-blue-200">
-                    Shani
-                  </Badge>
-                )}
-                {profile.isVegetarian !== undefined && (
-                  <Badge variant="outline" className={profile.isVegetarian ? "bg-green-100 text-green-800" : "bg-orange-100 text-orange-800"}>
-                    <Utensils className="mr-1 h-3 w-3" />
-                    {profile.isVegetarian ? "Vegetarian" : "Non-Vegetarian"}
-                  </Badge>
-                )}
+            <div>
+              <DialogTitle className="text-2xl font-semibold">{profile.name}</DialogTitle>
+              <div className="flex flex-wrap gap-2 mt-1">
+                <span className="text-muted-foreground text-sm">
+                  {calculateAge(new Date(profile.birthDate))} years | {profile.maritalStatus}
+                </span>
+                <span className="text-muted-foreground text-sm">•</span>
+                <span className="text-muted-foreground text-sm">{profile.location}</span>
               </div>
-            </div>
-          </div>
-
-          {/* Basic Information */}
-          <div className="bg-accent/30 p-4 rounded-lg">
-            <h4 className="font-semibold mb-3">Basic Information</h4>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div className="flex items-center gap-2">
-                <Calendar className="h-4 w-4 text-primary" />
-                <span className="text-sm font-medium">Birth Date:</span>
-                <span className="text-sm">{format(new Date(profile.birthDate), 'MMMM d, yyyy')}</span>
-              </div>
-              
-              {profile.birthTime && (
-                <div className="flex items-center gap-2">
-                  <Clock className="h-4 w-4 text-primary" />
-                  <span className="text-sm font-medium">Birth Time:</span>
-                  <span className="text-sm">{profile.birthTime}</span>
-                </div>
-              )}
-              
-              {profile.birthPlace && (
-                <div className="flex items-center gap-2">
-                  <MapPin className="h-4 w-4 text-primary" />
-                  <span className="text-sm font-medium">Birth Place:</span>
-                  <span className="text-sm">{profile.birthPlace}</span>
-                </div>
-              )}
-              
-              <div className="flex items-center gap-2">
-                <Heart className="h-4 w-4 text-primary" />
-                <span className="text-sm font-medium">Height:</span>
-                <span className="text-sm">{profile.height}</span>
-              </div>
-              
-              {profile.weight && (
-                <div className="flex items-center gap-2">
-                  <Heart className="h-4 w-4 text-primary" />
-                  <span className="text-sm font-medium">Weight:</span>
-                  <span className="text-sm">{profile.weight}</span>
-                </div>
-              )}
-              
-              {profile.bloodGroup && (
-                <div className="flex items-center gap-2">
-                  <Droplets className="h-4 w-4 text-primary" />
-                  <span className="text-sm font-medium">Blood Group:</span>
-                  <span className="text-sm">{profile.bloodGroup}</span>
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* Location Information */}
-          <div className="bg-accent/30 p-4 rounded-lg">
-            <h4 className="font-semibold mb-3">Location Information</h4>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div className="flex items-start gap-2">
-                <Home className="h-4 w-4 text-primary mt-1" />
-                <div>
-                  <span className="text-sm font-medium">Current Location:</span>
-                  <p className="text-sm">{profile.location}</p>
-                </div>
-              </div>
-              
-              {profile.nativePlace && (
-                <div className="flex items-start gap-2">
-                  <Building className="h-4 w-4 text-primary mt-1" />
-                  <div>
-                    <span className="text-sm font-medium">Native Place:</span>
-                    <p className="text-sm">{profile.nativePlace}</p>
-                  </div>
-                </div>
-              )}
-              
-              {profile.mosarPlace && (
-                <div className="flex items-start gap-2">
-                  <MapPin className="h-4 w-4 text-primary mt-1" />
-                  <div>
-                    <span className="text-sm font-medium">Mosar Place:</span>
-                    <p className="text-sm">{profile.mosarPlace}</p>
-                  </div>
-                </div>
-              )}
             </div>
           </div>
           
-          {/* Education and Career */}
-          <div className="bg-accent/30 p-4 rounded-lg">
-            <h4 className="font-semibold mb-3">Education & Career</h4>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div className="space-y-2">
-                <div className="flex items-start gap-2">
-                  <GraduationCap className="h-4 w-4 text-primary mt-1" />
-                  <div>
-                    <span className="text-sm font-medium">Education:</span>
-                    <p className="text-sm">{profile.education}</p>
-                  </div>
-                </div>
+          <div className="flex flex-wrap gap-2 mt-2">
+            {profile.isMangar && (
+              <TooltipProvider>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Badge variant="outline" className="bg-green-100 text-green-800 hover:bg-green-200">
+                      Mangal
+                    </Badge>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    <p>Manglik status</p>
+                  </TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
+            )}
+            {profile.isSani && (
+              <TooltipProvider>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Badge variant="outline" className="bg-blue-100 text-blue-800 hover:bg-blue-200">
+                      Shani
+                    </Badge>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    <p>Shani dosha in horoscope</p>
+                  </TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
+            )}
+            {profile.isVegetarian !== undefined && (
+              <Badge variant="outline" className={profile.isVegetarian ? "bg-green-100 text-green-800" : "bg-orange-100 text-orange-800"}>
+                <Utensils className="mr-1 h-3 w-3" />
+                {profile.isVegetarian ? "Vegetarian" : "Non-Vegetarian"}
+              </Badge>
+            )}
+          </div>
+        </DialogHeader>
+
+        <Tabs defaultValue="profile" className="mt-2" onValueChange={setActiveTab}>
+          <TabsList className="grid grid-cols-5 w-full mb-4">
+            <TabsTrigger value="profile" className="flex gap-1 items-center">
+              <User className="h-4 w-4" />
+              <span className="hidden sm:inline">Profile</span>
+            </TabsTrigger>
+            <TabsTrigger value="photos" className="flex gap-1 items-center">
+              <ImageIcon className="h-4 w-4" />
+              <span className="hidden sm:inline">Photos</span>
+            </TabsTrigger>
+            <TabsTrigger value="career" className="flex gap-1 items-center">
+              <Briefcase className="h-4 w-4" />
+              <span className="hidden sm:inline">Career</span>
+            </TabsTrigger>
+            <TabsTrigger value="family" className="flex gap-1 items-center">
+              <Users className="h-4 w-4" />
+              <span className="hidden sm:inline">Family</span>
+            </TabsTrigger>
+            <TabsTrigger value="contact" className="flex gap-1 items-center">
+              <Phone className="h-4 w-4" />
+              <span className="hidden sm:inline">Contact</span>
+            </TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="profile" className="mt-0 space-y-4">
+            {/* Basic Information Card */}
+            <div className="bg-card p-5 rounded-lg border shadow-sm">
+              <div className="flex items-center gap-2 mb-4">
+                <Info className="h-5 w-5 text-primary" />
+                <h3 className="text-lg font-semibold">Basic Information</h3>
               </div>
               
-              <div className="space-y-3">
-                <div className="flex items-start gap-2">
-                  <Briefcase className="h-4 w-4 text-primary mt-1" />
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="flex items-center gap-3 p-2 rounded-md hover:bg-accent/50 transition-colors">
+                  <Cake className="h-5 w-5 text-primary/70" />
                   <div>
-                    <span className="text-sm font-medium">Occupation:</span>
-                    <p className="text-sm">{profile.occupation}</p>
+                    <div className="text-xs text-muted-foreground">Birth Date</div>
+                    <div className="font-medium">{format(new Date(profile.birthDate), 'MMMM d, yyyy')}</div>
                   </div>
                 </div>
                 
-                {profile.jobDescription && (
-                  <div className="flex items-start gap-2">
-                    <ScrollText className="h-4 w-4 text-primary mt-1" />
+                {profile.birthTime && (
+                  <div className="flex items-center gap-3 p-2 rounded-md hover:bg-accent/50 transition-colors">
+                    <Clock className="h-5 w-5 text-primary/70" />
                     <div>
-                      <span className="text-sm font-medium">Job Description:</span>
-                      <p className="text-sm">{profile.jobDescription}</p>
+                      <div className="text-xs text-muted-foreground">Birth Time</div>
+                      <div className="font-medium">{profile.birthTime}</div>
                     </div>
                   </div>
                 )}
                 
-                <div className="flex items-start gap-2">
-                  <Star className="h-4 w-4 text-primary mt-1" />
+                {profile.birthPlace && (
+                  <div className="flex items-center gap-3 p-2 rounded-md hover:bg-accent/50 transition-colors">
+                    <MapPin className="h-5 w-5 text-primary/70" />
+                    <div>
+                      <div className="text-xs text-muted-foreground">Birth Place</div>
+                      <div className="font-medium">{profile.birthPlace}</div>
+                    </div>
+                  </div>
+                )}
+                
+                <div className="flex items-center gap-3 p-2 rounded-md hover:bg-accent/50 transition-colors">
+                  <Ruler className="h-5 w-5 text-primary/70" />
                   <div>
-                    <span className="text-sm font-medium">Annual Income:</span>
-                    <p className="text-sm">{profile.income}</p>
+                    <div className="text-xs text-muted-foreground">Height</div>
+                    <div className="font-medium">{profile.height}</div>
+                  </div>
+                </div>
+                
+                {profile.weight && (
+                  <div className="flex items-center gap-3 p-2 rounded-md hover:bg-accent/50 transition-colors">
+                    <Scale className="h-5 w-5 text-primary/70" />
+                    <div>
+                      <div className="text-xs text-muted-foreground">Weight</div>
+                      <div className="font-medium">{profile.weight}</div>
+                    </div>
+                  </div>
+                )}
+                
+                {profile.bloodGroup && (
+                  <div className="flex items-center gap-3 p-2 rounded-md hover:bg-accent/50 transition-colors">
+                    <Droplets className="h-5 w-5 text-primary/70" />
+                    <div>
+                      <div className="text-xs text-muted-foreground">Blood Group</div>
+                      <div className="font-medium">{profile.bloodGroup}</div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+            
+            {/* Location Information Card */}
+            <div className="bg-card p-5 rounded-lg border shadow-sm">
+              <div className="flex items-center gap-2 mb-4">
+                <Home className="h-5 w-5 text-primary" />
+                <h3 className="text-lg font-semibold">Location Information</h3>
+              </div>
+              
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="flex items-start gap-3 p-2 rounded-md hover:bg-accent/50 transition-colors">
+                  <MapPin className="h-5 w-5 text-primary/70 mt-1" />
+                  <div>
+                    <div className="text-xs text-muted-foreground">Current Location</div>
+                    <div className="font-medium">{profile.location}</div>
+                  </div>
+                </div>
+                
+                {profile.nativePlace && (
+                  <div className="flex items-start gap-3 p-2 rounded-md hover:bg-accent/50 transition-colors">
+                    <Building className="h-5 w-5 text-primary/70 mt-1" />
+                    <div>
+                      <div className="text-xs text-muted-foreground">Native Place</div>
+                      <div className="font-medium">{profile.nativePlace}</div>
+                    </div>
+                  </div>
+                )}
+                
+                {profile.mosarPlace && (
+                  <div className="flex items-start gap-3 p-2 rounded-md hover:bg-accent/50 transition-colors">
+                    <Landmark className="h-5 w-5 text-primary/70 mt-1" />
+                    <div>
+                      <div className="text-xs text-muted-foreground">Mosar Place</div>
+                      <div className="font-medium">{profile.mosarPlace}</div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+            
+            {/* About Section */}
+            <div className="bg-card p-5 rounded-lg border shadow-sm">
+              <div className="flex items-center gap-2 mb-4">
+                <UserCircle className="h-5 w-5 text-primary" />
+                <h3 className="text-lg font-semibold">About</h3>
+              </div>
+              
+              <p className="leading-relaxed text-muted-foreground">{profile.about}</p>
+            </div>
+            
+            {/* Partner Expectations */}
+            {profile.expectations && (
+              <div className="bg-card p-5 rounded-lg border shadow-sm">
+                <div className="flex items-center gap-2 mb-4">
+                  <HelpCircle className="h-5 w-5 text-primary" />
+                  <h3 className="text-lg font-semibold">Partner Preferences</h3>
+                </div>
+                
+                <p className="leading-relaxed text-muted-foreground">{profile.expectations}</p>
+              </div>
+            )}
+          </TabsContent>
+
+          <TabsContent value="photos" className="mt-0">
+            <div className="bg-card p-5 rounded-lg border shadow-sm">
+              <div className="flex items-center gap-2 mb-4">
+                <ImageIcon className="h-5 w-5 text-primary" />
+                <h3 className="text-lg font-semibold">Photos</h3>
+              </div>
+              
+              <ProfilePhotoGallery
+                photos={displayPhotos}
+                profilePhoto={displayProfilePhoto}
+                showFullGallery={true}
+              />
+            </div>
+          </TabsContent>
+
+          <TabsContent value="career" className="mt-0 space-y-4">
+            {/* Education Information */}
+            <div className="bg-card p-5 rounded-lg border shadow-sm">
+              <div className="flex items-center gap-2 mb-4">
+                <GraduationCap className="h-5 w-5 text-primary" />
+                <h3 className="text-lg font-semibold">Education</h3>
+              </div>
+              
+              <div className="flex items-start gap-3 p-3 bg-accent/30 rounded-md">
+                <BookOpen className="h-5 w-5 text-primary/70 mt-1" />
+                <div>
+                  <div className="text-sm font-medium">Educational Background</div>
+                  <div className="text-muted-foreground">{profile.education}</div>
+                </div>
+              </div>
+            </div>
+            
+            {/* Career Information */}
+            <div className="bg-card p-5 rounded-lg border shadow-sm">
+              <div className="flex items-center gap-2 mb-4">
+                <Briefcase className="h-5 w-5 text-primary" />
+                <h3 className="text-lg font-semibold">Career</h3>
+              </div>
+              
+              <div className="space-y-4">
+                <div className="flex items-start gap-3 p-3 bg-accent/30 rounded-md">
+                  <CaseSensitive className="h-5 w-5 text-primary/70 mt-1" />
+                  <div>
+                    <div className="text-sm font-medium">Occupation</div>
+                    <div className="text-muted-foreground">{profile.occupation}</div>
+                  </div>
+                </div>
+                
+                {profile.jobDescription && (
+                  <div className="flex items-start gap-3 p-3 bg-accent/30 rounded-md">
+                    <ScrollText className="h-5 w-5 text-primary/70 mt-1" />
+                    <div>
+                      <div className="text-sm font-medium">Job Description</div>
+                      <div className="text-muted-foreground">{profile.jobDescription}</div>
+                    </div>
+                  </div>
+                )}
+                
+                <div className="flex items-start gap-3 p-3 bg-accent/30 rounded-md">
+                  <Coins className="h-5 w-5 text-primary/70 mt-1" />
+                  <div>
+                    <div className="text-sm font-medium">Annual Income</div>
+                    <div className="text-muted-foreground">{profile.income}</div>
                   </div>
                 </div>
               </div>
             </div>
-          </div>
-          
-          {/* Family Information */}
-          <div className="bg-accent/30 p-4 rounded-lg">
-            <h4 className="font-semibold mb-3">Family Information</h4>
-            <div className="grid gap-4 sm:grid-cols-2">
-              {profile.fatherName && (
-                <div className="flex items-start gap-2">
-                  <UserCircle className="h-4 w-4 text-primary mt-1" />
-                  <div>
-                    <span className="text-sm font-medium">Father's Name:</span>
-                    <p className="text-sm">{profile.fatherName}</p>
-                    {profile.fatherOccupation && (
-                      <p className="text-xs text-muted-foreground">Occupation: {profile.fatherOccupation}</p>
-                    )}
-                  </div>
-                </div>
-              )}
+          </TabsContent>
+
+          <TabsContent value="family" className="mt-0 space-y-4">
+            {/* Parents Information */}
+            <div className="bg-card p-5 rounded-lg border shadow-sm">
+              <div className="flex items-center gap-2 mb-4">
+                <Users className="h-5 w-5 text-primary" />
+                <h3 className="text-lg font-semibold">Family</h3>
+              </div>
               
-              {profile.motherName && (
-                <div className="flex items-start gap-2">
-                  <UserCircle className="h-4 w-4 text-primary mt-1" />
-                  <div>
-                    <span className="text-sm font-medium">Mother's Name:</span>
-                    <p className="text-sm">{profile.motherName}</p>
-                    {profile.motherOccupation && (
-                      <p className="text-xs text-muted-foreground">Occupation: {profile.motherOccupation}</p>
-                    )}
+              <div className="grid gap-4 sm:grid-cols-2">
+                {profile.fatherName && (
+                  <div className="flex items-start gap-3 p-3 bg-accent/30 rounded-md">
+                    <UserCircle className="h-5 w-5 text-primary/70 mt-1" />
+                    <div>
+                      <div className="text-sm font-medium">Father</div>
+                      <div>{profile.fatherName}</div>
+                      {profile.fatherOccupation && (
+                        <div className="text-xs text-muted-foreground mt-1">
+                          Occupation: {profile.fatherOccupation}
+                        </div>
+                      )}
+                    </div>
                   </div>
-                </div>
-              )}
+                )}
+                
+                {profile.motherName && (
+                  <div className="flex items-start gap-3 p-3 bg-accent/30 rounded-md">
+                    <UserCircle className="h-5 w-5 text-primary/70 mt-1" />
+                    <div>
+                      <div className="text-sm font-medium">Mother</div>
+                      <div>{profile.motherName}</div>
+                      {profile.motherOccupation && (
+                        <div className="text-xs text-muted-foreground mt-1">
+                          Occupation: {profile.motherOccupation}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
             </div>
             
             {/* Siblings */}
             {profile.siblings && profile.siblings.length > 0 && (
-              <div className="mt-4">
-                <h5 className="text-sm font-medium mb-2">Siblings:</h5>
-                <div className="space-y-2">
+              <div className="bg-card p-5 rounded-lg border shadow-sm">
+                <div className="flex items-center gap-2 mb-4">
+                  <Users className="h-5 w-5 text-primary" />
+                  <h3 className="text-lg font-semibold">Siblings ({profile.siblings.length})</h3>
+                </div>
+                
+                <div className="space-y-3">
                   {profile.siblings.map((sibling: any, index: number) => (
-                    <div key={index} className="flex items-start gap-2 border-b pb-2 last:border-0">
-                      <Users className="h-4 w-4 text-primary mt-1" />
+                    <div key={index} className="flex items-start gap-3 p-3 bg-accent/30 rounded-md">
+                      <SquareUser className="h-5 w-5 text-primary/70 mt-1" />
                       <div>
-                        <p className="text-sm">
-                          {sibling.name} ({sibling.relation}) - {sibling.age} years
-                        </p>
-                        {sibling.maritalStatus && (
-                          <p className="text-xs text-muted-foreground">
-                            Marital Status: {sibling.maritalStatus}
-                          </p>
-                        )}
+                        <div className="font-medium">
+                          {sibling.name} - {sibling.relation}
+                        </div>
+                        <div className="text-sm">
+                          Age: {sibling.age} years
+                          {sibling.maritalStatus && ` • Marital Status: ${sibling.maritalStatus}`}
+                        </div>
                         {sibling.occupation && (
-                          <p className="text-xs text-muted-foreground">
+                          <div className="text-xs text-muted-foreground mt-1">
                             Occupation: {sibling.occupation}
-                          </p>
+                          </div>
                         )}
                       </div>
                     </div>
@@ -276,40 +408,42 @@ export default function ProfileDetailsModal({
                 </div>
               </div>
             )}
-          </div>
-          
-          {/* About & Expectations */}
-          <div className="bg-accent/30 p-4 rounded-lg space-y-4">
-            <div>
-              <h4 className="font-semibold mb-2">About</h4>
-              <p className="text-sm">{profile.about}</p>
-            </div>
-            
-            {profile.expectations && (
-              <div>
-                <h4 className="font-semibold mb-2">Partner Expectations</h4>
-                <p className="text-sm">{profile.expectations}</p>
-              </div>
-            )}
-          </div>
+          </TabsContent>
 
-          {/* Contact Information */}
-          <div className="bg-accent/50 p-4 rounded-lg space-y-3">
-            <h4 className="font-semibold">Contact Information</h4>
-            
-            <p className="flex items-center gap-2">
-              <Phone className="h-4 w-4 text-primary" />
-              <span className="text-sm font-medium">Phone:</span>
-              <span className="text-sm">{profile.contact}</span>
-            </p>
-            
-            <p className="flex items-center gap-2">
-              <Mail className="h-4 w-4 text-primary" />
-              <span className="text-sm font-medium">Email:</span>
-              <span className="text-sm">{profile.email}</span>
-            </p>
-          </div>
-        </div>
+          <TabsContent value="contact" className="mt-0">
+            <div className="bg-card p-5 rounded-lg border shadow-sm">
+              <div className="flex items-center gap-2 mb-4">
+                <Phone className="h-5 w-5 text-primary" />
+                <h3 className="text-lg font-semibold">Contact Information</h3>
+              </div>
+              
+              <div className="space-y-4">
+                <div className="flex items-center gap-3 p-3 bg-accent/30 rounded-md">
+                  <Phone className="h-5 w-5 text-primary/70" />
+                  <div>
+                    <div className="text-sm font-medium">Phone Number</div>
+                    <div className="font-mono">{profile.contact}</div>
+                  </div>
+                </div>
+                
+                <div className="flex items-center gap-3 p-3 bg-accent/30 rounded-md">
+                  <Mail className="h-5 w-5 text-primary/70" />
+                  <div>
+                    <div className="text-sm font-medium">Email Address</div>
+                    <div className="font-mono">{profile.email}</div>
+                  </div>
+                </div>
+                
+                <div className="mt-4 text-center">
+                  <Button variant="outline" className="gap-2">
+                    <Phone className="h-4 w-4" />
+                    Contact via Phone
+                  </Button>
+                </div>
+              </div>
+            </div>
+          </TabsContent>
+        </Tabs>
       </DialogContent>
     </Dialog>
   );
