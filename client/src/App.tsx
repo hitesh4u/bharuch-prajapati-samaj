@@ -33,9 +33,9 @@ function Router() {
           <Route path="/auth" component={AuthPage} />
           <Route path="/career-guidance" component={CareerGuidance} />
 
-          {/* Regular matrimonial route - accessible to authenticated users with matrimonial role */}
+          {/* Regular matrimonial route - accessible to all authenticated users */}
           <Route path="/matrimonial">
-            <ProtectedRoute matrimonialOnly>
+            <ProtectedRoute>
               <Matrimonial />
             </ProtectedRoute>
           </Route>
