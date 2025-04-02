@@ -36,8 +36,9 @@ export default function Nav() {
   // Check if user has matrimonial role
   const { isAdmin, isMatrimonialUser } = useAuth();
   
-  // Show matrimonial link if system setting is enabled AND user has proper role
-  const showMatrimonialLink = (settings?.visible ?? false) && (isAdmin() || isMatrimonialUser());
+  // Show matrimonial link if system setting is enabled for all authenticated users
+  // The page itself will handle restricting access to specific tabs based on role
+  const showMatrimonialLink = (settings?.visible ?? false) && !!user;
 
   // No max width restriction for title text - will show full text
 
