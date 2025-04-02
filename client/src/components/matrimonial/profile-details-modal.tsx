@@ -1,10 +1,11 @@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogClose } from "@/components/ui/dialog";
 import { Avatar } from "@/components/ui/avatar";
-import { User, MapPin, GraduationCap, Briefcase, Mail, Phone, Calendar, Clock, X } from "lucide-react";
+import { User, MapPin, GraduationCap, Briefcase, Mail, Phone, Calendar, Clock, X, AlertCircle } from "lucide-react";
 import type { MatrimonialProfile } from "@shared/schema";
 import { useTranslation } from "react-i18next";
 import { format } from "date-fns";
 import { Button } from "@/components/ui/button";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import ProfilePhotoGallery from "./profile-photo-gallery";
 
 interface ProfileDetailsModalProps {
@@ -21,7 +22,7 @@ export default function ProfileDetailsModal({
   showFullContactInfo = false
 }: ProfileDetailsModalProps) {
   const { t } = useTranslation();
-
+  
   // For regular users, show profile photo and 2 additional photos (blurred)
   const displayPhotos = profile.photos || [];
   const displayProfilePhoto = profile.profilePhoto || null;
@@ -123,8 +124,18 @@ export default function ProfileDetailsModal({
             )}
           </div>
 
-          <div className="bg-accent/50 p-4 rounded-lg space-y-2">
+          <div className="bg-accent/50 p-4 rounded-lg space-y-3">
             <h4 className="font-semibold">Contact Information</h4>
+            
+            {!showFullContactInfo && (
+              <Alert className="bg-amber-50 border-amber-200">
+                <AlertCircle className="h-4 w-4 text-amber-600" />
+                <AlertDescription className="text-amber-800 text-sm">
+                  {t('matrimonial.limitedAccessNotice', 'Contact information is partially hidden. For full access, please contact an administrator.')}
+                </AlertDescription>
+              </Alert>
+            )}
+            
             <p className="flex items-center gap-2">
               <Phone className="h-4 w-4" />
               {showFullContactInfo ? profile.contact : maskContactInfo(profile.contact)}

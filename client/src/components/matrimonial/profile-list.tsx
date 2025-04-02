@@ -18,10 +18,13 @@ interface ProfileListProps {
 }
 
 export default function MatrimonialProfileList({ searchCriteria }: ProfileListProps) {
-  const { user } = useAuth();
+  const { user, isAdmin, isMatrimonialUser } = useAuth();
   const { t } = useTranslation();
   const { toast } = useToast();
   const [selectedProfile, setSelectedProfile] = useState<MatrimonialProfile | null>(null);
+  
+  // Determine if the user should see full contact info based on role
+  const canViewFullContactInfo = isAdmin() || isMatrimonialUser();
 
   // Fetch profiles
   const { data: profiles, isLoading: profilesLoading } = useQuery<MatrimonialProfile[]>({
@@ -133,7 +136,7 @@ export default function MatrimonialProfileList({ searchCriteria }: ProfileListPr
           profile={selectedProfile}
           open={!!selectedProfile}
           onOpenChange={(open) => !open && setSelectedProfile(null)}
-          showFullContactInfo={false}
+          showFullContactInfo={canViewFullContactInfo}
         />
       )}
     </div>
