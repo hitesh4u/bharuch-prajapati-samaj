@@ -249,19 +249,38 @@ export default function RegistrationForm() {
       transition={{ duration: 0.5 }}
     >
       <Card className="p-6">
-        <div className="flex items-center gap-2 mb-6">
-          <UserPlus className="h-5 w-5 text-red-500" />
-          <h2 className="text-lg font-semibold">{t("matrimonial.register.title")}</h2>
+        <div className="bg-white p-4 sm:p-6 rounded-xl border shadow-md overflow-hidden relative mb-6">
+          <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-indigo-500 to-purple-600"></div>
+          <div className="flex items-center gap-2 sm:gap-3">
+            <div className="p-2 sm:p-2.5 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 text-white">
+              <UserPlus className="h-4 w-4 sm:h-5 sm:w-5" />
+            </div>
+            <h2 className="text-base sm:text-lg font-semibold bg-clip-text text-transparent bg-gradient-to-r from-indigo-600 to-purple-700">
+              {t("matrimonial.register.title")}
+            </h2>
+          </div>
         </div>
 
-        <div className="text-sm text-muted-foreground mb-6">
-          Fields marked with <span className="text-red-500">*</span> are required
+        <div className="bg-white p-4 sm:p-6 rounded-xl border border-indigo-100 mb-6">
+          <div className="flex items-center gap-2 bg-indigo-50 p-3 rounded-lg">
+            <div className="p-2 rounded-full bg-indigo-100 flex-shrink-0">
+              <UserPlus className="h-4 w-4 text-indigo-600" />
+            </div>
+            <div className="text-sm text-indigo-800">
+              Fields marked with <span className="text-red-500 font-semibold">*</span> are required
+            </div>
+          </div>
         </div>
 
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
             <div className="space-y-4">
-              <h3 className="text-lg font-semibold">{t("matrimonial.register.form.basicInformation")}</h3>
+              <div className="flex items-center gap-2.5 mb-2">
+                <div className="w-1.5 h-6 bg-gradient-to-b from-indigo-500 to-purple-600 rounded-full"></div>
+                <h3 className="text-lg font-semibold bg-clip-text text-transparent bg-gradient-to-r from-indigo-600 to-purple-700">
+                  {t("matrimonial.register.form.basicInformation")}
+                </h3>
+              </div>
               <div className="grid gap-4 md:grid-cols-2">
                 <FormField
                   control={form.control}
@@ -481,7 +500,12 @@ export default function RegistrationForm() {
             </div>
 
             <div className="space-y-4">
-              <h3 className="text-lg font-semibold">{t("matrimonial.register.form.familyInformation")}</h3>
+              <div className="flex items-center gap-2.5 mb-2">
+                <div className="w-1.5 h-6 bg-gradient-to-b from-indigo-500 to-purple-600 rounded-full"></div>
+                <h3 className="text-lg font-semibold bg-clip-text text-transparent bg-gradient-to-r from-indigo-600 to-purple-700">
+                  {t("matrimonial.register.form.familyInformation")}
+                </h3>
+              </div>
               <div className="grid gap-4 md:grid-cols-2">
                 <FormField
                   control={form.control}
@@ -545,12 +569,18 @@ export default function RegistrationForm() {
                 />
               </div>
               <div className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <h4 className="text-base font-medium">{t("matrimonial.register.form.siblings")}</h4>
+                <div className="flex items-center justify-between bg-indigo-50 p-3 rounded-lg">
+                  <div className="flex items-center gap-2">
+                    <div className="p-2 rounded-full bg-indigo-100 flex-shrink-0">
+                      <UserPlus className="h-4 w-4 text-indigo-600" />
+                    </div>
+                    <h4 className="text-base font-medium text-indigo-900">{t("matrimonial.register.form.siblings")}</h4>
+                  </div>
                   <Button
                     type="button"
-                    variant="outline"
+                    variant="default"
                     size="sm"
+                    className="bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white transition-all duration-300 shadow-sm hover:shadow"
                     onClick={() => append({ name: '', occupation: '', isMarried: false })}
                   >
                     <Plus className="h-4 w-4 mr-2" />
@@ -834,23 +864,38 @@ export default function RegistrationForm() {
                 )}
               />
               <FormItem>
-                <FormLabel>
-                  <RequiredLabel>{t("matrimonial.register.form.photo")}</RequiredLabel>
-                </FormLabel>
+                <div className="flex items-center gap-2.5 mb-3">
+                  <div className="w-1.5 h-6 bg-gradient-to-b from-indigo-500 to-purple-600 rounded-full"></div>
+                  <FormLabel className="text-base font-semibold bg-clip-text text-transparent bg-gradient-to-r from-indigo-600 to-purple-700 m-0">
+                    {t("matrimonial.register.form.photo")}
+                    <span className="text-red-500 ml-1">*</span>
+                  </FormLabel>
+                </div>
                 <FormControl>
                   <div className="space-y-4">
-                    <Input
-                      type="file"
-                      name="photos"
-                      accept="image/*"
-                      multiple
-                      className="cursor-pointer"
-                      onChange={handlePhotoChange}
-                    />
-                    <div className="text-sm text-muted-foreground">
-                      {t("matrimonial.register.form.photoPlaceholder")}
-                      <br />
-                      {selectedPhotos.length}/3 photos uploaded (minimum 3 required)
+                    <div className="border-2 border-dashed border-indigo-200 rounded-lg p-6 bg-indigo-50/50 hover:bg-indigo-50 transition-colors">
+                      <div className="flex flex-col items-center justify-center gap-3">
+                        <div className="p-3 rounded-full bg-indigo-100">
+                          <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                          </svg>
+                        </div>
+                        <div className="text-center">
+                          <p className="text-sm font-medium text-indigo-900">{t("matrimonial.register.form.photoPlaceholder")}</p>
+                          <p className="text-xs text-indigo-700 mt-1">
+                            {selectedPhotos.length}/3 photos uploaded 
+                            <span className="font-semibold"> (minimum 3 required)</span>
+                          </p>
+                        </div>
+                        <Input
+                          type="file"
+                          name="photos"
+                          accept="image/*"
+                          multiple
+                          className="cursor-pointer max-w-xs"
+                          onChange={handlePhotoChange}
+                        />
+                      </div>
                     </div>
                     {photoPreviews.length > 0 && (
                       <div className="mt-4 grid grid-cols-2 md:grid-cols-3 gap-4">
@@ -884,17 +929,30 @@ export default function RegistrationForm() {
                 </FormControl>
               </FormItem>
             </div>
-            <Button
-              type="submit"
-              className="w-full md:w-auto bg-red-600 hover:bg-red-700"
-              disabled={registerProfile.isPending}
-            >
-              {registerProfile.isPending ? (
-                t("matrimonial.register.form.submitting")
-              ) : (
-                t("matrimonial.register.form.submit")
-              )}
-            </Button>
+            <div className="flex justify-center mt-8">
+              <Button
+                type="submit"
+                className="w-full md:w-auto bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white transition-all duration-300 shadow-md hover:shadow-lg py-6 px-8 text-lg font-medium rounded-xl"
+                disabled={registerProfile.isPending}
+              >
+                {registerProfile.isPending ? (
+                  <div className="flex items-center gap-2">
+                    <svg className="animate-spin -ml-1 mr-2 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    {t("matrimonial.register.form.submitting")}
+                  </div>
+                ) : (
+                  <div className="flex items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                    </svg>
+                    {t("matrimonial.register.form.submit")}
+                  </div>
+                )}
+              </Button>
+            </div>
           </form>
         </Form>
         <div className="mt-6">
