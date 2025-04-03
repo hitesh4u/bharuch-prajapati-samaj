@@ -247,19 +247,19 @@ export default function ProfileDetailsModal({
           <TabsList className="grid grid-cols-4 w-full mb-4">
             <TabsTrigger value="profile" className="flex gap-1 items-center">
               <User className="h-4 w-4" />
-              <span className="hidden sm:inline">Profile</span>
+              <span className="hidden sm:inline">{t("matrimonial.profile.tabs.profile", "Profile")}</span>
             </TabsTrigger>
             <TabsTrigger value="career" className="flex gap-1 items-center">
               <Briefcase className="h-4 w-4" />
-              <span className="hidden sm:inline">Career</span>
+              <span className="hidden sm:inline">{t("matrimonial.profile.tabs.career", "Career")}</span>
             </TabsTrigger>
             <TabsTrigger value="family" className="flex gap-1 items-center">
               <Users className="h-4 w-4" />
-              <span className="hidden sm:inline">Family</span>
+              <span className="hidden sm:inline">{t("matrimonial.profile.tabs.family", "Family")}</span>
             </TabsTrigger>
             <TabsTrigger value="contact" className="flex gap-1 items-center">
               <Phone className="h-4 w-4" />
-              <span className="hidden sm:inline">Contact</span>
+              <span className="hidden sm:inline">{t("matrimonial.profile.tabs.contact", "Contact")}</span>
             </TabsTrigger>
           </TabsList>
 
