@@ -8,6 +8,7 @@ import MatrimonialSearchForm from "@/components/matrimonial/search-form";
 import MatrimonialProfileList from "@/components/matrimonial/profile-list";
 import RegistrationForm from "@/components/matrimonial/registration-form";
 import { useAuth } from "@/hooks/use-auth";
+import { Search, UserPlus } from "lucide-react";
 
 export default function Matrimonial() {
   const [searchCriteria, setSearchCriteria] = useState<SearchMatrimonialProfile>({});
@@ -46,13 +47,21 @@ export default function Matrimonial() {
       )}
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-        <TabsList className={`grid w-full ${hasSearchAccess ? 'grid-cols-2' : 'grid-cols-1'} mb-4`}>
+        <TabsList className={`grid w-full ${hasSearchAccess ? 'grid-cols-2' : 'grid-cols-1'} mb-4 p-1 bg-gradient-to-r from-blue-50 via-purple-50 to-pink-50 rounded-lg shadow-sm`}>
           {hasSearchAccess && (
-            <TabsTrigger value="search">
+            <TabsTrigger 
+              value="search"
+              className="flex gap-1.5 items-center justify-center relative overflow-hidden transition-all duration-300 hover:shadow-md data-[state=active]:bg-gradient-to-br data-[state=active]:from-blue-500 data-[state=active]:to-indigo-600 data-[state=active]:text-white data-[state=active]:shadow-lg"
+            >
+              <Search className="h-4 w-4 transition-transform duration-300 group-hover:scale-110 mr-1.5" />
               {t("matrimonial.tabs.search")}
             </TabsTrigger>
           )}
-          <TabsTrigger value="register">
+          <TabsTrigger 
+            value="register"
+            className="flex gap-1.5 items-center justify-center relative overflow-hidden transition-all duration-300 hover:shadow-md data-[state=active]:bg-gradient-to-br data-[state=active]:from-indigo-500 data-[state=active]:to-purple-600 data-[state=active]:text-white data-[state=active]:shadow-lg"
+          >
+            <UserPlus className="h-4 w-4 transition-transform duration-300 group-hover:scale-110 mr-1.5" />
             {t("matrimonial.tabs.register")}
           </TabsTrigger>
         </TabsList>

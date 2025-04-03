@@ -244,22 +244,34 @@ export default function ProfileDetailsModal({
         </div>
 
         <Tabs defaultValue="profile" className="mt-2" onValueChange={setActiveTab}>
-          <TabsList className="grid grid-cols-4 w-full mb-4">
-            <TabsTrigger value="profile" className="flex gap-1 items-center">
-              <User className="h-4 w-4" />
-              <span className="hidden sm:inline">{t("matrimonial.profile.tabs.profile", "Profile")}</span>
+          <TabsList className="grid grid-cols-4 w-full mb-4 p-1 bg-gradient-to-r from-blue-50 via-purple-50 to-pink-50 rounded-lg shadow-sm">
+            <TabsTrigger 
+              value="profile" 
+              className="flex gap-1.5 items-center relative overflow-hidden transition-all duration-300 hover:shadow-md data-[state=active]:bg-gradient-to-br data-[state=active]:from-blue-500 data-[state=active]:to-indigo-600 data-[state=active]:text-white data-[state=active]:shadow-lg"
+            >
+              <User className="h-4 w-4 transition-transform duration-300 group-hover:scale-110" />
+              <span className="hidden sm:inline font-medium">{t("matrimonial.profile.tabs.profile", "Profile")}</span>
             </TabsTrigger>
-            <TabsTrigger value="career" className="flex gap-1 items-center">
-              <Briefcase className="h-4 w-4" />
-              <span className="hidden sm:inline">{t("matrimonial.profile.tabs.career", "Career")}</span>
+            <TabsTrigger 
+              value="career" 
+              className="flex gap-1.5 items-center relative overflow-hidden transition-all duration-300 hover:shadow-md data-[state=active]:bg-gradient-to-br data-[state=active]:from-indigo-500 data-[state=active]:to-purple-600 data-[state=active]:text-white data-[state=active]:shadow-lg"
+            >
+              <Briefcase className="h-4 w-4 transition-transform duration-300 group-hover:scale-110" />
+              <span className="hidden sm:inline font-medium">{t("matrimonial.profile.tabs.career", "Career")}</span>
             </TabsTrigger>
-            <TabsTrigger value="family" className="flex gap-1 items-center">
-              <Users className="h-4 w-4" />
-              <span className="hidden sm:inline">{t("matrimonial.profile.tabs.family", "Family")}</span>
+            <TabsTrigger 
+              value="family" 
+              className="flex gap-1.5 items-center relative overflow-hidden transition-all duration-300 hover:shadow-md data-[state=active]:bg-gradient-to-br data-[state=active]:from-purple-500 data-[state=active]:to-pink-600 data-[state=active]:text-white data-[state=active]:shadow-lg"
+            >
+              <Users className="h-4 w-4 transition-transform duration-300 group-hover:scale-110" />
+              <span className="hidden sm:inline font-medium">{t("matrimonial.profile.tabs.family", "Family")}</span>
             </TabsTrigger>
-            <TabsTrigger value="contact" className="flex gap-1 items-center">
-              <Phone className="h-4 w-4" />
-              <span className="hidden sm:inline">{t("matrimonial.profile.tabs.contact", "Contact")}</span>
+            <TabsTrigger 
+              value="contact" 
+              className="flex gap-1.5 items-center relative overflow-hidden transition-all duration-300 hover:shadow-md data-[state=active]:bg-gradient-to-br data-[state=active]:from-pink-500 data-[state=active]:to-rose-600 data-[state=active]:text-white data-[state=active]:shadow-lg"
+            >
+              <Phone className="h-4 w-4 transition-transform duration-300 group-hover:scale-110" />
+              <span className="hidden sm:inline font-medium">{t("matrimonial.profile.tabs.contact", "Contact")}</span>
             </TabsTrigger>
           </TabsList>
 

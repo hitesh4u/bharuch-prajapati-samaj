@@ -5,6 +5,7 @@ import {
   type InsertMatrimonialProfile, 
   type MatrimonialProfile
 } from "@shared/schema";
+import { User, Briefcase, Users, Phone } from "lucide-react";
 
 interface Sibling {
   name: string;
@@ -155,11 +156,35 @@ export default function EditProfileForm({ profile, open, onOpenChange }: EditPro
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
             <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-              <TabsList className="grid grid-cols-4 mb-4">
-                <TabsTrigger value="basic">{t("matrimonial.register.form.basicInformation")} (Basic Info)</TabsTrigger>
-                <TabsTrigger value="career">{t("education")} / {t("occupation")} (Career/Education)</TabsTrigger>
-                <TabsTrigger value="family">{t("matrimonial.register.form.familyInformation")} (Family Details)</TabsTrigger>
-                <TabsTrigger value="contact">{t("contactInfo")} (Contact Info)</TabsTrigger>
+              <TabsList className="grid grid-cols-4 mb-4 p-1 bg-gradient-to-r from-blue-50 via-purple-50 to-pink-50 rounded-lg shadow-sm">
+                <TabsTrigger 
+                  value="basic"
+                  className="flex gap-1.5 items-center relative overflow-hidden transition-all duration-300 hover:shadow-md data-[state=active]:bg-gradient-to-br data-[state=active]:from-blue-500 data-[state=active]:to-indigo-600 data-[state=active]:text-white data-[state=active]:shadow-lg"
+                >
+                  <User className="h-4 w-4 transition-transform duration-300 group-hover:scale-110 mr-1" />
+                  {t("matrimonial.register.form.basicInformation")} (Basic Info)
+                </TabsTrigger>
+                <TabsTrigger 
+                  value="career"
+                  className="flex gap-1.5 items-center relative overflow-hidden transition-all duration-300 hover:shadow-md data-[state=active]:bg-gradient-to-br data-[state=active]:from-indigo-500 data-[state=active]:to-purple-600 data-[state=active]:text-white data-[state=active]:shadow-lg"
+                >
+                  <Briefcase className="h-4 w-4 transition-transform duration-300 group-hover:scale-110 mr-1" />
+                  {t("education")} / {t("occupation")}
+                </TabsTrigger>
+                <TabsTrigger 
+                  value="family"
+                  className="flex gap-1.5 items-center relative overflow-hidden transition-all duration-300 hover:shadow-md data-[state=active]:bg-gradient-to-br data-[state=active]:from-purple-500 data-[state=active]:to-pink-600 data-[state=active]:text-white data-[state=active]:shadow-lg"
+                >
+                  <Users className="h-4 w-4 transition-transform duration-300 group-hover:scale-110 mr-1" />
+                  {t("matrimonial.register.form.familyInformation")}
+                </TabsTrigger>
+                <TabsTrigger 
+                  value="contact"
+                  className="flex gap-1.5 items-center relative overflow-hidden transition-all duration-300 hover:shadow-md data-[state=active]:bg-gradient-to-br data-[state=active]:from-pink-500 data-[state=active]:to-rose-600 data-[state=active]:text-white data-[state=active]:shadow-lg"
+                >
+                  <Phone className="h-4 w-4 transition-transform duration-300 group-hover:scale-110 mr-1" />
+                  {t("contactInfo")}
+                </TabsTrigger>
               </TabsList>
 
               {/* Basic Information */}
