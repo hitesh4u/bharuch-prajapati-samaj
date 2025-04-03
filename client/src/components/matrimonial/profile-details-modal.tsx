@@ -51,74 +51,86 @@ export default function ProfileDetailsModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
-        <div className="fixed top-4 right-4 z-50">
+      <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto p-3 sm:p-6 w-[95vw] sm:w-auto">
+        <div className="fixed top-2 sm:top-4 right-2 sm:right-4 z-50">
           <DialogClose asChild>
-            <Button variant="ghost" className="h-6 w-6 p-0 rounded-full bg-background/80 backdrop-blur-sm hover:bg-background/90">
-              <X className="h-4 w-4" />
+            <Button variant="ghost" className="h-7 w-7 sm:h-8 sm:w-8 p-0 rounded-full bg-background/80 backdrop-blur-sm hover:bg-background/90 touch-manipulation">
+              <X className="h-4 w-4 sm:h-5 sm:w-5" />
             </Button>
           </DialogClose>
         </div>
         
-        {/* Photo Lightbox */}
+        {/* Photo Lightbox - Mobile Optimized */}
         {activePhotoIndex >= 0 && (
           <div 
-            className="fixed inset-0 bg-black/90 z-[100] flex items-center justify-center p-4"
+            className="fixed inset-0 bg-black/95 z-[100] flex items-center justify-center p-2 sm:p-4 touch-manipulation"
             onClick={() => setActivePhotoIndex(-1)}
           >
-            <div className="absolute top-4 right-4">
+            <div className="absolute top-2 sm:top-4 right-2 sm:right-4 z-10">
               <Button 
                 variant="ghost" 
                 size="icon" 
-                className="h-10 w-10 rounded-full bg-black/50 hover:bg-black/70 text-white"
+                className="h-9 w-9 sm:h-10 sm:w-10 rounded-full bg-black/50 hover:bg-black/70 text-white touch-manipulation"
                 onClick={(e) => {
                   e.stopPropagation();
                   setActivePhotoIndex(-1);
                 }}
+                aria-label="Close photo viewer"
               >
-                <X className="h-6 w-6" />
+                <X className="h-5 w-5 sm:h-6 sm:w-6" />
               </Button>
             </div>
             
             <div className="relative max-w-5xl max-h-[90vh] w-full">
-              <img 
-                src={allPhotos[activePhotoIndex]} 
-                alt={`Photo ${activePhotoIndex + 1}`}
-                className="object-contain w-full h-full max-h-[80vh] mx-auto"
-              />
+              {/* Swipeable Area */}
+              <div 
+                className="w-full h-full touch-manipulation" 
+                onClick={(e) => e.stopPropagation()}
+              >
+                <img 
+                  src={allPhotos[activePhotoIndex]} 
+                  alt={`Photo ${activePhotoIndex + 1}`}
+                  className="object-contain w-full h-full max-h-[75vh] sm:max-h-[80vh] mx-auto"
+                  onClick={(e) => e.stopPropagation()}
+                />
+              </div>
               
+              {/* Mobile-optimized photo indicators */}
               {allPhotos.length > 1 && (
-                <div className="absolute bottom-4 left-0 right-0 flex justify-center gap-2">
+                <div className="absolute bottom-2 sm:bottom-4 left-0 right-0 flex justify-center gap-1 sm:gap-2 px-2">
                   {allPhotos.map((_, index) => (
                     <Button
                       key={index}
                       variant={index === activePhotoIndex ? "default" : "outline"}
                       size="icon"
-                      className="h-8 w-8 rounded-full"
+                      className="h-6 w-6 sm:h-8 sm:w-8 rounded-full touch-manipulation"
                       onClick={(e) => {
                         e.stopPropagation();
                         setActivePhotoIndex(index);
                       }}
+                      aria-label={`Go to photo ${index + 1}`}
                     >
-                      {index + 1}
+                      <span className="text-xs sm:text-sm">{index + 1}</span>
                     </Button>
                   ))}
                 </div>
               )}
               
+              {/* Navigation Buttons - Larger touch targets for mobile */}
               {allPhotos.length > 1 && (
                 <>
                   {activePhotoIndex > 0 && (
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="absolute left-4 top-1/2 transform -translate-y-1/2 h-10 w-10 rounded-full bg-black/50 hover:bg-black/70 text-white"
+                      className="absolute left-1 sm:left-4 top-1/2 transform -translate-y-1/2 h-12 w-12 sm:h-14 sm:w-14 rounded-full bg-black/40 hover:bg-black/60 text-white touch-manipulation"
                       onClick={(e) => {
                         e.stopPropagation();
                         setActivePhotoIndex(prev => prev - 1);
                       }}
+                      aria-label="Previous photo"
                     >
-                      <ChevronLeft className="h-6 w-6" />
+                      <ChevronLeft className="h-5 w-5 sm:h-6 sm:w-6" />
                     </Button>
                   )}
                   
@@ -126,17 +138,23 @@ export default function ProfileDetailsModal({
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="absolute right-4 top-1/2 transform -translate-y-1/2 h-10 w-10 rounded-full bg-black/50 hover:bg-black/70 text-white"
+                      className="absolute right-1 sm:right-4 top-1/2 transform -translate-y-1/2 h-12 w-12 sm:h-14 sm:w-14 rounded-full bg-black/40 hover:bg-black/60 text-white touch-manipulation"
                       onClick={(e) => {
                         e.stopPropagation();
                         setActivePhotoIndex(prev => prev + 1);
                       }}
+                      aria-label="Next photo"
                     >
-                      <ChevronRight className="h-6 w-6" />
+                      <ChevronRight className="h-5 w-5 sm:h-6 sm:w-6" />
                     </Button>
                   )}
                 </>
               )}
+              
+              {/* Photo counter for mobile */}
+              <div className="absolute top-2 left-2 py-1 px-2 bg-black/60 text-white text-xs rounded-md">
+                {activePhotoIndex + 1} / {allPhotos.length}
+              </div>
             </div>
           </div>
         )}
@@ -247,43 +265,59 @@ export default function ProfileDetailsModal({
           <TabsList className="grid grid-cols-4 w-full mb-4 p-1 bg-gradient-to-r from-blue-50 via-purple-50 to-pink-50 rounded-lg shadow-sm">
             <TabsTrigger 
               value="profile" 
-              className="flex gap-1.5 items-center relative overflow-hidden transition-all duration-300 hover:shadow-md data-[state=active]:bg-gradient-to-br data-[state=active]:from-blue-500 data-[state=active]:to-indigo-600 data-[state=active]:text-white data-[state=active]:shadow-lg"
+              className="flex gap-1.5 items-center justify-center relative overflow-hidden transition-all duration-300 hover:shadow-md data-[state=active]:bg-gradient-to-br data-[state=active]:from-blue-500 data-[state=active]:to-indigo-600 data-[state=active]:text-white data-[state=active]:shadow-lg py-2.5"
+              aria-label={t("matrimonial.profile.tabs.profile", "Profile")}
             >
-              <User className="h-4 w-4 transition-transform duration-300 group-hover:scale-110" />
-              <span className="hidden sm:inline font-medium">{t("matrimonial.profile.tabs.profile", "Profile")}</span>
+              <User className="h-4 w-4 sm:h-4.5 sm:w-4.5 transition-transform duration-300 group-hover:scale-110" />
+              <span className="hidden sm:inline text-sm sm:text-base font-medium ml-1">{t("matrimonial.profile.tabs.profile", "Profile")}</span>
+              <span className="block sm:hidden text-[10px] absolute -bottom-1 left-0 right-0 text-center text-[8px] sm:text-xs opacity-80">
+                {t("matrimonial.profile.tabs.profile", "Profile")}
+              </span>
             </TabsTrigger>
             <TabsTrigger 
               value="career" 
-              className="flex gap-1.5 items-center relative overflow-hidden transition-all duration-300 hover:shadow-md data-[state=active]:bg-gradient-to-br data-[state=active]:from-indigo-500 data-[state=active]:to-purple-600 data-[state=active]:text-white data-[state=active]:shadow-lg"
+              className="flex gap-1.5 items-center justify-center relative overflow-hidden transition-all duration-300 hover:shadow-md data-[state=active]:bg-gradient-to-br data-[state=active]:from-indigo-500 data-[state=active]:to-purple-600 data-[state=active]:text-white data-[state=active]:shadow-lg py-2.5"
+              aria-label={t("matrimonial.profile.tabs.career", "Career")}
             >
-              <Briefcase className="h-4 w-4 transition-transform duration-300 group-hover:scale-110" />
-              <span className="hidden sm:inline font-medium">{t("matrimonial.profile.tabs.career", "Career")}</span>
+              <Briefcase className="h-4 w-4 sm:h-4.5 sm:w-4.5 transition-transform duration-300 group-hover:scale-110" />
+              <span className="hidden sm:inline text-sm sm:text-base font-medium ml-1">{t("matrimonial.profile.tabs.career", "Career")}</span>
+              <span className="block sm:hidden text-[10px] absolute -bottom-1 left-0 right-0 text-center text-[8px] sm:text-xs opacity-80">
+                {t("matrimonial.profile.tabs.career", "Career")}
+              </span>
             </TabsTrigger>
             <TabsTrigger 
               value="family" 
-              className="flex gap-1.5 items-center relative overflow-hidden transition-all duration-300 hover:shadow-md data-[state=active]:bg-gradient-to-br data-[state=active]:from-purple-500 data-[state=active]:to-pink-600 data-[state=active]:text-white data-[state=active]:shadow-lg"
+              className="flex gap-1.5 items-center justify-center relative overflow-hidden transition-all duration-300 hover:shadow-md data-[state=active]:bg-gradient-to-br data-[state=active]:from-purple-500 data-[state=active]:to-pink-600 data-[state=active]:text-white data-[state=active]:shadow-lg py-2.5"
+              aria-label={t("matrimonial.profile.tabs.family", "Family")}
             >
-              <Users className="h-4 w-4 transition-transform duration-300 group-hover:scale-110" />
-              <span className="hidden sm:inline font-medium">{t("matrimonial.profile.tabs.family", "Family")}</span>
+              <Users className="h-4 w-4 sm:h-4.5 sm:w-4.5 transition-transform duration-300 group-hover:scale-110" />
+              <span className="hidden sm:inline text-sm sm:text-base font-medium ml-1">{t("matrimonial.profile.tabs.family", "Family")}</span>
+              <span className="block sm:hidden text-[10px] absolute -bottom-1 left-0 right-0 text-center text-[8px] sm:text-xs opacity-80">
+                {t("matrimonial.profile.tabs.family", "Family")}
+              </span>
             </TabsTrigger>
             <TabsTrigger 
               value="contact" 
-              className="flex gap-1.5 items-center relative overflow-hidden transition-all duration-300 hover:shadow-md data-[state=active]:bg-gradient-to-br data-[state=active]:from-pink-500 data-[state=active]:to-rose-600 data-[state=active]:text-white data-[state=active]:shadow-lg"
+              className="flex gap-1.5 items-center justify-center relative overflow-hidden transition-all duration-300 hover:shadow-md data-[state=active]:bg-gradient-to-br data-[state=active]:from-pink-500 data-[state=active]:to-rose-600 data-[state=active]:text-white data-[state=active]:shadow-lg py-2.5"
+              aria-label={t("matrimonial.profile.tabs.contact", "Contact")}
             >
-              <Phone className="h-4 w-4 transition-transform duration-300 group-hover:scale-110" />
-              <span className="hidden sm:inline font-medium">{t("matrimonial.profile.tabs.contact", "Contact")}</span>
+              <Phone className="h-4 w-4 sm:h-4.5 sm:w-4.5 transition-transform duration-300 group-hover:scale-110" />
+              <span className="hidden sm:inline text-sm sm:text-base font-medium ml-1">{t("matrimonial.profile.tabs.contact", "Contact")}</span>
+              <span className="block sm:hidden text-[10px] absolute -bottom-1 left-0 right-0 text-center text-[8px] sm:text-xs opacity-80">
+                {t("matrimonial.profile.tabs.contact", "Contact")}
+              </span>
             </TabsTrigger>
           </TabsList>
 
           <TabsContent value="profile" className="mt-0 space-y-6">
-            {/* Basic Information Card */}
-            <div className="bg-white p-6 rounded-xl border shadow-md overflow-hidden relative">
+            {/* Basic Information Card - Mobile optimized */}
+            <div className="bg-white p-4 sm:p-6 rounded-xl border shadow-md overflow-hidden relative">
               <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-blue-500 to-indigo-600"></div>
-              <div className="flex items-center gap-3 mb-5">
-                <div className="p-2.5 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 text-white">
-                  <Info className="h-5 w-5" />
+              <div className="flex items-center gap-2 sm:gap-3 mb-4 sm:mb-5">
+                <div className="p-2 sm:p-2.5 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 text-white">
+                  <Info className="h-4 w-4 sm:h-5 sm:w-5" />
                 </div>
-                <h3 className="text-lg font-semibold bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-indigo-700">
+                <h3 className="text-base sm:text-lg font-semibold bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-indigo-700">
                   {t("matrimonial.register.form.basicInformation", "Basic Information")}
                 </h3>
               </div>
@@ -359,14 +393,14 @@ export default function ProfileDetailsModal({
               </div>
             </div>
             
-            {/* Location Information Card */}
-            <div className="bg-white p-6 rounded-xl border shadow-md overflow-hidden relative">
+            {/* Location Information Card - Mobile optimized */}
+            <div className="bg-white p-4 sm:p-6 rounded-xl border shadow-md overflow-hidden relative">
               <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-green-500 to-teal-600"></div>
-              <div className="flex items-center gap-3 mb-5">
-                <div className="p-2.5 rounded-full bg-gradient-to-br from-green-500 to-teal-600 text-white">
-                  <Home className="h-5 w-5" />
+              <div className="flex items-center gap-2 sm:gap-3 mb-4 sm:mb-5">
+                <div className="p-2 sm:p-2.5 rounded-full bg-gradient-to-br from-green-500 to-teal-600 text-white">
+                  <Home className="h-4 w-4 sm:h-5 sm:w-5" />
                 </div>
-                <h3 className="text-lg font-semibold bg-clip-text text-transparent bg-gradient-to-r from-green-600 to-teal-700">
+                <h3 className="text-base sm:text-lg font-semibold bg-clip-text text-transparent bg-gradient-to-r from-green-600 to-teal-700">
                   {t("matrimonial.register.form.locationInformation", "Location Information")}
                 </h3>
               </div>
@@ -408,20 +442,20 @@ export default function ProfileDetailsModal({
               </div>
             </div>
             
-            {/* About Section */}
-            <div className="bg-white p-6 rounded-xl border shadow-md overflow-hidden relative">
+            {/* About Section - Mobile optimized */}
+            <div className="bg-white p-4 sm:p-6 rounded-xl border shadow-md overflow-hidden relative">
               <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-purple-500 to-violet-600"></div>
-              <div className="flex items-center gap-3 mb-5">
-                <div className="p-2.5 rounded-full bg-gradient-to-br from-purple-500 to-violet-600 text-white">
-                  <UserCircle className="h-5 w-5" />
+              <div className="flex items-center gap-2 sm:gap-3 mb-4 sm:mb-5">
+                <div className="p-2 sm:p-2.5 rounded-full bg-gradient-to-br from-purple-500 to-violet-600 text-white">
+                  <UserCircle className="h-4 w-4 sm:h-5 sm:w-5" />
                 </div>
-                <h3 className="text-lg font-semibold bg-clip-text text-transparent bg-gradient-to-r from-purple-600 to-violet-700">
+                <h3 className="text-base sm:text-lg font-semibold bg-clip-text text-transparent bg-gradient-to-r from-purple-600 to-violet-700">
                   {t("matrimonial.register.form.about", "About")}
                 </h3>
               </div>
               
-              <div className="p-4 bg-purple-50/50 rounded-lg border border-purple-100">
-                <p className="leading-relaxed text-gray-700">{profile.about}</p>
+              <div className="p-3 sm:p-4 bg-purple-50/50 rounded-lg border border-purple-100">
+                <p className="text-sm sm:text-base leading-relaxed text-gray-700">{profile.about}</p>
               </div>
             </div>
             
@@ -611,13 +645,13 @@ export default function ProfileDetailsModal({
           </TabsContent>
 
           <TabsContent value="contact" className="mt-0 space-y-6">
-            <div className="bg-white p-6 rounded-xl border shadow-md overflow-hidden relative">
+            <div className="bg-white p-4 sm:p-6 rounded-xl border shadow-md overflow-hidden relative">
               <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-emerald-500 to-teal-600"></div>
-              <div className="flex items-center gap-3 mb-5">
-                <div className="p-2.5 rounded-full bg-gradient-to-br from-emerald-500 to-teal-600 text-white">
-                  <Phone className="h-5 w-5" />
+              <div className="flex items-center gap-2 sm:gap-3 mb-4 sm:mb-5">
+                <div className="p-2 sm:p-2.5 rounded-full bg-gradient-to-br from-emerald-500 to-teal-600 text-white">
+                  <Phone className="h-4 w-4 sm:h-5 sm:w-5" />
                 </div>
-                <h3 className="text-lg font-semibold bg-clip-text text-transparent bg-gradient-to-r from-emerald-600 to-teal-700">
+                <h3 className="text-base sm:text-lg font-semibold bg-clip-text text-transparent bg-gradient-to-r from-emerald-600 to-teal-700">
                   {t("matrimonial.register.form.contactInformation", "Contact Information")}
                 </h3>
               </div>
@@ -643,10 +677,14 @@ export default function ProfileDetailsModal({
                   </div>
                 </div>
                 
-                <div className="mt-6 text-center">
-                  <Button className="bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white border-0 gap-2 px-5 py-6 rounded-lg shadow-md hover:shadow-lg transition-all duration-300">
-                    <Phone className="h-5 w-5" />
-                    <span className="font-medium">{t("matrimonial.profile.contactViaPhone", "Contact via Phone")}</span>
+                <div className="mt-5 sm:mt-6 flex flex-col sm:flex-row gap-3 sm:justify-center">
+                  <Button className="w-full sm:w-auto bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white border-0 gap-2 px-4 py-2.5 sm:px-5 sm:py-6 rounded-lg shadow-md hover:shadow-lg transition-all duration-300 active:scale-95 touch-manipulation">
+                    <Phone className="h-4 w-4 sm:h-5 sm:w-5" />
+                    <span className="font-medium text-sm sm:text-base">{t("matrimonial.profile.contactViaPhone", "Contact via Phone")}</span>
+                  </Button>
+                  <Button className="w-full sm:w-auto bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white border-0 gap-2 px-4 py-2.5 sm:px-5 sm:py-6 rounded-lg shadow-md hover:shadow-lg transition-all duration-300 active:scale-95 touch-manipulation">
+                    <Mail className="h-4 w-4 sm:h-5 sm:w-5" />
+                    <span className="font-medium text-sm sm:text-base">{t("matrimonial.profile.contactViaEmail", "Contact via Email")}</span>
                   </Button>
                 </div>
               </div>
