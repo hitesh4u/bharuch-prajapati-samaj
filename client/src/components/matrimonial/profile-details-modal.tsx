@@ -275,66 +275,83 @@ export default function ProfileDetailsModal({
             </TabsTrigger>
           </TabsList>
 
-          <TabsContent value="profile" className="mt-0 space-y-4">
+          <TabsContent value="profile" className="mt-0 space-y-6">
             {/* Basic Information Card */}
-            <div className="bg-card p-5 rounded-lg border shadow-sm">
-              <div className="flex items-center gap-2 mb-4">
-                <Info className="h-5 w-5 text-primary" />
-                <h3 className="text-lg font-semibold">{t("matrimonial.register.form.basicInformation", "Basic Information")}</h3>
+            <div className="bg-white p-6 rounded-xl border shadow-md overflow-hidden relative">
+              <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-blue-500 to-indigo-600"></div>
+              <div className="flex items-center gap-3 mb-5">
+                <div className="p-2.5 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 text-white">
+                  <Info className="h-5 w-5" />
+                </div>
+                <h3 className="text-lg font-semibold bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-indigo-700">
+                  {t("matrimonial.register.form.basicInformation", "Basic Information")}
+                </h3>
               </div>
               
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div className="flex items-center gap-3 p-2 rounded-md hover:bg-accent/50 transition-colors">
-                  <Cake className="h-5 w-5 text-primary/70" />
+              <div className="grid gap-5 sm:grid-cols-2">
+                <div className="flex items-center gap-3 p-3 rounded-lg bg-blue-50/40 hover:bg-blue-50/80 transition-all duration-300 border border-blue-100">
+                  <div className="p-2 rounded-full bg-blue-100 text-blue-600">
+                    <Cake className="h-5 w-5" />
+                  </div>
                   <div>
-                    <div className="text-xs text-muted-foreground">{t("matrimonial.register.form.birthDate", "Birth Date")}</div>
+                    <div className="text-xs text-blue-700/70 font-medium">{t("matrimonial.register.form.birthDate", "Birth Date")}</div>
                     <div className="font-medium">{format(new Date(profile.birthDate), 'MMMM d, yyyy')}</div>
                   </div>
                 </div>
                 
                 {profile.birthTime && (
-                  <div className="flex items-center gap-3 p-2 rounded-md hover:bg-accent/50 transition-colors">
-                    <Clock className="h-5 w-5 text-primary/70" />
+                  <div className="flex items-center gap-3 p-3 rounded-lg bg-blue-50/40 hover:bg-blue-50/80 transition-all duration-300 border border-blue-100">
+                    <div className="p-2 rounded-full bg-blue-100 text-blue-600">
+                      <Clock className="h-5 w-5" />
+                    </div>
                     <div>
-                      <div className="text-xs text-muted-foreground">{t("matrimonial.register.form.birthTime", "Birth Time")}</div>
+                      <div className="text-xs text-blue-700/70 font-medium">{t("matrimonial.register.form.birthTime", "Birth Time")}</div>
                       <div className="font-medium">{profile.birthTime}</div>
                     </div>
                   </div>
                 )}
                 
                 {profile.birthPlace && (
-                  <div className="flex items-center gap-3 p-2 rounded-md hover:bg-accent/50 transition-colors">
-                    <MapPin className="h-5 w-5 text-primary/70" />
+                  <div className="flex items-center gap-3 p-3 rounded-lg bg-blue-50/40 hover:bg-blue-50/80 transition-all duration-300 border border-blue-100">
+                    <div className="p-2 rounded-full bg-blue-100 text-blue-600">
+                      <MapPin className="h-5 w-5" />
+                    </div>
                     <div>
-                      <div className="text-xs text-muted-foreground">{t("matrimonial.register.form.birthPlace", "Birth Place")}</div>
+                      <div className="text-xs text-blue-700/70 font-medium">{t("matrimonial.register.form.birthPlace", "Birth Place")}</div>
                       <div className="font-medium">{profile.birthPlace}</div>
                     </div>
                   </div>
                 )}
                 
-                <div className="flex items-center gap-3 p-2 rounded-md hover:bg-accent/50 transition-colors">
-                  <Ruler className="h-5 w-5 text-primary/70" />
+                <div className="flex items-center gap-3 p-3 rounded-lg bg-blue-50/40 hover:bg-blue-50/80 transition-all duration-300 border border-blue-100">
+                  <div className="p-2 rounded-full bg-blue-100 text-blue-600">
+                    <Ruler className="h-5 w-5" />
+                  </div>
                   <div>
-                    <div className="text-xs text-muted-foreground">{t("matrimonial.register.form.height", "Height")}</div>
+                    <div className="text-xs text-blue-700/70 font-medium">{t("matrimonial.register.form.height", "Height")}</div>
                     <div className="font-medium">{profile.height}</div>
                   </div>
                 </div>
                 
                 {profile.weight && (
-                  <div className="flex items-center gap-3 p-2 rounded-md hover:bg-accent/50 transition-colors">
-                    <Scale className="h-5 w-5 text-primary/70" />
+                  <div className="flex items-center gap-3 p-3 rounded-lg bg-blue-50/40 hover:bg-blue-50/80 transition-all duration-300 border border-blue-100">
+                    <div className="p-2 rounded-full bg-blue-100 text-blue-600">
+                      <Scale className="h-5 w-5" />
+                    </div>
                     <div>
-                      <div className="text-xs text-muted-foreground">{t("matrimonial.register.form.weight", "Weight")}</div>
+                      <div className="text-xs text-blue-700/70 font-medium">{t("matrimonial.register.form.weight", "Weight")}</div>
                       <div className="font-medium">{profile.weight}</div>
                     </div>
                   </div>
                 )}
                 
                 {profile.bloodGroup && (
-                  <div className="flex items-center gap-3 p-2 rounded-md hover:bg-accent/50 transition-colors">
-                    <Droplets className="h-5 w-5 text-primary/70" />
+                  <div className="flex items-center gap-3 p-3 rounded-lg bg-blue-50/40 hover:bg-blue-50/80 transition-all duration-300 border border-blue-100">
+                    <div className="p-2 rounded-full bg-blue-100 text-blue-600">
+                      <Droplets className="h-5 w-5" />
+                    </div>
                     <div>
-                      <div className="text-xs text-muted-foreground">{t("matrimonial.register.form.bloodGroup", "Blood Group")}</div>
+                      <div className="text-xs text-blue-700/70 font-medium">{t("matrimonial.register.form.bloodGroup", "Blood Group")}</div>
                       <div className="font-medium">{profile.bloodGroup}</div>
                     </div>
                   </div>
@@ -343,36 +360,47 @@ export default function ProfileDetailsModal({
             </div>
             
             {/* Location Information Card */}
-            <div className="bg-card p-5 rounded-lg border shadow-sm">
-              <div className="flex items-center gap-2 mb-4">
-                <Home className="h-5 w-5 text-primary" />
-                <h3 className="text-lg font-semibold">{t("matrimonial.register.form.locationInformation", "Location Information")}</h3>
+            <div className="bg-white p-6 rounded-xl border shadow-md overflow-hidden relative">
+              <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-green-500 to-teal-600"></div>
+              <div className="flex items-center gap-3 mb-5">
+                <div className="p-2.5 rounded-full bg-gradient-to-br from-green-500 to-teal-600 text-white">
+                  <Home className="h-5 w-5" />
+                </div>
+                <h3 className="text-lg font-semibold bg-clip-text text-transparent bg-gradient-to-r from-green-600 to-teal-700">
+                  {t("matrimonial.register.form.locationInformation", "Location Information")}
+                </h3>
               </div>
               
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div className="flex items-start gap-3 p-2 rounded-md hover:bg-accent/50 transition-colors">
-                  <MapPin className="h-5 w-5 text-primary/70 mt-1" />
+              <div className="grid gap-5 sm:grid-cols-2">
+                <div className="flex items-start gap-3 p-3 rounded-lg bg-green-50/40 hover:bg-green-50/80 transition-all duration-300 border border-green-100">
+                  <div className="p-2 rounded-full bg-green-100 text-green-600 mt-0.5">
+                    <MapPin className="h-5 w-5" />
+                  </div>
                   <div>
-                    <div className="text-xs text-muted-foreground">{t("matrimonial.register.form.location", "Current Location")}</div>
+                    <div className="text-xs text-green-700/70 font-medium">{t("matrimonial.register.form.location", "Current Location")}</div>
                     <div className="font-medium">{profile.location}</div>
                   </div>
                 </div>
                 
                 {profile.nativePlace && (
-                  <div className="flex items-start gap-3 p-2 rounded-md hover:bg-accent/50 transition-colors">
-                    <Building className="h-5 w-5 text-primary/70 mt-1" />
+                  <div className="flex items-start gap-3 p-3 rounded-lg bg-green-50/40 hover:bg-green-50/80 transition-all duration-300 border border-green-100">
+                    <div className="p-2 rounded-full bg-green-100 text-green-600 mt-0.5">
+                      <Building className="h-5 w-5" />
+                    </div>
                     <div>
-                      <div className="text-xs text-muted-foreground">{t("matrimonial.register.form.nativePlace", "Native Place")}</div>
+                      <div className="text-xs text-green-700/70 font-medium">{t("matrimonial.register.form.nativePlace", "Native Place")}</div>
                       <div className="font-medium">{profile.nativePlace}</div>
                     </div>
                   </div>
                 )}
                 
                 {profile.mosarPlace && (
-                  <div className="flex items-start gap-3 p-2 rounded-md hover:bg-accent/50 transition-colors">
-                    <Landmark className="h-5 w-5 text-primary/70 mt-1" />
+                  <div className="flex items-start gap-3 p-3 rounded-lg bg-green-50/40 hover:bg-green-50/80 transition-all duration-300 border border-green-100">
+                    <div className="p-2 rounded-full bg-green-100 text-green-600 mt-0.5">
+                      <Landmark className="h-5 w-5" />
+                    </div>
                     <div>
-                      <div className="text-xs text-muted-foreground">{t("matrimonial.register.form.mosarPlace", "Mosar Place")}</div>
+                      <div className="text-xs text-green-700/70 font-medium">{t("matrimonial.register.form.mosarPlace", "Mosar Place")}</div>
                       <div className="font-medium">{profile.mosarPlace}</div>
                     </div>
                   </div>
@@ -381,101 +409,140 @@ export default function ProfileDetailsModal({
             </div>
             
             {/* About Section */}
-            <div className="bg-card p-5 rounded-lg border shadow-sm">
-              <div className="flex items-center gap-2 mb-4">
-                <UserCircle className="h-5 w-5 text-primary" />
-                <h3 className="text-lg font-semibold">{t("matrimonial.register.form.about", "About")}</h3>
+            <div className="bg-white p-6 rounded-xl border shadow-md overflow-hidden relative">
+              <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-purple-500 to-violet-600"></div>
+              <div className="flex items-center gap-3 mb-5">
+                <div className="p-2.5 rounded-full bg-gradient-to-br from-purple-500 to-violet-600 text-white">
+                  <UserCircle className="h-5 w-5" />
+                </div>
+                <h3 className="text-lg font-semibold bg-clip-text text-transparent bg-gradient-to-r from-purple-600 to-violet-700">
+                  {t("matrimonial.register.form.about", "About")}
+                </h3>
               </div>
               
-              <p className="leading-relaxed text-muted-foreground">{profile.about}</p>
+              <div className="p-4 bg-purple-50/50 rounded-lg border border-purple-100">
+                <p className="leading-relaxed text-gray-700">{profile.about}</p>
+              </div>
             </div>
             
             {/* Partner Expectations */}
             {profile.expectations && (
-              <div className="bg-card p-5 rounded-lg border shadow-sm">
-                <div className="flex items-center gap-2 mb-4">
-                  <HelpCircle className="h-5 w-5 text-primary" />
-                  <h3 className="text-lg font-semibold">{t("matrimonial.register.form.expectations", "Partner Preferences")}</h3>
+              <div className="bg-white p-6 rounded-xl border shadow-md overflow-hidden relative">
+                <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-amber-500 to-orange-600"></div>
+                <div className="flex items-center gap-3 mb-5">
+                  <div className="p-2.5 rounded-full bg-gradient-to-br from-amber-500 to-orange-600 text-white">
+                    <HelpCircle className="h-5 w-5" />
+                  </div>
+                  <h3 className="text-lg font-semibold bg-clip-text text-transparent bg-gradient-to-r from-amber-600 to-orange-700">
+                    {t("matrimonial.register.form.expectations", "Partner Preferences")}
+                  </h3>
                 </div>
                 
-                <p className="leading-relaxed text-muted-foreground">{profile.expectations}</p>
+                <div className="p-4 bg-amber-50/50 rounded-lg border border-amber-100">
+                  <p className="leading-relaxed text-gray-700">{profile.expectations}</p>
+                </div>
               </div>
             )}
           </TabsContent>
 
 
 
-          <TabsContent value="career" className="mt-0 space-y-4">
+          <TabsContent value="career" className="mt-0 space-y-6">
             {/* Education Information */}
-            <div className="bg-card p-5 rounded-lg border shadow-sm">
-              <div className="flex items-center gap-2 mb-4">
-                <GraduationCap className="h-5 w-5 text-primary" />
-                <h3 className="text-lg font-semibold">{t("education", "Education")}</h3>
+            <div className="bg-white p-6 rounded-xl border shadow-md overflow-hidden relative">
+              <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-sky-500 to-cyan-600"></div>
+              <div className="flex items-center gap-3 mb-5">
+                <div className="p-2.5 rounded-full bg-gradient-to-br from-sky-500 to-cyan-600 text-white">
+                  <GraduationCap className="h-5 w-5" />
+                </div>
+                <h3 className="text-lg font-semibold bg-clip-text text-transparent bg-gradient-to-r from-sky-600 to-cyan-700">
+                  {t("education", "Education")}
+                </h3>
               </div>
               
-              <div className="flex items-start gap-3 p-3 bg-accent/30 rounded-md">
-                <BookOpen className="h-5 w-5 text-primary/70 mt-1" />
+              <div className="flex items-start gap-3 p-4 rounded-lg bg-sky-50/50 border border-sky-100 hover:bg-sky-50/80 transition-all duration-300">
+                <div className="p-2 rounded-full bg-sky-100 text-sky-600 mt-0.5">
+                  <BookOpen className="h-5 w-5" />
+                </div>
                 <div>
-                  <div className="text-sm font-medium">{t("matrimonial.register.form.education", "Educational Background")}</div>
-                  <div className="text-muted-foreground">{profile.education}</div>
+                  <div className="text-sm font-medium text-sky-700">{t("matrimonial.register.form.education", "Educational Background")}</div>
+                  <div className="text-gray-700 mt-1">{profile.education}</div>
                 </div>
               </div>
             </div>
             
             {/* Career Information */}
-            <div className="bg-card p-5 rounded-lg border shadow-sm">
-              <div className="flex items-center gap-2 mb-4">
-                <Briefcase className="h-5 w-5 text-primary" />
-                <h3 className="text-lg font-semibold">{t("occupation", "Career")}</h3>
+            <div className="bg-white p-6 rounded-xl border shadow-md overflow-hidden relative">
+              <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-indigo-500 to-violet-600"></div>
+              <div className="flex items-center gap-3 mb-5">
+                <div className="p-2.5 rounded-full bg-gradient-to-br from-indigo-500 to-violet-600 text-white">
+                  <Briefcase className="h-5 w-5" />
+                </div>
+                <h3 className="text-lg font-semibold bg-clip-text text-transparent bg-gradient-to-r from-indigo-600 to-violet-700">
+                  {t("occupation", "Career")}
+                </h3>
               </div>
               
               <div className="space-y-4">
-                <div className="flex items-start gap-3 p-3 bg-accent/30 rounded-md">
-                  <CaseSensitive className="h-5 w-5 text-primary/70 mt-1" />
+                <div className="flex items-start gap-3 p-4 rounded-lg bg-indigo-50/50 border border-indigo-100 hover:bg-indigo-50/80 transition-all duration-300">
+                  <div className="p-2 rounded-full bg-indigo-100 text-indigo-600 mt-0.5">
+                    <CaseSensitive className="h-5 w-5" />
+                  </div>
                   <div>
-                    <div className="text-sm font-medium">{t("matrimonial.register.form.occupation", "Occupation")}</div>
-                    <div className="text-muted-foreground">{profile.occupation}</div>
+                    <div className="text-sm font-medium text-indigo-700">{t("matrimonial.register.form.occupation", "Occupation")}</div>
+                    <div className="text-gray-700 mt-1">{profile.occupation}</div>
                   </div>
                 </div>
                 
                 {profile.jobDescription && (
-                  <div className="flex items-start gap-3 p-3 bg-accent/30 rounded-md">
-                    <ScrollText className="h-5 w-5 text-primary/70 mt-1" />
+                  <div className="flex items-start gap-3 p-4 rounded-lg bg-indigo-50/50 border border-indigo-100 hover:bg-indigo-50/80 transition-all duration-300">
+                    <div className="p-2 rounded-full bg-indigo-100 text-indigo-600 mt-0.5">
+                      <ScrollText className="h-5 w-5" />
+                    </div>
                     <div>
-                      <div className="text-sm font-medium">{t("matrimonial.register.form.jobDescription", "Job Description")}</div>
-                      <div className="text-muted-foreground">{profile.jobDescription}</div>
+                      <div className="text-sm font-medium text-indigo-700">{t("matrimonial.register.form.jobDescription", "Job Description")}</div>
+                      <div className="text-gray-700 mt-1">{profile.jobDescription}</div>
                     </div>
                   </div>
                 )}
                 
-                <div className="flex items-start gap-3 p-3 bg-accent/30 rounded-md">
-                  <Coins className="h-5 w-5 text-primary/70 mt-1" />
+                <div className="flex items-start gap-3 p-4 rounded-lg bg-indigo-50/50 border border-indigo-100 hover:bg-indigo-50/80 transition-all duration-300">
+                  <div className="p-2 rounded-full bg-indigo-100 text-indigo-600 mt-0.5">
+                    <Coins className="h-5 w-5" />
+                  </div>
                   <div>
-                    <div className="text-sm font-medium">{t("matrimonial.register.form.income", "Annual Income")}</div>
-                    <div className="text-muted-foreground">{profile.income}</div>
+                    <div className="text-sm font-medium text-indigo-700">{t("matrimonial.register.form.income", "Annual Income")}</div>
+                    <div className="text-gray-700 mt-1">{profile.income}</div>
                   </div>
                 </div>
               </div>
             </div>
           </TabsContent>
 
-          <TabsContent value="family" className="mt-0 space-y-4">
+          <TabsContent value="family" className="mt-0 space-y-6">
             {/* Parents Information */}
-            <div className="bg-card p-5 rounded-lg border shadow-sm">
-              <div className="flex items-center gap-2 mb-4">
-                <Users className="h-5 w-5 text-primary" />
-                <h3 className="text-lg font-semibold">{t("matrimonial.register.form.familyInformation", "Family")}</h3>
+            <div className="bg-white p-6 rounded-xl border shadow-md overflow-hidden relative">
+              <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-pink-500 to-rose-600"></div>
+              <div className="flex items-center gap-3 mb-5">
+                <div className="p-2.5 rounded-full bg-gradient-to-br from-pink-500 to-rose-600 text-white">
+                  <Users className="h-5 w-5" />
+                </div>
+                <h3 className="text-lg font-semibold bg-clip-text text-transparent bg-gradient-to-r from-pink-600 to-rose-700">
+                  {t("matrimonial.register.form.familyInformation", "Family")}
+                </h3>
               </div>
               
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid gap-5 sm:grid-cols-2">
                 {profile.fatherName && (
-                  <div className="flex items-start gap-3 p-3 bg-accent/30 rounded-md">
-                    <UserCircle className="h-5 w-5 text-primary/70 mt-1" />
+                  <div className="flex items-start gap-3 p-4 rounded-lg bg-pink-50/50 border border-pink-100 hover:bg-pink-50/80 transition-all duration-300">
+                    <div className="p-2 rounded-full bg-pink-100 text-pink-600 mt-0.5">
+                      <UserCircle className="h-5 w-5" />
+                    </div>
                     <div>
-                      <div className="text-sm font-medium">{t("matrimonial.register.form.fatherName", "Father")}</div>
-                      <div>{profile.fatherName}</div>
+                      <div className="text-sm font-medium text-pink-700">{t("matrimonial.register.form.fatherName", "Father")}</div>
+                      <div className="text-gray-700">{profile.fatherName}</div>
                       {profile.fatherOccupation && (
-                        <div className="text-xs text-muted-foreground mt-1">
+                        <div className="text-xs text-gray-500 mt-1">
                           {t("matrimonial.profile.occupation", "Occupation")}: {profile.fatherOccupation}
                         </div>
                       )}
@@ -484,13 +551,15 @@ export default function ProfileDetailsModal({
                 )}
                 
                 {profile.motherName && (
-                  <div className="flex items-start gap-3 p-3 bg-accent/30 rounded-md">
-                    <UserCircle className="h-5 w-5 text-primary/70 mt-1" />
+                  <div className="flex items-start gap-3 p-4 rounded-lg bg-pink-50/50 border border-pink-100 hover:bg-pink-50/80 transition-all duration-300">
+                    <div className="p-2 rounded-full bg-pink-100 text-pink-600 mt-0.5">
+                      <UserCircle className="h-5 w-5" />
+                    </div>
                     <div>
-                      <div className="text-sm font-medium">{t("matrimonial.register.form.motherName", "Mother")}</div>
-                      <div>{profile.motherName}</div>
+                      <div className="text-sm font-medium text-pink-700">{t("matrimonial.register.form.motherName", "Mother")}</div>
+                      <div className="text-gray-700">{profile.motherName}</div>
                       {profile.motherOccupation && (
-                        <div className="text-xs text-muted-foreground mt-1">
+                        <div className="text-xs text-gray-500 mt-1">
                           {t("matrimonial.profile.occupation", "Occupation")}: {profile.motherOccupation}
                         </div>
                       )}
@@ -502,27 +571,34 @@ export default function ProfileDetailsModal({
             
             {/* Siblings */}
             {profile.siblings && Array.isArray(profile.siblings) && profile.siblings.length > 0 && (
-              <div className="bg-card p-5 rounded-lg border shadow-sm">
-                <div className="flex items-center gap-2 mb-4">
-                  <Users className="h-5 w-5 text-primary" />
-                  <h3 className="text-lg font-semibold">{t("matrimonial.register.form.siblings", "Siblings")} ({profile.siblings.length})</h3>
+              <div className="bg-white p-6 rounded-xl border shadow-md overflow-hidden relative">
+                <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-rose-500 to-pink-600"></div>
+                <div className="flex items-center gap-3 mb-5">
+                  <div className="p-2.5 rounded-full bg-gradient-to-br from-rose-500 to-pink-600 text-white">
+                    <Users className="h-5 w-5" />
+                  </div>
+                  <h3 className="text-lg font-semibold bg-clip-text text-transparent bg-gradient-to-r from-rose-600 to-pink-700">
+                    {t("matrimonial.register.form.siblings", "Siblings")} ({profile.siblings.length})
+                  </h3>
                 </div>
                 
-                <div className="space-y-3">
+                <div className="space-y-4">
                   {(profile.siblings as Sibling[]).map((sibling, index) => (
-                    <div key={index} className="flex items-start gap-3 p-3 bg-accent/30 rounded-md">
-                      <SquareUser className="h-5 w-5 text-primary/70 mt-1" />
+                    <div key={index} className="flex items-start gap-3 p-4 rounded-lg bg-rose-50/50 border border-rose-100 hover:bg-rose-50/80 transition-all duration-300">
+                      <div className="p-2 rounded-full bg-rose-100 text-rose-600 mt-0.5">
+                        <SquareUser className="h-5 w-5" />
+                      </div>
                       <div>
-                        <div className="font-medium">
+                        <div className="font-medium text-gray-800">
                           {sibling.name}
                         </div>
-                        <div className="text-sm">
+                        <div className="text-sm text-gray-700">
                           {t("matrimonial.profile.maritalStatus")}: {sibling.isMarried ? 
                             t("matrimonial.profile.married") : 
                             t("matrimonial.profile.unmarried")}
                         </div>
                         {sibling.occupation && (
-                          <div className="text-xs text-muted-foreground mt-1">
+                          <div className="text-xs text-gray-500 mt-1">
                             {t("matrimonial.profile.occupation")}: {sibling.occupation}
                           </div>
                         )}
@@ -534,34 +610,43 @@ export default function ProfileDetailsModal({
             )}
           </TabsContent>
 
-          <TabsContent value="contact" className="mt-0">
-            <div className="bg-card p-5 rounded-lg border shadow-sm">
-              <div className="flex items-center gap-2 mb-4">
-                <Phone className="h-5 w-5 text-primary" />
-                <h3 className="text-lg font-semibold">{t("matrimonial.register.form.contactInformation", "Contact Information")}</h3>
+          <TabsContent value="contact" className="mt-0 space-y-6">
+            <div className="bg-white p-6 rounded-xl border shadow-md overflow-hidden relative">
+              <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-emerald-500 to-teal-600"></div>
+              <div className="flex items-center gap-3 mb-5">
+                <div className="p-2.5 rounded-full bg-gradient-to-br from-emerald-500 to-teal-600 text-white">
+                  <Phone className="h-5 w-5" />
+                </div>
+                <h3 className="text-lg font-semibold bg-clip-text text-transparent bg-gradient-to-r from-emerald-600 to-teal-700">
+                  {t("matrimonial.register.form.contactInformation", "Contact Information")}
+                </h3>
               </div>
               
-              <div className="space-y-4">
-                <div className="flex items-center gap-3 p-3 bg-accent/30 rounded-md">
-                  <Phone className="h-5 w-5 text-primary/70" />
+              <div className="space-y-5">
+                <div className="flex items-center gap-3 p-4 rounded-lg bg-emerald-50/50 border border-emerald-100 hover:bg-emerald-50/80 transition-all duration-300">
+                  <div className="p-2 rounded-full bg-emerald-100 text-emerald-600">
+                    <Phone className="h-5 w-5" />
+                  </div>
                   <div>
-                    <div className="text-sm font-medium">{t("matrimonial.register.form.contact", "Phone Number")}</div>
-                    <div className="font-mono">{profile.contact}</div>
+                    <div className="text-sm font-medium text-emerald-700">{t("matrimonial.register.form.contact", "Phone Number")}</div>
+                    <div className="font-mono text-gray-700">{profile.contact}</div>
                   </div>
                 </div>
                 
-                <div className="flex items-center gap-3 p-3 bg-accent/30 rounded-md">
-                  <Mail className="h-5 w-5 text-primary/70" />
+                <div className="flex items-center gap-3 p-4 rounded-lg bg-emerald-50/50 border border-emerald-100 hover:bg-emerald-50/80 transition-all duration-300">
+                  <div className="p-2 rounded-full bg-emerald-100 text-emerald-600">
+                    <Mail className="h-5 w-5" />
+                  </div>
                   <div>
-                    <div className="text-sm font-medium">{t("matrimonial.register.form.email", "Email Address")}</div>
-                    <div className="font-mono">{profile.email}</div>
+                    <div className="text-sm font-medium text-emerald-700">{t("matrimonial.register.form.email", "Email Address")}</div>
+                    <div className="font-mono text-gray-700">{profile.email}</div>
                   </div>
                 </div>
                 
-                <div className="mt-4 text-center">
-                  <Button variant="outline" className="gap-2">
-                    <Phone className="h-4 w-4" />
-                    {t("matrimonial.profile.contactViaPhone", "Contact via Phone")}
+                <div className="mt-6 text-center">
+                  <Button className="bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white border-0 gap-2 px-5 py-6 rounded-lg shadow-md hover:shadow-lg transition-all duration-300">
+                    <Phone className="h-5 w-5" />
+                    <span className="font-medium">{t("matrimonial.profile.contactViaPhone", "Contact via Phone")}</span>
                   </Button>
                 </div>
               </div>
