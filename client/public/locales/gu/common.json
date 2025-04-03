@@ -95,7 +95,16 @@
       "maritalStatus": "વૈવાહિક સ્થિતિ",
       "married": "પરિણીત",
       "unmarried": "અપરિણીત",
-      "occupation": "વ્યવસાય"
+      "occupation": "વ્યવસાય",
+      "contactViaPhone": "ફોન પર સંપર્ક કરો",
+      "tabs": {
+        "profile": "પ્રોફાઇલ",
+        "career": "કારકિર્દી",
+        "family": "પરિવાર",
+        "contact": "સંપર્ક",
+        "basic": "મૂળભૂત",
+        "education": "શિક્ષણ"
+      }
     },
     "search": {
       "title": "શોધ ફિલ્ટર્સ",

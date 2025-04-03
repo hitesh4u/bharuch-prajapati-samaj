@@ -299,22 +299,22 @@ export default function AllProfiles() {
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="text-sm text-muted-foreground">
-                    {profile.isVisible ? 'Visible' : 'Hidden'}
+                    {profile.isVisible === true ? 'Visible' : 'Hidden'}
                   </span>
                   <Switch
-                    checked={profile.isVisible}
+                    checked={Boolean(profile.isVisible)}
                     onCheckedChange={(checked: boolean) =>
                       visibilityMutation.mutate({ id: profile.id, isVisible: checked })
                     }
                     disabled={visibilityMutation.isPending}
                   />
                   <div className="flex items-center gap-2">
-                    {profile.isMangar && (
+                    {profile.isMangar === true && (
                       <span className="px-2 py-1 bg-green-100 text-green-800 rounded text-xs">
                         Mangal
                       </span>
                     )}
-                    {profile.isSani && (
+                    {profile.isSani === true && (
                       <span className="px-2 py-1 bg-blue-100 text-blue-800 rounded text-xs">
                         Shani
                       </span>

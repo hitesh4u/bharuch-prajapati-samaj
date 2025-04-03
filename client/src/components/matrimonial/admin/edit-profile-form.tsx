@@ -80,15 +80,15 @@ export default function EditProfileForm({ profile, open, onOpenChange }: EditPro
     defaultValues: {
       name: profile.name || "",
       gender: profile.gender || "M",
-      birthDate: profile.birthDate ? format(new Date(profile.birthDate), 'yyyy-MM-dd') : "",
+      birthDate: profile.birthDate ? new Date(profile.birthDate) : new Date(),
       birthTime: profile.birthTime || "12:00",
       birthPlace: profile.birthPlace || "",
       height: profile.height || "",
       weight: profile.weight || "",
       bloodGroup: profile.bloodGroup || "",
-      isVegetarian: profile.isVegetarian === undefined ? true : profile.isVegetarian,
-      isMangar: profile.isMangar === undefined ? false : profile.isMangar,
-      isSani: profile.isSani === undefined ? false : profile.isSani,
+      isVegetarian: profile.isVegetarian === undefined ? true : Boolean(profile.isVegetarian),
+      isMangar: profile.isMangar === undefined ? false : Boolean(profile.isMangar),
+      isSani: profile.isSani === undefined ? false : Boolean(profile.isSani),
       education: profile.education || "",
       occupation: profile.occupation || "",
       jobDescription: profile.jobDescription || "",
@@ -410,7 +410,8 @@ export default function EditProfileForm({ profile, open, onOpenChange }: EditPro
                             <Textarea 
                               placeholder="Brief description about the person" 
                               className="min-h-20"
-                              {...field} 
+                              {...field}
+                              value={field.value || ""}
                             />
                           </FormControl>
                           <FormMessage />
@@ -427,7 +428,8 @@ export default function EditProfileForm({ profile, open, onOpenChange }: EditPro
                             <Textarea 
                               placeholder="Expectations from a life partner" 
                               className="min-h-20"
-                              {...field} 
+                              {...field}
+                              value={field.value || ""}
                             />
                           </FormControl>
                           <FormMessage />
@@ -479,7 +481,8 @@ export default function EditProfileForm({ profile, open, onOpenChange }: EditPro
                             <Textarea 
                               placeholder="Detailed job or business description" 
                               className="min-h-20"
-                              {...field} 
+                              {...field}
+                              value={field.value || ""}
                             />
                           </FormControl>
                           <FormMessage />

@@ -155,7 +155,16 @@
       "maritalStatus": "Marital Status",
       "married": "Married",
       "unmarried": "Unmarried",
-      "occupation": "Occupation"
+      "occupation": "Occupation",
+      "contactViaPhone": "Contact via Phone",
+      "tabs": {
+        "profile": "Profile",
+        "career": "Career",
+        "family": "Family",
+        "contact": "Contact",
+        "basic": "Basic",
+        "education": "Education"
+      }
     },
     "search": {
       "title": "Search Filters",
