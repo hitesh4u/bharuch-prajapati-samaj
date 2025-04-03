@@ -268,14 +268,14 @@ export default function ProfileDetailsModal({
             <div className="bg-card p-5 rounded-lg border shadow-sm">
               <div className="flex items-center gap-2 mb-4">
                 <Info className="h-5 w-5 text-primary" />
-                <h3 className="text-lg font-semibold">Basic Information</h3>
+                <h3 className="text-lg font-semibold">{t("matrimonial.register.form.basicInformation", "Basic Information")}</h3>
               </div>
               
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="flex items-center gap-3 p-2 rounded-md hover:bg-accent/50 transition-colors">
                   <Cake className="h-5 w-5 text-primary/70" />
                   <div>
-                    <div className="text-xs text-muted-foreground">Birth Date</div>
+                    <div className="text-xs text-muted-foreground">{t("matrimonial.register.form.birthDate", "Birth Date")}</div>
                     <div className="font-medium">{format(new Date(profile.birthDate), 'MMMM d, yyyy')}</div>
                   </div>
                 </div>
@@ -284,7 +284,7 @@ export default function ProfileDetailsModal({
                   <div className="flex items-center gap-3 p-2 rounded-md hover:bg-accent/50 transition-colors">
                     <Clock className="h-5 w-5 text-primary/70" />
                     <div>
-                      <div className="text-xs text-muted-foreground">Birth Time</div>
+                      <div className="text-xs text-muted-foreground">{t("matrimonial.register.form.birthTime", "Birth Time")}</div>
                       <div className="font-medium">{profile.birthTime}</div>
                     </div>
                   </div>
@@ -334,7 +334,7 @@ export default function ProfileDetailsModal({
             <div className="bg-card p-5 rounded-lg border shadow-sm">
               <div className="flex items-center gap-2 mb-4">
                 <Home className="h-5 w-5 text-primary" />
-                <h3 className="text-lg font-semibold">Location Information</h3>
+                <h3 className="text-lg font-semibold">{t("matrimonial.register.form.locationInformation", "Location Information")}</h3>
               </div>
               
               <div className="grid gap-4 sm:grid-cols-2">
@@ -372,7 +372,7 @@ export default function ProfileDetailsModal({
             <div className="bg-card p-5 rounded-lg border shadow-sm">
               <div className="flex items-center gap-2 mb-4">
                 <UserCircle className="h-5 w-5 text-primary" />
-                <h3 className="text-lg font-semibold">About</h3>
+                <h3 className="text-lg font-semibold">{t("matrimonial.register.form.about", "About")}</h3>
               </div>
               
               <p className="leading-relaxed text-muted-foreground">{profile.about}</p>
@@ -383,7 +383,7 @@ export default function ProfileDetailsModal({
               <div className="bg-card p-5 rounded-lg border shadow-sm">
                 <div className="flex items-center gap-2 mb-4">
                   <HelpCircle className="h-5 w-5 text-primary" />
-                  <h3 className="text-lg font-semibold">Partner Preferences</h3>
+                  <h3 className="text-lg font-semibold">{t("matrimonial.register.form.expectations", "Partner Preferences")}</h3>
                 </div>
                 
                 <p className="leading-relaxed text-muted-foreground">{profile.expectations}</p>
@@ -398,7 +398,7 @@ export default function ProfileDetailsModal({
             <div className="bg-card p-5 rounded-lg border shadow-sm">
               <div className="flex items-center gap-2 mb-4">
                 <GraduationCap className="h-5 w-5 text-primary" />
-                <h3 className="text-lg font-semibold">Education</h3>
+                <h3 className="text-lg font-semibold">{t("education", "Education")}</h3>
               </div>
               
               <div className="flex items-start gap-3 p-3 bg-accent/30 rounded-md">
@@ -414,7 +414,7 @@ export default function ProfileDetailsModal({
             <div className="bg-card p-5 rounded-lg border shadow-sm">
               <div className="flex items-center gap-2 mb-4">
                 <Briefcase className="h-5 w-5 text-primary" />
-                <h3 className="text-lg font-semibold">Career</h3>
+                <h3 className="text-lg font-semibold">{t("occupation", "Career")}</h3>
               </div>
               
               <div className="space-y-4">
@@ -452,7 +452,7 @@ export default function ProfileDetailsModal({
             <div className="bg-card p-5 rounded-lg border shadow-sm">
               <div className="flex items-center gap-2 mb-4">
                 <Users className="h-5 w-5 text-primary" />
-                <h3 className="text-lg font-semibold">Family</h3>
+                <h3 className="text-lg font-semibold">{t("matrimonial.register.form.familyInformation", "Family")}</h3>
               </div>
               
               <div className="grid gap-4 sm:grid-cols-2">
@@ -493,7 +493,7 @@ export default function ProfileDetailsModal({
               <div className="bg-card p-5 rounded-lg border shadow-sm">
                 <div className="flex items-center gap-2 mb-4">
                   <Users className="h-5 w-5 text-primary" />
-                  <h3 className="text-lg font-semibold">Siblings ({profile.siblings.length})</h3>
+                  <h3 className="text-lg font-semibold">{t("matrimonial.register.form.siblings", "Siblings")} ({profile.siblings.length})</h3>
                 </div>
                 
                 <div className="space-y-3">
@@ -526,7 +526,7 @@ export default function ProfileDetailsModal({
             <div className="bg-card p-5 rounded-lg border shadow-sm">
               <div className="flex items-center gap-2 mb-4">
                 <Phone className="h-5 w-5 text-primary" />
-                <h3 className="text-lg font-semibold">Contact Information</h3>
+                <h3 className="text-lg font-semibold">{t("matrimonial.register.form.contactInformation", "Contact Information")}</h3>
               </div>
               
               <div className="space-y-4">
