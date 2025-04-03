@@ -12,13 +12,14 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import { User, MapPin, GraduationCap, Briefcase, Eye, Search, Trash2 } from "lucide-react";
+import { User, MapPin, GraduationCap, Briefcase, Eye, Search, Trash2, Edit } from "lucide-react";
 import { motion } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import { Avatar } from "@/components/ui/avatar";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import ProfileDetailsModal from "../profile-details-modal";
+import EditProfileForm from "./edit-profile-form";
 import AnimatedCountBadge from "@/components/ui/animated-count-badge";
 import {
   AlertDialog,
@@ -59,6 +60,7 @@ export default function AllProfiles() {
   const { t } = useTranslation();
   const { toast } = useToast();
   const [selectedProfile, setSelectedProfile] = useState<MatrimonialProfile | null>(null);
+  const [profileToEdit, setProfileToEdit] = useState<MatrimonialProfile | null>(null);
   const [filters, setFilters] = useState({
     name: "",
     gender: "all",
@@ -318,6 +320,14 @@ export default function AllProfiles() {
                       </span>
                     )}
                   </div>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="text-blue-600 hover:text-blue-700 hover:bg-blue-50"
+                    onClick={() => setProfileToEdit(profile)}
+                  >
+                    <Edit className="h-4 w-4" />
+                  </Button>
                   <AlertDialog>
                     <AlertDialogTrigger asChild>
                       <Button
@@ -378,6 +388,14 @@ export default function AllProfiles() {
           open={!!selectedProfile}
           onOpenChange={(open) => !open && setSelectedProfile(null)}
           showFullContactInfo={true}
+        />
+      )}
+
+      {profileToEdit && (
+        <EditProfileForm 
+          profile={profileToEdit}
+          open={!!profileToEdit}
+          onOpenChange={(open) => !open && setProfileToEdit(null)}
         />
       )}
     </div>

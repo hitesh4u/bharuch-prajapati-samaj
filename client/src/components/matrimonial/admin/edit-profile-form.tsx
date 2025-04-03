@@ -1,0 +1,741 @@
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm, useFieldArray } from "react-hook-form";
+import { 
+  insertMatrimonialProfileSchema, 
+  type InsertMatrimonialProfile, 
+  type MatrimonialProfile
+} from "@shared/schema";
+
+interface Sibling {
+  name: string;
+  occupation: string;
+  isMarried: boolean;
+}
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+  FormDescription,
+} from "@/components/ui/form";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
+import { format } from "date-fns";
+import { X, Plus, Trash2 } from "lucide-react";
+import { Card } from "@/components/ui/card";
+import { useMutation } from "@tanstack/react-query";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
+import { useTranslation } from "react-i18next";
+import { Input } from "@/components/ui/input";
+import { useState } from "react";
+import DatePicker from "react-datepicker";
+import { Switch } from "@/components/ui/switch";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import "react-datepicker/dist/react-datepicker.css";
+
+const MARITAL_STATUS = ["single", "divorced", "widowed"];
+const BLOOD_GROUPS = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
+
+interface EditProfileFormProps {
+  profile: MatrimonialProfile;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}
+
+export default function EditProfileForm({ profile, open, onOpenChange }: EditProfileFormProps) {
+  const { toast } = useToast();
+  const { t } = useTranslation();
+  const [activeTab, setActiveTab] = useState("basic");
+
+  // Prepare siblings data for the form
+  const initialSiblings = profile.siblings 
+    ? (profile.siblings as Sibling[]).map(sibling => ({
+        name: sibling.name || '',
+        occupation: sibling.occupation || '',
+        isMarried: sibling.isMarried || false
+      }))
+    : [];
+
+  // Initialize form with profile data
+  const form = useForm<InsertMatrimonialProfile>({
+    resolver: zodResolver(insertMatrimonialProfileSchema),
+    defaultValues: {
+      name: profile.name || "",
+      gender: profile.gender || "M",
+      birthDate: profile.birthDate ? format(new Date(profile.birthDate), 'yyyy-MM-dd') : "",
+      birthTime: profile.birthTime || "12:00",
+      birthPlace: profile.birthPlace || "",
+      height: profile.height || "",
+      weight: profile.weight || "",
+      bloodGroup: profile.bloodGroup || "",
+      isVegetarian: profile.isVegetarian === undefined ? true : profile.isVegetarian,
+      isMangar: profile.isMangar === undefined ? false : profile.isMangar,
+      isSani: profile.isSani === undefined ? false : profile.isSani,
+      education: profile.education || "",
+      occupation: profile.occupation || "",
+      jobDescription: profile.jobDescription || "",
+      income: profile.income || "",
+      location: profile.location || "",
+      nativePlace: profile.nativePlace || "",
+      mosarPlace: profile.mosarPlace || "",
+      maritalStatus: profile.maritalStatus || "single",
+      about: profile.about || "",
+      expectations: profile.expectations || "",
+      contact: profile.contact || "",
+      email: profile.email || "",
+      fatherName: profile.fatherName || "",
+      fatherOccupation: profile.fatherOccupation || "",
+      motherName: profile.motherName || "",
+      motherOccupation: profile.motherOccupation || "",
+      siblings: initialSiblings,
+    },
+  });
+
+  const { fields, append, remove } = useFieldArray({
+    control: form.control,
+    name: "siblings",
+  });
+
+  const updateProfile = useMutation({
+    mutationFn: async (data: InsertMatrimonialProfile) => {
+      const res = await apiRequest("PATCH", `/api/matrimonial/profiles/${profile.id}`, data);
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/matrimonial/profiles/admin/all"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/matrimonial/profiles/search"] });
+      toast({
+        title: "Profile Updated",
+        description: "Matrimonial profile has been updated successfully",
+      });
+      onOpenChange(false);
+    },
+    onError: (error) => {
+      console.error("Profile update error:", error);
+      toast({
+        title: "Update Failed",
+        description: "Failed to update matrimonial profile",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const onSubmit = (data: InsertMatrimonialProfile) => {
+    updateProfile.mutate(data);
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle className="text-xl">Edit Matrimonial Profile</DialogTitle>
+          <DialogDescription>
+            Update profile details for {profile.name}
+          </DialogDescription>
+        </DialogHeader>
+
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+            <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+              <TabsList className="grid grid-cols-4 mb-4">
+                <TabsTrigger value="basic">Basic Info</TabsTrigger>
+                <TabsTrigger value="career">Career/Education</TabsTrigger>
+                <TabsTrigger value="family">Family Details</TabsTrigger>
+                <TabsTrigger value="contact">Contact Info</TabsTrigger>
+              </TabsList>
+
+              {/* Basic Information */}
+              <TabsContent value="basic" className="space-y-4">
+                <Card className="p-4">
+                  <h3 className="text-lg font-medium mb-4">Basic Information</h3>
+                  <div className="grid gap-4 md:grid-cols-2">
+                    <FormField
+                      control={form.control}
+                      name="name"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Full Name</FormLabel>
+                          <FormControl>
+                            <Input placeholder="Enter full name" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="gender"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Gender</FormLabel>
+                          <Select onValueChange={field.onChange} value={field.value}>
+                            <FormControl>
+                              <SelectTrigger>
+                                <SelectValue placeholder="Select gender" />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                              <SelectItem value="M">Male</SelectItem>
+                              <SelectItem value="F">Female</SelectItem>
+                            </SelectContent>
+                          </Select>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="birthDate"
+                      render={({ field }) => (
+                        <FormItem className="flex flex-col">
+                          <FormLabel>Birth Date</FormLabel>
+                          <FormControl>
+                            <DatePicker
+                              selected={field.value ? new Date(field.value) : null}
+                              onChange={(date: Date | null) => {
+                                if (date) {
+                                  field.onChange(format(date, 'yyyy-MM-dd'));
+                                }
+                              }}
+                              showMonthDropdown
+                              showYearDropdown
+                              dropdownMode="select"
+                              placeholderText="Select birth date"
+                              className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="birthTime"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Birth Time</FormLabel>
+                          <FormControl>
+                            <input
+                              type="time"
+                              className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                              {...field}
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="birthPlace"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Birth Place</FormLabel>
+                          <FormControl>
+                            <Input placeholder="Enter birth place" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="height"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Height</FormLabel>
+                          <FormControl>
+                            <Input placeholder="Example: 5'10&quot;" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="weight"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Weight</FormLabel>
+                          <FormControl>
+                            <Input placeholder="Example: 70 kg" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="bloodGroup"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Blood Group</FormLabel>
+                          <Select onValueChange={field.onChange} value={field.value}>
+                            <FormControl>
+                              <SelectTrigger>
+                                <SelectValue placeholder="Select blood group" />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                              {BLOOD_GROUPS.map(bg => (
+                                <SelectItem key={bg} value={bg}>{bg}</SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="maritalStatus"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Marital Status</FormLabel>
+                          <Select onValueChange={field.onChange} value={field.value}>
+                            <FormControl>
+                              <SelectTrigger>
+                                <SelectValue placeholder="Select marital status" />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                              {MARITAL_STATUS.map(status => (
+                                <SelectItem key={status} value={status}>
+                                  {status.charAt(0).toUpperCase() + status.slice(1)}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="isVegetarian"
+                      render={({ field }) => (
+                        <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
+                          <div className="space-y-0.5">
+                            <FormLabel className="text-base">Vegetarian</FormLabel>
+                            <FormDescription>
+                              Dietary preference of the person
+                            </FormDescription>
+                          </div>
+                          <FormControl>
+                            <Switch
+                              checked={field.value}
+                              onCheckedChange={field.onChange}
+                            />
+                          </FormControl>
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                </Card>
+
+                <Card className="p-4">
+                  <h3 className="text-lg font-medium mb-4">Astrological Information</h3>
+                  <div className="grid gap-4 md:grid-cols-2">
+                    <FormField
+                      control={form.control}
+                      name="isMangar"
+                      render={({ field }) => (
+                        <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
+                          <div className="space-y-0.5">
+                            <FormLabel className="text-base">Manglik Status</FormLabel>
+                            <FormDescription>
+                              Mangal dosha in horoscope
+                            </FormDescription>
+                          </div>
+                          <FormControl>
+                            <Switch
+                              checked={field.value}
+                              onCheckedChange={field.onChange}
+                            />
+                          </FormControl>
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="isSani"
+                      render={({ field }) => (
+                        <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
+                          <div className="space-y-0.5">
+                            <FormLabel className="text-base">Shani Status</FormLabel>
+                            <FormDescription>
+                              Shani dosha in horoscope
+                            </FormDescription>
+                          </div>
+                          <FormControl>
+                            <Switch
+                              checked={field.value}
+                              onCheckedChange={field.onChange}
+                            />
+                          </FormControl>
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                </Card>
+
+                <Card className="p-4">
+                  <h3 className="text-lg font-medium mb-4">Additional Details</h3>
+                  <div className="space-y-4">
+                    <FormField
+                      control={form.control}
+                      name="about"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>About</FormLabel>
+                          <FormControl>
+                            <Textarea 
+                              placeholder="Brief description about the person" 
+                              className="min-h-20"
+                              {...field} 
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="expectations"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Partner Expectations</FormLabel>
+                          <FormControl>
+                            <Textarea 
+                              placeholder="Expectations from a life partner" 
+                              className="min-h-20"
+                              {...field} 
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                </Card>
+              </TabsContent>
+
+              {/* Career/Education Information */}
+              <TabsContent value="career" className="space-y-4">
+                <Card className="p-4">
+                  <h3 className="text-lg font-medium mb-4">Career Information</h3>
+                  <div className="grid gap-4 md:grid-cols-2">
+                    <FormField
+                      control={form.control}
+                      name="education"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Education</FormLabel>
+                          <FormControl>
+                            <Input placeholder="Highest education qualification" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="occupation"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Occupation</FormLabel>
+                          <FormControl>
+                            <Input placeholder="Current occupation" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="jobDescription"
+                      render={({ field }) => (
+                        <FormItem className="md:col-span-2">
+                          <FormLabel>Job Description</FormLabel>
+                          <FormControl>
+                            <Textarea 
+                              placeholder="Detailed job or business description" 
+                              className="min-h-20"
+                              {...field} 
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="income"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Annual Income</FormLabel>
+                          <FormControl>
+                            <Input placeholder="Annual income range" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                </Card>
+              </TabsContent>
+
+              {/* Family Details */}
+              <TabsContent value="family" className="space-y-4">
+                <Card className="p-4">
+                  <h3 className="text-lg font-medium mb-4">Family Information</h3>
+                  <div className="grid gap-4 md:grid-cols-2">
+                    <FormField
+                      control={form.control}
+                      name="fatherName"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Father's Name</FormLabel>
+                          <FormControl>
+                            <Input placeholder="Father's full name" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="fatherOccupation"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Father's Occupation</FormLabel>
+                          <FormControl>
+                            <Input placeholder="Father's occupation" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="motherName"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Mother's Name</FormLabel>
+                          <FormControl>
+                            <Input placeholder="Mother's full name" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="motherOccupation"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Mother's Occupation</FormLabel>
+                          <FormControl>
+                            <Input placeholder="Mother's occupation" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                </Card>
+
+                <Card className="p-4">
+                  <div className="flex justify-between items-center mb-4">
+                    <h3 className="text-lg font-medium">Siblings Information</h3>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => append({ name: "", occupation: "", isMarried: false })}
+                    >
+                      <Plus className="mr-2 h-4 w-4" /> Add Sibling
+                    </Button>
+                  </div>
+                  
+                  {fields.length === 0 ? (
+                    <div className="text-center py-4 text-muted-foreground">
+                      No siblings added. Click the button above to add siblings.
+                    </div>
+                  ) : (
+                    <div className="space-y-4">
+                      {fields.map((field, index) => (
+                        <div key={field.id} className="p-4 border rounded-md relative">
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            className="absolute top-2 right-2 h-6 w-6"
+                            onClick={() => remove(index)}
+                          >
+                            <X className="h-4 w-4" />
+                          </Button>
+                          
+                          <div className="grid gap-4 md:grid-cols-2 pt-2">
+                            <FormField
+                              control={form.control}
+                              name={`siblings.${index}.name`}
+                              render={({ field }) => (
+                                <FormItem>
+                                  <FormLabel>Name</FormLabel>
+                                  <FormControl>
+                                    <Input placeholder="Sibling's name" {...field} />
+                                  </FormControl>
+                                  <FormMessage />
+                                </FormItem>
+                              )}
+                            />
+                            <FormField
+                              control={form.control}
+                              name={`siblings.${index}.occupation`}
+                              render={({ field }) => (
+                                <FormItem>
+                                  <FormLabel>Occupation</FormLabel>
+                                  <FormControl>
+                                    <Input placeholder="Sibling's occupation" {...field} />
+                                  </FormControl>
+                                  <FormMessage />
+                                </FormItem>
+                              )}
+                            />
+                            <FormField
+                              control={form.control}
+                              name={`siblings.${index}.isMarried`}
+                              render={({ field }) => (
+                                <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
+                                  <FormLabel>Marital Status</FormLabel>
+                                  <FormControl>
+                                    <Switch
+                                      checked={field.value}
+                                      onCheckedChange={field.onChange}
+                                    />
+                                  </FormControl>
+                                  <FormDescription className="text-xs">
+                                    {field.value ? "Married" : "Unmarried"}
+                                  </FormDescription>
+                                </FormItem>
+                              )}
+                            />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </Card>
+              </TabsContent>
+
+              {/* Location and Contact Information */}
+              <TabsContent value="contact" className="space-y-4">
+                <Card className="p-4">
+                  <h3 className="text-lg font-medium mb-4">Location Information</h3>
+                  <div className="grid gap-4 md:grid-cols-2">
+                    <FormField
+                      control={form.control}
+                      name="location"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Current Location</FormLabel>
+                          <FormControl>
+                            <Input placeholder="City/Town of current residence" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="nativePlace"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Native Place</FormLabel>
+                          <FormControl>
+                            <Input placeholder="Family's native place" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="mosarPlace"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Mosar Place</FormLabel>
+                          <FormControl>
+                            <Input placeholder="Mother's native place" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                </Card>
+
+                <Card className="p-4">
+                  <h3 className="text-lg font-medium mb-4">Contact Information</h3>
+                  <div className="grid gap-4 md:grid-cols-2">
+                    <FormField
+                      control={form.control}
+                      name="contact"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Contact Number</FormLabel>
+                          <FormControl>
+                            <Input placeholder="Mobile phone number" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="email"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Email Address</FormLabel>
+                          <FormControl>
+                            <Input placeholder="Email address" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                </Card>
+              </TabsContent>
+            </Tabs>
+
+            <DialogFooter>
+              <Button type="submit" disabled={updateProfile.isPending}>
+                {updateProfile.isPending ? "Saving..." : "Save Profile Changes"}
+              </Button>
+            </DialogFooter>
+          </form>
+        </Form>
+      </DialogContent>
+    </Dialog>
+  );
+}
