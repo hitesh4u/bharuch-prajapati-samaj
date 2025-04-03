@@ -294,7 +294,7 @@ export default function ProfileDetailsModal({
                   <div className="flex items-center gap-3 p-2 rounded-md hover:bg-accent/50 transition-colors">
                     <MapPin className="h-5 w-5 text-primary/70" />
                     <div>
-                      <div className="text-xs text-muted-foreground">Birth Place</div>
+                      <div className="text-xs text-muted-foreground">{t("matrimonial.register.form.birthPlace", "Birth Place")}</div>
                       <div className="font-medium">{profile.birthPlace}</div>
                     </div>
                   </div>
@@ -303,7 +303,7 @@ export default function ProfileDetailsModal({
                 <div className="flex items-center gap-3 p-2 rounded-md hover:bg-accent/50 transition-colors">
                   <Ruler className="h-5 w-5 text-primary/70" />
                   <div>
-                    <div className="text-xs text-muted-foreground">Height</div>
+                    <div className="text-xs text-muted-foreground">{t("matrimonial.register.form.height", "Height")}</div>
                     <div className="font-medium">{profile.height}</div>
                   </div>
                 </div>
@@ -312,7 +312,7 @@ export default function ProfileDetailsModal({
                   <div className="flex items-center gap-3 p-2 rounded-md hover:bg-accent/50 transition-colors">
                     <Scale className="h-5 w-5 text-primary/70" />
                     <div>
-                      <div className="text-xs text-muted-foreground">Weight</div>
+                      <div className="text-xs text-muted-foreground">{t("matrimonial.register.form.weight", "Weight")}</div>
                       <div className="font-medium">{profile.weight}</div>
                     </div>
                   </div>
@@ -322,7 +322,7 @@ export default function ProfileDetailsModal({
                   <div className="flex items-center gap-3 p-2 rounded-md hover:bg-accent/50 transition-colors">
                     <Droplets className="h-5 w-5 text-primary/70" />
                     <div>
-                      <div className="text-xs text-muted-foreground">Blood Group</div>
+                      <div className="text-xs text-muted-foreground">{t("matrimonial.register.form.bloodGroup", "Blood Group")}</div>
                       <div className="font-medium">{profile.bloodGroup}</div>
                     </div>
                   </div>
@@ -341,7 +341,7 @@ export default function ProfileDetailsModal({
                 <div className="flex items-start gap-3 p-2 rounded-md hover:bg-accent/50 transition-colors">
                   <MapPin className="h-5 w-5 text-primary/70 mt-1" />
                   <div>
-                    <div className="text-xs text-muted-foreground">Current Location</div>
+                    <div className="text-xs text-muted-foreground">{t("matrimonial.register.form.location", "Current Location")}</div>
                     <div className="font-medium">{profile.location}</div>
                   </div>
                 </div>
@@ -350,7 +350,7 @@ export default function ProfileDetailsModal({
                   <div className="flex items-start gap-3 p-2 rounded-md hover:bg-accent/50 transition-colors">
                     <Building className="h-5 w-5 text-primary/70 mt-1" />
                     <div>
-                      <div className="text-xs text-muted-foreground">Native Place</div>
+                      <div className="text-xs text-muted-foreground">{t("matrimonial.register.form.nativePlace", "Native Place")}</div>
                       <div className="font-medium">{profile.nativePlace}</div>
                     </div>
                   </div>
@@ -360,7 +360,7 @@ export default function ProfileDetailsModal({
                   <div className="flex items-start gap-3 p-2 rounded-md hover:bg-accent/50 transition-colors">
                     <Landmark className="h-5 w-5 text-primary/70 mt-1" />
                     <div>
-                      <div className="text-xs text-muted-foreground">Mosar Place</div>
+                      <div className="text-xs text-muted-foreground">{t("matrimonial.register.form.mosarPlace", "Mosar Place")}</div>
                       <div className="font-medium">{profile.mosarPlace}</div>
                     </div>
                   </div>
@@ -404,7 +404,7 @@ export default function ProfileDetailsModal({
               <div className="flex items-start gap-3 p-3 bg-accent/30 rounded-md">
                 <BookOpen className="h-5 w-5 text-primary/70 mt-1" />
                 <div>
-                  <div className="text-sm font-medium">Educational Background</div>
+                  <div className="text-sm font-medium">{t("matrimonial.register.form.education", "Educational Background")}</div>
                   <div className="text-muted-foreground">{profile.education}</div>
                 </div>
               </div>
@@ -421,7 +421,7 @@ export default function ProfileDetailsModal({
                 <div className="flex items-start gap-3 p-3 bg-accent/30 rounded-md">
                   <CaseSensitive className="h-5 w-5 text-primary/70 mt-1" />
                   <div>
-                    <div className="text-sm font-medium">Occupation</div>
+                    <div className="text-sm font-medium">{t("matrimonial.register.form.occupation", "Occupation")}</div>
                     <div className="text-muted-foreground">{profile.occupation}</div>
                   </div>
                 </div>
@@ -430,7 +430,7 @@ export default function ProfileDetailsModal({
                   <div className="flex items-start gap-3 p-3 bg-accent/30 rounded-md">
                     <ScrollText className="h-5 w-5 text-primary/70 mt-1" />
                     <div>
-                      <div className="text-sm font-medium">Job Description</div>
+                      <div className="text-sm font-medium">{t("matrimonial.register.form.jobDescription", "Job Description")}</div>
                       <div className="text-muted-foreground">{profile.jobDescription}</div>
                     </div>
                   </div>
@@ -439,7 +439,7 @@ export default function ProfileDetailsModal({
                 <div className="flex items-start gap-3 p-3 bg-accent/30 rounded-md">
                   <Coins className="h-5 w-5 text-primary/70 mt-1" />
                   <div>
-                    <div className="text-sm font-medium">Annual Income</div>
+                    <div className="text-sm font-medium">{t("matrimonial.register.form.income", "Annual Income")}</div>
                     <div className="text-muted-foreground">{profile.income}</div>
                   </div>
                 </div>
@@ -460,11 +460,11 @@ export default function ProfileDetailsModal({
                   <div className="flex items-start gap-3 p-3 bg-accent/30 rounded-md">
                     <UserCircle className="h-5 w-5 text-primary/70 mt-1" />
                     <div>
-                      <div className="text-sm font-medium">Father</div>
+                      <div className="text-sm font-medium">{t("matrimonial.register.form.fatherName", "Father")}</div>
                       <div>{profile.fatherName}</div>
                       {profile.fatherOccupation && (
                         <div className="text-xs text-muted-foreground mt-1">
-                          Occupation: {profile.fatherOccupation}
+                          {t("matrimonial.profile.occupation", "Occupation")}: {profile.fatherOccupation}
                         </div>
                       )}
                     </div>
@@ -475,11 +475,11 @@ export default function ProfileDetailsModal({
                   <div className="flex items-start gap-3 p-3 bg-accent/30 rounded-md">
                     <UserCircle className="h-5 w-5 text-primary/70 mt-1" />
                     <div>
-                      <div className="text-sm font-medium">Mother</div>
+                      <div className="text-sm font-medium">{t("matrimonial.register.form.motherName", "Mother")}</div>
                       <div>{profile.motherName}</div>
                       {profile.motherOccupation && (
                         <div className="text-xs text-muted-foreground mt-1">
-                          Occupation: {profile.motherOccupation}
+                          {t("matrimonial.profile.occupation", "Occupation")}: {profile.motherOccupation}
                         </div>
                       )}
                     </div>
@@ -533,7 +533,7 @@ export default function ProfileDetailsModal({
                 <div className="flex items-center gap-3 p-3 bg-accent/30 rounded-md">
                   <Phone className="h-5 w-5 text-primary/70" />
                   <div>
-                    <div className="text-sm font-medium">Phone Number</div>
+                    <div className="text-sm font-medium">{t("matrimonial.register.form.contact", "Phone Number")}</div>
                     <div className="font-mono">{profile.contact}</div>
                   </div>
                 </div>
@@ -541,7 +541,7 @@ export default function ProfileDetailsModal({
                 <div className="flex items-center gap-3 p-3 bg-accent/30 rounded-md">
                   <Mail className="h-5 w-5 text-primary/70" />
                   <div>
-                    <div className="text-sm font-medium">Email Address</div>
+                    <div className="text-sm font-medium">{t("matrimonial.register.form.email", "Email Address")}</div>
                     <div className="font-mono">{profile.email}</div>
                   </div>
                 </div>
@@ -549,7 +549,7 @@ export default function ProfileDetailsModal({
                 <div className="mt-4 text-center">
                   <Button variant="outline" className="gap-2">
                     <Phone className="h-4 w-4" />
-                    Contact via Phone
+                    {t("matrimonial.profile.contactViaPhone", "Contact via Phone")}
                   </Button>
                 </div>
               </div>
