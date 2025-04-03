@@ -156,23 +156,23 @@ export default function EditProfileForm({ profile, open, onOpenChange }: EditPro
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
             <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
               <TabsList className="grid grid-cols-4 mb-4">
-                <TabsTrigger value="basic">Basic Info</TabsTrigger>
-                <TabsTrigger value="career">Career/Education</TabsTrigger>
-                <TabsTrigger value="family">Family Details</TabsTrigger>
-                <TabsTrigger value="contact">Contact Info</TabsTrigger>
+                <TabsTrigger value="basic">{t("matrimonial.register.form.basicInformation")} (Basic Info)</TabsTrigger>
+                <TabsTrigger value="career">{t("education")} / {t("occupation")} (Career/Education)</TabsTrigger>
+                <TabsTrigger value="family">{t("matrimonial.register.form.familyInformation")} (Family Details)</TabsTrigger>
+                <TabsTrigger value="contact">{t("contactInfo")} (Contact Info)</TabsTrigger>
               </TabsList>
 
               {/* Basic Information */}
               <TabsContent value="basic" className="space-y-4">
                 <Card className="p-4">
-                  <h3 className="text-lg font-medium mb-4">Basic Information</h3>
+                  <h3 className="text-lg font-medium mb-4">{t("matrimonial.register.form.basicInformation")} (Basic Information)</h3>
                   <div className="grid gap-4 md:grid-cols-2">
                     <FormField
                       control={form.control}
                       name="name"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Full Name</FormLabel>
+                          <FormLabel>{t("matrimonial.register.form.name")} (Full Name)</FormLabel>
                           <FormControl>
                             <Input placeholder="Enter full name" {...field} />
                           </FormControl>
@@ -185,7 +185,7 @@ export default function EditProfileForm({ profile, open, onOpenChange }: EditPro
                       name="gender"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Gender</FormLabel>
+                          <FormLabel>{t("matrimonial.register.form.gender")} (Gender)</FormLabel>
                           <Select onValueChange={field.onChange} value={field.value}>
                             <FormControl>
                               <SelectTrigger>
@@ -206,7 +206,7 @@ export default function EditProfileForm({ profile, open, onOpenChange }: EditPro
                       name="birthDate"
                       render={({ field }) => (
                         <FormItem className="flex flex-col">
-                          <FormLabel>Birth Date</FormLabel>
+                          <FormLabel>{t("matrimonial.register.form.birthDate")} (Birth Date)</FormLabel>
                           <FormControl>
                             <DatePicker
                               selected={field.value ? new Date(field.value) : null}
@@ -352,7 +352,7 @@ export default function EditProfileForm({ profile, open, onOpenChange }: EditPro
                 </Card>
 
                 <Card className="p-4">
-                  <h3 className="text-lg font-medium mb-4">Astrological Information</h3>
+                  <h3 className="text-lg font-medium mb-4">{t("matrimonial.register.form.mangal")} / {t("matrimonial.register.form.shani")} (Astrological Information)</h3>
                   <div className="grid gap-4 md:grid-cols-2">
                     <FormField
                       control={form.control}
@@ -441,7 +441,7 @@ export default function EditProfileForm({ profile, open, onOpenChange }: EditPro
               {/* Career/Education Information */}
               <TabsContent value="career" className="space-y-4">
                 <Card className="p-4">
-                  <h3 className="text-lg font-medium mb-4">Career Information</h3>
+                  <h3 className="text-lg font-medium mb-4">{t("education")} / {t("occupation")} (Career Information)</h3>
                   <div className="grid gap-4 md:grid-cols-2">
                     <FormField
                       control={form.control}
@@ -506,7 +506,7 @@ export default function EditProfileForm({ profile, open, onOpenChange }: EditPro
               {/* Family Details */}
               <TabsContent value="family" className="space-y-4">
                 <Card className="p-4">
-                  <h3 className="text-lg font-medium mb-4">Family Information</h3>
+                  <h3 className="text-lg font-medium mb-4">{t("matrimonial.register.form.familyInformation")} (Family Information)</h3>
                   <div className="grid gap-4 md:grid-cols-2">
                     <FormField
                       control={form.control}
@@ -650,7 +650,7 @@ export default function EditProfileForm({ profile, open, onOpenChange }: EditPro
               {/* Location and Contact Information */}
               <TabsContent value="contact" className="space-y-4">
                 <Card className="p-4">
-                  <h3 className="text-lg font-medium mb-4">Location Information</h3>
+                  <h3 className="text-lg font-medium mb-4">{t("currentAddress.title")} / {t("nativeAddress.title")} (Location Information)</h3>
                   <div className="grid gap-4 md:grid-cols-2">
                     <FormField
                       control={form.control}
@@ -695,7 +695,7 @@ export default function EditProfileForm({ profile, open, onOpenChange }: EditPro
                 </Card>
 
                 <Card className="p-4">
-                  <h3 className="text-lg font-medium mb-4">Contact Information</h3>
+                  <h3 className="text-lg font-medium mb-4">{t("contactInfo")} (Contact Information)</h3>
                   <div className="grid gap-4 md:grid-cols-2">
                     <FormField
                       control={form.control}
