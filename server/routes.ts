@@ -490,9 +490,15 @@ export function registerRoutes(app: Express) {
       
       // Send a notification to the user about profile creation
       try {
-        const { sendProfileCreationNotification } = await import('./utils/notifications');
+        const { sendProfileCreationNotification, sendNewMatrimonialProfileNotification } = await import('./utils/notifications');
+        
+        // Notify the user who created the profile
         await sendProfileCreationNotification(profile, userId);
-        console.log("Profile creation notification sent");
+        console.log("Profile creation notification sent to user");
+        
+        // Notify admin users about the new profile
+        await sendNewMatrimonialProfileNotification(profile, userId);
+        console.log("Profile creation notification sent to admins");
       } catch (notificationError) {
         console.error("Failed to send profile creation notification:", notificationError);
         // We don't want to fail the request if notification fails
@@ -1579,6 +1585,17 @@ export function registerRoutes(app: Express) {
           type: "matrimonial_payment_received" as const,
           title: "Payment Received",
           message: "We have received payment for your matrimonial profile"
+        },
+        // Admin notification types
+        {
+          type: "new_user_registered" as const,
+          title: "New User Registered",
+          message: "A new user 'testuser123' has registered on the platform"
+        },
+        {
+          type: "new_matrimonial_profile" as const,
+          title: "New Matrimonial Profile",
+          message: "A user has created a new matrimonial profile (MPTEST123). It is pending your approval."
         }
       ];
 

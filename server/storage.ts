@@ -2,7 +2,7 @@ import { matrimonialProfiles, type MatrimonialProfile, type InsertMatrimonialPro
 import { db } from "./db";
 import { and, ilike, eq, between, or, sql, desc, count, type SQL } from "drizzle-orm";
 import { sendBroadcast, isTwilioConfigured } from './utils/twilio';
-import { sendNotification, sendProfileCreationNotification, sendProfileApprovalNotification, sendProfileRejectionNotification, sendPaymentReceivedNotification } from './utils/notifications';
+import { sendNotification, sendProfileCreationNotification, sendProfileApprovalNotification, sendProfileRejectionNotification, sendPaymentReceivedNotification, sendNewUserRegisteredNotification, sendNewMatrimonialProfileNotification } from './utils/notifications';
 
 export interface IStorage {
   // Matrimonial Profile methods
@@ -36,6 +36,7 @@ export interface IStorage {
   
   // User methods
   getUserById(id: number): Promise<User | undefined>;
+  getAllAdminUsers(): Promise<User[]>;
   
   // WhatsApp Broadcast methods
   getWhatsappBroadcasts(): Promise<WhatsappBroadcast[]>;
@@ -570,6 +571,13 @@ export class DatabaseStorage implements IStorage {
       .from(users)
       .where(eq(users.id, id));
     return user;
+  }
+  
+  async getAllAdminUsers(): Promise<User[]> {
+    return await db
+      .select()
+      .from(users)
+      .where(eq(users.role, 'admin'));
   }
   
   // Notification methods implementation

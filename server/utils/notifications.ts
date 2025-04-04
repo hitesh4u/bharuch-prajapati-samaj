@@ -277,6 +277,99 @@ export async function sendProfileViewedNotification(
 }
 
 /**
+ * Create and send a notification to admins when a new user is registered
+ * @param user The newly registered user
+ */
+export async function sendNewUserRegisteredNotification(
+  user: User
+): Promise<void> {
+  try {
+    // Get all admin users
+    const adminUsers = await storage.getAllAdminUsers();
+    
+    if (!adminUsers || adminUsers.length === 0) {
+      console.log('No admin users found to notify about new user registration');
+      return;
+    }
+    
+    const notificationData: InsertNotification = {
+      type: 'new_user_registered',
+      title: 'New User Registration',
+      message: `A new user has registered: ${user.username} (${user.email}). The account is pending approval.`,
+      relatedEntityId: user.id,
+      relatedEntityType: 'user',
+      deliveryMethod: 'in_app', // Admin notifications are in-app only
+    };
+    
+    // Send to each admin
+    for (const admin of adminUsers) {
+      // Skip if the admin user has no ID
+      if (!admin.id) continue;
+      
+      await sendNotification({
+        ...notificationData,
+        recipientId: admin.id,
+      });
+    }
+  } catch (error) {
+    console.error('Error sending new user registration notification:', error);
+  }
+}
+
+/**
+ * Create and send a notification to admins when a new matrimonial profile is created
+ * @param profile The newly created matrimonial profile
+ * @param userId The ID of the user who created the profile
+ */
+export async function sendNewMatrimonialProfileNotification(
+  profile: MatrimonialProfile,
+  userId: number
+): Promise<void> {
+  try {
+    // Get all admin users
+    const adminUsers = await storage.getAllAdminUsers();
+    
+    if (!adminUsers || adminUsers.length === 0) {
+      console.log('No admin users found to notify about new matrimonial profile');
+      return;
+    }
+    
+    // Try to get user details
+    let username = 'A user';
+    try {
+      const user = await storage.getUserById(userId);
+      if (user) {
+        username = user.username;
+      }
+    } catch (error) {
+      console.error('Error getting user details for notification:', error);
+    }
+    
+    const notificationData: InsertNotification = {
+      type: 'new_matrimonial_profile',
+      title: 'New Matrimonial Profile',
+      message: `${username} has created a new matrimonial profile (${profile.uniqueId}). It is pending your approval.`,
+      relatedEntityId: profile.id,
+      relatedEntityType: 'matrimonial_profile',
+      deliveryMethod: 'in_app', // Admin notifications are in-app only
+    };
+    
+    // Send to each admin
+    for (const admin of adminUsers) {
+      // Skip if the admin user has no ID
+      if (!admin.id) continue;
+      
+      await sendNotification({
+        ...notificationData,
+        recipientId: admin.id,
+      });
+    }
+  } catch (error) {
+    console.error('Error sending new matrimonial profile notification:', error);
+  }
+}
+
+/**
  * Retry sending failed notifications up to a maximum retry count
  * @param maxRetries The maximum number of retry attempts (default: 3)
  */

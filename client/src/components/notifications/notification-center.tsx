@@ -5,7 +5,9 @@ import {
   Check,
   AlertCircle,
   Info,
-  CheckCircle2
+  CheckCircle2,
+  UserPlus,
+  Heart
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -41,6 +43,12 @@ export function NotificationCenter() {
     if (notification.relatedEntityType === "matrimonial_profile" && notification.relatedEntityId) {
       // Navigate to the matrimonial profile
       window.location.href = `/matrimonial?profileId=${notification.relatedEntityId}`;
+    } else if (notification.type === "new_user_registered" && notification.relatedEntityId) {
+      // Navigate to the user admin page
+      window.location.href = `/admin/users?userId=${notification.relatedEntityId}`;
+    } else if (notification.type === "new_matrimonial_profile" && notification.relatedEntityId) {
+      // Navigate to the matrimonial admin page
+      window.location.href = `/admin/matrimonial?profileId=${notification.relatedEntityId}`;
     }
   };
 
@@ -60,7 +68,11 @@ export function NotificationCenter() {
       case "matrimonial_profile_rejected":
         return <AlertCircle className="h-4 w-4 text-red-500" />;
       case "matrimonial_profile_updated":
-        return <Check className="h-4 w-4 text-blue-500" />;  
+        return <Check className="h-4 w-4 text-blue-500" />;
+      case "new_user_registered":
+        return <UserPlus className="h-4 w-4 text-blue-500" />;
+      case "new_matrimonial_profile":
+        return <Heart className="h-4 w-4 text-pink-500" />;  
       default:
         return <AlertCircle className="h-4 w-4 text-amber-500" />;
     }

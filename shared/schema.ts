@@ -522,7 +522,9 @@ export const insertNotificationSchema = createInsertSchema(notifications)
       'matrimonial_profile_updated',
       'matrimonial_profile_viewed',
       'matrimonial_payment_received',
-      'matrimonial_profile_activated'
+      'matrimonial_profile_activated',
+      'new_user_registered',
+      'new_matrimonial_profile'
     ]),
     
     // Delivery method validation

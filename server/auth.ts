@@ -159,6 +159,16 @@ export function setupAuth(app: Express) {
         username: user.username,
         role: user.role,
       });
+      
+      // Send a notification to admins about new user registration
+      try {
+        const { sendNewUserRegisteredNotification } = await import('./utils/notifications');
+        await sendNewUserRegisteredNotification(user);
+        console.log("Admin notification sent for new user registration");
+      } catch (notificationError) {
+        console.error("Failed to send admin notification for new user:", notificationError);
+        // Non-blocking, continue with registration
+      }
 
       // Omit password from response
       const { password: _, ...userWithoutPassword } = user;
