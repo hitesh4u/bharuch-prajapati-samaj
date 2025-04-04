@@ -213,6 +213,20 @@ export default function FloatingProgressWidget({ profile }: FloatingProgressWidg
                     })}
                   </div>
                   
+                  {/* Completion success message */}
+                  {totalCompletion === 100 && (
+                    <div className="bg-green-50 border border-green-100 rounded-lg p-3 shadow-sm animate-pulse">
+                      <div className="flex items-center gap-2">
+                        <div className="p-1.5 rounded-full bg-gradient-to-br from-green-500 to-emerald-600">
+                          <Sparkles className="h-3.5 w-3.5 text-white" />
+                        </div>
+                        <p className="text-xs font-semibold text-green-800">
+                          Your profile is complete! Please proceed to payment.
+                        </p>
+                      </div>
+                    </div>
+                  )}
+                  
                   <DialogTrigger asChild>
                     <button className="w-full py-2 px-4 bg-gradient-to-r from-indigo-500 to-purple-600 text-white text-xs font-medium rounded-lg hover:from-indigo-600 hover:to-purple-700 transition-all duration-200 flex items-center justify-center gap-1 shadow-sm">
                       View full details
