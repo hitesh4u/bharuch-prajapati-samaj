@@ -201,10 +201,29 @@ export default function EditProfileForm({ profile, open, onOpenChange }: EditPro
               });
               
               if (!photoRes.ok) {
-                const errorText = await photoRes.text();
+                // Handle error response - try to get the error message first
+                let errorText = '';
+                try {
+                  // Try to parse as JSON first
+                  const errorJson = await photoRes.json();
+                  errorText = errorJson.error || 'Unknown error';
+                } catch (parseError) {
+                  // If not JSON, get as text
+                  const textResponse = await photoRes.text();
+                  // If it looks like HTML, provide a generic message
+                  if (textResponse.startsWith('<!DOCTYPE') || textResponse.includes('<html')) {
+                    errorText = 'Server error occurred';
+                  } else {
+                    errorText = textResponse;
+                  }
+                }
                 console.error(`Photo ${i} upload error:`, errorText);
                 throw new Error(`Failed to upload photo ${i+1}`);
               }
+              
+              // Don't try to parse the response body as JSON
+              // Just confirm success without reading the body stream again
+              console.log(`Photo ${i+1} uploaded successfully`);
             } catch (photoError) {
               console.error(`Error uploading photo ${i}:`, photoError);
               toast({

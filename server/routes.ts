@@ -458,8 +458,20 @@ export function registerRoutes(app: Express) {
     try {
       const photoUrl = `data:${uploadedFile.mimetype};base64,${uploadedFile.buffer.toString("base64")}`;
       const isProfilePhoto = req.body.isProfilePhoto === 'true';
-      const profile = await storage.updateProfilePhoto(parseInt(req.params.id), photoUrl, isProfilePhoto);
-      res.json(profile);
+      const profileId = parseInt(req.params.id);
+      
+      if (isNaN(profileId)) {
+        return res.status(400).json({ error: "Invalid profile ID" });
+      }
+      
+      const profile = await storage.updateProfilePhoto(profileId, photoUrl, isProfilePhoto);
+      
+      // Return a simplified response to avoid JSON parsing issues
+      return res.status(200).json({ 
+        success: true, 
+        message: "Photo uploaded successfully",
+        profileId: profile.id
+      });
     } catch (error) {
       console.error("Photo upload error:", error);
       res.status(500).json({ error: "Failed to upload photo" });
