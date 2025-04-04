@@ -53,8 +53,14 @@ export function NotificationCenter() {
         return <CheckCircle2 className="h-4 w-4 text-green-500" />;
       case "matrimonial_profile_viewed":
         return <Info className="h-4 w-4 text-blue-500" />;
-      case "payment_received":
+      case "matrimonial_payment_received":
         return <CheckCircle2 className="h-4 w-4 text-green-500" />;
+      case "matrimonial_profile_activated":
+        return <CheckCircle2 className="h-4 w-4 text-green-500" />;  
+      case "matrimonial_profile_rejected":
+        return <AlertCircle className="h-4 w-4 text-red-500" />;
+      case "matrimonial_profile_updated":
+        return <Check className="h-4 w-4 text-blue-500" />;  
       default:
         return <AlertCircle className="h-4 w-4 text-amber-500" />;
     }

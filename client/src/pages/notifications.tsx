@@ -118,16 +118,21 @@ export default function NotificationsPage() {
           <h1 className="text-2xl font-bold">{t("notifications.title")}</h1>
         </div>
         <div className="flex gap-2">
-          <Button 
-            variant="default" 
-            size="sm"
-            onClick={generateTestNotifications}
-            disabled={isGeneratingTest}
-            className="flex items-center gap-1"
-          >
-            <Plus className="h-4 w-4" />
-            {isGeneratingTest ? "Creating..." : "Generate Test Notifications"}
-          </Button>
+          <div className="relative animate-bounce">
+            <div className="absolute -top-2 -right-2 text-xs bg-red-500 text-white px-2 py-1 rounded-full">
+              Click Me!
+            </div>
+            <Button 
+              variant="default" 
+              size="sm"
+              onClick={generateTestNotifications}
+              disabled={isGeneratingTest}
+              className="flex items-center gap-1 bg-gradient-to-r from-green-500 to-blue-500 hover:from-green-600 hover:to-blue-600 text-white font-semibold shadow-md"
+            >
+              <Plus className="h-4 w-4" />
+              {isGeneratingTest ? "Creating..." : "Generate Test Notifications"}
+            </Button>
+          </div>
           <Link href="/">
             <Button variant="outline">{t("common.backToHome")}</Button>
           </Link>
