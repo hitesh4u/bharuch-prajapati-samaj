@@ -1551,6 +1551,66 @@ export function registerRoutes(app: Express) {
     }
   });
 
+  // Test endpoint for generating sample notifications - FOR TESTING ONLY
+  app.post("/api/test/notifications", async (req, res) => {
+    try {
+      if (!req.isAuthenticated()) {
+        return res.status(403).json({ error: "You must be logged in to test notifications" });
+      }
+
+      const userId = (req.user as any).id;
+      const notificationTypes = [
+        {
+          type: "matrimonial_profile_created" as const,
+          title: "New Profile Created",
+          message: "Your matrimonial profile has been created successfully"
+        },
+        {
+          type: "matrimonial_profile_approved" as const,
+          title: "Profile Approved",
+          message: "Your matrimonial profile has been approved by admin"
+        },
+        {
+          type: "matrimonial_profile_viewed" as const,
+          title: "Profile Viewed",
+          message: "Someone viewed your matrimonial profile"
+        },
+        {
+          type: "matrimonial_payment_received" as const,
+          title: "Payment Received",
+          message: "We have received payment for your matrimonial profile"
+        }
+      ];
+
+      // Create a notification of each type for testing
+      const createdNotifications = [];
+      for (const notif of notificationTypes) {
+        const notification = await storage.createNotification({
+          recipientId: userId,
+          type: notif.type,
+          title: notif.title,
+          message: notif.message,
+          deliveryMethod: "in_app", // Use in-app notifications for testing
+          relatedEntityType: "matrimonial_profile",
+          relatedEntityId: 1, // Dummy ID for testing
+        });
+        createdNotifications.push(notification);
+      }
+
+      res.json({ 
+        success: true, 
+        message: "Test notifications created successfully", 
+        notifications: createdNotifications 
+      });
+    } catch (error) {
+      console.error("Error creating test notifications:", error);
+      res.status(500).json({ 
+        error: "Failed to create test notifications",
+        message: error instanceof Error ? error.message : String(error)
+      });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

@@ -5,14 +5,52 @@ import { formatDistanceToNow } from "date-fns";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Check, AlertCircle, Info, CheckCircle2, Bell } from "lucide-react";
+import { Check, AlertCircle, Info, CheckCircle2, Bell, Plus } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Link } from "wouter";
+import { toast } from "@/hooks/use-toast";
+import { apiRequest } from "@/lib/queryClient";
 
 export default function NotificationsPage() {
   const { t } = useTranslation();
-  const { notifications, isLoading, markAsRead } = useNotifications();
+  const { notifications, isLoading, markAsRead, refetch } = useNotifications();
   const [activeTab, setActiveTab] = useState("all");
+  const [isGeneratingTest, setIsGeneratingTest] = useState(false);
+  
+  // Function to generate test notifications
+  const generateTestNotifications = async () => {
+    try {
+      setIsGeneratingTest(true);
+      const response = await fetch("/api/test/notifications", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        credentials: "include"
+      });
+      
+      const data = await response.json();
+      
+      if (response.ok && data.success) {
+        toast({
+          title: "Success",
+          description: "Test notifications generated successfully",
+          variant: "default"
+        });
+        refetch();
+      } else {
+        throw new Error(data.error || "Failed to generate test notifications");
+      }
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: error instanceof Error ? error.message : "Failed to generate test notifications",
+        variant: "destructive"
+      });
+    } finally {
+      setIsGeneratingTest(false);
+    }
+  };
   
   // Filter notifications based on active tab
   const filteredNotifications = notifications.filter(notification => {
@@ -44,8 +82,14 @@ export default function NotificationsPage() {
         return <CheckCircle2 className="h-5 w-5 text-green-500" />;
       case "matrimonial_profile_viewed":
         return <Info className="h-5 w-5 text-blue-500" />;
-      case "payment_received":
+      case "matrimonial_payment_received":
         return <CheckCircle2 className="h-5 w-5 text-green-500" />;
+      case "matrimonial_profile_activated":
+        return <CheckCircle2 className="h-5 w-5 text-green-500" />;  
+      case "matrimonial_profile_rejected":
+        return <AlertCircle className="h-5 w-5 text-red-500" />;
+      case "matrimonial_profile_updated":
+        return <Check className="h-5 w-5 text-blue-500" />;  
       default:
         return <AlertCircle className="h-5 w-5 text-amber-500" />;
     }
@@ -73,9 +117,21 @@ export default function NotificationsPage() {
           <Bell className="h-6 w-6 mr-2" />
           <h1 className="text-2xl font-bold">{t("notifications.title")}</h1>
         </div>
-        <Link href="/">
-          <Button variant="outline">{t("common.backToHome")}</Button>
-        </Link>
+        <div className="flex gap-2">
+          <Button 
+            variant="default" 
+            size="sm"
+            onClick={generateTestNotifications}
+            disabled={isGeneratingTest}
+            className="flex items-center gap-1"
+          >
+            <Plus className="h-4 w-4" />
+            {isGeneratingTest ? "Creating..." : "Generate Test Notifications"}
+          </Button>
+          <Link href="/">
+            <Button variant="outline">{t("common.backToHome")}</Button>
+          </Link>
+        </div>
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
