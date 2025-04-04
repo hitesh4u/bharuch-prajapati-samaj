@@ -26,7 +26,7 @@ export function PaymentQRCode({ profileId, onPaymentComplete }: PaymentQRCodePro
   const [isVerifying, setIsVerifying] = useState(false);
 
   // QR code image URL - this would be a dynamic QR code in production
-  const qrCodeUrl = "https://chart.googleapis.com/chart?cht=qr&chl=UPI://PAY?pa=9429427319@ybl&pn=Prajapati+Samaj&am=500.00&cu=INR&purpose=Matrimonial+Service&tr=" + (profileId || 'unknown') + "&mc=5311&tn=Matrimonial+Profile+Activation&url=https://prajapatisamajbharuch.org";
+  const qrCodeUrl = "https://chart.googleapis.com/chart?cht=qr&chl=UPI://PAY?pa=39510269849@sbi&pn=PRAJAPATI+SAMAJ+EDUCATION+AND&am=500.00&cu=INR&purpose=Matrimonial+Service&tr=" + (profileId || 'unknown') + "&mc=5311&tn=Matrimonial+Profile+Activation&url=https://prajapatisamajbharuch.org";
 
   useEffect(() => {
     // Fetch payment status on component mount
@@ -195,6 +195,17 @@ export function PaymentQRCode({ profileId, onPaymentComplete }: PaymentQRCodePro
       transition={{ duration: 0.5 }}
       className="w-full"
     >
+      <div className="mb-4 bg-green-500 text-white p-5 rounded-lg flex items-center justify-between shadow-md">
+        <div className="flex items-center gap-2">
+          <CheckCircle className="h-6 w-6" />
+          <span className="font-medium text-lg">Your profile is ready for activation!</span>
+        </div>
+        <div className="flex items-center gap-2 bg-white text-green-600 py-2 px-4 rounded-md font-medium">
+          <span>Make payment now</span>
+          <ArrowRight className="h-4 w-4" />
+        </div>
+      </div>
+      
       <Card className="shadow-lg border-2 border-purple-100">
         <CardHeader className="bg-gradient-to-r from-purple-500 to-indigo-600 text-white p-6 rounded-t-lg">
           <CardTitle className="text-2xl font-bold flex items-center gap-2">
@@ -248,13 +259,18 @@ export function PaymentQRCode({ profileId, onPaymentComplete }: PaymentQRCodePro
             </div>
           </div>
           
+          <div className="text-center my-2 py-2 bg-green-50 rounded-lg">
+            <p className="text-green-700 font-semibold">UPI ID: 39510269849@sbi</p>
+            <p className="text-sm text-green-600">PRAJAPATI SAMAJ EDUCATION AND</p>
+          </div>
+          
           <div className="bg-purple-50 p-4 rounded-lg border border-purple-200 my-4">
-            <h4 className="font-semibold text-purple-800 mb-2">{t('matrimonial.payment.instructions')}</h4>
+            <h4 className="font-semibold text-purple-800 mb-2">{t('matrimonial.payment.instructions', 'How to Complete Your Registration')}</h4>
             <ol className="text-sm text-gray-700 list-decimal pl-5 space-y-1">
-              <li>{t('matrimonial.payment.step1')}</li>
-              <li>{t('matrimonial.payment.step2')}</li>
-              <li>{t('matrimonial.payment.step3')}</li>
-              <li>{t('matrimonial.payment.step4')}</li>
+              <li>Open any UPI app (Google Pay, PhonePe, Paytm, or other UPI app)</li>
+              <li>Scan the QR code above using your payment app</li>
+              <li>Verify the amount (₹500) and make the payment</li>
+              <li>After payment, click "Verify Payment" below to activate your profile</li>
             </ol>
           </div>
           
