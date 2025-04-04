@@ -1,4 +1,4 @@
-import { matrimonialProfiles, type MatrimonialProfile, type InsertMatrimonialProfile, type SearchMatrimonialProfile, type UpdateProfileVisibility, donors, type Donor, type SearchDonor, type InsertDonor, profileViews, type ProfileView, users, type User, systemSettings, type SystemSetting, members, type Member, type InsertMember, type SearchMember, whatsappBroadcasts, type WhatsappBroadcast, type InsertWhatsappBroadcast, notifications, type Notification, type InsertNotification } from "@shared/schema";
+import { matrimonialProfiles, type MatrimonialProfile, type InsertMatrimonialProfile, type SearchMatrimonialProfile, type UpdateProfileVisibility, donors, type Donor, type SearchDonor, type InsertDonor, profileViews, type ProfileView, users, type User, systemSettings, type SystemSetting, members, type Member, type InsertMember, type SearchMember, whatsappBroadcasts, type WhatsappBroadcast, type InsertWhatsappBroadcast, notifications, type Notification, type InsertNotification, paymentTransactions, type PaymentTransaction, type InsertPaymentTransaction, type UpdatePaymentStatus } from "@shared/schema";
 import { db } from "./db";
 import { and, ilike, eq, between, or, sql, desc, count, type SQL } from "drizzle-orm";
 import { sendBroadcast, isTwilioConfigured } from './utils/twilio';
@@ -14,7 +14,14 @@ export interface IStorage {
   updateMatrimonialProfile(id: number, profile: Partial<MatrimonialProfile>): Promise<MatrimonialProfile>;
   updateProfileVisibility(id: number, status: UpdateProfileVisibility): Promise<MatrimonialProfile>;
   getAllProfiles(): Promise<MatrimonialProfile[]>;
-
+  
+  // Payment related methods
+  updateProfilePaymentStatus(id: number, status: UpdatePaymentStatus): Promise<MatrimonialProfile>;
+  createPaymentTransaction(payment: InsertPaymentTransaction): Promise<PaymentTransaction>;
+  getPaymentTransactionsByProfileId(profileId: number): Promise<PaymentTransaction[]>;
+  updatePaymentTransaction(id: number, status: string, transactionId?: string): Promise<PaymentTransaction>;
+  processPaymentWebhook(data: any): Promise<{success: boolean; message: string}>;
+  
   // Blood Donor methods
   getDonors(): Promise<Donor[]>;
   searchDonors(criteria: SearchDonor): Promise<Donor[]>;
@@ -37,6 +44,7 @@ export interface IStorage {
   // User methods
   getUserById(id: number): Promise<User | undefined>;
   getAllAdminUsers(): Promise<User[]>;
+  updateUserRole(userId: number, role: string): Promise<User>;
   
   // WhatsApp Broadcast methods
   getWhatsappBroadcasts(): Promise<WhatsappBroadcast[]>;
@@ -53,6 +61,164 @@ export interface IStorage {
 }
 
 export class DatabaseStorage implements IStorage {
+  // Payment-related methods implementation
+  async updateProfilePaymentStatus(id: number, status: UpdatePaymentStatus): Promise<MatrimonialProfile> {
+    try {
+      const [existingProfile] = await db
+        .select()
+        .from(matrimonialProfiles)
+        .where(eq(matrimonialProfiles.id, id));
+
+      if (!existingProfile) {
+        throw new Error(`Profile with ID ${id} not found`);
+      }
+
+      const [updated] = await db
+        .update(matrimonialProfiles)
+        .set({
+          paymentStatus: status.paymentStatus,
+          paymentReference: status.paymentReference || existingProfile.paymentReference,
+          paymentDate: status.paymentStatus === 'paid' ? new Date() : existingProfile.paymentDate,
+          paymentAmount: status.paymentAmount || existingProfile.paymentAmount,
+          updatedAt: new Date()
+        })
+        .where(eq(matrimonialProfiles.id, id))
+        .returning();
+
+      // If payment is marked as paid, update the user role to 'matrimonial'
+      if (status.paymentStatus === 'paid' && existingProfile.userId) {
+        // Get the user associated with this profile
+        const [user] = await db
+          .select()
+          .from(users)
+          .where(eq(users.id, existingProfile.userId));
+        
+        if (user) {
+          // Update user role to 'matrimonial'
+          await this.updateUserRole(user.id, 'matrimonial');
+          
+          // Send payment received notification
+          await sendPaymentReceivedNotification(existingProfile.userId, id);
+        }
+      }
+
+      return updated;
+    } catch (error) {
+      console.error('Error updating profile payment status:', error);
+      throw error;
+    }
+  }
+
+  async createPaymentTransaction(payment: InsertPaymentTransaction): Promise<PaymentTransaction> {
+    try {
+      const referenceNumber = `PAY-${Math.random().toString(36).substring(2, 10).toUpperCase()}`;
+      
+      const [created] = await db
+        .insert(paymentTransactions)
+        .values({
+          ...payment,
+          referenceNumber,
+          createdAt: new Date(),
+          updatedAt: new Date()
+        })
+        .returning();
+
+      return created;
+    } catch (error) {
+      console.error('Error creating payment transaction:', error);
+      throw error;
+    }
+  }
+
+  async getPaymentTransactionsByProfileId(profileId: number): Promise<PaymentTransaction[]> {
+    return await db
+      .select()
+      .from(paymentTransactions)
+      .where(eq(paymentTransactions.profileId, profileId))
+      .orderBy(desc(paymentTransactions.createdAt));
+  }
+
+  async updatePaymentTransaction(id: number, status: string, transactionId?: string): Promise<PaymentTransaction> {
+    const updateData: Partial<PaymentTransaction> = {
+      status,
+      updatedAt: new Date()
+    };
+
+    if (transactionId) {
+      updateData.transactionId = transactionId;
+    }
+
+    const [updated] = await db
+      .update(paymentTransactions)
+      .set(updateData)
+      .where(eq(paymentTransactions.id, id))
+      .returning();
+
+    return updated;
+  }
+
+  async processPaymentWebhook(data: any): Promise<{success: boolean; message: string}> {
+    try {
+      // Extract data from webhook payload
+      const { referenceNumber, transactionId, status } = data;
+      
+      if (!referenceNumber) {
+        return { success: false, message: 'Missing reference number' };
+      }
+      
+      // Find the payment transaction with this reference number
+      const [transaction] = await db
+        .select()
+        .from(paymentTransactions)
+        .where(eq(paymentTransactions.referenceNumber, referenceNumber));
+        
+      if (!transaction) {
+        return { success: false, message: `Transaction with reference ${referenceNumber} not found` };
+      }
+      
+      // Update the transaction status
+      await this.updatePaymentTransaction(
+        transaction.id, 
+        status === 'success' ? 'completed' : 'failed',
+        transactionId
+      );
+      
+      // If payment is successful, update the matrimonial profile status
+      if (status === 'success' && transaction.profileId) {
+        await this.updateProfilePaymentStatus(transaction.profileId, { 
+          paymentStatus: 'paid',
+          paymentReference: referenceNumber
+        });
+        
+        // Get the profile to check if we need to send notifications
+        const profile = await this.getMatrimonialProfile(transaction.profileId);
+        
+        if (profile && profile.userId) {
+          // Send notification to user
+          await sendPaymentReceivedNotification(profile.userId, profile.id);
+        }
+      }
+      
+      return { 
+        success: true, 
+        message: `Payment ${status === 'success' ? 'processed successfully' : 'marked as failed'}` 
+      };
+    } catch (error) {
+      console.error('Error processing payment webhook:', error);
+      return { success: false, message: `Error processing payment: ${error.message}` };
+    }
+  }
+  
+  async updateUserRole(userId: number, role: string): Promise<User> {
+    const [updated] = await db
+      .update(users)
+      .set({
+        role
+      })
+      .where(eq(users.id, userId))
+      .returning();
+    return updated;
+  }
   async getMatrimonialProfiles(): Promise<MatrimonialProfile[]> {
     return await db
       .select()

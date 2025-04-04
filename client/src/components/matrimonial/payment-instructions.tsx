@@ -1,33 +1,81 @@
-import React from 'react';
-import { Card } from '@/components/ui/card';
-import { useTranslation } from 'react-i18next';
-import { BadgeIndianRupee, ArrowRight, CheckCircle, Phone } from 'lucide-react';
+import { ArrowRight, BadgeIndianRupee, CheckCircle } from "lucide-react";
+import { useTranslation } from "react-i18next";
+import { Card } from "@/components/ui/card";
+import { useState, useEffect } from "react";
+import { PaymentQRCode } from "./payment-qr-code";
+import { useAuth } from "@/hooks/use-auth";
+import { apiRequest } from "@/lib/queryClient";
 
-export const PaymentInstructions = () => {
+interface PaymentInstructionsProps {
+  profileId?: number | null;
+}
+
+export const PaymentInstructions = ({ profileId }: PaymentInstructionsProps) => {
   const { t } = useTranslation();
+  const { user } = useAuth();
+  const [createdProfile, setCreatedProfile] = useState<number | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    // If profileId is provided, use it
+    if (profileId) {
+      setCreatedProfile(profileId);
+      setLoading(false);
+      return;
+    }
+
+    // Otherwise, try to fetch the user's profile
+    const fetchUserProfile = async () => {
+      try {
+        if (!user?.id) {
+          setLoading(false);
+          return;
+        }
+
+        const response = await fetch(`/api/matrimonial/profiles/user/${user.id}`, {
+          method: 'GET',
+          headers: { 'Content-Type': 'application/json' }
+        });
+        const data = await response.json();
+        if (data?.id) {
+          setCreatedProfile(data.id);
+        }
+      } catch (error) {
+        console.error("Error fetching user profile:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchUserProfile();
+  }, [user, profileId]);
+  
+  if (loading) {
+    return <div className="p-4 text-center">Loading payment information...</div>;
+  }
   
   return (
-    <Card className="p-4 sm:p-6 mt-6 border border-green-200 bg-green-50">
+    <Card className="p-4 sm:p-6 mt-6">
       <div className="space-y-4">
         <div className="flex items-center gap-3">
-          <div className="bg-green-500 rounded-full p-3">
+          <div className="bg-purple-500 rounded-full p-3">
             <BadgeIndianRupee className="h-6 w-6 text-white" />
           </div>
           <div>
-            <h2 className="text-xl font-semibold text-green-700">
+            <h2 className="text-xl font-semibold text-purple-700">
               {t("matrimonial.payment.title", "Complete Your Registration")}
             </h2>
-            <p className="text-green-600">One final step to activate your profile</p>
+            <p className="text-purple-600">One final step to activate your profile</p>
           </div>
         </div>
         
-        <div className="bg-green-600 text-white rounded-lg p-4 flex items-center justify-between">
+        <div className="bg-gradient-to-r from-purple-600 to-indigo-600 text-white rounded-lg p-4 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <CheckCircle className="h-5 w-5" />
             <span className="font-medium">Your profile is ready for activation!</span>
           </div>
           <div className="flex items-center gap-2">
-            <span>Make payment now</span>
+            <span>Complete payment to activate</span>
             <ArrowRight className="h-4 w-4" />
           </div>
         </div>
@@ -35,40 +83,37 @@ export const PaymentInstructions = () => {
         {/* QR Code and payment details */}
         <div className="mt-8">
           <div className="flex flex-col md:flex-row gap-6">
-            {/* QR Code section */}
-            <div className="md:w-1/2 flex justify-center">
-              <div className="max-w-xs">
-                <img 
-                  src="/assets/payment-qr-code.png" 
-                  alt="Payment QR Code" 
-                  className="w-full rounded-lg shadow-md border border-gray-200"
-                />
-                <p className="text-center mt-3 font-medium text-green-700">
-                  UPI ID: 39510269849@sbi
-                </p>
-                <p className="text-center text-sm text-gray-600">
-                  PRAJAPATI SAMAJ EDUCATION AND
-                </p>
-              </div>
+            {/* QR Code section with our new component */}
+            <div className="md:w-1/2">
+              {createdProfile ? (
+                <PaymentQRCode profileId={createdProfile} />
+              ) : (
+                <div className="p-4 border border-yellow-200 bg-yellow-50 rounded-lg text-yellow-800">
+                  <p className="text-center">
+                    Please complete your profile registration first before proceeding to payment.
+                  </p>
+                </div>
+              )}
             </div>
             
             {/* Instructions section */}
             <div className="md:w-1/2">
-              <h3 className="text-lg font-semibold text-green-700 mb-4">
+              <h3 className="text-lg font-semibold text-purple-700 mb-4">
                 {t("matrimonial.payment.instructions", "How to Complete Your Registration")}
               </h3>
               
               <div className="space-y-4">
-                <div className="bg-white p-4 rounded-lg border border-green-100">
-                  <h4 className="font-semibold text-green-800">
-                    {t("matrimonial.payment.steps", "Follow these steps:")}
+                <div className="bg-white p-4 rounded-lg border border-purple-100">
+                  <h4 className="font-semibold text-purple-800">
+                    {t("matrimonial.payment.benefits", "Benefits of Activation:")}
                   </h4>
-                  <ol className="list-decimal pl-5 mt-2 space-y-2 text-green-800">
-                    <li>{t("matrimonial.payment.step1", "Scan the QR code using any UPI app (Google Pay, PhonePe, Paytm, etc.)")}</li>
-                    <li>{t("matrimonial.payment.step2", "Make the payment")}</li>
-                    <li>{t("matrimonial.payment.step3", "Take a screenshot of the payment confirmation")}</li>
-                    <li>{t("matrimonial.payment.step4", "Send the screenshot to any contact person listed below")}</li>
-                  </ol>
+                  <ul className="list-disc pl-5 mt-2 space-y-2 text-gray-700">
+                    <li>View unlimited matrimonial profiles</li>
+                    <li>Get contacted by prospective matches</li>
+                    <li>Receive notifications when someone views your profile</li>
+                    <li>Get priority in search results</li>
+                    <li>Access to exclusive matrimonial events</li>
+                  </ul>
                 </div>
                 
                 <div className="bg-yellow-50 p-4 rounded-lg border border-yellow-100">
@@ -112,6 +157,4 @@ export const PaymentInstructions = () => {
       </div>
     </Card>
   );
-};
-
-export default PaymentInstructions;
+}

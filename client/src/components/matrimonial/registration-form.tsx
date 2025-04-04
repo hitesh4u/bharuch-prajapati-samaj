@@ -63,6 +63,7 @@ const RequiredLabel = ({ children }: { children: React.ReactNode }) => (
 export default function RegistrationForm() {
   const { toast } = useToast();
   const { t } = useTranslation();
+  const [createdProfileId, setCreatedProfileId] = useState<number | null>(null);
 
   const maxDate = subYears(new Date(), 18);
 
@@ -206,6 +207,8 @@ export default function RegistrationForm() {
       const profile = await registerProfile.mutateAsync(data);
 
       if (profile.id) {
+        // Set the profile ID for the payment section
+        setCreatedProfileId(profile.id);
         
         let uploadSuccesses = 0;
         let uploadFailures = 0;
@@ -318,6 +321,7 @@ export default function RegistrationForm() {
           toastMessage = "Profile created successfully with all photos!";
         }
 
+        // Don't reset the profile ID, as we want to keep showing the payment section
         // Reset form after successful submission
         form.reset();
         setSelectedPhotos([]);
@@ -1081,7 +1085,7 @@ export default function RegistrationForm() {
           </form>
         </Form>
         {/* Payment Instructions Section */}
-        <PaymentInstructions />
+        <PaymentInstructions profileId={createdProfileId} />
       </Card>
     </motion.div>
   );

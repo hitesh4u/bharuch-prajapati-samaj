@@ -201,6 +201,12 @@ export const matrimonialProfiles = pgTable("matrimonial_profiles", {
   isPending: boolean("is_pending").default(true),
   isVisible: boolean("is_visible").default(true),
   adminComment: text("admin_comment"),
+  // Payment related fields
+  paymentStatus: text("payment_status").default("pending").notNull(), // pending, paid, failed
+  paymentReference: text("payment_reference"), // Reference ID for the payment
+  paymentDate: timestamp("payment_date"), // Date when payment was made
+  paymentAmount: text("payment_amount").default("500"), // Amount to be paid
+  // End of payment fields  
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
   userId: integer("user_id").references(() => users.id),
@@ -302,6 +308,48 @@ export const updateProfileVisibilitySchema = z.object({
 });
 
 export type UpdateProfileVisibility = z.infer<typeof updateProfileVisibilitySchema>;
+
+// Add payment related schema
+export const updatePaymentStatusSchema = z.object({
+  paymentStatus: z.enum(['pending', 'paid', 'failed']),
+  paymentReference: z.string().optional(),
+  paymentAmount: z.string().optional(),
+});
+
+export type UpdatePaymentStatus = z.infer<typeof updatePaymentStatusSchema>;
+
+// Add payment transactions table
+export const paymentTransactions = pgTable("payment_transactions", {
+  id: serial("id").primaryKey(),
+  profileId: integer("profile_id").references(() => matrimonialProfiles.id),
+  userId: integer("user_id").references(() => users.id),
+  amount: text("amount").notNull(),
+  status: text("status").default("pending").notNull(), // pending, completed, failed
+  paymentMethod: text("payment_method").default("qr_code").notNull(), // qr_code, bank_transfer, cash
+  transactionId: text("transaction_id"), // External transaction ID
+  referenceNumber: text("reference_number"), // Reference number for the payment
+  paymentData: jsonb("payment_data"), // Additional payment data
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const insertPaymentTransactionSchema = createInsertSchema(paymentTransactions)
+  .extend({
+    amount: z.string().regex(/^\d+(\.\d{1,2})?$/, "Amount must be a valid number"),
+    paymentMethod: z.enum(['qr_code', 'bank_transfer', 'cash']).default('qr_code'),
+    transactionId: z.string().optional(),
+    referenceNumber: z.string().optional(),
+    paymentData: z.record(z.unknown()).optional(),
+  })
+  .omit({
+    id: true,
+    status: true,
+    createdAt: true,
+    updatedAt: true,
+  });
+
+export type PaymentTransaction = typeof paymentTransactions.$inferSelect;
+export type InsertPaymentTransaction = z.infer<typeof insertPaymentTransactionSchema>;
 
 // Add profile views tracking table
 export const profileViews = pgTable("profile_views", {

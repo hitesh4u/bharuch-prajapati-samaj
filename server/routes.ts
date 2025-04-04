@@ -6,6 +6,7 @@ import {
   insertMatrimonialProfileSchema,
   searchMatrimonialProfileSchema,
   updateProfileVisibilitySchema,
+  updatePaymentStatusSchema,
   users,
   systemSettings,
   careerGuidanceRegistrations,
@@ -18,6 +19,9 @@ import {
   insertWhatsappBroadcastSchema,
   type InsertWhatsappBroadcast,
   type WhatsappBroadcast,
+  insertPaymentTransactionSchema,
+  type InsertPaymentTransaction,
+  type PaymentTransaction,
 } from "@shared/schema";
 import { storage } from "./storage";
 import { db } from "./db";
@@ -627,6 +631,168 @@ export function registerRoutes(app: Express) {
       console.error("Profile update error:", error);
       res.status(500).json({
         message: error.message || "Failed to update profile"
+      });
+    }
+  });
+
+  // Payment related endpoints
+  app.post("/api/payments/create", async (req, res) => {
+    if (!req.isAuthenticated() || !req.user) {
+      return res.status(401).json({ error: "You must be logged in to make a payment" });
+    }
+
+    try {
+      const { profileId, amount, paymentMethod } = req.body;
+      
+      if (!profileId || !amount) {
+        return res.status(400).json({ error: "Profile ID and payment amount are required" });
+      }
+      
+      // Validate that the profile belongs to the user
+      const profile = await storage.getMatrimonialProfile(profileId);
+      if (!profile) {
+        return res.status(404).json({ error: "Profile not found" });
+      }
+      
+      if (profile.userId !== req.user.id) {
+        return res.status(403).json({ error: "You can only make payments for your own profiles" });
+      }
+      
+      // Validate payment data
+      const paymentData: InsertPaymentTransaction = {
+        profileId,
+        userId: req.user.id,
+        amount: amount.toString(),
+        paymentMethod: paymentMethod || "qr_code"
+      };
+      
+      const result = insertPaymentTransactionSchema.safeParse(paymentData);
+      if (!result.success) {
+        return res.status(400).json({ 
+          error: "Invalid payment data",
+          details: result.error.format()
+        });
+      }
+      
+      // Create the payment transaction
+      const transaction = await storage.createPaymentTransaction(result.data);
+      
+      res.json({
+        success: true,
+        message: "Payment initialized successfully",
+        transaction,
+        instructions: "Please complete your payment using the reference number shown and then verify your payment using the verify endpoint."
+      });
+    } catch (error) {
+      console.error("Error creating payment:", error);
+      res.status(500).json({ 
+        error: "Failed to create payment",
+        details: error instanceof Error ? error.message : String(error)
+      });
+    }
+  });
+
+  app.post("/api/payments/webhook", async (req, res) => {
+    console.log("Payment webhook received:", req.body);
+    
+    try {
+      const result = await storage.processPaymentWebhook(req.body);
+      res.json(result);
+    } catch (error) {
+      console.error("Error processing payment webhook:", error);
+      res.status(500).json({
+        success: false,
+        message: error instanceof Error ? error.message : "An unknown error occurred"
+      });
+    }
+  });
+
+  app.post("/api/payments/manual-update/:profileId", async (req, res) => {
+    // This endpoint is for admin use to manually update payment status
+    if (!req.isAuthenticated() || req.user?.role !== "admin") {
+      return res.status(403).json({ error: "Unauthorized. Only admins can perform this action." });
+    }
+    
+    const profileId = parseInt(req.params.profileId);
+    if (isNaN(profileId)) {
+      return res.status(400).json({ error: "Invalid profile ID" });
+    }
+    
+    try {
+      const { paymentStatus, paymentReference, paymentAmount } = req.body;
+      
+      // Validate the payment status update request
+      const result = updatePaymentStatusSchema.safeParse({
+        paymentStatus,
+        paymentReference,
+        paymentAmount
+      });
+      
+      if (!result.success) {
+        return res.status(400).json({ 
+          error: "Invalid payment status data",
+          details: result.error.format()
+        });
+      }
+      
+      // Update the profile's payment status
+      const updatedProfile = await storage.updateProfilePaymentStatus(profileId, result.data);
+      
+      res.json({
+        success: true,
+        message: `Payment status updated to ${paymentStatus}`,
+        profile: updatedProfile
+      });
+    } catch (error) {
+      console.error("Error updating payment status:", error);
+      res.status(500).json({ 
+        error: "Failed to update payment status",
+        details: error instanceof Error ? error.message : String(error)
+      });
+    }
+  });
+
+  app.get("/api/payments/profile/:profileId", async (req, res) => {
+    if (!req.isAuthenticated()) {
+      return res.status(401).json({ error: "You must be logged in to view payment information" });
+    }
+    
+    const profileId = parseInt(req.params.profileId);
+    if (isNaN(profileId)) {
+      return res.status(400).json({ error: "Invalid profile ID" });
+    }
+    
+    try {
+      // Check if user owns this profile or is admin
+      const profile = await storage.getMatrimonialProfile(profileId);
+      if (!profile) {
+        return res.status(404).json({ error: "Profile not found" });
+      }
+      
+      if (profile.userId !== req.user.id && req.user.role !== "admin") {
+        return res.status(403).json({ error: "You can only view payments for your own profiles" });
+      }
+      
+      // Get payment transactions for this profile
+      const transactions = await storage.getPaymentTransactionsByProfileId(profileId);
+      
+      res.json({
+        success: true,
+        profile: {
+          id: profile.id,
+          name: profile.name,
+          paymentStatus: profile.paymentStatus,
+          paymentReference: profile.paymentReference,
+          paymentDate: profile.paymentDate,
+          paymentAmount: profile.paymentAmount
+        },
+        transactions
+      });
+    } catch (error) {
+      console.error("Error fetching payment data:", error);
+      res.status(500).json({ 
+        error: "Failed to fetch payment data",
+        details: error instanceof Error ? error.message : String(error)
       });
     }
   });
