@@ -448,6 +448,42 @@ export function registerRoutes(app: Express) {
     const profiles = await storage.searchMatrimonialProfiles(result.data);
     res.json(profiles);
   });
+  
+  // Create a new matrimonial profile
+  app.post("/api/matrimonial/profiles", async (req, res) => {
+    console.log("Creating new matrimonial profile with data:", req.body);
+    
+    try {
+      if (!req.isAuthenticated() || !req.user) {
+        console.log("Unauthorized attempt to create profile");
+        return res.status(401).json({ error: "You must be logged in to create a profile" });
+      }
+      
+      const result = insertMatrimonialProfileSchema.safeParse(req.body);
+      if (!result.success) {
+        console.error("Invalid profile data:", result.error);
+        return res.status(400).json({ 
+          error: "Invalid profile data",
+          details: result.error.format()
+        });
+      }
+
+      const userId = req.user.id;
+      const profileData = { ...result.data, userId };
+      
+      console.log("Creating profile with data:", { ...profileData, photos: '[redacted]' });
+      
+      const profile = await storage.createMatrimonialProfile(profileData);
+      console.log("Profile created successfully with ID:", profile.id);
+      
+      res.status(200).json(profile);
+    } catch (error: any) {
+      console.error("Profile creation error:", error);
+      res.status(500).json({
+        error: error.message || "Failed to create profile"
+      });
+    }
+  });
 
   app.post("/api/matrimonial/profiles/:id/photo", upload.single("photo"), async (req, res) => {
     console.log("Photo upload request received");

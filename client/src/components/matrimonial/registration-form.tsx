@@ -69,7 +69,7 @@ export default function RegistrationForm() {
     defaultValues: {
       name: "",
       gender: "M",
-      birthDate: "",
+      birthDate: new Date(),
       birthTime: "12:00",
       birthPlace: "",
       height: "",
@@ -105,10 +105,27 @@ export default function RegistrationForm() {
 
   const registerProfile = useMutation({
     mutationFn: async (data: InsertMatrimonialProfile) => {
-      const res = await apiRequest("POST", "/api/matrimonial/profiles", data);
-      return res.json();
+      console.log("Submitting profile data:", JSON.stringify(data));
+      
+      try {
+        const res = await apiRequest("POST", "/api/matrimonial/profiles", data);
+        console.log("Response status:", res.status);
+        
+        if (!res.ok) {
+          console.error("Error response status:", res.status);
+          const errorText = await res.text();
+          console.error("Error response text:", errorText);
+          throw new Error(`Failed to register profile: ${errorText}`);
+        }
+        
+        return res.json();
+      } catch (error) {
+        console.error("Error in registerProfile mutation:", error);
+        throw error;
+      }
     },
-    onSuccess: () => {
+    onSuccess: (data) => {
+      console.log("Profile created successfully:", data);
       queryClient.invalidateQueries({ queryKey: ["/api/matrimonial/profiles/search"] });
       toast({
         title: t("matrimonial.register.success.title"),
@@ -116,10 +133,11 @@ export default function RegistrationForm() {
       });
       form.reset();
     },
-    onError: () => {
+    onError: (error) => {
+      console.error("Profile creation failed:", error);
       toast({
         title: t("matrimonial.register.error.title"),
-        description: t("matrimonial.register.error.description"),
+        description: error instanceof Error ? error.message : t("matrimonial.register.error.description"),
         variant: "destructive",
       });
     },
@@ -176,14 +194,10 @@ export default function RegistrationForm() {
       }
 
       // First, create the profile without explicit extra fields that should be handled by backend
-      const formattedData = {
-        ...data,
-        // We ensure birthDate is a string for the API
-        birthDate: typeof data.birthDate === 'string' ? data.birthDate : (data.birthDate ? data.birthDate.toISOString().split('T')[0] : ''),
-      };
+      // No need to format the birthDate - it's already in the format expected by the schema
       
-      // Send the properly formatted data to the backend
-      const profile = await registerProfile.mutateAsync(formattedData);
+      // Send the data to the backend
+      const profile = await registerProfile.mutateAsync(data);
 
       if (profile.id) {
         // If no photos are selected, just show success and reset the form
@@ -431,7 +445,7 @@ export default function RegistrationForm() {
                           selected={field.value ? new Date(field.value) : null}
                           onChange={(date: Date | null) => {
                             if (date) {
-                              field.onChange(format(date, 'yyyy-MM-dd'));
+                              field.onChange(date);
                             }
                           }}
                           maxDate={maxDate}
