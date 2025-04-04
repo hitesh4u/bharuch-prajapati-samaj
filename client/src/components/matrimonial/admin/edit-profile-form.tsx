@@ -179,6 +179,34 @@ export default function EditProfileForm({ profile, open, onOpenChange }: EditPro
     }
   };
 
+  const uploadPhoto = (photo: File, index: number, isProfilePhoto: boolean): Promise<boolean> => {
+    const photoFormData = new FormData();
+    photoFormData.append('photo', photo);
+    photoFormData.append('isProfilePhoto', isProfilePhoto ? 'true' : 'false');
+    
+    return new Promise((resolve, reject) => {
+      const xhr = new XMLHttpRequest();
+      xhr.open('POST', `/api/matrimonial/profiles/${profile.id}/photo`);
+      
+      xhr.onload = function() {
+        if (xhr.status >= 200 && xhr.status < 300) {
+          console.log(`Photo ${index} uploaded successfully`);
+          resolve(true);
+        } else {
+          console.error(`Photo ${index} upload failed with status ${xhr.status}`);
+          reject(new Error(`Failed to upload photo ${index}`));
+        }
+      };
+      
+      xhr.onerror = function() {
+        console.error(`Network error uploading photo ${index}`);
+        reject(new Error('Network error'));
+      };
+      
+      xhr.send(photoFormData);
+    });
+  };
+
   const onSubmit = async (data: InsertMatrimonialProfile) => {
     try {
       // First update the profile data
@@ -189,49 +217,33 @@ export default function EditProfileForm({ profile, open, onOpenChange }: EditPro
         
         // Upload new photos
         if (selectedPhotos.length > 0) {
+          let uploadSuccesses = 0;
+          let uploadFailures = 0;
+          
           for (let i = 0; i < selectedPhotos.length; i++) {
-            const photoFormData = new FormData();
-            photoFormData.append('photo', selectedPhotos[i]);
-            photoFormData.append('isProfilePhoto', 'false');
-            
             try {
-              const photoRes = await fetch(`/api/matrimonial/profiles/${profile.id}/photo`, {
-                method: 'POST',
-                body: photoFormData,
-              });
-              
-              if (!photoRes.ok) {
-                // Handle error response - try to get the error message first
-                let errorText = '';
-                try {
-                  // Try to parse as JSON first
-                  const errorJson = await photoRes.json();
-                  errorText = errorJson.error || 'Unknown error';
-                } catch (parseError) {
-                  // If not JSON, get as text
-                  const textResponse = await photoRes.text();
-                  // If it looks like HTML, provide a generic message
-                  if (textResponse.startsWith('<!DOCTYPE') || textResponse.includes('<html')) {
-                    errorText = 'Server error occurred';
-                  } else {
-                    errorText = textResponse;
-                  }
-                }
-                console.error(`Photo ${i} upload error:`, errorText);
-                throw new Error(`Failed to upload photo ${i+1}`);
-              }
-              
-              // Don't try to parse the response body as JSON
-              // Just confirm success without reading the body stream again
-              console.log(`Photo ${i+1} uploaded successfully`);
-            } catch (photoError) {
-              console.error(`Error uploading photo ${i}:`, photoError);
-              toast({
-                title: "Warning",
-                description: `One or more photos failed to upload but profile data was saved`,
-                variant: "destructive",
-              });
+              await uploadPhoto(selectedPhotos[i], i, false);
+              uploadSuccesses++;
+            } catch (error) {
+              console.error(`Error uploading photo ${i}:`, error);
+              uploadFailures++;
             }
+          }
+          
+          // Show appropriate toast message based on upload results
+          if (uploadFailures > 0) {
+            toast({
+              title: uploadSuccesses > 0 ? "Partial Success" : "Upload Failed",
+              description: uploadSuccesses > 0 
+                ? `${uploadSuccesses} photos uploaded, ${uploadFailures} failed. Profile data was saved.`
+                : "All photo uploads failed but profile data was saved",
+              variant: "destructive",
+            });
+          } else {
+            toast({
+              title: "Success",
+              description: `All ${uploadSuccesses} photos uploaded successfully`,
+            });
           }
         }
         
@@ -536,52 +548,32 @@ export default function EditProfileForm({ profile, open, onOpenChange }: EditPro
                 </Card>
 
                 <Card className="p-4">
-                  <h3 className="text-lg font-medium mb-4">Additional Details</h3>
-                  <div className="space-y-4">
-                    <FormField
-                      control={form.control}
-                      name="about"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>About</FormLabel>
-                          <FormControl>
-                            <Textarea 
-                              placeholder="Brief description about the person" 
-                              className="min-h-20"
-                              {...field}
-                              value={field.value || ""}
-                            />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={form.control}
-                      name="expectations"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Partner Expectations</FormLabel>
-                          <FormControl>
-                            <Textarea 
-                              placeholder="Expectations from a life partner" 
-                              className="min-h-20"
-                              {...field}
-                              value={field.value || ""}
-                            />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                  </div>
+                  <h3 className="text-lg font-medium mb-4">Additional Information</h3>
+                  <FormField
+                    control={form.control}
+                    name="about"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>About / Description</FormLabel>
+                        <FormControl>
+                          <Textarea
+                            placeholder="Write about yourself, lifestyle, hobbies, etc."
+                            className="min-h-[120px]"
+                            {...field}
+                            value={field.value || ''}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
                 </Card>
               </TabsContent>
 
-              {/* Career/Education Information */}
+              {/* Career Information */}
               <TabsContent value="career" className="space-y-4">
                 <Card className="p-4">
-                  <h3 className="text-lg font-medium mb-4">{t("education")} / {t("occupation")} (Career Information)</h3>
+                  <h3 className="text-lg font-medium mb-4">Education & Career</h3>
                   <div className="grid gap-4 md:grid-cols-2">
                     <FormField
                       control={form.control}
@@ -603,7 +595,7 @@ export default function EditProfileForm({ profile, open, onOpenChange }: EditPro
                         <FormItem>
                           <FormLabel>Occupation</FormLabel>
                           <FormControl>
-                            <Input placeholder="Current occupation" {...field} />
+                            <Input placeholder="Current occupation/profession" {...field} />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -616,11 +608,11 @@ export default function EditProfileForm({ profile, open, onOpenChange }: EditPro
                         <FormItem className="md:col-span-2">
                           <FormLabel>Job Description</FormLabel>
                           <FormControl>
-                            <Textarea 
-                              placeholder="Detailed job or business description" 
-                              className="min-h-20"
+                            <Textarea
+                              placeholder="Describe your job role and responsibilities"
+                              className="min-h-[80px]"
                               {...field}
-                              value={field.value || ""}
+                              value={field.value || ''}
                             />
                           </FormControl>
                           <FormMessage />
@@ -634,68 +626,7 @@ export default function EditProfileForm({ profile, open, onOpenChange }: EditPro
                         <FormItem>
                           <FormLabel>Annual Income</FormLabel>
                           <FormControl>
-                            <Input placeholder="Annual income range" {...field} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                  </div>
-                </Card>
-              </TabsContent>
-
-              {/* Family Details */}
-              <TabsContent value="family" className="space-y-4">
-                <Card className="p-4">
-                  <h3 className="text-lg font-medium mb-4">{t("matrimonial.register.form.familyInformation")} (Family Information)</h3>
-                  <div className="grid gap-4 md:grid-cols-2">
-                    <FormField
-                      control={form.control}
-                      name="fatherName"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Father's Name</FormLabel>
-                          <FormControl>
-                            <Input placeholder="Father's full name" {...field} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={form.control}
-                      name="fatherOccupation"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Father's Occupation</FormLabel>
-                          <FormControl>
-                            <Input placeholder="Father's occupation" {...field} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={form.control}
-                      name="motherName"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Mother's Name</FormLabel>
-                          <FormControl>
-                            <Input placeholder="Mother's full name" {...field} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={form.control}
-                      name="motherOccupation"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Mother's Occupation</FormLabel>
-                          <FormControl>
-                            <Input placeholder="Mother's occupation" {...field} />
+                            <Input placeholder="Example: ₹5-6 LPA" {...field} />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -705,93 +636,7 @@ export default function EditProfileForm({ profile, open, onOpenChange }: EditPro
                 </Card>
 
                 <Card className="p-4">
-                  <div className="flex justify-between items-center mb-4">
-                    <h3 className="text-lg font-medium">Siblings Information</h3>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      onClick={() => append({ name: "", occupation: "", isMarried: false })}
-                    >
-                      <Plus className="mr-2 h-4 w-4" /> Add Sibling
-                    </Button>
-                  </div>
-                  
-                  {fields.length === 0 ? (
-                    <div className="text-center py-4 text-muted-foreground">
-                      No siblings added. Click the button above to add siblings.
-                    </div>
-                  ) : (
-                    <div className="space-y-4">
-                      {fields.map((field, index) => (
-                        <div key={field.id} className="p-4 border rounded-md relative">
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="icon"
-                            className="absolute top-2 right-2 h-6 w-6"
-                            onClick={() => remove(index)}
-                          >
-                            <X className="h-4 w-4" />
-                          </Button>
-                          
-                          <div className="grid gap-4 md:grid-cols-2 pt-2">
-                            <FormField
-                              control={form.control}
-                              name={`siblings.${index}.name`}
-                              render={({ field }) => (
-                                <FormItem>
-                                  <FormLabel>Name</FormLabel>
-                                  <FormControl>
-                                    <Input placeholder="Sibling's name" {...field} />
-                                  </FormControl>
-                                  <FormMessage />
-                                </FormItem>
-                              )}
-                            />
-                            <FormField
-                              control={form.control}
-                              name={`siblings.${index}.occupation`}
-                              render={({ field }) => (
-                                <FormItem>
-                                  <FormLabel>Occupation</FormLabel>
-                                  <FormControl>
-                                    <Input placeholder="Sibling's occupation" {...field} />
-                                  </FormControl>
-                                  <FormMessage />
-                                </FormItem>
-                              )}
-                            />
-                            <FormField
-                              control={form.control}
-                              name={`siblings.${index}.isMarried`}
-                              render={({ field }) => (
-                                <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
-                                  <FormLabel>Marital Status</FormLabel>
-                                  <FormControl>
-                                    <Switch
-                                      checked={field.value}
-                                      onCheckedChange={field.onChange}
-                                    />
-                                  </FormControl>
-                                  <FormDescription className="text-xs">
-                                    {field.value ? "Married" : "Unmarried"}
-                                  </FormDescription>
-                                </FormItem>
-                              )}
-                            />
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </Card>
-              </TabsContent>
-
-              {/* Location and Contact Information */}
-              <TabsContent value="contact" className="space-y-4">
-                <Card className="p-4">
-                  <h3 className="text-lg font-medium mb-4">{t("currentAddress.title")} / {t("nativeAddress.title")} (Location Information)</h3>
+                  <h3 className="text-lg font-medium mb-4">Location Information</h3>
                   <div className="grid gap-4 md:grid-cols-2">
                     <FormField
                       control={form.control}
@@ -800,7 +645,7 @@ export default function EditProfileForm({ profile, open, onOpenChange }: EditPro
                         <FormItem>
                           <FormLabel>Current Location</FormLabel>
                           <FormControl>
-                            <Input placeholder="City/Town of current residence" {...field} />
+                            <Input placeholder="City, State, Country" {...field} />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -813,7 +658,7 @@ export default function EditProfileForm({ profile, open, onOpenChange }: EditPro
                         <FormItem>
                           <FormLabel>Native Place</FormLabel>
                           <FormControl>
-                            <Input placeholder="Family's native place" {...field} />
+                            <Input placeholder="Village/Town of origin" {...field} />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -836,7 +681,179 @@ export default function EditProfileForm({ profile, open, onOpenChange }: EditPro
                 </Card>
 
                 <Card className="p-4">
-                  <h3 className="text-lg font-medium mb-4">{t("contactInfo")} (Contact Information)</h3>
+                  <h3 className="text-lg font-medium mb-4">Expectations</h3>
+                  <FormField
+                    control={form.control}
+                    name="expectations"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Partner Expectations</FormLabel>
+                        <FormControl>
+                          <Textarea
+                            placeholder="Describe what you are looking for in a partner"
+                            className="min-h-[120px]"
+                            {...field}
+                            value={field.value || ''}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </Card>
+              </TabsContent>
+
+              {/* Family Information */}
+              <TabsContent value="family" className="space-y-4">
+                <Card className="p-4">
+                  <h3 className="text-lg font-medium mb-4">Parents Information</h3>
+                  <div className="grid gap-4 md:grid-cols-2">
+                    <FormField
+                      control={form.control}
+                      name="fatherName"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Father's Name</FormLabel>
+                          <FormControl>
+                            <Input placeholder="Enter father's name" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="fatherOccupation"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Father's Occupation</FormLabel>
+                          <FormControl>
+                            <Input placeholder="Father's profession/occupation" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="motherName"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Mother's Name</FormLabel>
+                          <FormControl>
+                            <Input placeholder="Enter mother's name" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="motherOccupation"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Mother's Occupation</FormLabel>
+                          <FormControl>
+                            <Input placeholder="Mother's profession/occupation" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                </Card>
+
+                <Card className="p-4">
+                  <div className="flex items-center justify-between mb-4">
+                    <h3 className="text-lg font-medium">Siblings Information</h3>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => append({ name: '', occupation: '', isMarried: false })}
+                      className="flex items-center gap-1"
+                    >
+                      <Plus className="h-4 w-4" /> Add Sibling
+                    </Button>
+                  </div>
+                  
+                  {fields.length === 0 ? (
+                    <div className="text-center py-4 text-muted-foreground">
+                      No siblings added. Click "Add Sibling" to add information about brothers/sisters.
+                    </div>
+                  ) : (
+                    <div className="space-y-6">
+                      {fields.map((field, index) => (
+                        <div key={field.id} className="p-4 border rounded-lg relative">
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => remove(index)}
+                            className="absolute top-2 right-2 h-7 w-7 text-destructive hover:text-destructive"
+                          >
+                            <X className="h-4 w-4" />
+                          </Button>
+                          
+                          <div className="grid gap-4 md:grid-cols-2">
+                            <FormField
+                              control={form.control}
+                              name={`siblings.${index}.name`}
+                              render={({ field }) => (
+                                <FormItem>
+                                  <FormLabel>Name</FormLabel>
+                                  <FormControl>
+                                    <Input {...field} placeholder="Sibling's name" />
+                                  </FormControl>
+                                  <FormMessage />
+                                </FormItem>
+                              )}
+                            />
+                            <FormField
+                              control={form.control}
+                              name={`siblings.${index}.occupation`}
+                              render={({ field }) => (
+                                <FormItem>
+                                  <FormLabel>Occupation</FormLabel>
+                                  <FormControl>
+                                    <Input {...field} placeholder="Sibling's occupation" />
+                                  </FormControl>
+                                  <FormMessage />
+                                </FormItem>
+                              )}
+                            />
+                            <FormField
+                              control={form.control}
+                              name={`siblings.${index}.isMarried`}
+                              render={({ field }) => (
+                                <FormItem className="flex flex-row items-center space-x-3 space-y-0 rounded-md border p-4">
+                                  <FormControl>
+                                    <Switch
+                                      checked={field.value}
+                                      onCheckedChange={field.onChange}
+                                    />
+                                  </FormControl>
+                                  <div className="space-y-1 leading-none">
+                                    <FormLabel>Married</FormLabel>
+                                    <FormDescription>
+                                      Is this sibling married?
+                                    </FormDescription>
+                                  </div>
+                                </FormItem>
+                              )}
+                            />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </Card>
+              </TabsContent>
+
+              {/* Contact */}
+              <TabsContent value="contact" className="space-y-4">
+                <Card className="p-4">
+                  <h3 className="text-lg font-medium mb-4">Contact Information</h3>
                   <div className="grid gap-4 md:grid-cols-2">
                     <FormField
                       control={form.control}
@@ -845,7 +862,7 @@ export default function EditProfileForm({ profile, open, onOpenChange }: EditPro
                         <FormItem>
                           <FormLabel>Contact Number</FormLabel>
                           <FormControl>
-                            <Input placeholder="Mobile phone number" {...field} />
+                            <Input placeholder="Phone number with country code" {...field} />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -868,73 +885,68 @@ export default function EditProfileForm({ profile, open, onOpenChange }: EditPro
                 </Card>
               </TabsContent>
 
-              {/* Photos Tab */}
+              {/* Photos */}
               <TabsContent value="photos" className="space-y-4">
                 <Card className="p-4">
-                  <h3 className="text-lg font-medium mb-4">Profile Photos</h3>
+                  <h3 className="text-lg font-medium mb-4">Photos</h3>
                   
-                  {/* Existing Photos Section */}
-                  {existingPhotos.length > 0 && (
-                    <div className="mb-6">
-                      <h4 className="text-md font-medium mb-2">Current Photos</h4>
-                      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-                        {existingPhotos.map((photoUrl, index) => (
-                          <div key={index} className="relative group rounded-lg overflow-hidden border border-gray-200">
-                            <img
-                              src={photoUrl}
-                              alt={`Existing Photo ${index + 1}`}
-                              className="h-40 w-full object-cover"
-                            />
-                            <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                              <button
-                                type="button"
-                                onClick={() => removeExistingPhoto(photoUrl)}
-                                className="bg-red-600 text-white p-2 rounded-full hover:bg-red-700 transition-colors"
-                              >
-                                <Trash2 className="h-4 w-4" />
-                              </button>
-                            </div>
-                            {index === 0 && (
-                              <div className="absolute top-2 left-2 bg-blue-600 text-white text-xs px-2 py-1 rounded-md">
-                                Profile Photo
+                  <div className="space-y-6">
+                    {/* Existing Photos */}
+                    <div>
+                      <h4 className="text-md font-medium my-2">Existing Photos</h4>
+                      {existingPhotos.length > 0 ? (
+                        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+                          {existingPhotos.map((photo, index) => (
+                            <div key={index} className="relative group rounded-lg overflow-hidden border border-gray-200">
+                              <img
+                                src={photo}
+                                alt={`Photo ${index + 1}`}
+                                className="h-40 w-full object-cover"
+                              />
+                              <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                                <button
+                                  type="button"
+                                  onClick={() => removeExistingPhoto(photo)}
+                                  className="bg-red-600 text-white p-2 rounded-full hover:bg-red-700 transition-colors"
+                                >
+                                  <Trash2 className="h-4 w-4" />
+                                </button>
                               </div>
-                            )}
-                          </div>
-                        ))}
-                      </div>
+                            </div>
+                          ))}
+                        </div>
+                      ) : (
+                        <div className="text-center py-4 text-muted-foreground border rounded-lg">
+                          No existing photos
+                        </div>
+                      )}
                     </div>
-                  )}
-                  
-                  {/* New Photos Section */}
-                  <div>
-                    <h4 className="text-md font-medium mb-2">Upload New Photos</h4>
-                    <div className="flex flex-col gap-4">
-                      {/* File Input */}
-                      <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center">
-                        <Upload className="mx-auto h-8 w-8 text-gray-400 mb-2" />
-                        <p className="text-sm text-gray-500 mb-2">Click to upload photos or drag and drop</p>
-                        <p className="text-xs text-gray-400 mb-4">PNG, JPG or JPEG (max 5MB)</p>
-                        <input
-                          type="file"
-                          accept="image/*"
-                          multiple
-                          className="hidden"
-                          id="photo-upload"
-                          onChange={handlePhotoChange}
-                        />
+                    
+                    {/* New Photos */}
+                    <div>
+                      <div className="flex items-center justify-between my-4">
+                        <h4 className="text-md font-medium">Add New Photos</h4>
                         <label
-                          htmlFor="photo-upload"
-                          className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
+                          htmlFor="photoUpload"
+                          className="inline-flex items-center gap-1 px-4 py-2 rounded-md bg-blue-50 text-blue-600 hover:bg-blue-100 cursor-pointer transition-colors"
                         >
+                          <Upload className="h-4 w-4" />
                           Select Photos
+                          <input
+                            id="photoUpload"
+                            type="file"
+                            accept="image/*"
+                            multiple
+                            onChange={handlePhotoChange}
+                            className="hidden"
+                          />
                         </label>
                       </div>
                       
-                      {/* Preview of newly selected photos */}
                       {photoPreviews.length > 0 && (
                         <div>
                           <h4 className="text-md font-medium my-2">Selected Photos</h4>
-                          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
                             {photoPreviews.map((preview, index) => (
                               <div key={index} className="relative group rounded-lg overflow-hidden border border-gray-200">
                                 <img

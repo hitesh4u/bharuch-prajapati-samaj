@@ -178,6 +178,7 @@ export default function RegistrationForm() {
         return;
       }
 
+      // First, create the profile
       const profile = await registerProfile.mutateAsync({
         ...data,
         isActive: true,
@@ -188,83 +189,57 @@ export default function RegistrationForm() {
       });
 
       if (profile.id) {
-        // Upload profile photo (first photo)
-        const profilePhotoFormData = new FormData();
-        profilePhotoFormData.append('photo', selectedPhotos[0]);
-        profilePhotoFormData.append('isProfilePhoto', 'true');
-
-        try {
-          const profilePhotoRes = await fetch(`/api/matrimonial/profiles/${profile.id}/photo`, {
-            method: 'POST',
-            body: profilePhotoFormData,
-          });
-
-          if (!profilePhotoRes.ok) {
-            // Handle error response - try to get the error message first
-            let errorText = '';
-            try {
-              // Try to parse as JSON first
-              const errorJson = await profilePhotoRes.json();
-              errorText = errorJson.error || 'Unknown error';
-            } catch (parseError) {
-              // If not JSON, get as text
-              const textResponse = await profilePhotoRes.text();
-              // If it looks like HTML, provide a generic message
-              if (textResponse.startsWith('<!DOCTYPE') || textResponse.includes('<html')) {
-                errorText = 'Server error occurred';
-              } else {
-                errorText = textResponse;
-              }
-            }
-            console.error('Profile photo upload error:', errorText);
-            throw new Error('Failed to upload profile photo');
-          }
-          
-          // Don't try to parse the response body as JSON
-          console.log('Profile photo uploaded successfully');
-        } catch (photoError) {
-          console.error('Error uploading profile photo:', photoError);
-          throw new Error('Failed to upload profile photo');
-        }
-
-        // Upload additional photos
-        for (let i = 1; i < selectedPhotos.length; i++) {
+        // Create a function to handle a single photo upload with better error handling
+        const uploadPhoto = async (photo: File, index: number, isProfilePhoto: boolean): Promise<boolean> => {
           const photoFormData = new FormData();
-          photoFormData.append('photo', selectedPhotos[i]);
-          photoFormData.append('isProfilePhoto', 'false');
-
+          photoFormData.append('photo', photo);
+          photoFormData.append('isProfilePhoto', isProfilePhoto ? 'true' : 'false');
+          
           try {
-            const photoRes = await fetch(`/api/matrimonial/profiles/${profile.id}/photo`, {
-              method: 'POST',
-              body: photoFormData,
-            });
-
-            if (!photoRes.ok) {
-              // Handle error response - try to get the error message first
-              let errorText = '';
-              try {
-                // Try to parse as JSON first
-                const errorJson = await photoRes.json();
-                errorText = errorJson.error || 'Unknown error';
-              } catch (parseError) {
-                // If not JSON, get as text
-                const textResponse = await photoRes.text();
-                // If it looks like HTML, provide a generic message
-                if (textResponse.startsWith('<!DOCTYPE') || textResponse.includes('<html')) {
-                  errorText = 'Server error occurred';
+            // Use XMLHttpRequest instead of fetch for better control over the response
+            return new Promise((resolve, reject) => {
+              const xhr = new XMLHttpRequest();
+              xhr.open('POST', `/api/matrimonial/profiles/${profile.id}/photo`);
+              
+              xhr.onload = function() {
+                if (xhr.status >= 200 && xhr.status < 300) {
+                  console.log(`Photo ${index} uploaded successfully`);
+                  resolve(true);
                 } else {
-                  errorText = textResponse;
+                  console.error(`Photo ${index} upload failed with status ${xhr.status}`);
+                  reject(new Error(`Failed to upload photo ${index}`));
                 }
-              }
-              console.error(`Additional photo ${i} upload error:`, errorText);
-              throw new Error(`Failed to upload photo ${i+1}`);
-            }
-            
-            // Don't try to parse the response body as JSON
-            console.log(`Additional photo ${i+1} uploaded successfully`);
-          } catch (photoError) {
-            console.error(`Error uploading additional photo ${i}:`, photoError);
-            throw new Error(`Failed to upload photo ${i+1}`);
+              };
+              
+              xhr.onerror = function() {
+                console.error(`Network error uploading photo ${index}`);
+                reject(new Error('Network error'));
+              };
+              
+              xhr.send(photoFormData);
+            });
+          } catch (error) {
+            console.error(`Error uploading photo ${index}:`, error);
+            return false;
+          }
+        };
+        
+        // Upload profile photo first (use the first photo as profile photo)
+        try {
+          await uploadPhoto(selectedPhotos[0], 0, true);
+          console.log('Profile photo uploaded successfully');
+        } catch (error) {
+          console.error('Failed to upload profile photo:', error);
+          // Still continue with other photos
+        }
+        
+        // Upload remaining photos
+        for (let i = 1; i < selectedPhotos.length; i++) {
+          try {
+            await uploadPhoto(selectedPhotos[i], i, false);
+          } catch (error) {
+            console.error(`Failed to upload additional photo ${i}:`, error);
+            // Continue with other photos
           }
         }
 
