@@ -9,6 +9,7 @@
   "save": "Save",
   "cancel": "Cancel",
   "close": "Close",
+  "backToHome": "Back to Home",
   "notProvided": "Not Provided",
   "personalInfo": "Personal Information",
   "contactInfo": "Contact Information",
@@ -446,5 +447,25 @@
         "description": "Failed to upload members data"
       }
     }
+  },
+  "notifications": {
+    "title": "Notifications",
+    "emptyState": "No notifications yet",
+    "markAllAsRead": "Mark all as read",
+    "markAsRead": "Mark as read",
+    "unread": "Unread",
+    "all": "All",
+    "viewAll": "View all notifications",
+    "noNotifications": "You have no notifications",
+    "recentNotifications": "Recent Notifications",
+    "types": {
+      "matrimonial": "Matrimonial",
+      "system": "System",
+      "payment": "Payment"
+    },
+    "matrimonialProfileCreated": "New matrimonial profile created",
+    "matrimonialProfileApproved": "Your matrimonial profile has been approved",
+    "matrimonialProfileViewed": "Someone viewed your matrimonial profile",
+    "matrimonialProfilePayment": "Payment received for matrimonial profile"
   }
 }

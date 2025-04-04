@@ -9,6 +9,7 @@
   "save": "સાચવો",
   "cancel": "રદ કરો",
   "close": "બંધ કરો",
+  "backToHome": "હોમ પર પાછા જાઓ",
   "notProvided": "પ્રદાન કરેલ નથી",
   "personalInfo": "વ્યક્તિગત માહિતી",
   "contactInfo": "સંપર્ક માહિતી",
@@ -406,5 +407,25 @@
         "description": "સભ્ય માહિતી અપલોડ કરવામાં નિષ્ફળ"
       }
     }
+  },
+  "notifications": {
+    "title": "સૂચનાઓ",
+    "emptyState": "હજી કોઈ સૂચનાઓ નથી",
+    "markAllAsRead": "બધા વાંચ્યા તરીકે ચિહ્નિત કરો",
+    "markAsRead": "વાંચ્યા તરીકે ચિહ્નિત કરો",
+    "unread": "વણવાંચેલ",
+    "all": "બધા",
+    "viewAll": "બધી સૂચનાઓ જુઓ",
+    "noNotifications": "તમારી પાસે કોઈ સૂચનાઓ નથી",
+    "recentNotifications": "તાજેતરની સૂચનાઓ",
+    "types": {
+      "matrimonial": "લગ્ન",
+      "system": "સિસ્ટમ",
+      "payment": "ચુકવણી"
+    },
+    "matrimonialProfileCreated": "નવી લગ્ન પ્રોફાઇલ બનાવવામાં આવી",
+    "matrimonialProfileApproved": "તમારી લગ્ન પ્રોફાઇલ મંજૂર કરવામાં આવી છે",
+    "matrimonialProfileViewed": "કોઈએ તમારી લગ્ન પ્રોફાઇલ જોઈ",
+    "matrimonialProfilePayment": "લગ્ન પ્રોફાઇલ માટે ચુકવણી મળી"
   }
 }

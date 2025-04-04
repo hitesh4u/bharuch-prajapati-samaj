@@ -17,6 +17,7 @@ import WhatsappBroadcast from "@/pages/admin/whatsapp-broadcast";
 import Profile from "@/pages/profile";
 import AuthPage from "@/pages/auth-page";
 import CareerGuidance from "@/pages/career-guidance";
+import NotificationsPage from "@/pages/notifications";
 import Nav from "@/components/layout/nav";
 import "./lib/i18n";
 import { AuthProvider } from "@/hooks/use-auth";
@@ -87,6 +88,13 @@ function Router() {
               <Profile />
             </ProtectedRoute>
           </Route>
+          
+          <Route path="/notifications">
+            <ProtectedRoute>
+              <NotificationsPage />
+            </ProtectedRoute>
+          </Route>
+          
           <Route component={NotFound} />
         </Switch>
       </main>

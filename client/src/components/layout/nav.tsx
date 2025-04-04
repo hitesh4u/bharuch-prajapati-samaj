@@ -9,6 +9,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { Menu } from "lucide-react";
 import { useState, useEffect } from "react";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { NotificationCenter } from "@/components/notifications/notification-center";
 
 export default function Nav() {
   const [location] = useLocation();
@@ -169,6 +170,7 @@ export default function Nav() {
           {isMobile ? (
             <div className="flex items-center gap-2">
               <LanguageSwitcher />
+              {user && <NotificationCenter />}
               
               <Sheet open={isOpen} onOpenChange={setIsOpen}>
                 <SheetTrigger asChild>
@@ -203,6 +205,7 @@ export default function Nav() {
             <div className="flex items-center gap-6">
               <NavLinks />
               <LanguageSwitcher />
+              {user && <NotificationCenter />}
               {user ? (
                 <UserSettingsDropdown />
               ) : (

@@ -1,0 +1,130 @@
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { useNotifications, type Notification } from "@/hooks/use-notifications";
+import { formatDistanceToNow } from "date-fns";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Check, AlertCircle, Info, CheckCircle2, Bell } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Link } from "wouter";
+
+export default function NotificationsPage() {
+  const { t } = useTranslation();
+  const { notifications, isLoading, markAsRead } = useNotifications();
+  const [activeTab, setActiveTab] = useState("all");
+  
+  // Filter notifications based on active tab
+  const filteredNotifications = notifications.filter(notification => {
+    if (activeTab === "all") return true;
+    if (activeTab === "unread") return !notification.isRead;
+    if (activeTab === "read") return notification.isRead;
+    return true;
+  });
+
+  // Handle notification click - mark as read and navigate if needed
+  const handleNotificationClick = (notification: Notification) => {
+    if (!notification.isRead) {
+      markAsRead(notification.id);
+    }
+    
+    // Handle navigation based on notification type and related entity
+    if (notification.relatedEntityType === "matrimonial_profile" && notification.relatedEntityId) {
+      // Navigate to the matrimonial profile
+      window.location.href = `/matrimonial?profileId=${notification.relatedEntityId}`;
+    }
+  };
+
+  // Get icon for notification type
+  const getNotificationIcon = (type: string) => {
+    switch(type) {
+      case "matrimonial_profile_created":
+        return <Check className="h-5 w-5 text-green-500" />;
+      case "matrimonial_profile_approved":
+        return <CheckCircle2 className="h-5 w-5 text-green-500" />;
+      case "matrimonial_profile_viewed":
+        return <Info className="h-5 w-5 text-blue-500" />;
+      case "payment_received":
+        return <CheckCircle2 className="h-5 w-5 text-green-500" />;
+      default:
+        return <AlertCircle className="h-5 w-5 text-amber-500" />;
+    }
+  };
+
+  // Loading skeleton
+  if (isLoading) {
+    return (
+      <div className="container mx-auto px-4 py-8">
+        <div className="flex items-center mb-6">
+          <Skeleton className="h-8 w-44" />
+        </div>
+        <Skeleton className="h-12 w-full mb-4" />
+        {[1, 2, 3].map((i) => (
+          <Skeleton key={i} className="h-24 w-full mb-4" />
+        ))}
+      </div>
+    );
+  }
+
+  return (
+    <div className="container mx-auto px-4 py-8">
+      <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-6 gap-4">
+        <div className="flex items-center">
+          <Bell className="h-6 w-6 mr-2" />
+          <h1 className="text-2xl font-bold">{t("notifications.title")}</h1>
+        </div>
+        <Link href="/">
+          <Button variant="outline">{t("common.backToHome")}</Button>
+        </Link>
+      </div>
+
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+        <TabsList className="mb-4">
+          <TabsTrigger value="all">{t("notifications.all")}</TabsTrigger>
+          <TabsTrigger value="unread">{t("notifications.unread")}</TabsTrigger>
+          <TabsTrigger value="read">{t("notifications.markAsRead")}</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value={activeTab} className="space-y-4">
+          {filteredNotifications.length === 0 ? (
+            <Card>
+              <CardContent className="py-6 text-center">
+                <div className="flex flex-col items-center justify-center">
+                  <Bell className="h-12 w-12 text-muted-foreground mb-4" />
+                  <p className="text-muted-foreground">
+                    {t("notifications.noNotifications")}
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
+          ) : (
+            filteredNotifications.map((notification) => (
+              <Card 
+                key={notification.id} 
+                className={`cursor-pointer transition-colors hover:bg-accent/20 ${!notification.isRead ? 'border-l-4 border-l-primary' : ''}`}
+                onClick={() => handleNotificationClick(notification)}
+              >
+                <CardContent className="p-4">
+                  <div className="flex items-start gap-4">
+                    <div className="mt-1 flex-shrink-0">
+                      {getNotificationIcon(notification.type)}
+                    </div>
+                    <div className="flex-1">
+                      <CardTitle className="text-base">{notification.title}</CardTitle>
+                      <CardDescription className="mt-1">
+                        {notification.message}
+                      </CardDescription>
+                      <div className="text-xs text-muted-foreground mt-2">
+                        {formatDistanceToNow(new Date(notification.createdAt), { addSuffix: true })}
+                      </div>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            ))
+          )}
+        </TabsContent>
+      </Tabs>
+    </div>
+  );
+}
