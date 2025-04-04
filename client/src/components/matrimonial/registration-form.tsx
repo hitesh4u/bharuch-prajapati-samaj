@@ -178,69 +178,95 @@ export default function RegistrationForm() {
         return;
       }
 
-      // First, create the profile
-      const profile = await registerProfile.mutateAsync({
+      // First, create the profile without explicit extra fields that should be handled by backend
+      const formattedData = {
         ...data,
-        isActive: true,
-        isApproved: false,
-        isRejected: false,
-        isVisible: true,
-        createdAt: new Date().toISOString(),
-      });
+        // We ensure birthDate is a string for the API
+        birthDate: typeof data.birthDate === 'string' ? data.birthDate : (data.birthDate ? data.birthDate.toISOString().split('T')[0] : ''),
+      };
+      
+      // Send the properly formatted data to the backend
+      const profile = await registerProfile.mutateAsync(formattedData);
 
       if (profile.id) {
-        // Create a function to handle a single photo upload with better error handling
-        const uploadPhoto = async (photo: File, index: number, isProfilePhoto: boolean): Promise<boolean> => {
-          const photoFormData = new FormData();
-          photoFormData.append('photo', photo);
-          photoFormData.append('isProfilePhoto', isProfilePhoto ? 'true' : 'false');
-          
-          try {
-            // Use XMLHttpRequest instead of fetch for better control over the response
-            return new Promise((resolve, reject) => {
+        let uploadSuccesses = 0;
+        let uploadFailures = 0;
+        
+        // Function to upload a single photo using XMLHttpRequest
+        const uploadSinglePhoto = (photo: File, isProfilePhoto: boolean): Promise<void> => {
+          return new Promise((resolve, reject) => {
+            try {
               const xhr = new XMLHttpRequest();
+              const formData = new FormData();
+              
+              formData.append('photo', photo);
+              formData.append('isProfilePhoto', isProfilePhoto ? 'true' : 'false');
+              
               xhr.open('POST', `/api/matrimonial/profiles/${profile.id}/photo`);
               
               xhr.onload = function() {
                 if (xhr.status >= 200 && xhr.status < 300) {
-                  console.log(`Photo ${index} uploaded successfully`);
-                  resolve(true);
+                  uploadSuccesses++;
+                  console.log('Photo uploaded successfully');
+                  resolve();
                 } else {
-                  console.error(`Photo ${index} upload failed with status ${xhr.status}`);
-                  reject(new Error(`Failed to upload photo ${index}`));
+                  uploadFailures++;
+                  console.error('Photo upload failed with status', xhr.status);
+                  reject(new Error(`Failed to upload photo. Server returned ${xhr.status}`));
                 }
               };
               
               xhr.onerror = function() {
-                console.error(`Network error uploading photo ${index}`);
-                reject(new Error('Network error'));
+                uploadFailures++;
+                console.error('Network error during photo upload');
+                reject(new Error('Network error during photo upload'));
               };
               
-              xhr.send(photoFormData);
-            });
-          } catch (error) {
-            console.error(`Error uploading photo ${index}:`, error);
-            return false;
-          }
+              // Send the form data
+              xhr.send(formData);
+            } catch (err) {
+              uploadFailures++;
+              console.error('Exception during photo upload:', err);
+              reject(err);
+            }
+          });
         };
         
-        // Upload profile photo first (use the first photo as profile photo)
+        // First upload profile photo
         try {
-          await uploadPhoto(selectedPhotos[0], 0, true);
-          console.log('Profile photo uploaded successfully');
+          console.log('Uploading profile photo...');
+          await uploadSinglePhoto(selectedPhotos[0], true);
         } catch (error) {
-          console.error('Failed to upload profile photo:', error);
-          // Still continue with other photos
+          console.error('Error uploading profile photo:', error);
         }
         
-        // Upload remaining photos
+        // Upload additional photos
         for (let i = 1; i < selectedPhotos.length; i++) {
           try {
-            await uploadPhoto(selectedPhotos[i], i, false);
+            console.log(`Uploading additional photo ${i}...`);
+            await uploadSinglePhoto(selectedPhotos[i], false);
           } catch (error) {
-            console.error(`Failed to upload additional photo ${i}:`, error);
-            // Continue with other photos
+            console.error(`Error uploading additional photo ${i}:`, error);
           }
+        }
+        
+        // Provide feedback based on upload results and reset form
+        let toastMessage = "";
+        let toastTitle = "Success";
+        let toastVariant: "default" | "destructive" | undefined = "default";
+        
+        if (uploadFailures > 0) {
+          if (uploadSuccesses > 0) {
+            toastTitle = "Partial Success";
+            toastMessage = `Profile created but ${uploadFailures} of ${selectedPhotos.length} photos failed to upload. You can edit your profile to add more photos later.`;
+            toastVariant = "destructive";
+          } else {
+            toastTitle = "Warning";
+            toastMessage = "Profile created successfully but photo uploads failed. You can edit your profile to add photos later.";
+            toastVariant = "destructive";
+          }
+        } else {
+          toastMessage = "Profile created successfully with all photos!";
         }
 
         // Reset form after successful submission
@@ -248,9 +274,11 @@ export default function RegistrationForm() {
         setSelectedPhotos([]);
         setPhotoPreviews([]);
 
+        // Show a single toast with the appropriate message
         toast({
-          title: "Success",
-          description: "Profile created successfully!",
+          title: toastTitle,
+          description: toastMessage,
+          variant: toastVariant,
         });
       }
     } catch (error) {
@@ -363,7 +391,7 @@ export default function RegistrationForm() {
                       <FormControl>
                         <DatePicker
                           selected={field.value ? new Date(field.value) : null}
-                          onChange={(date: Date) => {
+                          onChange={(date: Date | null) => {
                             if (date) {
                               field.onChange(format(date, 'yyyy-MM-dd'));
                             }
@@ -888,7 +916,11 @@ export default function RegistrationForm() {
                       <Textarea
                         placeholder={t("matrimonial.register.form.expectationsPlaceholder")}
                         className="min-h-[100px]"
-                        {...field}
+                        value={field.value || ''}
+                        onChange={field.onChange}
+                        onBlur={field.onBlur}
+                        name={field.name}
+                        ref={field.ref}
                       />
                     </FormControl>
                     <FormMessage />
