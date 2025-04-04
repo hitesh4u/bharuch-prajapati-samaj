@@ -192,41 +192,72 @@ export default function RegistrationForm() {
         let uploadSuccesses = 0;
         let uploadFailures = 0;
         
-        // Function to upload a single photo using XMLHttpRequest
+        // Function to upload a single photo using a completely different approach
         const uploadSinglePhoto = (photo: File, isProfilePhoto: boolean): Promise<void> => {
           return new Promise((resolve, reject) => {
+            // Create a form element
+            const form = document.createElement('form');
+            form.enctype = 'multipart/form-data';
+            form.method = 'post';
+            form.style.display = 'none';
+            
+            // Create a FormData object directly
+            const formData = new FormData();
+            
+            // Add the photo file
+            formData.append('photo', photo);
+            formData.append('isProfilePhoto', isProfilePhoto ? 'true' : 'false');
+            
+            // Use XMLHttpRequest with extra error handling
             try {
               const xhr = new XMLHttpRequest();
-              const formData = new FormData();
               
-              formData.append('photo', photo);
-              formData.append('isProfilePhoto', isProfilePhoto ? 'true' : 'false');
-              
-              xhr.open('POST', `/api/matrimonial/profiles/${profile.id}/photo`);
-              
-              xhr.onload = function() {
-                if (xhr.status >= 200 && xhr.status < 300) {
-                  uploadSuccesses++;
-                  console.log('Photo uploaded successfully');
-                  resolve();
-                } else {
-                  uploadFailures++;
-                  console.error('Photo upload failed with status', xhr.status);
-                  reject(new Error(`Failed to upload photo. Server returned ${xhr.status}`));
+              // Set up event handlers first
+              xhr.onreadystatechange = function() {
+                console.log(`Photo upload state changed: ${xhr.readyState}, status: ${xhr.status}`);
+                
+                if (xhr.readyState === 4) { // DONE
+                  if (xhr.status >= 200 && xhr.status < 300) {
+                    // Success!
+                    uploadSuccesses++;
+                    console.log('Photo upload successful:', xhr.responseText);
+                    resolve();
+                  } else {
+                    uploadFailures++;
+                    console.error('Photo upload failed:', xhr.status, xhr.statusText);
+                    console.error('Response:', xhr.responseText);
+                    reject(new Error(`Failed to upload photo. Server returned ${xhr.status}`));
+                  }
                 }
               };
               
-              xhr.onerror = function() {
+              xhr.onerror = function(e) {
                 uploadFailures++;
-                console.error('Network error during photo upload');
+                console.error('Network error during photo upload:', e);
                 reject(new Error('Network error during photo upload'));
               };
               
+              xhr.ontimeout = function() {
+                uploadFailures++;
+                console.error('Photo upload timed out');
+                reject(new Error('Photo upload timed out'));
+              };
+              
+              // Set timeout to 30 seconds
+              xhr.timeout = 30000;
+              
+              // Set up the request
+              console.log(`Opening connection to /api/matrimonial/profiles/${profile.id}/photo`);
+              xhr.open('POST', `/api/matrimonial/profiles/${profile.id}/photo`, true);
+              
               // Send the form data
+              console.log('Sending photo data...');
               xhr.send(formData);
+              
+              console.log('Photo upload request initiated');
             } catch (err) {
               uploadFailures++;
-              console.error('Exception during photo upload:', err);
+              console.error('Exception during photo upload setup:', err);
               reject(err);
             }
           });

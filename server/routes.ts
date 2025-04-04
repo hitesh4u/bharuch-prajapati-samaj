@@ -450,31 +450,55 @@ export function registerRoutes(app: Express) {
   });
 
   app.post("/api/matrimonial/profiles/:id/photo", upload.single("photo"), async (req, res) => {
+    console.log("Photo upload request received");
+    
+    // Better debugging info
+    console.log("Request body:", req.body);
+    console.log("Profile ID:", req.params.id);
+    console.log("isProfilePhoto:", req.body.isProfilePhoto);
+    console.log("File received:", req.file ? "Yes" : "No");
+    
     const uploadedFile = req.file;
     if (!uploadedFile) {
+      console.log("No file was provided in the request");
       return res.status(400).json({ error: "No photo uploaded" });
     }
 
     try {
+      // Log file information
+      console.log("File info:", {
+        originalname: uploadedFile.originalname,
+        mimetype: uploadedFile.mimetype,
+        size: uploadedFile.size,
+        bufferLength: uploadedFile.buffer.length
+      });
+      
       const photoUrl = `data:${uploadedFile.mimetype};base64,${uploadedFile.buffer.toString("base64")}`;
       const isProfilePhoto = req.body.isProfilePhoto === 'true';
       const profileId = parseInt(req.params.id);
       
       if (isNaN(profileId)) {
+        console.log("Invalid profile ID:", req.params.id);
         return res.status(400).json({ error: "Invalid profile ID" });
       }
       
-      const profile = await storage.updateProfilePhoto(profileId, photoUrl, isProfilePhoto);
+      console.log("Updating profile photo for profile:", profileId, "isProfilePhoto:", isProfilePhoto);
       
-      // Return a simplified response to avoid JSON parsing issues
-      return res.status(200).json({ 
+      const profile = await storage.updateProfilePhoto(profileId, photoUrl, isProfilePhoto);
+      console.log("Photo updated successfully for profile:", profileId);
+      
+      // Return a very simple response to avoid any parsing issues
+      res.setHeader('Content-Type', 'application/json');
+      return res.status(200).send(JSON.stringify({ 
         success: true, 
         message: "Photo uploaded successfully",
         profileId: profile.id
-      });
+      }));
     } catch (error) {
       console.error("Photo upload error:", error);
-      res.status(500).json({ error: "Failed to upload photo" });
+      // Return a minimal error response
+      res.setHeader('Content-Type', 'application/json');
+      return res.status(500).send(JSON.stringify({ error: "Failed to upload photo" }));
     }
   });
 
