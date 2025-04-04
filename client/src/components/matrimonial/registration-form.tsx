@@ -169,13 +169,10 @@ export default function RegistrationForm() {
 
   const onSubmit = async (data: InsertMatrimonialProfile) => {
     try {
-      if (selectedPhotos.length < 3) {
-        toast({
-          title: "Error",
-          description: "Please upload at least 3 photos",
-          variant: "destructive",
-        });
-        return;
+      // Photos are now optional - no validation for minimum required photos
+      // Just inform the user if no photos are selected
+      if (selectedPhotos.length === 0) {
+        console.log("No photos selected. Proceeding without photos.");
       }
 
       // First, create the profile without explicit extra fields that should be handled by backend
@@ -189,6 +186,16 @@ export default function RegistrationForm() {
       const profile = await registerProfile.mutateAsync(formattedData);
 
       if (profile.id) {
+        // If no photos are selected, just show success and reset the form
+        if (selectedPhotos.length === 0) {
+          toast({
+            title: "Success",
+            description: "Profile created successfully without photos. You can add photos later.",
+          });
+          form.reset();
+          return;
+        }
+        
         let uploadSuccesses = 0;
         let uploadFailures = 0;
         
@@ -963,9 +970,19 @@ export default function RegistrationForm() {
                   <div className="w-1.5 h-6 bg-gradient-to-b from-indigo-500 to-purple-600 rounded-full"></div>
                   <FormLabel className="text-base font-semibold bg-clip-text text-transparent bg-gradient-to-r from-indigo-600 to-purple-700 m-0">
                     {t("matrimonial.register.form.photo")}
-                    <span className="text-red-500 ml-1">*</span>
+                    <span className="text-gray-500 ml-1 font-normal text-sm">(Optional)</span>
                   </FormLabel>
                 </div>
+                
+                <div className="mb-3 p-3 bg-green-50 border border-green-100 rounded-lg">
+                  <div className="flex items-center gap-2 text-green-800">
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <p className="text-sm font-medium">Photos are now optional. You can create your profile without uploading any photos.</p>
+                  </div>
+                </div>
+                
                 <FormControl>
                   <div className="space-y-4">
                     <div className="border-2 border-dashed border-indigo-200 rounded-lg p-6 bg-indigo-50/50 hover:bg-indigo-50 transition-colors">
@@ -978,8 +995,8 @@ export default function RegistrationForm() {
                         <div className="text-center">
                           <p className="text-sm font-medium text-indigo-900">{t("matrimonial.register.form.photoPlaceholder")}</p>
                           <p className="text-xs text-indigo-700 mt-1">
-                            {selectedPhotos.length}/3 photos uploaded 
-                            <span className="font-semibold"> (minimum 3 required)</span>
+                            {selectedPhotos.length} photos uploaded 
+                            <span className="font-normal text-gray-600"> (optional)</span>
                           </p>
                         </div>
                         <Input
