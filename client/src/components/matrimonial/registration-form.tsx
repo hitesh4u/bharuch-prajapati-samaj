@@ -49,6 +49,7 @@ import { Switch } from "@/components/ui/switch";
 import "react-datepicker/dist/react-datepicker.css";
 import ProfileCompletionProgress from "./profile-completion-progress";
 import { PaymentInstructions } from "./payment-instructions";
+import FloatingProgressWidget from "./floating-progress-widget";
 
 const MARITAL_STATUS = ["single", "divorced", "widowed"];
 
@@ -356,6 +357,9 @@ export default function RegistrationForm() {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5 }}
     >
+      {/* Floating Progress Widget */}
+      <FloatingProgressWidget profile={form.getValues()} />
+      
       <Card className="p-6">
         <div className="bg-white p-4 sm:p-6 rounded-xl border shadow-md overflow-hidden relative mb-6">
           <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-indigo-500 to-purple-600"></div>
@@ -1076,10 +1080,6 @@ export default function RegistrationForm() {
             </div>
           </form>
         </Form>
-        <div className="mt-6">
-          <ProfileCompletionProgress profile={form.getValues()} />
-        </div>
-        
         {/* Payment Instructions Section */}
         <PaymentInstructions />
       </Card>
