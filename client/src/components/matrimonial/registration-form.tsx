@@ -188,30 +188,51 @@ export default function RegistrationForm() {
       });
 
       if (profile.id) {
+        // Upload profile photo (first photo)
         const profilePhotoFormData = new FormData();
         profilePhotoFormData.append('photo', selectedPhotos[0]);
         profilePhotoFormData.append('isProfilePhoto', 'true');
 
-        const profilePhotoRes = await fetch(`/api/matrimonial/profiles/${profile.id}/photo`, {
-          method: 'POST',
-          body: profilePhotoFormData,
-        });
+        try {
+          const profilePhotoRes = await fetch(`/api/matrimonial/profiles/${profile.id}/photo`, {
+            method: 'POST',
+            body: profilePhotoFormData,
+          });
 
-        if (!profilePhotoRes.ok) throw new Error('Failed to upload profile photo');
+          if (!profilePhotoRes.ok) {
+            const errorText = await profilePhotoRes.text();
+            console.error('Profile photo upload error:', errorText);
+            throw new Error('Failed to upload profile photo');
+          }
+        } catch (photoError) {
+          console.error('Error uploading profile photo:', photoError);
+          throw new Error('Failed to upload profile photo');
+        }
 
+        // Upload additional photos
         for (let i = 1; i < selectedPhotos.length; i++) {
           const photoFormData = new FormData();
           photoFormData.append('photo', selectedPhotos[i]);
           photoFormData.append('isProfilePhoto', 'false');
 
-          const photoRes = await fetch(`/api/matrimonial/profiles/${profile.id}/photo`, {
-            method: 'POST',
-            body: photoFormData,
-          });
+          try {
+            const photoRes = await fetch(`/api/matrimonial/profiles/${profile.id}/photo`, {
+              method: 'POST',
+              body: photoFormData,
+            });
 
-          if (!photoRes.ok) throw new Error('Failed to upload additional photos');
+            if (!photoRes.ok) {
+              const errorText = await photoRes.text();
+              console.error(`Additional photo ${i} upload error:`, errorText);
+              throw new Error(`Failed to upload photo ${i+1}`);
+            }
+          } catch (photoError) {
+            console.error(`Error uploading additional photo ${i}:`, photoError);
+            throw new Error(`Failed to upload photo ${i+1}`);
+          }
         }
 
+        // Reset form after successful submission
         form.reset();
         setSelectedPhotos([]);
         setPhotoPreviews([]);

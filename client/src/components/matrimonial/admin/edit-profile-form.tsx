@@ -5,7 +5,8 @@ import {
   type InsertMatrimonialProfile, 
   type MatrimonialProfile
 } from "@shared/schema";
-import { User, Briefcase, Users, Phone } from "lucide-react";
+import { User, Briefcase, Users, Phone, Image, Upload, X, Plus, Trash2 } from "lucide-react";
+import React, { useState } from "react";
 
 interface Sibling {
   name: string;
@@ -39,14 +40,12 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { format } from "date-fns";
-import { X, Plus, Trash2 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { useTranslation } from "react-i18next";
 import { Input } from "@/components/ui/input";
-import { useState } from "react";
 import DatePicker from "react-datepicker";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -139,8 +138,96 @@ export default function EditProfileForm({ profile, open, onOpenChange }: EditPro
     },
   });
 
-  const onSubmit = (data: InsertMatrimonialProfile) => {
-    updateProfile.mutate(data);
+  const [selectedPhotos, setSelectedPhotos] = useState<File[]>([]);
+  const [photoPreviews, setPhotoPreviews] = useState<string[]>([]);
+  const [existingPhotos, setExistingPhotos] = useState<string[]>(
+    profile.photos || (profile.profilePhoto ? [profile.profilePhoto] : [])
+  );
+
+  const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files) {
+      const files = Array.from(e.target.files);
+      setSelectedPhotos(prev => [...prev, ...files]);
+      
+      // Create previews for the newly selected photos
+      files.forEach(file => {
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          setPhotoPreviews(prev => [...prev, reader.result as string]);
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+  };
+
+  const removePhoto = (index: number) => {
+    setSelectedPhotos(prev => prev.filter((_, i) => i !== index));
+    setPhotoPreviews(prev => prev.filter((_, i) => i !== index));
+  };
+
+  const removeExistingPhoto = async (photoUrl: string) => {
+    try {
+      // Only remove from UI for now - we'll handle the actual removal during form submission
+      setExistingPhotos(prev => prev.filter(url => url !== photoUrl));
+    } catch (error) {
+      console.error("Error removing photo:", error);
+      toast({
+        title: "Error",
+        description: "Failed to remove photo",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const onSubmit = async (data: InsertMatrimonialProfile) => {
+    try {
+      // First update the profile data
+      const updatedProfile = await updateProfile.mutateAsync(data);
+      
+      if (updatedProfile.id) {
+        // Handle removed photos (not implemented on server yet)
+        
+        // Upload new photos
+        if (selectedPhotos.length > 0) {
+          for (let i = 0; i < selectedPhotos.length; i++) {
+            const photoFormData = new FormData();
+            photoFormData.append('photo', selectedPhotos[i]);
+            photoFormData.append('isProfilePhoto', 'false');
+            
+            try {
+              const photoRes = await fetch(`/api/matrimonial/profiles/${profile.id}/photo`, {
+                method: 'POST',
+                body: photoFormData,
+              });
+              
+              if (!photoRes.ok) {
+                const errorText = await photoRes.text();
+                console.error(`Photo ${i} upload error:`, errorText);
+                throw new Error(`Failed to upload photo ${i+1}`);
+              }
+            } catch (photoError) {
+              console.error(`Error uploading photo ${i}:`, photoError);
+              toast({
+                title: "Warning",
+                description: `One or more photos failed to upload but profile data was saved`,
+                variant: "destructive",
+              });
+            }
+          }
+        }
+        
+        // Clear photo selections after upload
+        setSelectedPhotos([]);
+        setPhotoPreviews([]);
+      }
+    } catch (error) {
+      console.error("Profile update error:", error);
+      toast({
+        title: "Error",
+        description: error instanceof Error ? error.message : "Failed to update profile",
+        variant: "destructive",
+      });
+    }
   };
 
   return (
@@ -156,7 +243,7 @@ export default function EditProfileForm({ profile, open, onOpenChange }: EditPro
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
             <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-              <TabsList className="grid grid-cols-4 mb-4 p-1 bg-gradient-to-r from-blue-50 via-purple-50 to-pink-50 rounded-lg shadow-sm">
+              <TabsList className="grid grid-cols-5 mb-4 p-1 bg-gradient-to-r from-blue-50 via-purple-50 to-pink-50 rounded-lg shadow-sm">
                 <TabsTrigger 
                   value="basic"
                   className="flex gap-1.5 items-center relative overflow-hidden transition-all duration-300 hover:shadow-md data-[state=active]:bg-gradient-to-br data-[state=active]:from-blue-500 data-[state=active]:to-indigo-600 data-[state=active]:text-white data-[state=active]:shadow-lg"
@@ -184,6 +271,13 @@ export default function EditProfileForm({ profile, open, onOpenChange }: EditPro
                 >
                   <Phone className="h-4 w-4 transition-transform duration-300 group-hover:scale-110 mr-1" />
                   {t("contactInfo")}
+                </TabsTrigger>
+                <TabsTrigger 
+                  value="photos"
+                  className="flex gap-1.5 items-center relative overflow-hidden transition-all duration-300 hover:shadow-md data-[state=active]:bg-gradient-to-br data-[state=active]:from-green-500 data-[state=active]:to-emerald-600 data-[state=active]:text-white data-[state=active]:shadow-lg"
+                >
+                  <Image className="h-4 w-4 transition-transform duration-300 group-hover:scale-110 mr-1" />
+                  Photos
                 </TabsTrigger>
               </TabsList>
 
@@ -751,6 +845,99 @@ export default function EditProfileForm({ profile, open, onOpenChange }: EditPro
                         </FormItem>
                       )}
                     />
+                  </div>
+                </Card>
+              </TabsContent>
+
+              {/* Photos Tab */}
+              <TabsContent value="photos" className="space-y-4">
+                <Card className="p-4">
+                  <h3 className="text-lg font-medium mb-4">Profile Photos</h3>
+                  
+                  {/* Existing Photos Section */}
+                  {existingPhotos.length > 0 && (
+                    <div className="mb-6">
+                      <h4 className="text-md font-medium mb-2">Current Photos</h4>
+                      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                        {existingPhotos.map((photoUrl, index) => (
+                          <div key={index} className="relative group rounded-lg overflow-hidden border border-gray-200">
+                            <img
+                              src={photoUrl}
+                              alt={`Existing Photo ${index + 1}`}
+                              className="h-40 w-full object-cover"
+                            />
+                            <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                              <button
+                                type="button"
+                                onClick={() => removeExistingPhoto(photoUrl)}
+                                className="bg-red-600 text-white p-2 rounded-full hover:bg-red-700 transition-colors"
+                              >
+                                <Trash2 className="h-4 w-4" />
+                              </button>
+                            </div>
+                            {index === 0 && (
+                              <div className="absolute top-2 left-2 bg-blue-600 text-white text-xs px-2 py-1 rounded-md">
+                                Profile Photo
+                              </div>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                  
+                  {/* New Photos Section */}
+                  <div>
+                    <h4 className="text-md font-medium mb-2">Upload New Photos</h4>
+                    <div className="flex flex-col gap-4">
+                      {/* File Input */}
+                      <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center">
+                        <Upload className="mx-auto h-8 w-8 text-gray-400 mb-2" />
+                        <p className="text-sm text-gray-500 mb-2">Click to upload photos or drag and drop</p>
+                        <p className="text-xs text-gray-400 mb-4">PNG, JPG or JPEG (max 5MB)</p>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          multiple
+                          className="hidden"
+                          id="photo-upload"
+                          onChange={handlePhotoChange}
+                        />
+                        <label
+                          htmlFor="photo-upload"
+                          className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
+                        >
+                          Select Photos
+                        </label>
+                      </div>
+                      
+                      {/* Preview of newly selected photos */}
+                      {photoPreviews.length > 0 && (
+                        <div>
+                          <h4 className="text-md font-medium my-2">Selected Photos</h4>
+                          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                            {photoPreviews.map((preview, index) => (
+                              <div key={index} className="relative group rounded-lg overflow-hidden border border-gray-200">
+                                <img
+                                  src={preview}
+                                  alt={`Preview ${index + 1}`}
+                                  className="h-40 w-full object-cover"
+                                />
+                                <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                                  <button
+                                    type="button"
+                                    onClick={() => removePhoto(index)}
+                                    className="bg-red-600 text-white p-2 rounded-full hover:bg-red-700 transition-colors"
+                                  >
+                                    <X className="h-4 w-4" />
+                                  </button>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </div>
                   </div>
                 </Card>
               </TabsContent>
