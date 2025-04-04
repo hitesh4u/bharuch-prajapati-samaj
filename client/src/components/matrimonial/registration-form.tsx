@@ -48,6 +48,7 @@ import DatePicker from "react-datepicker";
 import { Switch } from "@/components/ui/switch";
 import "react-datepicker/dist/react-datepicker.css";
 import ProfileCompletionProgress from "./profile-completion-progress";
+import { PaymentInstructions } from "./payment-instructions";
 
 const MARITAL_STATUS = ["single", "divorced", "widowed"];
 
@@ -1078,6 +1079,9 @@ export default function RegistrationForm() {
         <div className="mt-6">
           <ProfileCompletionProgress profile={form.getValues()} />
         </div>
+        
+        {/* Payment Instructions Section */}
+        <PaymentInstructions />
       </Card>
     </motion.div>
   );
