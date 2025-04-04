@@ -6,6 +6,7 @@ import path from "path";
 import { fileURLToPath } from 'url';
 import { dirname } from 'path';
 import { whatsappScheduler } from './whatsapp-scheduler';
+import { notificationScheduler } from './notification-scheduler';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -111,6 +112,9 @@ app.use((req, res, next) => {
       
       // Start the WhatsApp broadcast scheduler
       whatsappScheduler.start();
+      
+      // Start the notification scheduler
+      notificationScheduler.start();
     });
   } catch (error) {
     console.error("Failed to start server:", error);

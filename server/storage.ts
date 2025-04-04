@@ -1,7 +1,8 @@
-import { matrimonialProfiles, type MatrimonialProfile, type InsertMatrimonialProfile, type SearchMatrimonialProfile, type UpdateProfileVisibility, donors, type Donor, type SearchDonor, type InsertDonor, profileViews, type ProfileView, users, type User, systemSettings, type SystemSetting, members, type Member, type InsertMember, type SearchMember, whatsappBroadcasts, type WhatsappBroadcast, type InsertWhatsappBroadcast } from "@shared/schema";
+import { matrimonialProfiles, type MatrimonialProfile, type InsertMatrimonialProfile, type SearchMatrimonialProfile, type UpdateProfileVisibility, donors, type Donor, type SearchDonor, type InsertDonor, profileViews, type ProfileView, users, type User, systemSettings, type SystemSetting, members, type Member, type InsertMember, type SearchMember, whatsappBroadcasts, type WhatsappBroadcast, type InsertWhatsappBroadcast, notifications, type Notification, type InsertNotification } from "@shared/schema";
 import { db } from "./db";
 import { and, ilike, eq, between, or, sql, desc, count, type SQL } from "drizzle-orm";
 import { sendBroadcast, isTwilioConfigured } from './utils/twilio';
+import { sendNotification, sendProfileCreationNotification, sendProfileApprovalNotification, sendProfileRejectionNotification, sendPaymentReceivedNotification } from './utils/notifications';
 
 export interface IStorage {
   // Matrimonial Profile methods
@@ -33,6 +34,9 @@ export interface IStorage {
   searchMembers(criteria: SearchMember): Promise<Member[]>;
   updateMember(id: number, member: Partial<Member>): Promise<Member>;
   
+  // User methods
+  getUserById(id: number): Promise<User | undefined>;
+  
   // WhatsApp Broadcast methods
   getWhatsappBroadcasts(): Promise<WhatsappBroadcast[]>;
   getWhatsappBroadcast(id: number): Promise<WhatsappBroadcast | undefined>;
@@ -40,6 +44,11 @@ export interface IStorage {
   updateWhatsappBroadcast(id: number, broadcast: Partial<WhatsappBroadcast>): Promise<WhatsappBroadcast>;
   deleteWhatsappBroadcast(id: number): Promise<void>;
   sendWhatsappBroadcast(id: number): Promise<{ success: boolean; message: string }>;
+  
+  // Notification methods
+  createNotification(notification: InsertNotification): Promise<Notification>;
+  getNotifications(userId: number): Promise<Notification[]>;
+  markNotificationAsRead(id: number): Promise<Notification>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -63,8 +72,8 @@ export class DatabaseStorage implements IStorage {
     try {
       const formattedProfile = {
         ...profile,
-        birthDate: profile.birthDate instanceof Date
-          ? profile.birthDate.toISOString().split('T')[0]
+        birthDate: Object.prototype.toString.call(profile.birthDate) === '[object Date]'
+          ? (profile.birthDate as Date).toISOString().split('T')[0]
           : profile.birthDate,
         isVisible: false, // All new profiles start as hidden
         createdAt: new Date(),
@@ -136,8 +145,8 @@ export class DatabaseStorage implements IStorage {
     // Handle birthDate if it's a Date object
     const formattedProfile = {...profile};
     
-    if (profile.birthDate && profile.birthDate instanceof Date) {
-      formattedProfile.birthDate = profile.birthDate.toISOString().split('T')[0];
+    if (profile.birthDate && Object.prototype.toString.call(profile.birthDate) === '[object Date]') {
+      formattedProfile.birthDate = (profile.birthDate as Date).toISOString().split('T')[0];
     }
     
     const [updated] = await db
@@ -552,6 +561,54 @@ export class DatabaseStorage implements IStorage {
     await db
       .delete(whatsappBroadcasts)
       .where(eq(whatsappBroadcasts.id, id));
+  }
+  
+  // User methods implementation
+  async getUserById(id: number): Promise<User | undefined> {
+    const [user] = await db
+      .select()
+      .from(users)
+      .where(eq(users.id, id));
+    return user;
+  }
+  
+  // Notification methods implementation
+  async createNotification(notification: InsertNotification): Promise<Notification> {
+    try {
+      const [created] = await db
+        .insert(notifications)
+        .values({
+          ...notification,
+          status: 'pending',
+          createdAt: new Date(),
+          isRead: false,
+          retryCount: 0
+        })
+        .returning();
+      return created;
+    } catch (error) {
+      console.error('Error creating notification:', error);
+      throw error;
+    }
+  }
+  
+  async getNotifications(userId: number): Promise<Notification[]> {
+    return await db
+      .select()
+      .from(notifications)
+      .where(eq(notifications.recipientId, userId))
+      .orderBy(desc(notifications.createdAt));
+  }
+  
+  async markNotificationAsRead(id: number): Promise<Notification> {
+    const [updated] = await db
+      .update(notifications)
+      .set({
+        isRead: true
+      })
+      .where(eq(notifications.id, id))
+      .returning();
+    return updated;
   }
   
   async sendWhatsappBroadcast(id: number): Promise<{ success: boolean; message: string }> {

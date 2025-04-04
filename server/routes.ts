@@ -428,6 +428,18 @@ export function registerRoutes(app: Express) {
 
       // Track this view
       await storage.trackProfileView(userId, profileId);
+      
+      // Send notification that the profile was viewed (if it's not the owner viewing)
+      if (userId !== profile.userId) {
+        try {
+          const { sendProfileViewedNotification } = await import('./utils/notifications');
+          await sendProfileViewedNotification(profile, userId);
+          console.log(`Profile ${profileId} view notification sent to user ${profile.userId} from viewer ${userId}`);
+        } catch (notificationError) {
+          console.error("Failed to send profile view notification:", notificationError);
+          // We don't want to fail the request if notification fails
+        }
+      }
 
       // Return profile with view limit info
       res.json({
@@ -475,6 +487,16 @@ export function registerRoutes(app: Express) {
       
       const profile = await storage.createMatrimonialProfile(profileData);
       console.log("Profile created successfully with ID:", profile.id);
+      
+      // Send a notification to the user about profile creation
+      try {
+        const { sendProfileCreationNotification } = await import('./utils/notifications');
+        await sendProfileCreationNotification(profile, userId);
+        console.log("Profile creation notification sent");
+      } catch (notificationError) {
+        console.error("Failed to send profile creation notification:", notificationError);
+        // We don't want to fail the request if notification fails
+      }
       
       res.status(200).json(profile);
     } catch (error: any) {
@@ -552,7 +574,48 @@ export function registerRoutes(app: Express) {
     }
 
     try {
+      // Get the existing profile
+      const existingProfile = await storage.getMatrimonialProfile(profileId);
+      if (!existingProfile) {
+        return res.status(404).json({ error: "Profile not found" });
+      }
+      
+      // Check if status is being changed from pending to approved
+      const isBeingApproved = 
+        existingProfile.status === 'pending' && 
+        result.data.status === 'approved';
+        
+      // Check if payment status is being updated to paid
+      const isPaymentConfirmed = 
+        existingProfile.paymentStatus === 'pending' && 
+        result.data.paymentStatus === 'paid';
+        
+      // Update the profile
       const profile = await storage.updateMatrimonialProfile(profileId, result.data);
+      
+      // Send notifications based on status changes
+      try {
+        const { 
+          sendProfileApprovalNotification,
+          sendPaymentReceivedNotification
+        } = await import('./utils/notifications');
+        
+        // If profile was approved, send approval notification
+        if (isBeingApproved) {
+          await sendProfileApprovalNotification(profile);
+          console.log("Profile approval notification sent");
+        }
+        
+        // If payment was confirmed, send payment received notification
+        if (isPaymentConfirmed && req.user?.id) {
+          await sendPaymentReceivedNotification(profile, req.user.id);
+          console.log("Payment received notification sent");
+        }
+      } catch (notificationError) {
+        console.error("Failed to send profile update notifications:", notificationError);
+        // We don't want to fail the request if notification fails
+      }
+      
       res.json(profile);
     } catch (error: any) {
       console.error("Profile update error:", error);
@@ -1290,6 +1353,41 @@ export function registerRoutes(app: Express) {
     }
   });
 
+  // Notifications Routes
+  app.get("/api/notifications", async (req, res) => {
+    if (!req.isAuthenticated() || !req.user) {
+      return res.status(401).json({ error: "You must be logged in to view notifications" });
+    }
+
+    try {
+      const userId = req.user.id;
+      const notifications = await storage.getNotifications(userId);
+      res.json(notifications);
+    } catch (error) {
+      console.error("Error fetching notifications:", error);
+      res.status(500).json({ error: "Failed to fetch notifications" });
+    }
+  });
+
+  app.post("/api/notifications/:id/read", async (req, res) => {
+    if (!req.isAuthenticated() || !req.user) {
+      return res.status(401).json({ error: "You must be logged in to update notifications" });
+    }
+
+    const notificationId = parseInt(req.params.id);
+    if (isNaN(notificationId)) {
+      return res.status(400).json({ error: "Invalid notification ID" });
+    }
+
+    try {
+      const notification = await storage.markNotificationAsRead(notificationId);
+      res.json(notification);
+    } catch (error) {
+      console.error("Error marking notification as read:", error);
+      res.status(500).json({ error: "Failed to mark notification as read" });
+    }
+  });
+  
   // WhatsApp Broadcast Routes
   app.get("/api/whatsapp/broadcasts", async (req, res) => {
     try {

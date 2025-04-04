@@ -1,0 +1,334 @@
+import { Notification, InsertNotification, User, MatrimonialProfile } from '@shared/schema';
+import { db } from '../db';
+import { notifications } from '@shared/schema';
+import { eq, and, sql } from 'drizzle-orm';
+import { sendWhatsAppMessage } from './twilio';
+import { storage } from '../storage';
+
+/**
+ * Send a notification to a user
+ * @param notification The notification data to save and send
+ * @returns The created notification with send status
+ */
+export async function sendNotification(
+  notificationData: InsertNotification
+): Promise<Notification> {
+  try {
+    console.log(`Creating notification: ${JSON.stringify(notificationData)}`);
+    
+    // Insert the notification into the database first
+    const [notification] = await db
+      .insert(notifications)
+      .values({
+        ...notificationData,
+        status: 'pending',
+        createdAt: new Date(),
+      })
+      .returning();
+    
+    // If no recipient ID, we can't send the notification
+    if (!notification.recipientId) {
+      console.log(`No recipient for notification ID ${notification.id}`);
+      
+      // Update the notification status
+      await db
+        .update(notifications)
+        .set({
+          status: 'failed',
+          failureReason: 'No recipient specified',
+        })
+        .where(eq(notifications.id, notification.id));
+      
+      return {
+        ...notification,
+        status: 'failed',
+        failureReason: 'No recipient specified',
+      };
+    }
+    
+    // Get the recipient details
+    const user = await storage.getUserById(notification.recipientId);
+    if (!user) {
+      console.log(`Recipient user ${notification.recipientId} not found for notification ${notification.id}`);
+      
+      // Update the notification status
+      await db
+        .update(notifications)
+        .set({
+          status: 'failed',
+          failureReason: 'Recipient not found',
+        })
+        .where(eq(notifications.id, notification.id));
+      
+      return {
+        ...notification,
+        status: 'failed',
+        failureReason: 'Recipient not found',
+      };
+    }
+    
+    // Send the notification based on the delivery method
+    let success = false;
+    let error = '';
+    
+    switch (notification.deliveryMethod) {
+      case 'whatsapp':
+        const result = await sendWhatsAppMessage(user.username, notification.message);
+        success = result.success;
+        error = result.error || '';
+        break;
+        
+      // Add more delivery methods as needed (email, SMS, etc.)
+      default:
+        success = false;
+        error = `Unsupported delivery method: ${notification.deliveryMethod}`;
+    }
+    
+    // Update the notification status based on the result
+    const updatedStatus = success ? 'sent' : 'failed';
+    
+    const [updatedNotification] = await db
+      .update(notifications)
+      .set({
+        status: updatedStatus,
+        sentAt: success ? new Date() : undefined,
+        failureReason: success ? undefined : error,
+      })
+      .where(eq(notifications.id, notification.id))
+      .returning();
+    
+    return updatedNotification;
+  } catch (error) {
+    console.error('Error sending notification:', error);
+    throw error;
+  }
+}
+
+/**
+ * Create and send a matrimonial profile creation notification
+ * @param profile The matrimonial profile that was created
+ * @param userId The ID of the user who created the profile
+ */
+export async function sendProfileCreationNotification(
+  profile: MatrimonialProfile,
+  userId: number
+): Promise<Notification | null> {
+  try {
+    const notificationData: InsertNotification = {
+      type: 'matrimonial_profile_created',
+      title: 'Matrimonial Profile Created',
+      message: `Your matrimonial profile (${profile.uniqueId}) has been created successfully. It is now pending approval by an administrator. You will be notified when your profile is approved.`,
+      recipientId: userId,
+      relatedEntityId: profile.id,
+      relatedEntityType: 'matrimonial_profile',
+      deliveryMethod: 'whatsapp',
+    };
+    
+    return await sendNotification(notificationData);
+  } catch (error) {
+    console.error('Error sending profile creation notification:', error);
+    return null;
+  }
+}
+
+/**
+ * Create and send a matrimonial profile approval notification
+ * @param profile The matrimonial profile that was approved
+ */
+export async function sendProfileApprovalNotification(
+  profile: MatrimonialProfile
+): Promise<Notification | null> {
+  try {
+    // Skip if no userId associated with the profile
+    if (!profile.userId) {
+      console.log(`No user ID associated with profile ${profile.id}, skipping approval notification`);
+      return null;
+    }
+    
+    const notificationData: InsertNotification = {
+      type: 'matrimonial_profile_approved',
+      title: 'Matrimonial Profile Approved',
+      message: `Congratulations! Your matrimonial profile (${profile.uniqueId}) has been approved. It is now visible to other users. Log in to see your profile and start browsing other matches.`,
+      recipientId: profile.userId,
+      relatedEntityId: profile.id,
+      relatedEntityType: 'matrimonial_profile',
+      deliveryMethod: 'whatsapp',
+    };
+    
+    return await sendNotification(notificationData);
+  } catch (error) {
+    console.error('Error sending profile approval notification:', error);
+    return null;
+  }
+}
+
+/**
+ * Create and send a matrimonial profile rejection notification
+ * @param profile The matrimonial profile that was rejected
+ * @param reason The reason for rejection (optional)
+ */
+export async function sendProfileRejectionNotification(
+  profile: MatrimonialProfile,
+  reason?: string
+): Promise<Notification | null> {
+  try {
+    // Skip if no userId associated with the profile
+    if (!profile.userId) {
+      console.log(`No user ID associated with profile ${profile.id}, skipping rejection notification`);
+      return null;
+    }
+    
+    const reasonText = reason ? `Reason: ${reason}` : '';
+    
+    const notificationData: InsertNotification = {
+      type: 'matrimonial_profile_rejected',
+      title: 'Matrimonial Profile Rejected',
+      message: `Your matrimonial profile (${profile.uniqueId}) has been rejected. ${reasonText} Please contact the administrator for more information.`,
+      recipientId: profile.userId,
+      relatedEntityId: profile.id,
+      relatedEntityType: 'matrimonial_profile',
+      deliveryMethod: 'whatsapp',
+    };
+    
+    return await sendNotification(notificationData);
+  } catch (error) {
+    console.error('Error sending profile rejection notification:', error);
+    return null;
+  }
+}
+
+/**
+ * Create and send a matrimonial profile payment received notification
+ * @param profile The matrimonial profile for which payment was received
+ * @param adminId The ID of the admin who confirmed the payment
+ */
+export async function sendPaymentReceivedNotification(
+  profile: MatrimonialProfile,
+  adminId: number
+): Promise<Notification | null> {
+  try {
+    // Skip if no userId associated with the profile
+    if (!profile.userId) {
+      console.log(`No user ID associated with profile ${profile.id}, skipping payment notification`);
+      return null;
+    }
+    
+    const notificationData: InsertNotification = {
+      type: 'matrimonial_payment_received',
+      title: 'Payment Received',
+      message: `Your payment for matrimonial profile (${profile.uniqueId}) has been received and confirmed. Your profile is now fully activated. Thank you for completing your registration!`,
+      recipientId: profile.userId,
+      relatedEntityId: profile.id,
+      relatedEntityType: 'matrimonial_profile',
+      deliveryMethod: 'whatsapp',
+      metadata: { adminId },
+    };
+    
+    return await sendNotification(notificationData);
+  } catch (error) {
+    console.error('Error sending payment received notification:', error);
+    return null;
+  }
+}
+
+/**
+ * Create and send a notification when a matrimonial profile is viewed
+ * @param profile The matrimonial profile that was viewed
+ * @param viewerId The ID of the user who viewed the profile
+ */
+export async function sendProfileViewedNotification(
+  profile: MatrimonialProfile,
+  viewerId: number
+): Promise<Notification | null> {
+  try {
+    // Skip if no userId associated with the profile
+    if (!profile.userId) {
+      console.log(`No user ID associated with profile ${profile.id}, skipping view notification`);
+      return null;
+    }
+    
+    // Get the viewer's name if available
+    let viewerName = 'Someone';
+    try {
+      const viewer = await storage.getUserById(viewerId);
+      if (viewer) {
+        viewerName = viewer.username;
+      }
+    } catch (error) {
+      console.error('Error getting viewer details:', error);
+    }
+    
+    const notificationData: InsertNotification = {
+      type: 'matrimonial_profile_viewed',
+      title: 'Profile Viewed',
+      message: `${viewerName} viewed your matrimonial profile (${profile.uniqueId}). Log in to see your profile statistics.`,
+      recipientId: profile.userId,
+      relatedEntityId: profile.id,
+      relatedEntityType: 'matrimonial_profile',
+      deliveryMethod: 'whatsapp',
+      metadata: { viewerId },
+    };
+    
+    return await sendNotification(notificationData);
+  } catch (error) {
+    console.error('Error sending profile viewed notification:', error);
+    return null;
+  }
+}
+
+/**
+ * Retry sending failed notifications up to a maximum retry count
+ * @param maxRetries The maximum number of retry attempts (default: 3)
+ */
+export async function retryFailedNotifications(maxRetries: number = 3): Promise<void> {
+  try {
+    // Get all failed notifications with retry count less than maxRetries
+    const failedNotifications = await db
+      .select()
+      .from(notifications)
+      .where(
+        and(
+          eq(notifications.status, 'failed'),
+          sql`${notifications.retryCount} < ${maxRetries}`
+        )
+      );
+    
+    if (failedNotifications.length === 0) {
+      return;
+    }
+    
+    console.log(`Retrying ${failedNotifications.length} failed notifications...`);
+    
+    for (const notification of failedNotifications) {
+      try {
+        // Increment retry count (handle null case)
+        const currentRetryCount = notification.retryCount || 0;
+        
+        await db
+          .update(notifications)
+          .set({
+            retryCount: currentRetryCount + 1,
+          })
+          .where(eq(notifications.id, notification.id));
+        
+        // Resend the notification
+        await sendNotification({
+          type: notification.type as any,
+          title: notification.title,
+          message: notification.message,
+          recipientId: notification.recipientId,
+          relatedEntityId: notification.relatedEntityId,
+          relatedEntityType: notification.relatedEntityType,
+          deliveryMethod: notification.deliveryMethod as any,
+          metadata: notification.metadata as any,
+        });
+        
+        console.log(`Successfully retried notification ${notification.id}`);
+      } catch (error) {
+        console.error(`Error retrying notification ${notification.id}:`, error);
+      }
+    }
+  } catch (error) {
+    console.error('Error retrying failed notifications:', error);
+  }
+}

@@ -483,6 +483,61 @@ export const whatsappBroadcasts = pgTable("whatsapp_broadcasts", {
   failureCount: integer("failure_count").default(0),
 });
 
+// System notifications table
+export const notifications = pgTable("notifications", {
+  id: serial("id").primaryKey(),
+  type: text("type").notNull(), // matrimonial_profile_created, matrimonial_profile_approved, matrimonial_profile_rejected, etc.
+  title: text("title").notNull(),
+  message: text("message").notNull(),
+  recipientId: integer("recipient_id").references(() => users.id),
+  relatedEntityId: integer("related_entity_id"), // ID of the related entity (e.g., matrimonial profile ID)
+  relatedEntityType: text("related_entity_type"), // Type of the related entity (e.g., matrimonial_profile)
+  status: text("status").default("pending").notNull(), // pending, sent, failed
+  sentAt: timestamp("sent_at"),
+  createdAt: timestamp("created_at").defaultNow(),
+  isRead: boolean("is_read").default(false),
+  deliveryMethod: text("delivery_method").default("whatsapp").notNull(), // whatsapp, sms, email, in_app
+  failureReason: text("failure_reason"),
+  retryCount: integer("retry_count").default(0),
+  metadata: jsonb("metadata"), // Additional data related to the notification
+});
+
+export const insertNotificationSchema = createInsertSchema(notifications)
+  .extend({
+    // Title validation
+    title: z.string()
+      .min(3, { message: "Title must be at least 3 characters" })
+      .max(100, { message: "Title must be less than 100 characters" }),
+      
+    // Message validation
+    message: z.string()
+      .min(5, { message: "Message must be at least 5 characters" })
+      .max(4096, { message: "Message must be less than 4096 characters" }),
+      
+    // Type validation - limit to predefined notification types
+    type: z.enum([
+      'matrimonial_profile_created',
+      'matrimonial_profile_approved',
+      'matrimonial_profile_rejected',
+      'matrimonial_profile_updated',
+      'matrimonial_profile_viewed',
+      'matrimonial_payment_received',
+      'matrimonial_profile_activated'
+    ]),
+    
+    // Delivery method validation
+    deliveryMethod: z.enum(['whatsapp', 'sms', 'email', 'in_app']).default('whatsapp'),
+  })
+  .omit({
+    id: true,
+    status: true,
+    sentAt: true,
+    createdAt: true,
+    isRead: true,
+    failureReason: true,
+    retryCount: true,
+  });
+
 export const insertWhatsappBroadcastSchema = createInsertSchema(whatsappBroadcasts)
   .extend({
     // Title validation
@@ -517,4 +572,6 @@ export const insertWhatsappBroadcastSchema = createInsertSchema(whatsappBroadcas
 
 export type WhatsappBroadcast = typeof whatsappBroadcasts.$inferSelect;
 export type InsertWhatsappBroadcast = z.infer<typeof insertWhatsappBroadcastSchema>;
+export type Notification = typeof notifications.$inferSelect;
+export type InsertNotification = z.infer<typeof insertNotificationSchema>;
 
