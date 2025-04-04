@@ -208,7 +208,10 @@ export const matrimonialProfiles = pgTable("matrimonial_profiles", {
 
 export const insertMatrimonialProfileSchema = createInsertSchema(matrimonialProfiles)
   .extend({
-    birthDate: z.string().transform((str) => new Date(str)),
+    birthDate: z.union([z.string(), z.date()]).transform((val) => {
+      if (val instanceof Date) return val;
+      return new Date(val);
+    }),
     birthTime: z.string().optional(),
     birthPlace: z.string().optional(), // Added birth place
     weight: z.string().optional(),

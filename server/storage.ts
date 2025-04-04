@@ -133,10 +133,17 @@ export class DatabaseStorage implements IStorage {
   }
 
   async updateMatrimonialProfile(id: number, profile: Partial<MatrimonialProfile>): Promise<MatrimonialProfile> {
+    // Handle birthDate if it's a Date object
+    const formattedProfile = {...profile};
+    
+    if (profile.birthDate && profile.birthDate instanceof Date) {
+      formattedProfile.birthDate = profile.birthDate.toISOString().split('T')[0];
+    }
+    
     const [updated] = await db
       .update(matrimonialProfiles)
       .set({
-        ...profile,
+        ...formattedProfile,
         updatedAt: new Date()
       })
       .where(eq(matrimonialProfiles.id, id))
