@@ -467,5 +467,37 @@
     "matrimonialProfileApproved": "Your matrimonial profile has been approved",
     "matrimonialProfileViewed": "Someone viewed your matrimonial profile",
     "matrimonialProfilePayment": "Payment received for matrimonial profile"
+  },
+  "matrimonial": {
+    "payment": {
+      "title": "Matrimonial Profile Activation",
+      "subtitle": "Make a payment to activate your matrimonial profile",
+      "referenceNumber": "Payment Reference Number",
+      "includeReference": "Include this reference number in your payment",
+      "instructions": "How to Complete Your Registration",
+      "initiate": "Generate Reference Number",
+      "initiating": "Generating...",
+      "verify": "Verify Payment",
+      "verifying": "Verifying...",
+      "loading": "Loading payment details...",
+      "completed": "Payment Completed",
+      "accountActivated": "Your account has been activated with matrimonial access",
+      "alreadyPaid": "Payment Already Completed",
+      "activatedSuccess": "Your profile is already activated",
+      "fetchError": "Error Fetching Payment Status",
+      "tryAgainLater": "Please try again later",
+      "error": "Payment Error",
+      "noProfileSelected": "No profile selected for payment",
+      "initiated": "Payment Initiated",
+      "scanQR": "Please scan the QR code to make payment",
+      "initiateError": "Error Initiating Payment",
+      "contactSupport": "Please contact support for assistance",
+      "pleaseWait": "Please wait while we verify your payment",
+      "verifyError": "Error Verifying Payment",
+      "contactAdmin": "Please contact the administrator",
+      "issues": "Having issues? Contact support:",
+      "success": "Payment Successful",
+      "failed": "Payment Failed"
+    }
   }
 }

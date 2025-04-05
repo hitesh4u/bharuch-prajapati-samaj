@@ -26,7 +26,8 @@ export function PaymentQRCode({ profileId, onPaymentComplete }: PaymentQRCodePro
   const [isVerifying, setIsVerifying] = useState(false);
 
   // QR code image URL - this would be a dynamic QR code in production
-  const qrCodeUrl = "https://chart.googleapis.com/chart?cht=qr&chl=UPI://PAY?pa=39510269849@sbi&pn=PRAJAPATI+SAMAJ+EDUCATION+AND&am=500.00&cu=INR&purpose=Matrimonial+Service&tr=" + (profileId || 'unknown') + "&mc=5311&tn=Matrimonial+Profile+Activation&url=https://prajapatisamajbharuch.org";
+  const upiPaymentString = `upi://pay?pa=39510269849@sbi&pn=PRAJAPATI%20SAMAJ%20EDUCATION%20AND&am=500.00&cu=INR&tn=Matrimonial%20Profile%20Activation%20${profileId || 'unknown'}`;
+  const qrCodeUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(upiPaymentString)}`;
 
   useEffect(() => {
     // Fetch payment status on component mount
