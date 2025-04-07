@@ -5,7 +5,7 @@ import {
   AlertCircle, Heart, Home, Droplets, Utensils, Star, Users, UserCircle, 
   ScrollText, Building, SquareUser, Info, Cake, Scale, Ruler, ChefHat, 
   Activity, BookOpen, Landmark, HelpCircle, CaseSensitive, Coins, Award,
-  ImageIcon, ChevronLeft, ChevronRight
+  ImageIcon, ChevronLeft, ChevronRight, User2
 } from "lucide-react";
 import type { MatrimonialProfile, Sibling } from "@shared/schema";
 import { useTranslation } from "react-i18next";
@@ -436,6 +436,30 @@ export default function ProfileDetailsModal({
                     <div>
                       <div className="text-xs text-green-700/70 font-medium">{t("matrimonial.register.form.mosarPlace", "Mosar Place")}</div>
                       <div className="font-medium">{profile.mosarPlace}</div>
+                    </div>
+                  </div>
+                )}
+
+                {profile.mosarContactName && (
+                  <div className="flex items-start gap-3 p-3 rounded-lg bg-green-50/40 hover:bg-green-50/80 transition-all duration-300 border border-green-100">
+                    <div className="p-2 rounded-full bg-green-100 text-green-600 mt-0.5">
+                      <User2 className="h-5 w-5" />
+                    </div>
+                    <div>
+                      <div className="text-xs text-green-700/70 font-medium">{t("matrimonial.register.form.mosarContactName", "Mosar Contact Name")}</div>
+                      <div className="font-medium">{profile.mosarContactName}</div>
+                    </div>
+                  </div>
+                )}
+
+                {profile.mosarContactNumber && (
+                  <div className="flex items-start gap-3 p-3 rounded-lg bg-green-50/40 hover:bg-green-50/80 transition-all duration-300 border border-green-100">
+                    <div className="p-2 rounded-full bg-green-100 text-green-600 mt-0.5">
+                      <Phone className="h-5 w-5" />
+                    </div>
+                    <div>
+                      <div className="text-xs text-green-700/70 font-medium">{t("matrimonial.register.form.mosarContactNumber", "Mosar Contact Number")}</div>
+                      <div className="font-medium">{profile.mosarContactNumber}</div>
                     </div>
                   </div>
                 )}

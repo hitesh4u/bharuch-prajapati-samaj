@@ -183,6 +183,8 @@ export const matrimonialProfiles = pgTable("matrimonial_profiles", {
   location: text("location").notNull(), // This will store current address
   nativePlace: text("native_place"),
   mosarPlace: text("mosar_place"),
+  mosarContactName: text("mosar_contact_name"),
+  mosarContactNumber: varchar("mosar_contact_number", { length: 15 }),
   maritalStatus: text("marital_status").notNull(),
   about: text("about").notNull(),
   expectations: text("expectations"),
@@ -228,6 +230,8 @@ export const insertMatrimonialProfileSchema = createInsertSchema(matrimonialProf
     jobDescription: z.string().optional(), // Added job description
     nativePlace: z.string().optional(),
     mosarPlace: z.string().optional(),
+    mosarContactName: z.string().optional(),
+    mosarContactNumber: z.string().optional(),
     fatherName: z.string().optional(),
     fatherOccupation: z.string().optional(),
     motherName: z.string().optional(),

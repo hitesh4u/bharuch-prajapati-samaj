@@ -677,6 +677,32 @@ export default function EditProfileForm({ profile, open, onOpenChange }: EditPro
                         </FormItem>
                       )}
                     />
+                    <FormField
+                      control={form.control}
+                      name="mosarContactName"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>{t("matrimonial.register.form.mosarContactName", "Maternal Village Contact Name")}</FormLabel>
+                          <FormControl>
+                            <Input placeholder={t("matrimonial.register.form.mosarContactNamePlaceholder", "Enter contact person name in maternal village")} {...field} value={field.value || ''} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="mosarContactNumber"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>{t("matrimonial.register.form.mosarContactNumber", "Maternal Village Contact Number")}</FormLabel>
+                          <FormControl>
+                            <Input placeholder={t("matrimonial.register.form.mosarContactNumberPlaceholder", "Enter contact number in maternal village")} {...field} value={field.value || ''} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
                   </div>
                 </Card>
 
