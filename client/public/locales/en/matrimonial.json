@@ -17,6 +17,8 @@
         "diet": "Diet",
         "mangal": "Mangal",
         "shani": "Shani",
+        "haveYouMangal": "Do you have Mangal in your horoscope?",
+        "haveYouShani": "Do you have Shani in your horoscope?",
         "maritalStatus": "Marital Status",
         "name": "Full Name",
         "gender": "Gender",
