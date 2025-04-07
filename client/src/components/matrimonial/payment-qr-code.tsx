@@ -254,24 +254,24 @@ export function PaymentQRCode({ profileId, onPaymentComplete }: PaymentQRCodePro
             <div className="bg-white p-2 border-4 border-purple-200 rounded-lg shadow-md">
               <img 
                 src={qrCodeUrl} 
-                alt="Payment QR Code" 
+                alt={t('matrimonial.payment.qrCodeAlt', 'Payment QR Code')} 
                 className="w-full max-w-[200px] h-auto"
               />
             </div>
           </div>
           
           <div className="text-center my-2 py-2 bg-green-50 rounded-lg">
-            <p className="text-green-700 font-semibold">UPI ID: 39510269849@sbi</p>
-            <p className="text-sm text-green-600">PRAJAPATI SAMAJ EDUCATION AND</p>
+            <p className="text-green-700 font-semibold">{t('matrimonial.payment.upiId', 'UPI ID')}: 39510269849@sbi</p>
+            <p className="text-sm text-green-600">{t('matrimonial.payment.orgName', 'PRAJAPATI SAMAJ EDUCATION AND')}</p>
           </div>
           
           <div className="bg-purple-50 p-4 rounded-lg border border-purple-200 my-4">
             <h4 className="font-semibold text-purple-800 mb-2">{t('matrimonial.payment.instructions', 'How to Complete Your Registration')}</h4>
             <ol className="text-sm text-gray-700 list-decimal pl-5 space-y-1">
-              <li>Open any UPI app (Google Pay, PhonePe, Paytm, or other UPI app)</li>
-              <li>Scan the QR code above using your payment app</li>
-              <li>Verify the amount (₹500) and make the payment</li>
-              <li>After payment, click "Verify Payment" below to activate your profile</li>
+              <li>{t('matrimonial.payment.step1', 'Open any UPI app (Google Pay, PhonePe, Paytm, or other UPI app)')}</li>
+              <li>{t('matrimonial.payment.step2', 'Scan the QR code above using your payment app')}</li>
+              <li>{t('matrimonial.payment.step3', 'Verify the amount (₹500) and make the payment')}</li>
+              <li>{t('matrimonial.payment.step4', 'After payment, click "Verify Payment" below to activate your profile')}</li>
             </ol>
           </div>
           
@@ -300,7 +300,7 @@ export function PaymentQRCode({ profileId, onPaymentComplete }: PaymentQRCodePro
           </div>
           <div className="flex items-center">
             <PhoneCall className="h-4 w-4 mr-1 text-purple-600" />
-            <span className="font-medium">9429427319</span>
+            <span className="font-medium">{t('matrimonial.payment.supportPhone', '9429427319')}</span>
           </div>
         </CardFooter>
       </Card>
