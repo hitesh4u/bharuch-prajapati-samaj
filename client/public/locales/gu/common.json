@@ -107,6 +107,14 @@
         "education": "શિક્ષણ"
       }
     },
+    "searchResults": "શોધ પરિણામો",
+    "found": "મળ્યા",
+    "matchingProfiles": "મેચિંગ પ્રોફાઇલ",
+    "years": "વર્ષ",
+    "viewDetails": "વિગતો જુઓ",
+    "loading": "યોગ્ય મેચ શોધી રહ્યા છીએ...",
+    "noProfiles": "કોઈ મેચિંગ પ્રોફાઇલ મળી નથી",
+    "tryAdjusting": "વધુ મેચ શોધવા માટે તમારા શોધ માપદંડો સમાયોજિત કરવાનો પ્રયાસ કરો",
     "search": {
       "title": "શોધ ફિલ્ટર્સ",
       "gender": "શોધવાનું",
@@ -119,8 +127,8 @@
       "single": "અપરિણીત",
       "divorced": "છૂટાછેડા લીધેલ",
       "widowed": "વિધવા/વિધુર",
-      "currentAddress": "હાલનું સરનામું",
-      "currentAddressPlaceholder": "હાલનું સરનામું દાખલ કરો",
+      "location": "સ્થળ",
+      "locationPlaceholder": "શહેર અથવા વિસ્તાર દાખલ કરો",
       "education": "શિક્ષણ",
       "educationPlaceholder": "શિક્ષણ દાખલ કરો",
       "nativePlace": "મૂળ સ્થળ",
@@ -133,7 +141,6 @@
       "jobDescriptionPlaceholder": "નોકરી અથવા ધંધાની વિગત દાખલ કરો",
       "searchButton": "પ્રોફાઇલ શોધો",
       "searching": "શોધી રહ્યા છીએ...",
-      "searchResults": "શોધ પરિણામો",
       "noResults": "તમારા માપદંડ સાથે મેળ ખાતી કોઈ પ્રોફાઇલ મળી નથી",
       "tryAdjusting": "તમારા શોધ ફિલ્ટર્સ બદલવાનો પ્રયાસ કરો",
       "resetFilters": "ફિલ્ટર્સ રીસેટ કરો"
