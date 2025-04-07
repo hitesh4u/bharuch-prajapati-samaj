@@ -490,7 +490,7 @@ export default function ProfileDetailsModal({
                   <GraduationCap className="h-5 w-5" />
                 </div>
                 <h3 className="text-lg font-semibold bg-clip-text text-transparent bg-gradient-to-r from-sky-600 to-cyan-700">
-                  {t("education", "Education")}
+                  {t("matrimonial.register.form.education", "Education")}
                 </h3>
               </div>
               
@@ -513,7 +513,7 @@ export default function ProfileDetailsModal({
                   <Briefcase className="h-5 w-5" />
                 </div>
                 <h3 className="text-lg font-semibold bg-clip-text text-transparent bg-gradient-to-r from-indigo-600 to-violet-700">
-                  {t("occupation", "Career")}
+                  {t("matrimonial.profile.tabs.career", "Career")}
                 </h3>
               </div>
               

@@ -60,6 +60,7 @@
         "education": "Education"
       },
       "contactViaPhone": "Contact via Phone",
+      "contactViaEmail": "Contact via Email",
       "maritalStatus": "Marital Status",
       "married": "Married",
       "unmarried": "Unmarried",
