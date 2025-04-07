@@ -1,0 +1,16 @@
+{
+  "matrimonial": {
+    "register": {
+      "form": {
+        "requiredFields": "* ચિહ્નિત ફીલ્ડ્સ જરૂરી છે",
+        "maxPhotosError": "મહત્તમ 5 ફોટા મંજૂર છે",
+        "photoSizeError": "ફોટો {{name}} 5MB મર્યાદાથી વધારે છે",
+        "photoRequired": "ઓછામાં ઓછો એક ફોટો જરૂરી છે. કૃપા કરીને પ્રોફાઇલ ફોટો અપલોડ કરો",
+        "basicInformation": "મૂળભૂત માહિતી"
+      },
+      "error": {
+        "description": "પ્રોફાઇલ બનાવવામાં નિષ્ફળ"
+      }
+    }
+  }
+}

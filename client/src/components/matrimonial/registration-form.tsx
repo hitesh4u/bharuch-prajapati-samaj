@@ -156,8 +156,8 @@ export default function RegistrationForm() {
 
     if (files.length + selectedPhotos.length > 5) {
       toast({
-        title: "Error",
-        description: "Maximum 5 photos allowed",
+        title: t("error"),
+        description: t("matrimonial.register.form.maxPhotosError"),
         variant: "destructive",
       });
       event.target.value = '';
@@ -167,8 +167,8 @@ export default function RegistrationForm() {
     const validFiles = files.filter(file => {
       if (file.size > 5 * 1024 * 1024) {
         toast({
-          title: "Error",
-          description: `Photo ${file.name} exceeds 5MB limit`,
+          title: t("error"),
+          description: t("matrimonial.register.form.photoSizeError", { name: file.name }),
           variant: "destructive",
         });
         return false;
@@ -193,8 +193,8 @@ export default function RegistrationForm() {
       // Validate that at least one photo is selected
       if (selectedPhotos.length === 0) {
         toast({
-          title: "Error",
-          description: "At least one photo is required. Please upload a profile photo.",
+          title: t("error"),
+          description: t("matrimonial.register.form.photoRequired"),
           variant: "destructive",
         });
         return;
@@ -337,8 +337,8 @@ export default function RegistrationForm() {
     } catch (error) {
       console.error("Profile creation error:", error);
       toast({
-        title: "Error",
-        description: error instanceof Error ? error.message : "Failed to create profile",
+        title: t("error"),
+        description: error instanceof Error ? error.message : t("matrimonial.register.error.description"),
         variant: "destructive",
       });
     }
@@ -383,7 +383,7 @@ export default function RegistrationForm() {
               <UserPlus className="h-4 w-4 text-indigo-600" />
             </div>
             <div className="text-sm text-indigo-800">
-              Fields marked with <span className="text-red-500 font-semibold">*</span> are required
+              {t("matrimonial.register.form.requiredFields")}
             </div>
           </div>
         </div>

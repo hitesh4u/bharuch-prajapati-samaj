@@ -1,0 +1,16 @@
+{
+  "matrimonial": {
+    "register": {
+      "form": {
+        "requiredFields": "Fields marked with * are required",
+        "maxPhotosError": "Maximum 5 photos allowed",
+        "photoSizeError": "Photo {{name}} exceeds 5MB limit",
+        "photoRequired": "At least one photo is required. Please upload a profile photo",
+        "basicInformation": "Basic Information"
+      },
+      "error": {
+        "description": "Failed to create profile"
+      }
+    }
+  }
+}
