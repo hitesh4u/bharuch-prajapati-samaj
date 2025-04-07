@@ -88,6 +88,30 @@
         "description": "પ્રોફાઇલ બનાવવામાં નિષ્ફળ"
       }
     },
+    "search": {
+      "title": "પ્રોફાઇલ શોધો",
+      "resetFilters": "ફિલ્ટર રીસેટ કરો",
+      "gender": "જાતિ",
+      "selectGender": "જાતિ પસંદ કરો",
+      "male": "પુરુષ",
+      "female": "સ્ત્રી",
+      "maritalStatus": "વૈવાહિક સ્થિતિ",
+      "selectMaritalStatus": "વૈવાહિક સ્થિતિ પસંદ કરો",
+      "single": "અપરિણીત",
+      "divorced": "છૂટાછેડા લીધેલ",
+      "widowed": "વિધુર/વિધવા",
+      "location": "સ્થળ",
+      "locationPlaceholder": "સ્થળ દાખલ કરો",
+      "education": "શિક્ષણ",
+      "educationPlaceholder": "શૈક્ષણિક લાયકાત દાખલ કરો",
+      "nativePlace": "મૂળ સ્થળ",
+      "nativePlacePlaceholder": "મૂળ સ્થળ દાખલ કરો",
+      "mosarPlace": "મોસાળ",
+      "mosarPlacePlaceholder": "મોસાળ દાખલ કરો",
+      "ageRange": "ઉંમર રેન્જ: {{min}} - {{max}} વર્ષ",
+      "searchButton": "પ્રોફાઇલ શોધો",
+      "searching": "શોધી રહ્યા છીએ..."
+    },
     "profile": {
       "tabs": {
         "profile": "પ્રોફાઇલ",

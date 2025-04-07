@@ -88,6 +88,30 @@
         "description": "Failed to create profile"
       }
     },
+    "search": {
+      "title": "Search Profiles",
+      "resetFilters": "Reset Filters",
+      "gender": "Gender",
+      "selectGender": "Select gender",
+      "male": "Male",
+      "female": "Female",
+      "maritalStatus": "Marital Status",
+      "selectMaritalStatus": "Select marital status",
+      "single": "Single",
+      "divorced": "Divorced",
+      "widowed": "Widowed",
+      "location": "Location",
+      "locationPlaceholder": "Enter location",
+      "education": "Education",
+      "educationPlaceholder": "Enter education qualification",
+      "nativePlace": "Native Place",
+      "nativePlacePlaceholder": "Enter native place",
+      "mosarPlace": "Maternal Village",
+      "mosarPlacePlaceholder": "Enter maternal village",
+      "ageRange": "Age Range: {{min}} - {{max}} years",
+      "searchButton": "Search Profiles",
+      "searching": "Searching..."
+    },
     "profile": {
       "tabs": {
         "profile": "Profile",
