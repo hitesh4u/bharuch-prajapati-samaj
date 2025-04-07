@@ -30,6 +30,7 @@
   "jobBusiness": "વ્યવસાય / ધંધો",
   "businessAddress": "ધંધાનું સરનામું",
   "currentAddressGroup": "હાલનું સરનામું",
+  "location": "સ્થળ",
   
   "matrimonial": {
     "title": "લગ્ન સંબંધી પ્રોફાઇલ",
@@ -42,11 +43,60 @@
     "matchingProfiles": "મેળ ખાતી પ્રોફાઇલ્સ",
     "years": "વર્ષ",
     "viewDetails": "વિગતો જુઓ",
-    "loading": "શોધી રહ્યા છીએ..."
+    "loading": "શોધી રહ્યા છીએ...",
+    "search": {
+      "title": "શોધ ફિલ્ટર",
+      "resetFilters": "ફિલ્ટર રીસેટ કરો",
+      "gender": "લિંગ",
+      "selectGender": "લિંગ પસંદ કરો",
+      "male": "પુરુષ",
+      "female": "સ્ત્રી",
+      "maritalStatus": "વૈવાહિક સ્થિતિ",
+      "selectMaritalStatus": "વૈવાહિક સ્થિતિ પસંદ કરો",
+      "single": "અપરિણીત",
+      "divorced": "છૂટાછેડા લીધેલ",
+      "widowed": "વિધવા/વિધુર",
+      "location": "સ્થળ",
+      "locationPlaceholder": "કોઈપણ સ્થળ દાખલ કરો",
+      "education": "શિક્ષણ",
+      "educationPlaceholder": "કોઈપણ શિક્ષણ દાખલ કરો",
+      "nativePlace": "વતન",
+      "nativePlacePlaceholder": "કોઈપણ વતન દાખલ કરો",
+      "mosarPlace": "મોસાળ",
+      "mosarPlacePlaceholder": "કોઈપણ મોસાળ દાખલ કરો",
+      "ageRange": "વય મર્યાદા: {{min}} થી {{max}} વર્ષ",
+      "searching": "શોધી રહ્યા છીએ...",
+      "searchButton": "શોધો"
+    }
   },
   
   "languageSwitcher": {
     "en": "English",
     "gu": "ગુજરાતી"
+  },
+  
+  "home": {
+    "cta": {
+      "search": "પાત્ર શોધો",
+      "register": "પ્રોફાઇલ બનાવો",
+      "title": "તમારા સંપૂર્ણ જોડીદાર શોધવા માટે તૈયાર છો?",
+      "description": "પ્રજાપતિ પરિવારોના વધતા સમુદાયમાં જોડાઓ અને આજે જ તમારી યાત્રા શરૂ કરો.",
+      "button": "તમારી પ્રોફાઇલ બનાવો"
+    },
+    "features": {
+      "title": "અમારી સમુદાય સુવિધાઓ",
+      "matrimonial": {
+        "title": "સ્માર્ટ મેચ શોધ",
+        "description": "પ્રજાપતિ સમુદાય માટે બનાવેલ અમારી અત્યાધુનિક શોધ સુવિધાઓ સાથે તમારો સંપૂર્ણ જોડીદાર શોધો."
+      },
+      "community": {
+        "title": "સમુદાય સહાય",
+        "description": "સહ સમુદાયના સભ્યો સાથે જોડાઓ અને લાંબા ગાળાના સંબંધો બનાવો."
+      },
+      "verified": {
+        "title": "ચકાસાયેલી પ્રોફાઇલ્સ",
+        "description": "પ્રમાણિત જોડાણો સુનિશ્ચિત કરતી અમારી ચકાસાયેલી પ્રોફાઇલ સિસ્ટમ પર વિશ્વાસ કરો."
+      }
+    }
   }
 }
