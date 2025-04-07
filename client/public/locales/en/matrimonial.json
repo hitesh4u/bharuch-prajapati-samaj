@@ -103,6 +103,9 @@
     "search": {
       "title": "Search Profiles",
       "resetFilters": "Reset Filters",
+      "filters": "Search Filters",
+      "findMatches": "Find Matches",
+      "lookingFor": "Looking For",
       "gender": "Gender",
       "selectGender": "Select gender",
       "male": "Male",
@@ -121,6 +124,8 @@
       "mosarPlace": "Maternal Village",
       "mosarPlacePlaceholder": "Enter maternal village",
       "ageRange": "Age Range: {{min}} - {{max}} years",
+      "ageRangeLabel": "Age Range",
+      "years": "years",
       "searchButton": "Search Profiles",
       "searching": "Searching..."
     },

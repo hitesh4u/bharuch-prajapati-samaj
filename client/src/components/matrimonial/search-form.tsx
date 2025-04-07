@@ -90,7 +90,7 @@ export default function MatrimonialSearchForm({ onSearch, isSearching = false }:
           <div className="flex items-center justify-between mb-6">
             <div className="flex items-center gap-2">
               <Filter className="h-5 w-5 text-red-500" />
-              <h2 className="text-lg font-semibold">{t("matrimonial.search.title")}</h2>
+              <h2 className="text-lg font-semibold">{t("matrimonial.search.filters")}</h2>
             </div>
             <Button
               type="button"
@@ -110,7 +110,7 @@ export default function MatrimonialSearchForm({ onSearch, isSearching = false }:
               name="gender"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>{t("matrimonial.search.gender")}</FormLabel>
+                  <FormLabel>{t("matrimonial.search.lookingFor")}</FormLabel>
                   <Select onValueChange={field.onChange} value={field.value}>
                     <FormControl>
                       <SelectTrigger>
@@ -205,7 +205,7 @@ export default function MatrimonialSearchForm({ onSearch, isSearching = false }:
 
           <div className="space-y-4">
             <FormLabel>
-              {t("matrimonial.search.ageRange", { min: ageRange[0], max: ageRange[1] })}
+              {t("matrimonial.search.ageRangeLabel")}: {ageRange[0]} - {ageRange[1]} {t("matrimonial.search.years")}
             </FormLabel>
             <Slider
               defaultValue={DEFAULT_AGE_RANGE}
@@ -231,7 +231,7 @@ export default function MatrimonialSearchForm({ onSearch, isSearching = false }:
             ) : (
               <>
                 <Search className="mr-2 h-4 w-4" />
-                {t("matrimonial.search.searchButton")}
+                {t("matrimonial.search.findMatches")}
               </>
             )}
           </Button>

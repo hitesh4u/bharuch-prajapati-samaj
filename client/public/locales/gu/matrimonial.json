@@ -103,6 +103,9 @@
     "search": {
       "title": "પ્રોફાઇલ શોધો",
       "resetFilters": "ફિલ્ટર રીસેટ કરો",
+      "filters": "શોધ ફિલ્ટર્સ",
+      "findMatches": "મેચ શોધો",
+      "lookingFor": "આ માટે શોધી રહ્યા છો",
       "gender": "જાતિ",
       "selectGender": "જાતિ પસંદ કરો",
       "male": "પુરુષ",
@@ -121,6 +124,8 @@
       "mosarPlace": "મોસાળ",
       "mosarPlacePlaceholder": "મોસાળ દાખલ કરો",
       "ageRange": "ઉંમર રેન્જ: {{min}} - {{max}} વર્ષ",
+      "ageRangeLabel": "ઉંમર રેન્જ",
+      "years": "વર્ષ",
       "searchButton": "પ્રોફાઇલ શોધો",
       "searching": "શોધી રહ્યા છીએ..."
     },
