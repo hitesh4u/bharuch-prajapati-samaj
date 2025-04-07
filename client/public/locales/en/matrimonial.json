@@ -2,15 +2,68 @@
   "matrimonial": {
     "register": {
       "form": {
-        "requiredFields": "Fields marked with * are required",
+        "requiredFields": "* Fields marked with an asterisk are required",
         "maxPhotosError": "Maximum 5 photos allowed",
-        "photoSizeError": "Photo {{name}} exceeds 5MB limit",
+        "photoSizeError": "Photo {{name}} exceeds the 5MB limit",
         "photoRequired": "At least one photo is required. Please upload a profile photo",
-        "basicInformation": "Basic Information"
+        "basicInformation": "Basic Information",
+        "birthDate": "Birth Date",
+        "birthTime": "Birth Time",
+        "birthPlace": "Birth Place",
+        "height": "Height",
+        "weight": "Weight",
+        "bloodGroup": "Blood Group",
+        "vegetarian": "Vegetarian",
+        "diet": "Diet",
+        "mangal": "Mangal",
+        "shani": "Shani",
+        "maritalStatus": "Marital Status",
+        "name": "Full Name",
+        "gender": "Gender",
+        "education": "Education",
+        "occupation": "Occupation",
+        "jobDescription": "Job/Business Description",
+        "income": "Annual Income",
+        "currentAddress": "Current Address",
+        "location": "Current Location",
+        "nativePlace": "Native Place",
+        "mosarPlace": "Maternal Village",
+        "about": "About Yourself",
+        "expectations": "Partner Preferences",
+        "contact": "Contact Number",
+        "email": "Email Address",
+        "photo": "Profile Photo",
+        "submit": "Create Profile",
+        "fatherName": "Father's Name",
+        "fatherOccupation": "Father's Occupation",
+        "motherName": "Mother's Name",
+        "motherOccupation": "Mother's Occupation",
+        "siblings": "Siblings",
+        "siblingName": "Sibling's Name",
+        "siblingOccupation": "Sibling's Occupation",
+        "siblingMaritalStatus": "Sibling's Marital Status",
+        "familyInformation": "Family Information",
+        "locationInformation": "Location Information",
+        "contactInformation": "Contact Information"
       },
       "error": {
         "description": "Failed to create profile"
       }
+    },
+    "profile": {
+      "tabs": {
+        "profile": "Profile",
+        "career": "Career",
+        "family": "Family",
+        "contact": "Contact",
+        "basic": "Basic",
+        "education": "Education"
+      },
+      "contactViaPhone": "Contact via Phone",
+      "maritalStatus": "Marital Status",
+      "married": "Married",
+      "unmarried": "Unmarried",
+      "occupation": "Occupation"
     }
   }
 }

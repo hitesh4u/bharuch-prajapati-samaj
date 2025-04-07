@@ -6,11 +6,64 @@
         "maxPhotosError": "મહત્તમ 5 ફોટા મંજૂર છે",
         "photoSizeError": "ફોટો {{name}} 5MB મર્યાદાથી વધારે છે",
         "photoRequired": "ઓછામાં ઓછો એક ફોટો જરૂરી છે. કૃપા કરીને પ્રોફાઇલ ફોટો અપલોડ કરો",
-        "basicInformation": "મૂળભૂત માહિતી"
+        "basicInformation": "મૂળભૂત માહિતી",
+        "birthDate": "જન્મ તારીખ",
+        "birthTime": "જન્મ સમય",
+        "birthPlace": "જન્મ સ્થળ",
+        "height": "ઊંચાઈ",
+        "weight": "વજન",
+        "bloodGroup": "રક્તજૂથ",
+        "vegetarian": "શાકાહારી",
+        "diet": "ખોરાક",
+        "mangal": "મંગળ",
+        "shani": "શનિ",
+        "maritalStatus": "વૈવાહિક સ્થિતિ",
+        "name": "પૂરું નામ",
+        "gender": "જાતિ",
+        "education": "શિક્ષણ",
+        "occupation": "વ્યવસાય",
+        "jobDescription": "નોકરી/ધંધાની વિગત",
+        "income": "વાર્ષિક આવક",
+        "currentAddress": "હાલનું સરનામું",
+        "location": "હાલનું સ્થળ",
+        "nativePlace": "મૂળ સ્થળ",
+        "mosarPlace": "મોસાળ",
+        "about": "તમારા વિશે",
+        "expectations": "જીવનસાથી માટેની અપેક્ષાઓ",
+        "contact": "સંપર્ક નંબર",
+        "email": "ઈમેલ એડ્રેસ",
+        "photo": "પ્રોફાઇલ ફોટો",
+        "submit": "પ્રોફાઇલ બનાવો",
+        "fatherName": "પિતાનું નામ",
+        "fatherOccupation": "પિતાનો વ્યવસાય",
+        "motherName": "માતાનું નામ",
+        "motherOccupation": "માતાનો વ્યવસાય",
+        "siblings": "ભાઈ-બહેન",
+        "siblingName": "ભાઈ-બહેનનું નામ",
+        "siblingOccupation": "ભાઈ-બહેનનો વ્યવસાય",
+        "siblingMaritalStatus": "ભાઈ-બહેનની લગ્ન સ્થિતિ",
+        "familyInformation": "પરિવારની માહિતી",
+        "locationInformation": "સ્થળની માહિતી",
+        "contactInformation": "સંપર્ક માહિતી"
       },
       "error": {
         "description": "પ્રોફાઇલ બનાવવામાં નિષ્ફળ"
       }
+    },
+    "profile": {
+      "tabs": {
+        "profile": "પ્રોફાઇલ",
+        "career": "કારકિર્દી",
+        "family": "પરિવાર",
+        "contact": "સંપર્ક",
+        "basic": "મૂળભૂત",
+        "education": "શિક્ષણ"
+      },
+      "contactViaPhone": "ફોન પર સંપર્ક કરો",
+      "maritalStatus": "વૈવાહિક સ્થિતિ",
+      "married": "પરિણીત",
+      "unmarried": "અપરિણીત",
+      "occupation": "વ્યવસાય"
     }
   }
 }
