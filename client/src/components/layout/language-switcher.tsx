@@ -24,8 +24,8 @@ export default function LanguageSwitcher() {
     i18n.changeLanguage(lng).then(() => {
       setCurrentLang(lng); // Update state after language resources are loaded
       console.log("Language changed to:", lng);
-      // Force a page refresh to ensure all components reflect the new language
-      window.location.reload();
+      // Instead of reloading the page, we'll rely on React's state management
+      // to update the UI with the new language
     });
   };
 
