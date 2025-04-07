@@ -199,10 +199,10 @@ export function PaymentQRCode({ profileId, onPaymentComplete }: PaymentQRCodePro
       <div className="mb-4 bg-green-500 text-white p-5 rounded-lg flex items-center justify-between shadow-md">
         <div className="flex items-center gap-2">
           <CheckCircle className="h-6 w-6" />
-          <span className="font-medium text-lg">Your profile is ready for activation!</span>
+          <span className="font-medium text-lg">{t('matrimonial.payment.profileReady', 'Your profile is ready for activation!')}</span>
         </div>
         <div className="flex items-center gap-2 bg-white text-green-600 py-2 px-4 rounded-md font-medium">
-          <span>Make payment now</span>
+          <span>{t('matrimonial.payment.makePayment', 'Make payment now')}</span>
           <ArrowRight className="h-4 w-4" />
         </div>
       </div>
