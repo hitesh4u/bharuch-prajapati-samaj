@@ -16,6 +16,16 @@ i18n
     },
     ns: ["common"],
     defaultNS: "common",
+    debug: true, // Enable debugging
+    returnEmptyString: false, // Avoid empty strings
+    saveMissing: true, // Log missing keys
   });
+
+// Force reload resources initially to ensure they're loaded properly
+setTimeout(() => {
+  i18n.reloadResources();
+  console.log("Current language:", i18n.language);
+  console.log("Initialized languages:", i18n.languages);
+}, 1000);
 
 export default i18n;
