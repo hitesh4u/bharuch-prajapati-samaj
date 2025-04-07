@@ -62,7 +62,7 @@ const RequiredLabel = ({ children }: { children: React.ReactNode }) => (
 
 export default function RegistrationForm() {
   const { toast } = useToast();
-  const { t } = useTranslation();
+  const { t } = useTranslation(['matrimonial', 'common']);
   const [createdProfileId, setCreatedProfileId] = useState<number | null>(null);
 
   const maxDate = subYears(new Date(), 18);

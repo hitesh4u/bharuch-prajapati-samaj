@@ -38,7 +38,7 @@ export default function ProfileDetailsModal({
   onOpenChange,
   showFullContactInfo = false
 }: ProfileDetailsModalProps) {
-  const { t } = useTranslation();
+  const { t } = useTranslation(['matrimonial', 'common']);
   const [activeTab, setActiveTab] = useState<string>("profile");
   
   // For regular users, show profile photo and 2 additional photos (blurred)
