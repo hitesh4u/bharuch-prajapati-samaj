@@ -26,7 +26,7 @@ export function PaymentQRCode({ profileId, onPaymentComplete }: PaymentQRCodePro
   const [isVerifying, setIsVerifying] = useState(false);
 
   // QR code image URL - this would be a dynamic QR code in production
-  const upiPaymentString = `upi://pay?pa=39510269849@sbi&pn=PRAJAPATI%20SAMAJ%20EDUCATION%20AND&am=1.00&cu=INR&tn=Matrimonial%20Profile%20Activation%20${profileId || 'unknown'}`;
+  const upiPaymentString = `upi://pay?pa=39510269849@sbi&pn=PRAJAPATI%20SAMAJ%20EDUCATION%20AND&am=500.00&cu=INR&tn=Matrimonial%20Profile%20Activation%20${profileId || 'unknown'}`;
   const qrCodeUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(upiPaymentString)}`;
 
   useEffect(() => {
@@ -99,7 +99,7 @@ export function PaymentQRCode({ profileId, onPaymentComplete }: PaymentQRCodePro
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           profileId,
-          amount: 1, // Changed to ₹1 for testing
+          amount: 500, // Fixed amount for now
           paymentMethod: 'qr_code'
         })
       });
@@ -211,7 +211,7 @@ export function PaymentQRCode({ profileId, onPaymentComplete }: PaymentQRCodePro
         <CardHeader className="bg-gradient-to-r from-purple-500 to-indigo-600 text-white p-6 rounded-t-lg">
           <CardTitle className="text-2xl font-bold flex items-center gap-2">
             {t('matrimonial.payment.title')}
-            <Badge className="ml-2 bg-white text-purple-700">₹1</Badge>
+            <Badge className="ml-2 bg-white text-purple-700">₹500</Badge>
           </CardTitle>
           <CardDescription className="text-purple-100 font-medium">
             {t('matrimonial.payment.subtitle')}
@@ -270,7 +270,7 @@ export function PaymentQRCode({ profileId, onPaymentComplete }: PaymentQRCodePro
             <ol className="text-sm text-gray-700 list-decimal pl-5 space-y-1">
               <li>Open any UPI app (Google Pay, PhonePe, Paytm, or other UPI app)</li>
               <li>Scan the QR code above using your payment app</li>
-              <li>Verify the amount (₹1) and make the payment</li>
+              <li>Verify the amount (₹500) and make the payment</li>
               <li>After payment, click "Verify Payment" below to activate your profile</li>
             </ol>
           </div>
