@@ -62,7 +62,7 @@ interface EditProfileFormProps {
 
 export default function EditProfileForm({ profile, open, onOpenChange }: EditProfileFormProps) {
   const { toast } = useToast();
-  const { t } = useTranslation();
+  const { t } = useTranslation(['matrimonial', 'common']);
   const [activeTab, setActiveTab] = useState("basic");
 
   // Prepare siblings data for the form
