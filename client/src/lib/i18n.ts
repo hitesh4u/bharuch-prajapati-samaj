@@ -2,17 +2,27 @@ import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
 import HttpBackend from "i18next-http-backend";
 
+// Import the JSON files directly
+import enTranslation from '../../public/locales/en/common.json';
+import guTranslation from '../../public/locales/gu/common.json';
+
+const resources = {
+  en: {
+    common: enTranslation
+  },
+  gu: {
+    common: guTranslation
+  }
+};
+
 i18n
-  .use(HttpBackend)
   .use(initReactI18next)
   .init({
-    lng: "gu", // changed default language to Gujarati
+    lng: "gu", // default language
     fallbackLng: "en",
+    resources: resources, // Use imported resources directly
     interpolation: {
       escapeValue: false,
-    },
-    backend: {
-      loadPath: "/locales/{{lng}}/{{ns}}.json",
     },
     ns: ["common"],
     defaultNS: "common",
@@ -21,11 +31,7 @@ i18n
     saveMissing: true, // Log missing keys
   });
 
-// Force reload resources initially to ensure they're loaded properly
-setTimeout(() => {
-  i18n.reloadResources();
-  console.log("Current language:", i18n.language);
-  console.log("Initialized languages:", i18n.languages);
-}, 1000);
+// Log loaded resources for debugging
+console.log("i18n initialized with resources:", Object.keys(resources));
 
 export default i18n;

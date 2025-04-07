@@ -11,7 +11,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { useEffect, useState } from "react";
 
 export default function LanguageSwitcher() {
-  const { i18n } = useTranslation();
+  const { i18n, t } = useTranslation();
   const isMobile = useIsMobile();
   const [currentLang, setCurrentLang] = useState(i18n.language);
   
@@ -21,8 +21,12 @@ export default function LanguageSwitcher() {
   }, [i18n.language]);
 
   const changeLanguage = (lng: string) => {
-    i18n.changeLanguage(lng);
-    setCurrentLang(lng); // Update state immediately for UI responsiveness
+    i18n.changeLanguage(lng).then(() => {
+      setCurrentLang(lng); // Update state after language resources are loaded
+      console.log("Language changed to:", lng);
+      // Force a page refresh to ensure all components reflect the new language
+      window.location.reload();
+    });
   };
 
   // Language display in the button - use fixed-width to avoid layout shifts
