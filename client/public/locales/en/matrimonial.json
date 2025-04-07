@@ -1,5 +1,17 @@
 {
   "matrimonial": {
+    "title": "Matrimonial",
+    "tabs": {
+      "search": "Search Profiles",
+      "register": "Create Profile"
+    },
+    "loading": "Searching for perfect matches...",
+    "noProfiles": "No matching profiles found",
+    "tryAdjusting": "Try adjusting your search criteria to find more matches",
+    "searchResults": "Search Results",
+    "found": "Found",
+    "matchingProfiles": "matching profiles",
+    "accessNotice": "You currently have access to create matrimonial profiles. To view and search other profiles, you need the Matrimonial role. Please contact an administrator for access.",
     "register": {
       "form": {
         "requiredFields": "* Fields marked with an asterisk are required",

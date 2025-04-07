@@ -40,8 +40,7 @@ export default function Matrimonial() {
       {registerOnly && (
         <Alert className="mb-6">
           <AlertDescription>
-            You currently have access to create matrimonial profiles. To view and search other profiles, 
-            you need the Matrimonial role. Please contact an administrator for access.
+            {t("matrimonial.accessNotice")}
           </AlertDescription>
         </Alert>
       )}
