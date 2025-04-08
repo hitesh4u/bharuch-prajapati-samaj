@@ -485,6 +485,27 @@ export function registerRoutes(app: Express) {
       }
 
       const userId = req.user.id;
+      
+      // Check if user already has a matrimonial profile
+      const existingProfiles = await storage.getMatrimonialProfilesByUserId(userId);
+      
+      if (existingProfiles.length > 0) {
+        console.log(`User ${userId} already has a matrimonial profile (${existingProfiles.length} profiles found)`);
+        
+        // Different message based on user role
+        if (req.user.role === "user") {
+          return res.status(403).json({ 
+            error: "Profile limit reached",
+            message: "Users with 'user' role can only create one matrimonial profile. Please upgrade to 'matrimonial' role or contact admin for assistance."
+          });
+        } else {
+          return res.status(403).json({ 
+            error: "Profile limit reached",
+            message: "You can only create one matrimonial profile. Please update your existing profile instead."
+          });
+        }
+      }
+      
       const profileData = { ...result.data, userId };
       
       console.log("Creating profile with data:", { ...profileData, photos: '[redacted]' });
@@ -571,6 +592,10 @@ export function registerRoutes(app: Express) {
   });
 
   app.patch("/api/matrimonial/profiles/:id", async (req, res) => {
+    if (!req.isAuthenticated() || !req.user) {
+      return res.status(401).json({ error: "You must be logged in to update a profile" });
+    }
+
     const { id } = req.params;
     const profileId = parseInt(id);
 
@@ -588,6 +613,26 @@ export function registerRoutes(app: Express) {
       const existingProfile = await storage.getMatrimonialProfile(profileId);
       if (!existingProfile) {
         return res.status(404).json({ error: "Profile not found" });
+      }
+      
+      // Check authorization - only admin or profile owner can update
+      const isAdmin = req.user.role === "admin";
+      const isOwner = existingProfile.userId === req.user.id;
+      
+      if (!isAdmin && !isOwner) {
+        return res.status(403).json({ 
+          error: "Unauthorized", 
+          message: "You can only update your own matrimonial profiles" 
+        });
+      }
+      
+      // For non-admin users with 'user' role, don't allow modifying certain fields
+      // For users with 'matrimonial' role, allow them to update their own profiles
+      if (!isAdmin && req.user.role === 'user') {
+        return res.status(403).json({
+          error: "Unauthorized",
+          message: "Users with 'user' role cannot modify profiles. You need to upgrade to 'matrimonial' role."
+        });
       }
       
       // Check if status is being changed from pending to approved
@@ -735,18 +780,83 @@ export function registerRoutes(app: Express) {
         });
       }
       
-      // Update the profile's payment status
+      // Update the profile's payment status (this will also update the profile status to approved if payment is marked as paid)
       const updatedProfile = await storage.updateProfilePaymentStatus(profileId, result.data);
+      
+      // If payment is marked as paid, create a notification for the user
+      if (paymentStatus === 'paid' && updatedProfile.userId) {
+        await storage.createNotification({
+          type: 'matrimonial_payment_received',
+          title: 'Payment Received',
+          message: 'Your payment for the matrimonial profile has been received and verified.',
+          recipientId: updatedProfile.userId,
+          relatedEntityId: updatedProfile.id,
+          relatedEntityType: 'matrimonial_profile',
+          deliveryMethod: 'in_app'
+        });
+      }
       
       res.json({
         success: true,
-        message: `Payment status updated to ${paymentStatus}`,
+        message: `Payment status updated to ${paymentStatus}${paymentStatus === 'paid' ? ' and profile approved' : ''}`,
         profile: updatedProfile
       });
     } catch (error) {
       console.error("Error updating payment status:", error);
       res.status(500).json({ 
         error: "Failed to update payment status",
+        details: error instanceof Error ? error.message : String(error)
+      });
+    }
+  });
+  
+  // New endpoint for admin to update profile status (approve/reject/pending)
+  app.post("/api/matrimonial/profiles/status/:profileId", async (req, res) => {
+    const { status, adminComment, isVisible } = req.body;
+    
+    // This endpoint is for admin use only
+    if (!req.isAuthenticated() || req.user?.role !== "admin") {
+      return res.status(403).json({ error: "Unauthorized. Only admins can perform this action." });
+    }
+    
+    const profileId = parseInt(req.params.profileId);
+    if (isNaN(profileId)) {
+      return res.status(400).json({ error: "Invalid profile ID" });
+    }
+    
+    try {
+      // Validate the profile status update request
+      const result = updateProfileStatusSchema.safeParse({
+        status,
+        adminComment,
+        isVisible
+      });
+      
+      if (!result.success) {
+        return res.status(400).json({ 
+          error: "Invalid profile status data",
+          details: result.error.format()
+        });
+      }
+      
+      // Update the profile status using the dedicated method
+      const updatedProfile = await storage.updateProfileStatus(profileId, result.data);
+      
+      // If the profile was approved, check if we should also update the user's role
+      if (status === 'approved' && updatedProfile.userId && updatedProfile.paymentStatus === 'paid') {
+        // Update user role to matrimonial if payment is completed and profile is approved
+        await storage.updateUserRole(updatedProfile.userId, 'matrimonial');
+      }
+      
+      return res.json({
+        success: true,
+        message: `Profile status updated to ${status} successfully`,
+        profile: updatedProfile
+      });
+    } catch (error) {
+      console.error("Error updating profile status:", error);
+      res.status(500).json({ 
+        error: "Failed to update profile status",
         details: error instanceof Error ? error.message : String(error)
       });
     }

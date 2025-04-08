@@ -8,11 +8,13 @@ export interface IStorage {
   // Matrimonial Profile methods
   getMatrimonialProfiles(): Promise<MatrimonialProfile[]>;
   getMatrimonialProfile(id: number): Promise<MatrimonialProfile | undefined>;
+  getMatrimonialProfilesByUserId(userId: number): Promise<MatrimonialProfile[]>;
   createMatrimonialProfile(profile: InsertMatrimonialProfile): Promise<MatrimonialProfile>;
   searchMatrimonialProfiles(criteria: SearchMatrimonialProfile): Promise<MatrimonialProfile[]>;
   updateProfilePhoto(id: number, photoUrl: string, isProfilePhoto?: boolean): Promise<MatrimonialProfile>;
   updateMatrimonialProfile(id: number, profile: Partial<MatrimonialProfile>): Promise<MatrimonialProfile>;
   updateProfileVisibility(id: number, status: UpdateProfileVisibility): Promise<MatrimonialProfile>;
+  updateProfileStatus(id: number, status: UpdateProfileStatus): Promise<MatrimonialProfile>;
   getAllProfiles(): Promise<MatrimonialProfile[]>;
   
   // Payment related methods
@@ -80,6 +82,8 @@ export class DatabaseStorage implements IStorage {
           paymentReference: status.paymentReference || existingProfile.paymentReference,
           paymentDate: status.paymentStatus === 'paid' ? new Date() : existingProfile.paymentDate,
           paymentAmount: status.paymentAmount || existingProfile.paymentAmount,
+          // Update the status field based on payment status
+          status: status.paymentStatus === 'paid' ? 'approved' : existingProfile.status, 
           updatedAt: new Date()
         })
         .where(eq(matrimonialProfiles.id, id))
@@ -185,6 +189,7 @@ export class DatabaseStorage implements IStorage {
       
       // If payment is successful, update the matrimonial profile status
       if (status === 'success' && transaction.profileId) {
+        // Update payment status and automatically approve the profile
         await this.updateProfilePaymentStatus(transaction.profileId, { 
           paymentStatus: 'paid',
           paymentReference: referenceNumber
@@ -196,6 +201,17 @@ export class DatabaseStorage implements IStorage {
         if (profile && profile.userId) {
           // Send notification to user
           await sendPaymentReceivedNotification(profile.userId, profile.id);
+          
+          // Create an additional notification about profile approval
+          await this.createNotification({
+            type: 'profile_approved',
+            title: 'Profile Approved',
+            message: 'Your matrimonial profile has been automatically approved after successful payment.',
+            recipientId: profile.userId,
+            relatedEntityId: profile.id,
+            relatedEntityType: 'matrimonial_profile',
+            deliveryMethod: 'in_app'
+          });
         }
       }
       
@@ -234,6 +250,14 @@ export class DatabaseStorage implements IStorage {
       .where(eq(matrimonialProfiles.id, id));
     return profile;
   }
+  
+  async getMatrimonialProfilesByUserId(userId: number): Promise<MatrimonialProfile[]> {
+    return await db
+      .select()
+      .from(matrimonialProfiles)
+      .where(eq(matrimonialProfiles.userId, userId))
+      .orderBy(desc(matrimonialProfiles.createdAt));
+  }
 
   async createMatrimonialProfile(profile: InsertMatrimonialProfile): Promise<MatrimonialProfile> {
     try {
@@ -245,6 +269,7 @@ export class DatabaseStorage implements IStorage {
         isVisible: false, // All new profiles start as hidden
         createdAt: new Date(),
         updatedAt: new Date(),
+        status: 'pending', // Default status is pending
         uniqueId: `MP${Math.random().toString(36).substring(2, 8).toUpperCase()}` // Generate unique ID
       };
 
@@ -350,6 +375,81 @@ export class DatabaseStorage implements IStorage {
       return updated;
     } catch (error) {
       console.error('Error updating profile visibility:', error);
+      throw error;
+    }
+  }
+
+  async updateProfileStatus(id: number, status: UpdateProfileStatus): Promise<MatrimonialProfile> {
+    try {
+      const [existingProfile] = await db
+        .select()
+        .from(matrimonialProfiles)
+        .where(eq(matrimonialProfiles.id, id));
+
+      if (!existingProfile) {
+        throw new Error(`Profile with ID ${id} not found`);
+      }
+
+      // Prepare update data
+      const updateData: Partial<MatrimonialProfile> = {
+        status: status.status,
+        updatedAt: new Date()
+      };
+      
+      // Add admin comment if provided
+      if (status.adminComment) {
+        updateData.adminComment = status.adminComment;
+      }
+      
+      // Set visibility based on provided visibility or default behavior
+      if (status.isVisible !== undefined) {
+        updateData.isVisible = status.isVisible;
+      } else if (status.status === 'approved') {
+        // If status is approved and visibility not explicitly set, make profile visible
+        updateData.isVisible = true;
+      }
+
+      const [updated] = await db
+        .update(matrimonialProfiles)
+        .set(updateData)
+        .where(eq(matrimonialProfiles.id, id))
+        .returning();
+
+      // If profile is approved and has a userId, send notification
+      if (status.status === 'approved' && existingProfile.userId) {
+        await this.createNotification({
+          type: 'matrimonial_profile_approved',
+          title: 'Profile Approved',
+          message: 'Your matrimonial profile has been approved by an administrator.',
+          recipientId: existingProfile.userId,
+          relatedEntityId: id,
+          relatedEntityType: 'matrimonial_profile',
+          deliveryMethod: 'in_app'
+        });
+        
+        // Also try to send a WhatsApp notification
+        await sendProfileApprovalNotification(existingProfile.userId, id);
+      }
+      
+      // If profile is rejected and has a userId, send rejection notification
+      if (status.status === 'rejected' && existingProfile.userId) {
+        await this.createNotification({
+          type: 'matrimonial_profile_rejected',
+          title: 'Profile Rejected',
+          message: `Your matrimonial profile has been rejected. ${status.adminComment ? 'Reason: ' + status.adminComment : ''}`,
+          recipientId: existingProfile.userId,
+          relatedEntityId: id,
+          relatedEntityType: 'matrimonial_profile',
+          deliveryMethod: 'in_app'
+        });
+        
+        // Also try to send a WhatsApp notification
+        await sendProfileRejectionNotification(existingProfile.userId, id, status.adminComment);
+      }
+
+      return updated;
+    } catch (error) {
+      console.error('Error updating profile status:', error);
       throw error;
     }
   }

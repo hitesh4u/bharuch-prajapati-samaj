@@ -198,11 +198,10 @@ export const matrimonialProfiles = pgTable("matrimonial_profiles", {
   contact: varchar("contact", { length: 15 }).notNull().unique("matrimonial_profiles_contact_key"),
   email: text("email").notNull().unique("matrimonial_profiles_email_key"),
   isActive: boolean("is_active").default(true),
-  isApproved: boolean("is_approved").default(false),
-  isRejected: boolean("is_rejected").default(false),
-  isPending: boolean("is_pending").default(true),
+  // Status is now tracked in the status field
   isVisible: boolean("is_visible").default(true),
   adminComment: text("admin_comment"),
+  status: text("status").default("pending").notNull(), // pending, approved, rejected
   // Payment related fields
   paymentStatus: text("payment_status").default("pending").notNull(), // pending, paid, failed
   paymentReference: text("payment_reference"), // Reference ID for the payment
@@ -247,6 +246,7 @@ export const insertMatrimonialProfileSchema = createInsertSchema(matrimonialProf
     isPending: true,
     isVisible: true,
     adminComment: true,
+    status: true,
     createdAt: true,
     updatedAt: true,
     profilePhoto: true,
@@ -296,8 +296,7 @@ export const approveProfileSchema = z.object({
 
 // Schema for admin to approve/reject profiles
 export const updateProfileStatusSchema = z.object({
-  isApproved: z.boolean(),
-  isRejected: z.boolean(),
+  status: z.enum(["pending", "approved", "rejected"]),
   adminComment: z.string().optional(),
   isVisible: z.boolean().optional(),
 });
