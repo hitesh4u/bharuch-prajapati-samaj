@@ -498,6 +498,11 @@ export function registerRoutes(app: Express) {
             error: "Profile limit reached",
             message: "Users with 'user' role can only create one matrimonial profile. Please upgrade to 'matrimonial' role or contact admin for assistance."
           });
+        } else if (req.user.role === "matrimonial") {
+          return res.status(403).json({ 
+            error: "Profile limit reached",
+            message: "Users with 'matrimonial' role can only create one matrimonial profile. Please update your existing profile instead."
+          });
         } else {
           return res.status(403).json({ 
             error: "Profile limit reached",
