@@ -12,6 +12,7 @@ import AnimatedCountBadge from "@/components/ui/animated-count-badge";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
+import { useAnalytics } from "@/hooks/use-analytics";
 
 interface ProfileListProps {
   searchCriteria: SearchMatrimonialProfile;
@@ -21,6 +22,7 @@ export default function MatrimonialProfileList({ searchCriteria }: ProfileListPr
   const { user, isAdmin, isMatrimonialUser } = useAuth();
   const { t } = useTranslation();
   const { toast } = useToast();
+  const { trackEvent } = useAnalytics();
   const [selectedProfile, setSelectedProfile] = useState<MatrimonialProfile | null>(null);
   
   // Show full contact info to all users as per client requirement
@@ -35,6 +37,19 @@ export default function MatrimonialProfileList({ searchCriteria }: ProfileListPr
         throw new Error("Failed to fetch profiles");
       }
       const data = await res.json();
+      
+      // Track search results in analytics
+      const criteriaString = Object.entries(searchCriteria)
+        .filter(([_, value]) => value) // Filter out empty values
+        .map(([key, _]) => key)
+        .join(',');
+      trackEvent({
+        category: 'matrimonial',
+        action: 'search_results',
+        label: criteriaString,
+        value: data.length
+      });
+      
       console.log("Fetched profiles:", data);
       return data;
     },
@@ -50,6 +65,14 @@ export default function MatrimonialProfileList({ searchCriteria }: ProfileListPr
       return;
     }
 
+    // Track profile view in analytics
+    trackEvent({
+      category: 'matrimonial', 
+      action: 'view_profile', 
+      label: profile.uniqueId, 
+      value: 1
+    });
+    
     setSelectedProfile(profile);
   };
 

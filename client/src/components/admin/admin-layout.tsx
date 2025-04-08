@@ -1,43 +1,50 @@
 import React from 'react';
 import { useLocation, Link } from 'wouter';
 import { useAuth } from '@/hooks/use-auth';
+import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { Users, Heart, Settings, Home, ChevronRight, GraduationCap, MessageCircle } from 'lucide-react';
+import { Users, Heart, Settings, Home, ChevronRight, GraduationCap, MessageCircle, BarChart } from 'lucide-react';
 
 const AdminLayout = ({ children }: { children: React.ReactNode }) => {
   const [location] = useLocation();
   const { user } = useAuth();
+  const { t } = useTranslation(['admin', 'common']);
 
   // Define sidebar navigation items
   const navItems = [
     {
-      title: "Dashboard",
+      title: t('dashboard', 'Dashboard'),
       href: "/admin",
       icon: Home,
     },
     {
-      title: "User Management",
+      title: t('members', 'Members'),
       href: "/admin/users",
       icon: Users,
     },
     {
-      title: "Career Guidance",
+      title: t('careerGuidance', 'Career Guidance'),
       href: "/admin/career-guidance",
       icon: GraduationCap,
     },
     {
-      title: "Matrimonial Management",
+      title: t('matrimonialTitle', 'Matrimonial Management'),
       href: "/admin/matrimonial",
       icon: Heart,
     },
     {
-      title: "WhatsApp Broadcast",
+      title: t('whatsappBroadcast', 'WhatsApp Broadcast'),
       href: "/admin/whatsapp-broadcast",
       icon: MessageCircle,
     },
     {
-      title: "Settings",
+      title: t('analytics', 'Analytics'),
+      href: "/admin/analytics",
+      icon: BarChart,
+    },
+    {
+      title: t('settings', 'Settings'),
       href: "/admin/settings",
       icon: Settings,
     },
@@ -49,7 +56,7 @@ const AdminLayout = ({ children }: { children: React.ReactNode }) => {
       <div className="hidden md:flex md:w-64 md:flex-col">
         <div className="flex flex-col flex-grow overflow-y-auto border-r border-muted/30 bg-white p-4">
           <div className="mb-4 p-4 border-b">
-            <h2 className="text-lg font-semibold">Admin Panel</h2>
+            <h2 className="text-lg font-semibold">{t('admin', 'Admin Panel')}</h2>
             <p className="text-sm text-muted-foreground">
               {user?.username}
             </p>
@@ -73,7 +80,7 @@ const AdminLayout = ({ children }: { children: React.ReactNode }) => {
       {/* Mobile navigation */}
       <div className="md:hidden w-full bg-white p-4 border-b">
         <div className="flex justify-between items-center">
-          <h2 className="text-lg font-semibold">Admin Panel</h2>
+          <h2 className="text-lg font-semibold">{t('admin', 'Admin Panel')}</h2>
           <Link href="/admin">
             <Button variant="outline" size="sm">
               <Home className="h-4 w-4" />
