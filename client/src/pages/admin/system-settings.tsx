@@ -182,7 +182,7 @@ export default function SystemSettingsPage() {
           </div>
           <Settings2 className="h-10 w-10 text-primary" />
         </div>
-
+        
         {loading ? (
           <div className="flex justify-center items-center p-8">
             <Loader2 className="mr-2 h-8 w-8 animate-spin" />
