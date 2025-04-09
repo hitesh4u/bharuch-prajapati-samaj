@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useTransition } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiRequest } from '@/lib/queryClient';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Separator } from '@/components/ui/separator';
-import { CheckIcon, XIcon, AlertCircle, CreditCard, DownloadIcon, ExternalLinkIcon } from 'lucide-react';
+import { CheckIcon, XIcon, AlertCircle, CreditCard, DownloadIcon, ExternalLinkIcon, Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useTranslation } from 'react-i18next';
 
@@ -29,17 +29,45 @@ const PaymentVerification: React.FC = () => {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useState<string>('pending');
+  const [isPending, startTransition] = useTransition();
+  const [localProfiles, setLocalProfiles] = useState<MatrimonialProfile[]>([]);
+
+  // Safe tab change handler that uses startTransition
+  const handleTabChange = (value: string) => {
+    startTransition(() => {
+      setActiveTab(value);
+    });
+  };
 
   // Fetch profiles based on payment status
   const { data: profiles = [], isLoading, error } = useQuery({
     queryKey: ['/api/matrimonial/profiles/by-payment-status', activeTab],
     queryFn: async () => {
-      const response = await fetch(`/api/matrimonial/profiles/by-payment-status?status=${activeTab}`);
-      if (!response.ok) {
-        throw new Error('Failed to fetch profiles');
+      try {
+        const response = await fetch(`/api/matrimonial/profiles/by-payment-status?status=${activeTab}`);
+        const data = await response.json();
+        
+        if (!response.ok) {
+          console.error(`API Error (${response.status}):`, data);
+          throw new Error(data.error || 'Failed to fetch profiles');
+        }
+        
+        // Update local state in a transition
+        startTransition(() => {
+          setLocalProfiles(data);
+        });
+        return data;
+      } catch (err) {
+        console.error("Error fetching payment profiles:", err);
+        // Return empty array to avoid null/undefined errors in the UI
+        return [];
       }
-      return response.json();
     },
+    refetchOnWindowFocus: false,
+    staleTime: 30000, // 30 seconds
+    // Add a retry configuration to handle temporary issues
+    retry: 1,
+    retryDelay: 1000,
   });
 
   // Mutation for updating payment status
@@ -105,7 +133,7 @@ const PaymentVerification: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <Tabs defaultValue="pending" value={activeTab} onValueChange={setActiveTab} className="w-full">
+      <Tabs defaultValue="pending" value={activeTab} onValueChange={handleTabChange} className="w-full">
         <TabsList className="grid w-full grid-cols-3">
           <TabsTrigger value="pending">
             {t('paymentVerification.pending', 'Pending')}

@@ -781,11 +781,23 @@ app.get("/api/payments/pending", async (req, res) => {
 // Get matrimonial profiles by payment status
 app.get("/api/matrimonial/profiles/by-payment-status", async (req, res) => {
     // This endpoint is for admin use to view payments by status
-    if (!req.isAuthenticated() || req.user?.role !== "admin") {
+    if (!req.isAuthenticated()) {
+      return res.status(401).json({ error: "You must be logged in to view profiles" });
+    }
+    
+    if (req.user?.role !== "admin") {
       return res.status(403).json({ error: "Unauthorized. Only admins can perform this action." });
     }
     
     const status = req.query.status as string || 'pending';
+    
+    // Validate payment status
+    const validPaymentStatuses = ['pending', 'verified', 'rejected'];
+    if (!validPaymentStatuses.includes(status)) {
+      return res.status(400).json({ 
+        error: `Invalid payment status. Must be one of: ${validPaymentStatuses.join(', ')}`
+      });
+    }
     
     try {
       // Get all profiles with specified payment status
