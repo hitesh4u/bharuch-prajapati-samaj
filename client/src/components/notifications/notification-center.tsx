@@ -27,7 +27,7 @@ import { Link } from "wouter";
 
 export function NotificationCenter() {
   const { t } = useTranslation();
-  const { notifications, unreadCount, markAsRead } = useNotifications();
+  const { notifications, unreadCount, markAsRead, hasMoreNotifications } = useNotifications();
   const [open, setOpen] = useState(false);
 
   // Handle notification click - mark as read and navigate if needed
@@ -129,6 +129,12 @@ export function NotificationCenter() {
                 </div>
               </DropdownMenuItem>
             ))}
+            
+            {hasMoreNotifications && (
+              <div className="px-3 py-2 text-xs text-muted-foreground border-t">
+                {t("notifications.showingLimited")}
+              </div>
+            )}
           </ScrollArea>
         )}
         

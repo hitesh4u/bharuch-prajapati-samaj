@@ -629,6 +629,7 @@
     "viewAll": "View all notifications",
     "noNotifications": "You have no notifications",
     "recentNotifications": "Recent Notifications",
+    "showingLimited": "Showing only the most recent notifications",
     "types": {
       "matrimonial": "Matrimonial",
       "system": "System",

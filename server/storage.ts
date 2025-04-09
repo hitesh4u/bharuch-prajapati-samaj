@@ -58,7 +58,7 @@ export interface IStorage {
   
   // Notification methods
   createNotification(notification: InsertNotification): Promise<Notification>;
-  getNotifications(userId: number): Promise<Notification[]>;
+  getNotifications(userId: number, limit?: number): Promise<Notification[]>;
   markNotificationAsRead(id: number): Promise<Notification>;
 }
 
@@ -866,12 +866,13 @@ export class DatabaseStorage implements IStorage {
     }
   }
   
-  async getNotifications(userId: number): Promise<Notification[]> {
+  async getNotifications(userId: number, limit: number = 50): Promise<Notification[]> {
     return await db
       .select()
       .from(notifications)
       .where(eq(notifications.recipientId, userId))
-      .orderBy(desc(notifications.createdAt));
+      .orderBy(desc(notifications.createdAt))
+      .limit(limit);
   }
   
   async markNotificationAsRead(id: number): Promise<Notification> {

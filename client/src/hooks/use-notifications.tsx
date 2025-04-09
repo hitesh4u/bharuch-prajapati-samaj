@@ -19,8 +19,10 @@ export function useNotifications() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const [unreadCount, setUnreadCount] = useState(0);
+  const [hasMoreNotifications, setHasMoreNotifications] = useState(false);
 
   // Fetch notifications for the current user
+  // Backend is limited to 20 notifications to prevent performance issues
   const { data: notifications = [], isLoading, error, refetch } = useQuery<Notification[]>({
     queryKey: ["/api/notifications"],
     queryFn: async () => {
@@ -29,10 +31,19 @@ export function useNotifications() {
       if (!res.ok) {
         throw new Error("Failed to fetch notifications");
       }
-      return res.json();
+      const data = await res.json();
+      
+      // If we got exactly 20 notifications (the server limit), there's likely more
+      if (Array.isArray(data) && data.length === 20) {
+        setHasMoreNotifications(true);
+      } else {
+        setHasMoreNotifications(false);
+      }
+      
+      return data;
     },
     enabled: !!user,
-    refetchInterval: 30000, // Refetch every 30 seconds
+    refetchInterval: 60000, // Reduced to once per minute to lower server load
   });
 
   // Mark a notification as read
@@ -71,5 +82,6 @@ export function useNotifications() {
     error,
     markAsRead,
     refetch,
+    hasMoreNotifications,
   };
 }

@@ -1648,7 +1648,9 @@ export function registerRoutes(app: Express) {
 
     try {
       const userId = req.user.id;
-      const notifications = await storage.getNotifications(userId);
+      // Limit to 20 notifications at a time to prevent performance issues
+      const limit = 20;
+      const notifications = await storage.getNotifications(userId, limit);
       res.json(notifications);
     } catch (error) {
       console.error("Error fetching notifications:", error);

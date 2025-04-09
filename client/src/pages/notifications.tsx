@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Check, AlertCircle, Info, CheckCircle2, Bell, Plus } from "lucide-react";
+import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Link } from "wouter";
 import { toast } from "@/hooks/use-toast";
@@ -13,7 +14,7 @@ import { apiRequest } from "@/lib/queryClient";
 
 export default function NotificationsPage() {
   const { t } = useTranslation();
-  const { notifications, isLoading, markAsRead, refetch } = useNotifications();
+  const { notifications, isLoading, markAsRead, refetch, hasMoreNotifications } = useNotifications();
   const [activeTab, setActiveTab] = useState("all");
   const [isGeneratingTest, setIsGeneratingTest] = useState(false);
   
@@ -159,30 +160,42 @@ export default function NotificationsPage() {
               </CardContent>
             </Card>
           ) : (
-            filteredNotifications.map((notification) => (
-              <Card 
-                key={notification.id} 
-                className={`cursor-pointer transition-colors hover:bg-accent/20 ${!notification.isRead ? 'border-l-4 border-l-primary' : ''}`}
-                onClick={() => handleNotificationClick(notification)}
-              >
-                <CardContent className="p-4">
-                  <div className="flex items-start gap-4">
-                    <div className="mt-1 flex-shrink-0">
-                      {getNotificationIcon(notification.type)}
-                    </div>
-                    <div className="flex-1">
-                      <CardTitle className="text-base">{notification.title}</CardTitle>
-                      <CardDescription className="mt-1">
-                        {notification.message}
-                      </CardDescription>
-                      <div className="text-xs text-muted-foreground mt-2">
-                        {formatDistanceToNow(new Date(notification.createdAt), { addSuffix: true })}
+            <>
+              {filteredNotifications.map((notification) => (
+                <Card 
+                  key={notification.id} 
+                  className={`cursor-pointer transition-colors hover:bg-accent/20 ${!notification.isRead ? 'border-l-4 border-l-primary' : ''}`}
+                  onClick={() => handleNotificationClick(notification)}
+                >
+                  <CardContent className="p-4">
+                    <div className="flex items-start gap-4">
+                      <div className="mt-1 flex-shrink-0">
+                        {getNotificationIcon(notification.type)}
+                      </div>
+                      <div className="flex-1">
+                        <CardTitle className="text-base">{notification.title}</CardTitle>
+                        <CardDescription className="mt-1">
+                          {notification.message}
+                        </CardDescription>
+                        <div className="text-xs text-muted-foreground mt-2">
+                          {formatDistanceToNow(new Date(notification.createdAt), { addSuffix: true })}
+                        </div>
                       </div>
                     </div>
-                  </div>
-                </CardContent>
-              </Card>
-            ))
+                  </CardContent>
+                </Card>
+              ))}
+              
+              {hasMoreNotifications && (
+                <Alert variant="default" className="bg-muted/50 border-muted">
+                  <AlertCircle className="h-4 w-4" />
+                  <AlertTitle className="text-sm font-normal">Showing recent notifications only</AlertTitle>
+                  <AlertDescription className="text-xs text-muted-foreground">
+                    For performance reasons, only the 20 most recent notifications are displayed. Older notifications may not be shown.
+                  </AlertDescription>
+                </Alert>
+              )}
+            </>
           )}
         </TabsContent>
       </Tabs>
