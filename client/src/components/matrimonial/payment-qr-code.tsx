@@ -164,10 +164,26 @@ export function PaymentQRCode({ profileId, onPaymentComplete }: PaymentQRCodePro
         variant: 'default',
       });
       
+      // Remember the current payment status
+      const currentStatus = paymentStatus;
+      
       // Re-fetch the payment status to check if it's been updated
       await fetchPaymentStatus();
       
-      // Additional verification could be added here in the future
+      // Check if status changed after verification
+      if (paymentStatus === 'paid' && currentStatus !== 'paid') {
+        toast({
+          title: t('matrimonial.payment.paymentVerified', 'Payment Verified!'),
+          description: t('matrimonial.payment.accountActivated', 'Your payment has been verified and your account has been upgraded.'),
+          variant: 'default',
+        });
+      } else if (paymentStatus !== 'paid') {
+        toast({
+          title: t('matrimonial.payment.paymentPending', 'Payment Pending'),
+          description: t('matrimonial.payment.paymentNotDetected', 'We have not detected your payment yet. If you have made the payment, please try verifying again in a few minutes or contact support.'),
+          variant: 'destructive',
+        });
+      }
       
       setIsVerifying(false);
     } catch (error) {
@@ -239,20 +255,20 @@ export function PaymentQRCode({ profileId, onPaymentComplete }: PaymentQRCodePro
         </CardHeader>
         
         <CardContent className="p-6">
-          {paymentData?.transaction?.referenceNumber ? (
-            <div className="text-center mb-4">
-              <p className="font-medium text-gray-700">
-                {t('matrimonial.payment.referenceNumber')}:
-              </p>
-              <div className="bg-purple-50 py-2 px-4 rounded-md font-bold text-purple-700 tracking-wide text-lg border border-purple-200 mt-1">
-                {paymentData.transaction.referenceNumber}
-              </div>
-              <p className="text-sm text-gray-500 mt-2">
-                {t('matrimonial.payment.includeReference')}
-              </p>
-            </div>
-          ) : (
-            <div className="text-center mb-4">
+          <div className="text-center mb-4">
+            {paymentData?.transaction?.referenceNumber ? (
+              <>
+                <p className="font-medium text-gray-700">
+                  {t('matrimonial.payment.referenceNumber')}:
+                </p>
+                <div className="bg-purple-50 py-2 px-4 rounded-md font-bold text-purple-700 tracking-wide text-lg border border-purple-200 mt-1">
+                  {paymentData.transaction.referenceNumber}
+                </div>
+                <p className="text-sm text-gray-500 mt-2">
+                  {t('matrimonial.payment.includeReference')}
+                </p>
+              </>
+            ) : (
               <Button
                 onClick={initiatePayment}
                 disabled={isInitiating}
@@ -267,8 +283,17 @@ export function PaymentQRCode({ profileId, onPaymentComplete }: PaymentQRCodePro
                   t('matrimonial.payment.initiate')
                 )}
               </Button>
-            </div>
-          )}
+            )}
+            
+            {/* Always show this payment confirmation message */}
+            {paymentData?.transaction?.referenceNumber && (
+              <div className="mt-3 p-2 bg-amber-50 border border-amber-200 rounded-md text-amber-700">
+                <p className="text-sm font-semibold">
+                  {t('matrimonial.payment.paymentConfirmation', 'Made a payment? Click "Verify Payment" below after making the payment')}
+                </p>
+              </div>
+            )}
+          </div>
           
           <div className="flex justify-center my-4">
             <div className="bg-white p-2 border-4 border-purple-200 rounded-lg shadow-md">
@@ -298,7 +323,7 @@ export function PaymentQRCode({ profileId, onPaymentComplete }: PaymentQRCodePro
           <div className="flex justify-center mt-4">
             <Button
               onClick={verifyPayment}
-              disabled={isVerifying || !paymentData?.transaction?.referenceNumber}
+              disabled={isVerifying}
               className="bg-green-600 hover:bg-green-700 text-white font-medium py-2 px-4 rounded-md w-full"
             >
               {isVerifying ? (
