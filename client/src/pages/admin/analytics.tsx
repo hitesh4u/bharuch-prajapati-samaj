@@ -30,7 +30,7 @@ export default function AnalyticsPage() {
   }, [trackPageView, t]);
 
   // Google Analytics Measurement ID
-  const [measurementId, setMeasurementId] = React.useState("G-XXXXXXXXXX");
+  const [measurementId, setMeasurementId] = React.useState("G-Z8G3ZRNL0G");
   
   return (
     <AdminLayout>

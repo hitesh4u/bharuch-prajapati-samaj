@@ -111,8 +111,8 @@ function Router() {
 }
 
 function App() {
-  // Replace with your actual Google Analytics Measurement ID when available
-  const GOOGLE_ANALYTICS_ID = import.meta.env.VITE_GOOGLE_ANALYTICS_ID || "G-MEASUREMENT-ID";
+  // Google Analytics Measurement ID
+  const GOOGLE_ANALYTICS_ID = import.meta.env.VITE_GOOGLE_ANALYTICS_ID || "G-Z8G3ZRNL0G";
   
   return (
     <QueryClientProvider client={queryClient}>
