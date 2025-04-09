@@ -1,9 +1,21 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import AdminLayout from '@/components/admin/admin-layout';
-import PaymentVerification from '@/components/matrimonial/admin/payment-verification';
-import { ShieldCheck } from 'lucide-react';
+import { ShieldCheck, Loader2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+
+// Lazy load the payment verification component
+const PaymentVerification = lazy(() => import('@/components/matrimonial/admin/payment-verification'));
+
+// Loading fallback component
+const PaymentVerificationFallback = () => {
+  return (
+    <div className="w-full py-8 flex flex-col items-center justify-center">
+      <Loader2 className="h-8 w-8 animate-spin text-primary mb-4" />
+      <p className="text-muted-foreground">Loading payment verification data...</p>
+    </div>
+  );
+};
 
 const PaymentVerificationPage: React.FC = () => {
   const { t } = useTranslation();
@@ -22,7 +34,9 @@ const PaymentVerificationPage: React.FC = () => {
             </div>
           </CardHeader>
           <CardContent>
-            <PaymentVerification />
+            <Suspense fallback={<PaymentVerificationFallback />}>
+              <PaymentVerification />
+            </Suspense>
           </CardContent>
         </Card>
       </div>

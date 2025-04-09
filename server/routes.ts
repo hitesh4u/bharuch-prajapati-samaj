@@ -794,10 +794,13 @@ app.get("/api/matrimonial/profiles/by-payment-status", async (req, res) => {
     // Validate payment status
     const validPaymentStatuses = ['pending', 'verified', 'rejected'];
     if (!validPaymentStatuses.includes(status)) {
+      console.error(`Invalid payment status requested: "${status}"`);
       return res.status(400).json({ 
         error: `Invalid payment status. Must be one of: ${validPaymentStatuses.join(', ')}`
       });
     }
+    
+    console.log(`Fetching matrimonial profiles with payment status: ${status}`);
     
     try {
       // Get all profiles with specified payment status

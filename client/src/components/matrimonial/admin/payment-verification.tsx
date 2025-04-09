@@ -44,7 +44,12 @@ const PaymentVerification: React.FC = () => {
     queryKey: ['/api/matrimonial/profiles/by-payment-status', activeTab],
     queryFn: async () => {
       try {
-        const response = await fetch(`/api/matrimonial/profiles/by-payment-status?status=${activeTab}`);
+        // Validate the status value before making the API call
+        const validStatuses = ['pending', 'verified', 'rejected'];
+        const status = validStatuses.includes(activeTab) ? activeTab : 'pending';
+        
+        console.log(`Fetching profiles with payment status: ${status}`);
+        const response = await fetch(`/api/matrimonial/profiles/by-payment-status?status=${status}`);
         const data = await response.json();
         
         if (!response.ok) {
