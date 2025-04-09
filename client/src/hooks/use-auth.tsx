@@ -1,4 +1,4 @@
-import { createContext, ReactNode, useContext } from "react";
+import { createContext, ReactNode, useContext, useState, useEffect, startTransition } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { insertUserSchema, type User, type InsertUser, UserRoles } from "@shared/schema";
 import { apiRequest, queryClient } from "@/lib/queryClient";
@@ -22,6 +22,9 @@ const AuthContext = createContext<AuthContextType | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const { toast } = useToast();
+  const [safeUser, setSafeUser] = useState<User | null>(null);
+  const [safeIsLoading, setSafeIsLoading] = useState(true);
+  const [safeError, setSafeError] = useState<Error | null>(null);
 
   const { data: user, error, isLoading } = useQuery<User>({
     queryKey: ["/api/user"],
@@ -36,6 +39,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
     },
   });
+  
+  // Use startTransition to avoid React suspense errors
+  useEffect(() => {
+    startTransition(() => {
+      setSafeUser(user ?? null);
+      setSafeIsLoading(isLoading);
+      setSafeError(error as Error | null);
+    });
+  }, [user, isLoading, error]);
 
   const loginMutation = useMutation({
     mutationFn: async (credentials: LoginData) => {
@@ -108,9 +120,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   return (
     <AuthContext.Provider
       value={{
-        user: user ?? null,
-        isLoading,
-        error: error as Error | null,
+        user: safeUser,
+        isLoading: safeIsLoading,
+        error: safeError,
         login: loginMutation.mutateAsync,
         logout: logoutMutation.mutateAsync,
         register: registerMutation.mutateAsync,
