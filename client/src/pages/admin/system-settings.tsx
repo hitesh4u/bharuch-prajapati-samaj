@@ -29,31 +29,31 @@ export default function SystemSettingsPage() {
   const [savingKey, setSavingKey] = useState<string | null>(null);
 
   useEffect(() => {
-    fetchSettings();
-  }, []);
-
-  const fetchSettings = async () => {
-    try {
-      setLoading(true);
-      const response = await fetch('/api/system/settings');
-      const data = await response.json();
-      
-      if (data.success && Array.isArray(data.settings)) {
-        setSettings(data.settings);
-      } else {
-        setSettings([]);
+    const loadSettings = async () => {
+      try {
+        setLoading(true);
+        const response = await fetch('/api/system/settings');
+        const data = await response.json();
+        
+        if (data.success && Array.isArray(data.settings)) {
+          setSettings(data.settings);
+        } else {
+          setSettings([]);
+        }
+      } catch (error) {
+        console.error('Error fetching system settings:', error);
+        toast({
+          title: t('admin.systemSettings.errorFetching', 'Error Fetching Settings'),
+          description: t('admin.systemSettings.fetchingError', 'There was a problem loading the system settings.'),
+          variant: 'destructive',
+        });
+      } finally {
+        setLoading(false);
       }
-    } catch (error) {
-      console.error('Error fetching system settings:', error);
-      toast({
-        title: t('admin.systemSettings.errorFetching'),
-        description: t('admin.systemSettings.fetchingError'),
-        variant: 'destructive',
-      });
-    } finally {
-      setLoading(false);
-    }
-  };
+    };
+    
+    loadSettings();
+  }, [t, toast]);
 
   const updateSetting = async (key: string, value: string) => {
     try {
@@ -73,8 +73,8 @@ export default function SystemSettingsPage() {
         );
         
         toast({
-          title: t('admin.systemSettings.saved'),
-          description: t('admin.systemSettings.settingSaved', { key }),
+          title: t('admin.systemSettings.saved', 'Setting Saved'),
+          description: t('admin.systemSettings.settingSaved', `The setting "${key}" has been updated.`),
           variant: 'default',
         });
         
@@ -85,8 +85,8 @@ export default function SystemSettingsPage() {
     } catch (error) {
       console.error(`Error updating setting ${key}:`, error);
       toast({
-        title: t('admin.systemSettings.error'),
-        description: t('admin.systemSettings.updateError', { key }),
+        title: t('admin.systemSettings.error', 'Error'),
+        description: t('admin.systemSettings.updateError', `Failed to update "${key}". Please try again.`),
         variant: 'destructive',
       });
       return false;
@@ -175,9 +175,9 @@ export default function SystemSettingsPage() {
       <div className="container p-4 lg:p-6 space-y-6">
         <div className="flex items-center justify-between mb-6">
           <div>
-            <h1 className="text-3xl font-bold tracking-tight">{t('admin.systemSettings.title')}</h1>
+            <h1 className="text-3xl font-bold tracking-tight">{t('admin.systemSettings.title', 'System Settings')}</h1>
             <p className="text-muted-foreground mt-1">
-              {t('admin.systemSettings.subtitle')}
+              {t('admin.systemSettings.subtitle', 'Manage system-wide configuration settings')}
             </p>
           </div>
           <Settings2 className="h-10 w-10 text-primary" />
@@ -186,22 +186,22 @@ export default function SystemSettingsPage() {
         {loading ? (
           <div className="flex justify-center items-center p-8">
             <Loader2 className="mr-2 h-8 w-8 animate-spin" />
-            <p>{t('admin.systemSettings.loading')}</p>
+            <p>{t('admin.systemSettings.loading', 'Loading settings...')}</p>
           </div>
         ) : (
           <Tabs defaultValue="general" className="space-y-6">
             <TabsList className="mb-4">
-              <TabsTrigger value="general">{t('admin.systemSettings.general')}</TabsTrigger>
-              <TabsTrigger value="payment">{t('admin.systemSettings.payment')}</TabsTrigger>
+              <TabsTrigger value="general">{t('admin.systemSettings.general', 'General')}</TabsTrigger>
+              <TabsTrigger value="payment">{t('admin.systemSettings.payment', 'Payment')}</TabsTrigger>
             </TabsList>
             
             {/* General Settings */}
             <TabsContent value="general" className="space-y-4">
               <Card>
                 <CardHeader>
-                  <CardTitle>{t('admin.systemSettings.generalSettings')}</CardTitle>
+                  <CardTitle>{t('admin.systemSettings.generalSettings', 'General Settings')}</CardTitle>
                   <CardDescription>
-                    {t('admin.systemSettings.generalSettingsDescription')}
+                    {t('admin.systemSettings.generalSettingsDescription', 'Configure system-wide general settings')}
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
@@ -212,12 +212,12 @@ export default function SystemSettingsPage() {
                         name="profile_view_limit"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>{t('admin.systemSettings.profileViewLimit')}</FormLabel>
+                            <FormLabel>{t('admin.systemSettings.profileViewLimit', 'Profile View Limit')}</FormLabel>
                             <FormControl>
                               <Input {...field} type="number" min="0" />
                             </FormControl>
                             <FormDescription>
-                              {t('admin.systemSettings.profileViewLimitDescription')}
+                              {t('admin.systemSettings.profileViewLimitDescription', 'Maximum number of matrimonial profiles a user can view per day')}
                             </FormDescription>
                             <FormMessage />
                           </FormItem>
@@ -231,10 +231,10 @@ export default function SystemSettingsPage() {
                           <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
                             <div className="space-y-0.5">
                               <FormLabel className="text-base">
-                                {t('admin.systemSettings.matrimonialLinkVisible')}
+                                {t('admin.systemSettings.matrimonialLinkVisible', 'Show Matrimonial Link')}
                               </FormLabel>
                               <FormDescription>
-                                {t('admin.systemSettings.matrimonialLinkVisibleDescription')}
+                                {t('admin.systemSettings.matrimonialLinkVisibleDescription', 'Whether to show the matrimonial link in the navigation')}
                               </FormDescription>
                             </div>
                             <FormControl>
@@ -255,12 +255,12 @@ export default function SystemSettingsPage() {
                         {(savingKey === 'profile_view_limit' || savingKey === 'matrimonial_link_visible') ? (
                           <>
                             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                            {t('admin.systemSettings.saving')}
+                            {t('admin.systemSettings.saving', 'Saving...')}
                           </>
                         ) : (
                           <>
                             <Save className="mr-2 h-4 w-4" />
-                            {t('admin.systemSettings.saveSettings')}
+                            {t('admin.systemSettings.saveSettings', 'Save Settings')}
                           </>
                         )}
                       </Button>
@@ -274,9 +274,9 @@ export default function SystemSettingsPage() {
             <TabsContent value="payment" className="space-y-4">
               <Card>
                 <CardHeader>
-                  <CardTitle>{t('admin.systemSettings.paymentSettings')}</CardTitle>
+                  <CardTitle>{t('admin.systemSettings.paymentSettings', 'Payment Settings')}</CardTitle>
                   <CardDescription>
-                    {t('admin.systemSettings.paymentSettingsDescription')}
+                    {t('admin.systemSettings.paymentSettingsDescription', 'Configure payment related settings')}
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
@@ -287,7 +287,7 @@ export default function SystemSettingsPage() {
                         name="matrimonial_payment_amount"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>{t('admin.systemSettings.matrimonialPaymentAmount')}</FormLabel>
+                            <FormLabel>{t('admin.systemSettings.matrimonialPaymentAmount', 'Matrimonial Payment Amount')}</FormLabel>
                             <div className="relative">
                               <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">₹</span>
                               <FormControl>
@@ -295,7 +295,7 @@ export default function SystemSettingsPage() {
                               </FormControl>
                             </div>
                             <FormDescription>
-                              {t('admin.systemSettings.matrimonialPaymentAmountDescription')}
+                              {t('admin.systemSettings.matrimonialPaymentAmountDescription', 'Amount to charge for matrimonial profile access')}
                             </FormDescription>
                             <FormMessage />
                           </FormItem>
@@ -310,12 +310,12 @@ export default function SystemSettingsPage() {
                         {savingKey === 'matrimonial_payment_amount' ? (
                           <>
                             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                            {t('admin.systemSettings.saving')}
+                            {t('admin.systemSettings.saving', 'Saving...')}
                           </>
                         ) : (
                           <>
                             <Save className="mr-2 h-4 w-4" />
-                            {t('admin.systemSettings.saveSettings')}
+                            {t('admin.systemSettings.saveSettings', 'Save Settings')}
                           </>
                         )}
                       </Button>
@@ -324,8 +324,8 @@ export default function SystemSettingsPage() {
                 </CardContent>
                 <CardFooter className="bg-amber-50 border-t border-amber-100">
                   <div className="text-amber-700 text-sm">
-                    <p className="font-medium">{t('admin.systemSettings.paymentSettingsWarning')}</p>
-                    <p className="mt-1">{t('admin.systemSettings.paymentSettingsWarningDescription')}</p>
+                    <p className="font-medium">{t('admin.systemSettings.paymentSettingsWarning', 'Warning')}</p>
+                    <p className="mt-1">{t('admin.systemSettings.paymentSettingsWarningDescription', 'Changing payment amounts will affect new payments only. Existing payments will not be affected.')}</p>
                   </div>
                 </CardFooter>
               </Card>
