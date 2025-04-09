@@ -757,7 +757,28 @@ export function registerRoutes(app: Express) {
     }
   });
 
-  app.post("/api/payments/manual-update/:profileId", async (req, res) => {
+  // Get profiles with pending payments
+app.get("/api/payments/pending", async (req, res) => {
+    // This endpoint is for admin use to view pending payments
+    if (!req.isAuthenticated() || req.user?.role !== "admin") {
+      return res.status(403).json({ error: "Unauthorized. Only admins can perform this action." });
+    }
+    
+    try {
+      // Get all profiles with pending payment status
+      const pendingPayments = await storage.getMatrimonialProfilesByPaymentStatus('pending');
+      
+      res.json(pendingPayments);
+    } catch (error) {
+      console.error("Error fetching pending payments:", error);
+      res.status(500).json({ 
+        error: "Failed to fetch pending payments",
+        details: error instanceof Error ? error.message : String(error)
+      });
+    }
+});
+
+app.post("/api/payments/manual-update/:profileId", async (req, res) => {
     // This endpoint is for admin use to manually update payment status
     if (!req.isAuthenticated() || req.user?.role !== "admin") {
       return res.status(403).json({ error: "Unauthorized. Only admins can perform this action." });

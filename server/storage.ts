@@ -256,6 +256,21 @@ export class DatabaseStorage implements IStorage {
     return profile;
   }
   
+  async getMatrimonialProfilesByPaymentStatus(paymentStatus: string): Promise<MatrimonialProfile[]> {
+    try {
+      const profiles = await db
+        .select()
+        .from(matrimonialProfiles)
+        .where(eq(matrimonialProfiles.paymentStatus, paymentStatus))
+        .orderBy(desc(matrimonialProfiles.createdAt));
+      
+      return profiles;
+    } catch (error) {
+      console.error(`Error getting matrimonial profiles by payment status ${paymentStatus}:`, error);
+      throw error;
+    }
+  }
+  
   async getMatrimonialProfilesByUserId(userId: number): Promise<MatrimonialProfile[]> {
     return await db
       .select()
