@@ -13,7 +13,6 @@ import AdminUsers from "@/pages/admin/users";
 import AdminSettings from "@/pages/admin/settings";
 import AdminCareerGuidance from "@/pages/admin/career-guidance";
 import AdminMembers from "@/pages/admin/members";
-import AdminAnalytics from "@/pages/admin/analytics";
 import WhatsappBroadcast from "@/pages/admin/whatsapp-broadcast";
 import Profile from "@/pages/profile";
 import AuthPage from "@/pages/auth-page";
@@ -23,7 +22,7 @@ import Nav from "@/components/layout/nav";
 import "./lib/i18n";
 import { AuthProvider } from "@/hooks/use-auth";
 import { ProtectedRoute } from "@/components/auth/protected-route";
-import GoogleAnalytics from "@/components/analytics/GoogleAnalytics";
+
 
 function Router() {
   return (
@@ -85,11 +84,7 @@ function Router() {
             </ProtectedRoute>
           </Route>
 
-          <Route path="/admin/analytics">
-            <ProtectedRoute adminOnly>
-              <AdminAnalytics />
-            </ProtectedRoute>
-          </Route>
+
 
           <Route path="/profile">
             <ProtectedRoute>
@@ -111,15 +106,11 @@ function Router() {
 }
 
 function App() {
-  // Google Analytics Measurement ID
-  const GOOGLE_ANALYTICS_ID = import.meta.env.VITE_GOOGLE_ANALYTICS_ID || "G-Z8G3ZRNL0G";
-  
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         <Router />
         <Toaster />
-        <GoogleAnalytics measurementId={GOOGLE_ANALYTICS_ID} />
       </AuthProvider>
     </QueryClientProvider>
   );
