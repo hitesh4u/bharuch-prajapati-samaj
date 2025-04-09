@@ -148,55 +148,30 @@ export default function NotificationsPage() {
         </TabsList>
 
         <TabsContent value={activeTab} className="space-y-4">
-          {filteredNotifications.length === 0 ? (
-            <Card>
-              <CardContent className="py-6 text-center">
-                <div className="flex flex-col items-center justify-center">
-                  <Bell className="h-12 w-12 text-muted-foreground mb-4" />
-                  <p className="text-muted-foreground">
-                    {t("notifications.noNotifications")}
-                  </p>
+          <Card>
+            <CardContent className="py-6">
+              <div className="bg-yellow-50 dark:bg-yellow-900/20 p-4 rounded-md mb-4 border border-yellow-200 dark:border-yellow-800">
+                <div className="flex items-start text-amber-600 dark:text-amber-400">
+                  <Info className="h-5 w-5 mr-3 mt-0.5 flex-shrink-0" />
+                  <div>
+                    <h3 className="font-medium mb-1">Notifications Temporarily Disabled</h3>
+                    <p className="text-sm">
+                      The notifications system has been temporarily disabled for maintenance and to reduce server load.
+                      This feature will be re-enabled in a future update. We apologize for any inconvenience this may cause.
+                    </p>
+                  </div>
                 </div>
-              </CardContent>
-            </Card>
-          ) : (
-            <>
-              {filteredNotifications.map((notification) => (
-                <Card 
-                  key={notification.id} 
-                  className={`cursor-pointer transition-colors hover:bg-accent/20 ${!notification.isRead ? 'border-l-4 border-l-primary' : ''}`}
-                  onClick={() => handleNotificationClick(notification)}
-                >
-                  <CardContent className="p-4">
-                    <div className="flex items-start gap-4">
-                      <div className="mt-1 flex-shrink-0">
-                        {getNotificationIcon(notification.type)}
-                      </div>
-                      <div className="flex-1">
-                        <CardTitle className="text-base">{notification.title}</CardTitle>
-                        <CardDescription className="mt-1">
-                          {notification.message}
-                        </CardDescription>
-                        <div className="text-xs text-muted-foreground mt-2">
-                          {formatDistanceToNow(new Date(notification.createdAt), { addSuffix: true })}
-                        </div>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
+              </div>
               
-              {hasMoreNotifications && (
-                <Alert variant="default" className="bg-muted/50 border-muted">
-                  <AlertCircle className="h-4 w-4" />
-                  <AlertTitle className="text-sm font-normal">Showing recent notifications only</AlertTitle>
-                  <AlertDescription className="text-xs text-muted-foreground">
-                    For performance reasons, only the 20 most recent notifications are displayed. Older notifications may not be shown.
-                  </AlertDescription>
-                </Alert>
-              )}
-            </>
-          )}
+              <div className="flex flex-col items-center justify-center text-center mt-6">
+                <Bell className="h-12 w-12 text-muted-foreground mb-4" />
+                <p className="text-muted-foreground">
+                  {t("notifications.noNotifications")}
+                </p>
+              </div>
+            </CardContent>
+          </Card>
+        
         </TabsContent>
       </Tabs>
     </div>

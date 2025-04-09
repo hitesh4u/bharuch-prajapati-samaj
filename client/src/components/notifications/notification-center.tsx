@@ -103,40 +103,20 @@ export function NotificationCenter() {
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         
-        {notifications.length === 0 ? (
-          <div className="py-4 px-4 text-center text-sm text-muted-foreground">
-            {t("notifications.noNotifications")}
+        <div className="py-4 px-4 text-center text-sm">
+          <div className="bg-yellow-50 dark:bg-yellow-900/20 p-3 rounded-md mb-2 border border-yellow-200 dark:border-yellow-800">
+            <div className="flex items-center text-amber-600 dark:text-amber-400">
+              <Info className="h-4 w-4 mr-2 flex-shrink-0" />
+              <p className="text-xs">
+                Notifications are temporarily disabled for maintenance. 
+                This feature will be re-enabled in a future update.
+              </p>
+            </div>
           </div>
-        ) : (
-          <ScrollArea className="h-[300px]">
-            {notifications.map((notification) => (
-              <DropdownMenuItem
-                key={notification.id}
-                className={`p-3 cursor-pointer ${!notification.isRead ? 'bg-accent/50' : ''}`}
-                onClick={() => handleNotificationClick(notification)}
-              >
-                <div className="flex items-start gap-2 w-full">
-                  <div className="mt-0.5">
-                    {getNotificationIcon(notification.type)}
-                  </div>
-                  <div className="flex-1">
-                    <div className="font-medium text-sm">{notification.title}</div>
-                    <div className="text-xs text-muted-foreground mt-0.5">{notification.message}</div>
-                    <div className="text-xs text-muted-foreground mt-1">
-                      {formatDistanceToNow(new Date(notification.createdAt), { addSuffix: true })}
-                    </div>
-                  </div>
-                </div>
-              </DropdownMenuItem>
-            ))}
-            
-            {hasMoreNotifications && (
-              <div className="px-3 py-2 text-xs text-muted-foreground border-t">
-                {t("notifications.showingLimited")}
-              </div>
-            )}
-          </ScrollArea>
-        )}
+          <p className="text-muted-foreground">
+            {t("notifications.noNotifications")}
+          </p>
+        </div>
         
         {notifications.length > 0 && (
           <div className="p-2 border-t">

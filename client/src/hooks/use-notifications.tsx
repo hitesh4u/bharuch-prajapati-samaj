@@ -20,68 +20,28 @@ export function useNotifications() {
   const queryClient = useQueryClient();
   const [unreadCount, setUnreadCount] = useState(0);
   const [hasMoreNotifications, setHasMoreNotifications] = useState(false);
+  const [notifications] = useState<Notification[]>([]);
 
-  // Fetch notifications for the current user
-  // Backend is limited to 20 notifications to prevent performance issues
-  const { data: notifications = [], isLoading, error, refetch } = useQuery<Notification[]>({
-    queryKey: ["/api/notifications"],
-    queryFn: async () => {
-      if (!user) return [];
-      const res = await fetch("/api/notifications");
-      if (!res.ok) {
-        throw new Error("Failed to fetch notifications");
-      }
-      const data = await res.json();
-      
-      // If we got exactly 20 notifications (the server limit), there's likely more
-      if (Array.isArray(data) && data.length === 20) {
-        setHasMoreNotifications(true);
-      } else {
-        setHasMoreNotifications(false);
-      }
-      
-      return data;
-    },
-    enabled: !!user,
-    refetchInterval: 60000, // Reduced to once per minute to lower server load
-  });
+  // TEMPORARILY DISABLED: API calls have been commented out as requested
+  // Will be re-enabled in a future update
 
-  // Mark a notification as read
-  const markAsReadMutation = useMutation({
-    mutationFn: async (notificationId: number) => {
-      return fetch(`/api/notifications/${notificationId}/read`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        }
-      });
-    },
-    onSuccess: () => {
-      // Invalidate the notifications query to refetch
-      queryClient.invalidateQueries({ queryKey: ["/api/notifications"] });
-    },
-  });
-
-  // Mark a notification as read
+  // Empty implementation while API calls are disabled
   const markAsRead = useCallback((notificationId: number) => {
-    markAsReadMutation.mutate(notificationId);
-  }, [markAsReadMutation]);
+    console.log('Notification API calls are temporarily disabled');
+  }, []);
 
-  // Update unread count when notifications change
+  // Update unread count when notifications change (will always be 0 while disabled)
   useEffect(() => {
-    if (notifications) {
-      const count = notifications.filter(notification => !notification.isRead).length;
-      setUnreadCount(count);
-    }
-  }, [notifications]);
+    setUnreadCount(0);
+  }, []);
 
   return {
     notifications,
     unreadCount,
-    isLoading,
-    error,
+    isLoading: false,
+    error: null,
     markAsRead,
-    refetch,
+    refetch: () => {},
     hasMoreNotifications,
   };
 }
