@@ -1,11 +1,9 @@
 import React, { useState, useEffect, useTransition } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Separator } from '@/components/ui/separator';
-import { CheckIcon, XIcon, AlertCircle, CreditCard, DownloadIcon, ExternalLinkIcon, Loader2 } from 'lucide-react';
+import { CheckIcon, XIcon, AlertCircle, CreditCard, ExternalLinkIcon, Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useTranslation } from 'react-i18next';
 
@@ -31,7 +29,6 @@ interface MatrimonialProfile {
 const PaymentVerification: React.FC = () => {
   const { t } = useTranslation();
   const { toast } = useToast();
-  const queryClient = useQueryClient();
   
   // State
   const [activeTab, setActiveTab] = useState<string>('pending');
@@ -40,10 +37,14 @@ const PaymentVerification: React.FC = () => {
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<Error | null>(null);
   const [isUpdating, setIsUpdating] = useState<boolean>(false);
-
+  
   // Fetch profiles when active tab changes
   useEffect(() => {
+    let isMounted = true;
+    
     const fetchProfiles = async () => {
+      if (!isMounted) return;
+      
       setIsLoading(true);
       setError(null);
       
@@ -56,27 +57,38 @@ const PaymentVerification: React.FC = () => {
         const response = await fetch(`/api/matrimonial/profiles/by-payment-status?status=${status}`);
         
         if (!response.ok) {
-          const errorData = await response.json();
+          const errorData = await response.json().catch(() => ({ error: 'Unknown error' }));
           console.error(`API Error (${response.status}):`, errorData);
-          throw new Error(errorData.error || 'Failed to fetch profiles');
+          if (!isMounted) return;
+          throw new Error(errorData.error || `Failed to fetch profiles (Status ${response.status})`);
         }
         
         const data = await response.json();
+        console.log(`Fetched ${data?.length || 0} profiles with status ${status}`);
+        
+        if (!isMounted) return;
         
         // Use startTransition to avoid blocking the UI during state update
         startTransition(() => {
-          setProfiles(data);
+          setProfiles(Array.isArray(data) ? data : []);
         });
       } catch (err) {
         console.error("Error fetching payment profiles:", err);
+        if (!isMounted) return;
         setError(err instanceof Error ? err : new Error('Failed to load payment profiles'));
         setProfiles([]);
       } finally {
-        setIsLoading(false);
+        if (isMounted) {
+          setIsLoading(false);
+        }
       }
     };
     
     fetchProfiles();
+    
+    return () => {
+      isMounted = false;
+    };
   }, [activeTab]);
 
   // Safe tab change handler that uses startTransition
@@ -91,6 +103,8 @@ const PaymentVerification: React.FC = () => {
     setIsUpdating(true);
     
     try {
+      console.log(`Updating payment status for profile ${id} to ${status}`);
+      
       const response = await fetch(`/api/matrimonial/profile/${id}/payment-status`, {
         method: 'POST',
         headers: {
@@ -100,17 +114,18 @@ const PaymentVerification: React.FC = () => {
       });
       
       if (!response.ok) {
-        const errorData = await response.json();
+        const errorData = await response.json().catch(() => ({ error: 'Unknown error' }));
+        console.error(`Update error (${response.status}):`, errorData);
         throw new Error(errorData.error || 'Failed to update payment status');
       }
-      
-      const result = await response.json();
       
       // Refetch the profiles with the current status
       const updatedResponse = await fetch(`/api/matrimonial/profiles/by-payment-status?status=${activeTab}`);
       if (updatedResponse.ok) {
         const updatedData = await updatedResponse.json();
-        setProfiles(updatedData);
+        startTransition(() => {
+          setProfiles(Array.isArray(updatedData) ? updatedData : []);
+        });
       }
       
       toast({
@@ -143,14 +158,21 @@ const PaymentVerification: React.FC = () => {
   // Format date
   const formatDate = (dateString: string | null) => {
     if (!dateString) return '';
-    const date = new Date(dateString);
-    return new Intl.DateTimeFormat('en-IN', {
-      year: 'numeric',
-      month: 'short',
-      day: '2-digit',
-      hour: '2-digit',
-      minute: '2-digit',
-    }).format(date);
+    try {
+      const date = new Date(dateString);
+      if (isNaN(date.getTime())) return 'Invalid date';
+      
+      return new Intl.DateTimeFormat('en-IN', {
+        year: 'numeric',
+        month: 'short',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+      }).format(date);
+    } catch (error) {
+      console.error("Date formatting error:", error);
+      return 'Date error';
+    }
   };
 
   return (

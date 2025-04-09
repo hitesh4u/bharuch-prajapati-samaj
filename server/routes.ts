@@ -375,7 +375,55 @@ export function registerRoutes(app: Express) {
     }
   });
 
+  // Get matrimonial profiles by payment status
+  // IMPORTANT: This route must be defined before the /api/matrimonial/profiles/:id route
+  // otherwise Express will treat 'by-payment-status' as an ID parameter
+  app.get("/api/matrimonial/profiles/by-payment-status", async (req, res) => {
+    console.log("Payment status request received", {
+      isAuthenticated: req.isAuthenticated(),
+      user: req.user,
+      query: req.query
+    });
+    
+    // This endpoint is for admin use to view payments by status
+    if (!req.isAuthenticated()) {
+      return res.status(401).json({ error: "You must be logged in to view profiles" });
+    }
+    
+    if (req.user?.role !== "admin") {
+      return res.status(403).json({ error: "Unauthorized. Only admins can perform this action." });
+    }
+    
+    // Default to 'pending' if no status provided
+    const status = req.query.status ? String(req.query.status) : 'pending';
+    
+    // Validate payment status
+    const validPaymentStatuses = ['pending', 'verified', 'rejected'];
+    if (!validPaymentStatuses.includes(status)) {
+      console.error(`Invalid payment status requested: "${status}"`);
+      return res.status(400).json({ 
+        error: `Invalid payment status. Must be one of: ${validPaymentStatuses.join(', ')}`
+      });
+    }
+    
+    console.log(`Fetching matrimonial profiles with payment status: ${status}`);
+    
+    try {
+      // Get all profiles with specified payment status
+      const profiles = await storage.getMatrimonialProfilesByPaymentStatus(status);
+      console.log(`Found ${profiles.length} profiles with status "${status}"`);
+      
+      return res.json(profiles);
+    } catch (error) {
+      console.error(`Error fetching profiles with payment status ${status}:`, error);
+      return res.status(500).json({ 
+        error: `Failed to fetch profiles with payment status ${status}`,
+        details: error instanceof Error ? error.message : String(error)
+      });
+    }
+  });
 
+  // Get a specific matrimonial profile by ID
   app.get("/api/matrimonial/profiles/:id", async (req, res) => {
     if (!req.isAuthenticated()) {
       console.log("Unauthorized access attempt:", { 
@@ -778,43 +826,8 @@ app.get("/api/payments/pending", async (req, res) => {
     }
 });
 
-// Get matrimonial profiles by payment status
-app.get("/api/matrimonial/profiles/by-payment-status", async (req, res) => {
-    // This endpoint is for admin use to view payments by status
-    if (!req.isAuthenticated()) {
-      return res.status(401).json({ error: "You must be logged in to view profiles" });
-    }
-    
-    if (req.user?.role !== "admin") {
-      return res.status(403).json({ error: "Unauthorized. Only admins can perform this action." });
-    }
-    
-    const status = req.query.status as string || 'pending';
-    
-    // Validate payment status
-    const validPaymentStatuses = ['pending', 'verified', 'rejected'];
-    if (!validPaymentStatuses.includes(status)) {
-      console.error(`Invalid payment status requested: "${status}"`);
-      return res.status(400).json({ 
-        error: `Invalid payment status. Must be one of: ${validPaymentStatuses.join(', ')}`
-      });
-    }
-    
-    console.log(`Fetching matrimonial profiles with payment status: ${status}`);
-    
-    try {
-      // Get all profiles with specified payment status
-      const profiles = await storage.getMatrimonialProfilesByPaymentStatus(status);
-      
-      res.json(profiles);
-    } catch (error) {
-      console.error(`Error fetching profiles with payment status ${status}:`, error);
-      res.status(500).json({ 
-        error: `Failed to fetch profiles with payment status ${status}`,
-        details: error instanceof Error ? error.message : String(error)
-      });
-    }
-});
+// Moving this function to the top of the routes file
+// because it was being mis-captured by the :id parameter in /api/matrimonial/profiles/:id
 
 // Update matrimonial profile payment status
 app.post("/api/matrimonial/profile/:id/payment-status", async (req, res) => {
@@ -1095,39 +1108,7 @@ app.post("/api/payments/manual-update/:profileId", async (req, res) => {
     }
   });
 
-  // Add this endpoint after the other matrimonial routes
-  app.get("/api/matrimonial/profiles/view-count", async (req, res) => {
-    console.log("View count request received", {
-      isAuthenticated: req.isAuthenticated(),
-      user: req.user,
-      session: req.session
-    });
-
-    if (!req.isAuthenticated() || !req.user) {
-      console.log("User not authenticated");
-      return res.status(401).json({ error: "You must be logged in to view this information" });
-    }
-
-    try {
-      const userId = req.user.id;
-      console.log("Fetching view count for user", userId);
-
-      const count = await storage.getProfileViewCount(userId);
-      const limit = await storage.getProfileViewLimit(userId);
-
-      console.log("View count results", { count, limit });
-
-      res.json({
-        count,
-        limit,
-        remaining: Math.max(0, limit - count),
-        limitReached: count >= limit
-      });
-    } catch (error) {
-      console.error("Error fetching profile view count:", error);
-      res.status(500).json({ error: "Failed to fetch profile view count" });
-    }
-  });
+  // View count endpoint moved before the /:id endpoint in the above section
 
   // Admin User Management Routes
   app.get("/api/admin/users", async (req, res) => {
