@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useTransition } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { apiRequest } from '@/lib/queryClient';
+import { useQueryClient } from '@tanstack/react-query';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -10,6 +9,7 @@ import { CheckIcon, XIcon, AlertCircle, CreditCard, DownloadIcon, ExternalLinkIc
 import { useToast } from '@/hooks/use-toast';
 import { useTranslation } from 'react-i18next';
 
+// Define the profile type
 interface MatrimonialProfile {
   id: number;
   name: string;
@@ -24,13 +24,60 @@ interface MatrimonialProfile {
   createdAt: string;
 }
 
+/**
+ * Payment Verification Component
+ * This component handles the admin payment verification functionality
+ */
 const PaymentVerification: React.FC = () => {
   const { t } = useTranslation();
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  
+  // State
   const [activeTab, setActiveTab] = useState<string>('pending');
   const [isPending, startTransition] = useTransition();
-  const [localProfiles, setLocalProfiles] = useState<MatrimonialProfile[]>([]);
+  const [profiles, setProfiles] = useState<MatrimonialProfile[]>([]);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [error, setError] = useState<Error | null>(null);
+  const [isUpdating, setIsUpdating] = useState<boolean>(false);
+
+  // Fetch profiles when active tab changes
+  useEffect(() => {
+    const fetchProfiles = async () => {
+      setIsLoading(true);
+      setError(null);
+      
+      try {
+        // Validate the status value before making the API call
+        const validStatuses = ['pending', 'verified', 'rejected'];
+        const status = validStatuses.includes(activeTab) ? activeTab : 'pending';
+        
+        console.log(`Fetching profiles with payment status: ${status}`);
+        const response = await fetch(`/api/matrimonial/profiles/by-payment-status?status=${status}`);
+        
+        if (!response.ok) {
+          const errorData = await response.json();
+          console.error(`API Error (${response.status}):`, errorData);
+          throw new Error(errorData.error || 'Failed to fetch profiles');
+        }
+        
+        const data = await response.json();
+        
+        // Use startTransition to avoid blocking the UI during state update
+        startTransition(() => {
+          setProfiles(data);
+        });
+      } catch (err) {
+        console.error("Error fetching payment profiles:", err);
+        setError(err instanceof Error ? err : new Error('Failed to load payment profiles'));
+        setProfiles([]);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    
+    fetchProfiles();
+  }, [activeTab]);
 
   // Safe tab change handler that uses startTransition
   const handleTabChange = (value: string) => {
@@ -39,45 +86,11 @@ const PaymentVerification: React.FC = () => {
     });
   };
 
-  // Fetch profiles based on payment status
-  const { data: profiles = [], isLoading, error } = useQuery({
-    queryKey: ['/api/matrimonial/profiles/by-payment-status', activeTab],
-    queryFn: async () => {
-      try {
-        // Validate the status value before making the API call
-        const validStatuses = ['pending', 'verified', 'rejected'];
-        const status = validStatuses.includes(activeTab) ? activeTab : 'pending';
-        
-        console.log(`Fetching profiles with payment status: ${status}`);
-        const response = await fetch(`/api/matrimonial/profiles/by-payment-status?status=${status}`);
-        const data = await response.json();
-        
-        if (!response.ok) {
-          console.error(`API Error (${response.status}):`, data);
-          throw new Error(data.error || 'Failed to fetch profiles');
-        }
-        
-        // Update local state in a transition
-        startTransition(() => {
-          setLocalProfiles(data);
-        });
-        return data;
-      } catch (err) {
-        console.error("Error fetching payment profiles:", err);
-        // Return empty array to avoid null/undefined errors in the UI
-        return [];
-      }
-    },
-    refetchOnWindowFocus: false,
-    staleTime: 30000, // 30 seconds
-    // Add a retry configuration to handle temporary issues
-    retry: 1,
-    retryDelay: 1000,
-  });
-
-  // Mutation for updating payment status
-  const updatePaymentStatus = useMutation({
-    mutationFn: async ({ id, status, adminComment }: { id: number; status: string; adminComment?: string }) => {
+  // Update payment status
+  const updatePaymentStatus = async (id: number, status: string, adminComment?: string) => {
+    setIsUpdating(true);
+    
+    try {
       const response = await fetch(`/api/matrimonial/profile/${id}/payment-status`, {
         method: 'POST',
         headers: {
@@ -87,40 +100,44 @@ const PaymentVerification: React.FC = () => {
       });
       
       if (!response.ok) {
-        throw new Error('Failed to update payment status');
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Failed to update payment status');
       }
       
-      return response.json();
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/matrimonial/profiles/by-payment-status'] });
+      const result = await response.json();
+      
+      // Refetch the profiles with the current status
+      const updatedResponse = await fetch(`/api/matrimonial/profiles/by-payment-status?status=${activeTab}`);
+      if (updatedResponse.ok) {
+        const updatedData = await updatedResponse.json();
+        setProfiles(updatedData);
+      }
+      
       toast({
         title: t('paymentVerification.statusUpdated', 'Payment status updated'),
         description: t('paymentVerification.statusUpdatedSuccess', 'Profile payment status has been updated successfully'),
       });
-    },
-    onError: (error: any) => {
+    } catch (error) {
+      console.error("Error updating payment status:", error);
       toast({
         variant: 'destructive',
         title: t('paymentVerification.statusUpdateFailed', 'Failed to update payment status'),
-        description: error.message || t('paymentVerification.tryAgain', 'Please try again later'),
+        description: error instanceof Error ? error.message : t('paymentVerification.tryAgain', 'Please try again later'),
       });
-    },
-  });
+    } finally {
+      setIsUpdating(false);
+    }
+  };
 
   // Handle verification
   const handleVerify = (id: number) => {
-    updatePaymentStatus.mutate({ id, status: 'verified' });
+    updatePaymentStatus(id, 'verified');
   };
 
   // Handle rejection
   const handleReject = (id: number) => {
     const reason = prompt(t('paymentVerification.rejectReason', 'Enter reason for rejection (optional):'));
-    updatePaymentStatus.mutate({ 
-      id, 
-      status: 'rejected',
-      adminComment: reason || undefined 
-    });
+    updatePaymentStatus(id, 'rejected', reason || undefined);
   };
 
   // Format date
@@ -154,14 +171,17 @@ const PaymentVerification: React.FC = () => {
           <TabsContent key={status} value={status} className="mt-6">
             {isLoading ? (
               <div className="flex items-center justify-center p-8">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+                <div className="flex flex-col items-center">
+                  <Loader2 className="h-8 w-8 animate-spin mb-2 text-primary" />
+                  <p className="text-sm text-muted-foreground">Loading profiles...</p>
+                </div>
               </div>
             ) : error ? (
               <Card>
                 <CardContent className="pt-6">
                   <div className="flex items-center text-destructive gap-2">
                     <AlertCircle size={20} />
-                    <p>{t('paymentVerification.loadError', 'Error loading payment data')}</p>
+                    <p>{t('paymentVerification.loadError', 'Error loading payment data')}: {error.message}</p>
                   </div>
                 </CardContent>
               </Card>
@@ -250,7 +270,7 @@ const PaymentVerification: React.FC = () => {
                           size="sm" 
                           className="flex-1"
                           onClick={() => handleVerify(profile.id)}
-                          disabled={updatePaymentStatus.isPending}
+                          disabled={isUpdating}
                         >
                           <CheckIcon className="h-4 w-4 mr-1" />
                           {t('paymentVerification.verify', 'Verify')}
@@ -260,7 +280,7 @@ const PaymentVerification: React.FC = () => {
                           size="sm" 
                           className="flex-1"
                           onClick={() => handleReject(profile.id)}
-                          disabled={updatePaymentStatus.isPending}
+                          disabled={isUpdating}
                         >
                           <XIcon className="h-4 w-4 mr-1" />
                           {t('paymentVerification.reject', 'Reject')}

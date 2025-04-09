@@ -1,3 +1,4 @@
+import React, { Suspense } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { Loader2 } from "lucide-react";
 import { Redirect } from "wouter";
@@ -11,12 +12,23 @@ interface ProtectedRouteProps {
   requiredRoles?: string[];
 }
 
-export function ProtectedRoute({ 
+// Loading fallback component
+const LoadingFallback = () => (
+  <div className="flex items-center justify-center min-h-[50vh]">
+    <div className="text-center">
+      <Loader2 className="h-8 w-8 animate-spin mx-auto mb-4" />
+      <p className="text-muted-foreground">Loading page content...</p>
+    </div>
+  </div>
+);
+
+// The actual protected route content
+const ProtectedRouteContent = ({ 
   children, 
   adminOnly = false, 
   matrimonialOnly = false,
   requiredRoles = []
-}: ProtectedRouteProps) {
+}: ProtectedRouteProps) => {
   const { user, isLoading, hasRole, isAdmin, isMatrimonialUser } = useAuth();
 
   if (isLoading) {
@@ -98,4 +110,13 @@ export function ProtectedRoute({
   }
 
   return <>{children}</>;
+};
+
+// The exported component with Suspense handling
+export function ProtectedRoute(props: ProtectedRouteProps) {
+  return (
+    <Suspense fallback={<LoadingFallback />}>
+      <ProtectedRouteContent {...props} />
+    </Suspense>
+  );
 }

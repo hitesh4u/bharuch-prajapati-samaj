@@ -1,12 +1,27 @@
-import React from 'react';
+import React, { Suspense } from 'react';
 import { useLocation, Link } from 'wouter';
 import { useAuth } from '@/hooks/use-auth';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { Users, Heart, Settings, Home, ChevronRight, GraduationCap, MessageCircle, Sliders, CreditCard } from 'lucide-react';
+import { Users, Heart, Settings, Home, GraduationCap, MessageCircle, Sliders, CreditCard, Loader2 } from 'lucide-react';
 
-const AdminLayout = ({ children }: { children: React.ReactNode }) => {
+// Fallback loading component
+const AdminContentFallback = () => (
+  <div className="flex items-center justify-center p-8 min-h-[70vh]">
+    <div className="text-center">
+      <Loader2 className="h-10 w-10 animate-spin mx-auto mb-4 text-primary" />
+      <p className="text-muted-foreground">Loading admin content...</p>
+    </div>
+  </div>
+);
+
+interface AdminLayoutProps {
+  children: React.ReactNode;
+}
+
+// Admin layout content that wraps the children
+const AdminLayoutContent = ({ children }: AdminLayoutProps) => {
   const [location] = useLocation();
   const { user } = useAuth();
   const { t } = useTranslation(['admin', 'common']);
@@ -54,8 +69,6 @@ const AdminLayout = ({ children }: { children: React.ReactNode }) => {
       icon: Sliders,
     },
   ];
-
-
 
   return (
     <div className="flex min-h-screen bg-muted/10">
@@ -113,10 +126,21 @@ const AdminLayout = ({ children }: { children: React.ReactNode }) => {
       {/* Main content */}
       <div className="flex-1 flex flex-col">
         <main className="flex-1 bg-muted/10">
-          {children}
+          <Suspense fallback={<AdminContentFallback />}>
+            {children}
+          </Suspense>
         </main>
       </div>
     </div>
+  );
+};
+
+// Main exported component with error boundary
+const AdminLayout = (props: AdminLayoutProps) => {
+  return (
+    <Suspense fallback={<AdminContentFallback />}>
+      <AdminLayoutContent {...props} />
+    </Suspense>
   );
 };
 
