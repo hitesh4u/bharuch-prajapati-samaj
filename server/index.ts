@@ -44,7 +44,8 @@ app.use((req, res, next) => {
     const duration = Date.now() - start;
     if (path.startsWith("/api")) {
       let logLine = `${req.method} ${path} ${res.statusCode} in ${duration}ms`;
-      if (capturedJsonResponse) {
+      // Only log small responses or just the status for large responses
+      if (capturedJsonResponse && Object.keys(capturedJsonResponse).length < 5) {
         logLine += ` :: ${JSON.stringify(capturedJsonResponse)}`;
       }
 

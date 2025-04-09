@@ -11,8 +11,8 @@ class NotificationScheduler {
   private task: cron.ScheduledTask;
   
   constructor() {
-    // Schedule to run every minute to process and retry failed notifications
-    this.task = cron.schedule('* * * * *', async () => {
+    // Schedule to run every 5 minutes to process and retry failed notifications
+    this.task = cron.schedule('*/5 * * * *', async () => {
       try {
         await this.processNotifications();
       } catch (error) {
@@ -20,14 +20,14 @@ class NotificationScheduler {
       }
     });
     
-    console.log('Notification scheduler initialized - processing notifications every minute');
+    console.log('Notification scheduler initialized - processing notifications every 5 minutes');
     
-    // Run immediately on startup (after 5 seconds)
+    // Run immediately on startup (after 15 seconds) to give server time to fully initialize
     setTimeout(() => {
       this.processNotifications().catch(error => {
         console.error('Error in initial notification processing:', error);
       });
-    }, 5000);
+    }, 15000);
   }
   
   /**

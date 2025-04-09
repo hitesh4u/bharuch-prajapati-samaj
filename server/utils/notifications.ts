@@ -372,10 +372,11 @@ export async function sendNewMatrimonialProfileNotification(
 /**
  * Retry sending failed notifications up to a maximum retry count
  * @param maxRetries The maximum number of retry attempts (default: 3)
+ * @param batchSize The maximum number of notifications to process at once (default: 10)
  */
-export async function retryFailedNotifications(maxRetries: number = 3): Promise<void> {
+export async function retryFailedNotifications(maxRetries: number = 3, batchSize: number = 10): Promise<void> {
   try {
-    // Get all failed notifications with retry count less than maxRetries
+    // Get a limited batch of failed notifications with retry count less than maxRetries
     const failedNotifications = await db
       .select()
       .from(notifications)
@@ -384,7 +385,8 @@ export async function retryFailedNotifications(maxRetries: number = 3): Promise<
           eq(notifications.status, 'failed'),
           sql`${notifications.retryCount} < ${maxRetries}`
         )
-      );
+      )
+      .limit(batchSize); // Process only a limited batch at a time
     
     if (failedNotifications.length === 0) {
       return;
