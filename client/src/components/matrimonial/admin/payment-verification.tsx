@@ -1,292 +1,248 @@
 import React, { useState } from 'react';
-import { useQuery, useMutation } from '@tanstack/react-query';
-import { apiRequest, queryClient } from '@/lib/queryClient';
-import { 
-  Card, 
-  CardContent, 
-  CardDescription, 
-  CardFooter, 
-  CardHeader, 
-  CardTitle 
-} from '@/components/ui/card';
-import { 
-  Table, 
-  TableBody, 
-  TableCaption, 
-  TableCell, 
-  TableHead, 
-  TableHeader, 
-  TableRow 
-} from '@/components/ui/table';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { apiRequest } from '@/lib/queryClient';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { 
-  Tabs, 
-  TabsContent, 
-  TabsList, 
-  TabsTrigger 
-} from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
-import { Loader2, CheckCircle, XCircle, Search } from 'lucide-react';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Separator } from '@/components/ui/separator';
+import { CheckIcon, XIcon, AlertCircle, CreditCard, DownloadIcon, ExternalLinkIcon } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useTranslation } from 'react-i18next';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
 
-type ProfilePayment = {
+interface MatrimonialProfile {
   id: number;
   name: string;
-  userId: number;
-  paymentStatus: 'pending' | 'paid' | 'failed';
+  uniqueId: string;
+  email: string;
+  contact: string;
+  paymentStatus: string;
+  paymentAmount: string | null;
   paymentReference: string | null;
   paymentDate: string | null;
-  paymentAmount: number | null;
+  paymentProof: string | null;
   createdAt: string;
-};
+}
 
-export default function PaymentVerification() {
+const PaymentVerification: React.FC = () => {
   const { t } = useTranslation();
   const { toast } = useToast();
-  const [searchQuery, setSearchQuery] = useState('');
-  const [profileIdToVerify, setProfileIdToVerify] = useState<number | null>(null);
-  const [paymentReference, setPaymentReference] = useState('');
+  const queryClient = useQueryClient();
+  const [activeTab, setActiveTab] = useState<string>('pending');
 
-  // Fetch all profiles with pending payments
-  const { data: pendingPayments, isLoading, refetch } = useQuery<ProfilePayment[]>({
-    queryKey: ['/api/payments/pending'],
+  // Fetch profiles based on payment status
+  const { data: profiles = [], isLoading, error } = useQuery({
+    queryKey: ['/api/matrimonial/profiles/by-payment-status', activeTab],
     queryFn: async () => {
-      const res = await apiRequest('GET', '/api/payments/pending');
-      if (!res.ok) {
-        throw new Error('Failed to fetch pending payments');
+      const response = await fetch(`/api/matrimonial/profiles/by-payment-status?status=${activeTab}`);
+      if (!response.ok) {
+        throw new Error('Failed to fetch profiles');
       }
-      return res.json();
+      return response.json();
     },
   });
 
   // Mutation for updating payment status
-  const verifyPaymentMutation = useMutation({
-    mutationFn: async ({ profileId, paymentReference }: { profileId: number; paymentReference: string }) => {
-      const res = await apiRequest('POST', `/api/payments/manual-update/${profileId}`, {
-        paymentStatus: 'paid',
-        paymentReference,
-        paymentAmount: 500, // This should be fetched from system settings
+  const updatePaymentStatus = useMutation({
+    mutationFn: async ({ id, status, adminComment }: { id: number; status: string; adminComment?: string }) => {
+      const response = await fetch(`/api/matrimonial/profile/${id}/payment-status`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ status, adminComment }),
       });
       
-      if (!res.ok) {
-        throw new Error('Failed to verify payment');
+      if (!response.ok) {
+        throw new Error('Failed to update payment status');
       }
       
-      return res.json();
+      return response.json();
     },
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/matrimonial/profiles/by-payment-status'] });
       toast({
-        title: t('matrimonial.payment.verificationSuccess', 'Payment Verified'),
-        description: t('matrimonial.payment.userRoleUpdated', 'User role has been upgraded to "matrimonial"'),
+        title: t('paymentVerification.statusUpdated', 'Payment status updated'),
+        description: t('paymentVerification.statusUpdatedSuccess', 'Profile payment status has been updated successfully'),
       });
-      
-      // Reset state and refetch data
-      setProfileIdToVerify(null);
-      setPaymentReference('');
-      refetch();
-      
-      // Invalidate relevant queries
-      queryClient.invalidateQueries({ queryKey: ['/api/payments/pending'] });
-      queryClient.invalidateQueries({ queryKey: ['/api/matrimonial/profiles/admin/all'] });
     },
-    onError: (error) => {
-      console.error('Payment verification error:', error);
+    onError: (error: any) => {
       toast({
-        title: t('matrimonial.payment.verificationError', 'Verification Failed'),
-        description: error instanceof Error ? error.message : 'An unknown error occurred',
         variant: 'destructive',
+        title: t('paymentVerification.statusUpdateFailed', 'Failed to update payment status'),
+        description: error.message || t('paymentVerification.tryAgain', 'Please try again later'),
       });
     },
   });
 
-  // Filter profiles based on search query
-  const filteredPayments = pendingPayments?.filter(payment => {
-    if (!searchQuery) return true;
-    
-    // Convert to lowercase for case-insensitive search
-    const query = searchQuery.toLowerCase();
-    return (
-      payment.name.toLowerCase().includes(query) ||
-      payment.paymentReference?.toLowerCase().includes(query) || 
-      payment.id.toString().includes(query)
-    );
-  });
-
-  const handleVerifyPayment = (profileId: number) => {
-    setProfileIdToVerify(profileId);
-    setPaymentReference(''); // Reset reference number
+  // Handle verification
+  const handleVerify = (id: number) => {
+    updatePaymentStatus.mutate({ id, status: 'verified' });
   };
 
-  const confirmVerification = () => {
-    if (!profileIdToVerify) return;
-    
-    verifyPaymentMutation.mutate({
-      profileId: profileIdToVerify,
-      paymentReference: paymentReference || `MANUAL-${Math.random().toString(36).substring(2, 10).toUpperCase()}`,
+  // Handle rejection
+  const handleReject = (id: number) => {
+    const reason = prompt(t('paymentVerification.rejectReason', 'Enter reason for rejection (optional):'));
+    updatePaymentStatus.mutate({ 
+      id, 
+      status: 'rejected',
+      adminComment: reason || undefined 
     });
   };
 
-  if (isLoading) {
-    return (
-      <Card className="w-full">
-        <CardContent className="pt-6">
-          <div className="flex justify-center items-center h-40">
-            <Loader2 className="h-8 w-8 animate-spin text-purple-600" />
-            <span className="ml-2 text-lg text-purple-600">Loading payments...</span>
-          </div>
-        </CardContent>
-      </Card>
-    );
-  }
+  // Format date
+  const formatDate = (dateString: string | null) => {
+    if (!dateString) return '';
+    const date = new Date(dateString);
+    return new Intl.DateTimeFormat('en-IN', {
+      year: 'numeric',
+      month: 'short',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+    }).format(date);
+  };
 
   return (
-    <Card className="w-full">
-      <CardHeader>
-        <CardTitle>Payment Verification</CardTitle>
-        <CardDescription>
-          Manually verify payments and upgrade users to matrimonial role
-        </CardDescription>
-      </CardHeader>
-      
-      <CardContent>
-        <div className="flex items-center space-x-2 mb-6">
-          <div className="relative flex-1">
-            <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-            <Input
-              type="search"
-              placeholder="Search by name or payment reference..."
-              className="pl-8"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-            />
-          </div>
-          <Button
-            variant="outline"
-            onClick={() => refetch()}
-            className="flex items-center gap-1"
-          >
-            <span>Refresh</span>
-          </Button>
-        </div>
-        
-        {filteredPayments && filteredPayments.length > 0 ? (
-          <Table>
-            <TableCaption>List of profiles with pending payments</TableCaption>
-            <TableHeader>
-              <TableRow>
-                <TableHead>ID</TableHead>
-                <TableHead>Name</TableHead>
-                <TableHead>Payment Ref</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Date</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {filteredPayments.map((payment) => (
-                <TableRow key={payment.id} className={payment.paymentStatus === 'pending' ? 'bg-amber-50' : ''}>
-                  <TableCell>{payment.id}</TableCell>
-                  <TableCell className="font-medium">{payment.name}</TableCell>
-                  <TableCell>{payment.paymentReference || '-'}</TableCell>
-                  <TableCell>
-                    <Badge
-                      variant={
-                        payment.paymentStatus === 'paid' ? 'default' :
-                        payment.paymentStatus === 'pending' ? 'secondary' : 'destructive'
-                      }
-                    >
-                      {payment.paymentStatus}
-                    </Badge>
-                  </TableCell>
-                  <TableCell>
-                    {payment.paymentDate 
-                      ? new Date(payment.paymentDate).toLocaleDateString() 
-                      : new Date(payment.createdAt).toLocaleDateString()}
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <Dialog>
-                      <DialogTrigger asChild>
-                        <Button 
-                          variant="outline" 
-                          size="sm"
-                          className="text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50"
-                          onClick={() => handleVerifyPayment(payment.id)}
+    <div className="space-y-6">
+      <Tabs defaultValue="pending" value={activeTab} onValueChange={setActiveTab} className="w-full">
+        <TabsList className="grid w-full grid-cols-3">
+          <TabsTrigger value="pending">
+            {t('paymentVerification.pending', 'Pending')}
+            {activeTab === 'pending' && profiles.length > 0 && (
+              <Badge variant="destructive" className="ml-2">{profiles.length}</Badge>
+            )}
+          </TabsTrigger>
+          <TabsTrigger value="verified">{t('paymentVerification.verified', 'Verified')}</TabsTrigger>
+          <TabsTrigger value="rejected">{t('paymentVerification.rejected', 'Rejected')}</TabsTrigger>
+        </TabsList>
+
+        {['pending', 'verified', 'rejected'].map((status) => (
+          <TabsContent key={status} value={status} className="mt-6">
+            {isLoading ? (
+              <div className="flex items-center justify-center p-8">
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+              </div>
+            ) : error ? (
+              <Card>
+                <CardContent className="pt-6">
+                  <div className="flex items-center text-destructive gap-2">
+                    <AlertCircle size={20} />
+                    <p>{t('paymentVerification.loadError', 'Error loading payment data')}</p>
+                  </div>
+                </CardContent>
+              </Card>
+            ) : profiles.length === 0 ? (
+              <Card>
+                <CardContent className="pt-6">
+                  <div className="flex flex-col items-center justify-center p-6 text-center">
+                    <CreditCard size={48} className="text-muted-foreground mb-4" />
+                    <h3 className="text-lg font-medium">
+                      {t('paymentVerification.noProfiles', 'No profiles found')}
+                    </h3>
+                    <p className="text-muted-foreground">
+                      {t('paymentVerification.noProfilesWithStatus', 'There are no profiles with {{status}} payment status', { status })}
+                    </p>
+                  </div>
+                </CardContent>
+              </Card>
+            ) : (
+              <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                {profiles.map((profile: MatrimonialProfile) => (
+                  <Card key={profile.id} className="overflow-hidden">
+                    <CardHeader className="pb-2">
+                      <div className="flex justify-between items-start">
+                        <div>
+                          <CardTitle className="text-lg">{profile.name}</CardTitle>
+                          <CardDescription>{profile.uniqueId}</CardDescription>
+                        </div>
+                        <Badge 
+                          variant={
+                            profile.paymentStatus === 'verified' ? 'default' : 
+                            profile.paymentStatus === 'rejected' ? 'destructive' : 
+                            'outline'
+                          }
                         >
-                          Verify Payment
-                        </Button>
-                      </DialogTrigger>
-                      <DialogContent>
-                        <DialogHeader>
-                          <DialogTitle>Verify Payment</DialogTitle>
-                          <DialogDescription>
-                            This will mark the payment as verified and upgrade the user to matrimonial role.
-                          </DialogDescription>
-                        </DialogHeader>
-                        
-                        <div className="grid gap-4 py-4">
-                          <div className="grid gap-2">
-                            <Label htmlFor="reference">Payment Reference (optional)</Label>
-                            <Input
-                              id="reference"
-                              placeholder="Enter UPI/Bank reference number"
-                              value={paymentReference}
-                              onChange={(e) => setPaymentReference(e.target.value)}
-                            />
-                            <p className="text-sm text-muted-foreground">
-                              If left blank, a reference will be auto-generated
-                            </p>
-                          </div>
+                          {profile.paymentStatus}
+                        </Badge>
+                      </div>
+                    </CardHeader>
+                    <CardContent className="pb-2">
+                      <div className="space-y-2 text-sm">
+                        <div className="grid grid-cols-3 gap-1">
+                          <span className="text-muted-foreground">{t('profile.email', 'Email')}:</span>
+                          <span className="col-span-2 font-medium">{profile.email}</span>
+                        </div>
+                        <div className="grid grid-cols-3 gap-1">
+                          <span className="text-muted-foreground">{t('profile.contact', 'Contact')}:</span>
+                          <span className="col-span-2 font-medium">{profile.contact}</span>
+                        </div>
+                        <div className="grid grid-cols-3 gap-1">
+                          <span className="text-muted-foreground">{t('profile.amount', 'Amount')}:</span>
+                          <span className="col-span-2 font-medium">₹{profile.paymentAmount || 'N/A'}</span>
+                        </div>
+                        <div className="grid grid-cols-3 gap-1">
+                          <span className="text-muted-foreground">{t('profile.reference', 'Reference')}:</span>
+                          <span className="col-span-2 font-medium">{profile.paymentReference || 'N/A'}</span>
+                        </div>
+                        <div className="grid grid-cols-3 gap-1">
+                          <span className="text-muted-foreground">{t('profile.date', 'Date')}:</span>
+                          <span className="col-span-2 font-medium">{formatDate(profile.paymentDate) || 'N/A'}</span>
+                        </div>
+                        <div className="grid grid-cols-3 gap-1">
+                          <span className="text-muted-foreground">{t('profile.created', 'Created')}:</span>
+                          <span className="col-span-2 font-medium">{formatDate(profile.createdAt)}</span>
                         </div>
                         
-                        <DialogFooter>
-                          <Button 
-                            type="submit" 
-                            disabled={verifyPaymentMutation.isPending}
-                            onClick={confirmVerification}
-                            className="bg-emerald-600 hover:bg-emerald-700"
-                          >
-                            {verifyPaymentMutation.isPending ? (
-                              <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Verifying</>
-                            ) : (
-                              <>Confirm Verification</>
-                            )}
-                          </Button>
-                        </DialogFooter>
-                      </DialogContent>
-                    </Dialog>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        ) : (
-          <div className="py-12 text-center bg-gray-50 rounded-md">
-            <CheckCircle className="mx-auto h-12 w-12 text-green-300 mb-4" />
-            <h3 className="text-lg font-medium text-gray-900">No Pending Payments</h3>
-            <p className="text-gray-500 mt-2">
-              There are no profiles with pending payments that require verification
-            </p>
-          </div>
-        )}
-      </CardContent>
-      
-      <CardFooter className="bg-blue-50 border-t border-blue-100">
-        <div className="text-sm text-blue-700">
-          <p>Once verified, users will automatically be upgraded to matrimonial role and will be able to access all matrimonial features.</p>
-        </div>
-      </CardFooter>
-    </Card>
+                        {profile.paymentProof && (
+                          <div className="mt-3">
+                            <Button 
+                              variant="outline" 
+                              size="sm" 
+                              className="w-full"
+                              onClick={() => profile.paymentProof && window.open(profile.paymentProof, '_blank')}
+                            >
+                              <ExternalLinkIcon className="h-4 w-4 mr-2" />
+                              {t('paymentVerification.viewProof', 'View Payment Proof')}
+                            </Button>
+                          </div>
+                        )}
+                      </div>
+                    </CardContent>
+                    
+                    {status === 'pending' && (
+                      <CardFooter className="flex gap-2 pt-2">
+                        <Button 
+                          variant="default" 
+                          size="sm" 
+                          className="flex-1"
+                          onClick={() => handleVerify(profile.id)}
+                          disabled={updatePaymentStatus.isPending}
+                        >
+                          <CheckIcon className="h-4 w-4 mr-1" />
+                          {t('paymentVerification.verify', 'Verify')}
+                        </Button>
+                        <Button 
+                          variant="outline" 
+                          size="sm" 
+                          className="flex-1"
+                          onClick={() => handleReject(profile.id)}
+                          disabled={updatePaymentStatus.isPending}
+                        >
+                          <XIcon className="h-4 w-4 mr-1" />
+                          {t('paymentVerification.reject', 'Reject')}
+                        </Button>
+                      </CardFooter>
+                    )}
+                  </Card>
+                ))}
+              </div>
+            )}
+          </TabsContent>
+        ))}
+      </Tabs>
+    </div>
   );
-}
+};
+
+export default PaymentVerification;

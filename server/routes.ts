@@ -778,6 +778,103 @@ app.get("/api/payments/pending", async (req, res) => {
     }
 });
 
+// Get matrimonial profiles by payment status
+app.get("/api/matrimonial/profiles/by-payment-status", async (req, res) => {
+    // This endpoint is for admin use to view payments by status
+    if (!req.isAuthenticated() || req.user?.role !== "admin") {
+      return res.status(403).json({ error: "Unauthorized. Only admins can perform this action." });
+    }
+    
+    const status = req.query.status as string || 'pending';
+    
+    try {
+      // Get all profiles with specified payment status
+      const profiles = await storage.getMatrimonialProfilesByPaymentStatus(status);
+      
+      res.json(profiles);
+    } catch (error) {
+      console.error(`Error fetching profiles with payment status ${status}:`, error);
+      res.status(500).json({ 
+        error: `Failed to fetch profiles with payment status ${status}`,
+        details: error instanceof Error ? error.message : String(error)
+      });
+    }
+});
+
+// Update matrimonial profile payment status
+app.post("/api/matrimonial/profile/:id/payment-status", async (req, res) => {
+    if (!req.isAuthenticated() || req.user?.role !== "admin") {
+      return res.status(403).json({ error: "Unauthorized. Only admins can perform this action." });
+    }
+    
+    const profileId = parseInt(req.params.id);
+    if (isNaN(profileId)) {
+      return res.status(400).json({ error: "Invalid profile ID" });
+    }
+    
+    try {
+      const { status, adminComment } = req.body;
+      
+      if (!status || typeof status !== 'string') {
+        return res.status(400).json({ error: "Invalid payment status" });
+      }
+      
+      // Get the profile first to check if it exists
+      const profile = await storage.getMatrimonialProfile(profileId);
+      if (!profile) {
+        return res.status(404).json({ error: "Profile not found" });
+      }
+      
+      // Update payment status
+      const updatedProfile = await storage.updateMatrimonialProfile(profileId, {
+        paymentStatus: status,
+        adminComment: adminComment || profile.adminComment,
+        paymentDate: status === 'verified' ? new Date() : profile.paymentDate
+      });
+      
+      // If payment is verified, update the user's role to matrimonial
+      if (status === 'verified' && profile.userId) {
+        await storage.updateUserRole(profile.userId, 'matrimonial');
+        
+        // Create a notification for the user
+        await storage.createNotification({
+          type: 'matrimonial_payment_received',
+          title: 'Payment Verified',
+          message: 'Your payment has been verified by an administrator. Your profile is now active.',
+          recipientId: profile.userId,
+          relatedEntityId: profileId,
+          relatedEntityType: 'matrimonial_profile',
+          deliveryMethod: 'in_app'
+        });
+      }
+      
+      // If payment is rejected, create a rejection notification
+      if (status === 'rejected' && profile.userId) {
+        await storage.createNotification({
+          type: 'matrimonial_payment_received',
+          title: 'Payment Rejected',
+          message: `Your payment verification was rejected. ${adminComment ? 'Reason: ' + adminComment : 'Please contact the administrator for more information.'}`,
+          recipientId: profile.userId,
+          relatedEntityId: profileId,
+          relatedEntityType: 'matrimonial_profile',
+          deliveryMethod: 'in_app'
+        });
+      }
+      
+      res.json({
+        success: true,
+        message: `Payment status updated to ${status}`,
+        profile: updatedProfile
+      });
+    } catch (error) {
+      console.error("Error updating payment status:", error);
+      res.status(500).json({ 
+        error: "Failed to update payment status",
+        details: error instanceof Error ? error.message : String(error)
+      });
+    }
+});
+
 app.post("/api/payments/manual-update/:profileId", async (req, res) => {
     // This endpoint is for admin use to manually update payment status
     if (!req.isAuthenticated() || req.user?.role !== "admin") {
