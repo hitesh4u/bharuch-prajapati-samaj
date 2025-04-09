@@ -24,6 +24,11 @@ export interface IStorage {
   updatePaymentTransaction(id: number, status: string, transactionId?: string): Promise<PaymentTransaction>;
   processPaymentWebhook(data: any): Promise<{success: boolean; message: string}>;
   
+  // System settings methods
+  getSystemSettingByKey(key: string): Promise<SystemSetting | undefined>;
+  getAllSystemSettings(): Promise<SystemSetting[]>;
+  updateSystemSetting(key: string, value: string, userId: number): Promise<SystemSetting>;
+  
   // Blood Donor methods
   getDonors(): Promise<Donor[]>;
   searchDonors(criteria: SearchDonor): Promise<Donor[]>;
@@ -579,6 +584,53 @@ export class DatabaseStorage implements IStorage {
       .from(systemSettings)
       .where(eq(systemSettings.key, 'profile_view_limit'));
     return setting ? parseInt(setting.value) : 3; // Default limit is 3
+  }
+  
+  async getSystemSettingByKey(key: string): Promise<SystemSetting | undefined> {
+    const [setting] = await db
+      .select()
+      .from(systemSettings)
+      .where(eq(systemSettings.key, key));
+    return setting;
+  }
+  
+  async getAllSystemSettings(): Promise<SystemSetting[]> {
+    return await db
+      .select()
+      .from(systemSettings)
+      .orderBy(systemSettings.key);
+  }
+  
+  async updateSystemSetting(key: string, value: string, userId: number): Promise<SystemSetting> {
+    const [existingSetting] = await db
+      .select()
+      .from(systemSettings)
+      .where(eq(systemSettings.key, key));
+    
+    if (existingSetting) {
+      // Update existing setting
+      const [updated] = await db
+        .update(systemSettings)
+        .set({ 
+          value,
+          updatedAt: new Date(),
+          updatedBy: userId
+        })
+        .where(eq(systemSettings.key, key))
+        .returning();
+      return updated;
+    } else {
+      // Create new setting
+      const [newSetting] = await db
+        .insert(systemSettings)
+        .values({
+          key,
+          value,
+          updatedBy: userId
+        })
+        .returning();
+      return newSetting;
+    }
   }
 
   // Member methods implementation

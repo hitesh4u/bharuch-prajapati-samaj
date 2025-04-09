@@ -4,7 +4,7 @@ import { useAuth } from '@/hooks/use-auth';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { Users, Heart, Settings, Home, ChevronRight, GraduationCap, MessageCircle } from 'lucide-react';
+import { Users, Heart, Settings, Home, ChevronRight, GraduationCap, MessageCircle, Sliders } from 'lucide-react';
 
 const AdminLayout = ({ children }: { children: React.ReactNode }) => {
   const [location] = useLocation();
@@ -42,6 +42,11 @@ const AdminLayout = ({ children }: { children: React.ReactNode }) => {
       title: t('settings', 'Settings'),
       href: "/admin/settings",
       icon: Settings,
+    },
+    {
+      title: t('systemSettings', 'System Settings'),
+      href: "/admin/system-settings",
+      icon: Sliders,
     },
   ];
 

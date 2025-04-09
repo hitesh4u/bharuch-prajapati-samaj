@@ -24,9 +24,29 @@ export function PaymentQRCode({ profileId, onPaymentComplete }: PaymentQRCodePro
   const [paymentStatus, setPaymentStatus] = useState<'pending' | 'paid' | 'failed'>('pending');
   const [isInitiating, setIsInitiating] = useState(false);
   const [isVerifying, setIsVerifying] = useState(false);
-
+  const [paymentAmount, setPaymentAmount] = useState<string>('500'); // Default amount
+  
+  // Get payment amount from system settings 
+  useEffect(() => {
+    const fetchPaymentAmount = async () => {
+      try {
+        const response = await fetch('/api/system/settings/matrimonial_payment_amount');
+        const data = await response.json();
+        
+        if (data?.success && data?.setting?.value) {
+          setPaymentAmount(data.setting.value);
+        }
+      } catch (error) {
+        console.error('Error fetching payment amount:', error);
+        // Keep using default payment amount if fetch fails
+      }
+    };
+    
+    fetchPaymentAmount();
+  }, []);
+  
   // QR code image URL - this would be a dynamic QR code in production
-  const upiPaymentString = `upi://pay?pa=39510269849@sbi&pn=PRAJAPATI%20SAMAJ%20EDUCATION%20AND&am=500.00&cu=INR&tn=Matrimonial%20Profile%20Activation%20${profileId || 'unknown'}`;
+  const upiPaymentString = `upi://pay?pa=39510269849@sbi&pn=PRAJAPATI%20SAMAJ%20EDUCATION%20AND&am=${paymentAmount}.00&cu=INR&tn=Matrimonial%20Profile%20Activation%20${profileId || 'unknown'}`;
   const qrCodeUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(upiPaymentString)}`;
 
   useEffect(() => {
@@ -99,7 +119,7 @@ export function PaymentQRCode({ profileId, onPaymentComplete }: PaymentQRCodePro
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           profileId,
-          amount: 500, // Fixed amount for now
+          amount: parseInt(paymentAmount), // Use dynamic amount from system settings
           paymentMethod: 'qr_code'
         })
       });
@@ -211,7 +231,7 @@ export function PaymentQRCode({ profileId, onPaymentComplete }: PaymentQRCodePro
         <CardHeader className="bg-gradient-to-r from-purple-500 to-indigo-600 text-white p-6 rounded-t-lg">
           <CardTitle className="text-2xl font-bold flex items-center gap-2">
             {t('matrimonial.payment.title')}
-            <Badge className="ml-2 bg-white text-purple-700">₹500</Badge>
+            <Badge className="ml-2 bg-white text-purple-700">₹{paymentAmount}</Badge>
           </CardTitle>
           <CardDescription className="text-purple-100 font-medium">
             {t('matrimonial.payment.subtitle')}
@@ -270,7 +290,7 @@ export function PaymentQRCode({ profileId, onPaymentComplete }: PaymentQRCodePro
             <ol className="text-sm text-gray-700 list-decimal pl-5 space-y-1">
               <li>{t('matrimonial.payment.step1', 'Open any UPI app (Google Pay, PhonePe, Paytm, or other UPI app)')}</li>
               <li>{t('matrimonial.payment.step2', 'Scan the QR code above using your payment app')}</li>
-              <li>{t('matrimonial.payment.step3', 'Verify the amount (₹500) and make the payment')}</li>
+              <li>{t('matrimonial.payment.step3', `Verify the amount (₹${paymentAmount}) and make the payment`)}</li>
               <li>{t('matrimonial.payment.step4', 'After payment, click "Verify Payment" below to activate your profile')}</li>
             </ol>
           </div>

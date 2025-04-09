@@ -11,6 +11,7 @@ import AdminDashboard from "@/pages/admin/dashboard";
 import AdminMatrimonial from "@/pages/admin/matrimonial";
 import AdminUsers from "@/pages/admin/users";
 import AdminSettings from "@/pages/admin/settings";
+import AdminSystemSettings from "@/pages/admin/system-settings";
 import AdminCareerGuidance from "@/pages/admin/career-guidance";
 import AdminMembers from "@/pages/admin/members";
 import WhatsappBroadcast from "@/pages/admin/whatsapp-broadcast";
@@ -81,6 +82,12 @@ function Router() {
           <Route path="/admin/whatsapp-broadcast">
             <ProtectedRoute adminOnly>
               <WhatsappBroadcast />
+            </ProtectedRoute>
+          </Route>
+
+          <Route path="/admin/system-settings">
+            <ProtectedRoute adminOnly>
+              <AdminSystemSettings />
             </ProtectedRoute>
           </Route>
 

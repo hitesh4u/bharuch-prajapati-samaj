@@ -815,6 +815,56 @@ export function registerRoutes(app: Express) {
     }
   });
   
+  // System Settings Endpoints
+  app.get("/api/system/settings", async (req, res) => {
+    try {
+      const settings = await storage.getAllSystemSettings();
+      res.json({ success: true, settings });
+    } catch (error) {
+      console.error("Error fetching system settings:", error);
+      res.status(500).json({ error: "Failed to fetch system settings" });
+    }
+  });
+  
+  // Get a specific system setting by key
+  app.get("/api/system/settings/:key", async (req, res) => {
+    try {
+      const { key } = req.params;
+      const setting = await storage.getSystemSettingByKey(key);
+      
+      if (!setting) {
+        return res.status(404).json({ error: "Setting not found" });
+      }
+      
+      res.json({ success: true, setting });
+    } catch (error) {
+      console.error("Error fetching system setting:", error);
+      res.status(500).json({ error: "Failed to fetch system setting" });
+    }
+  });
+  
+  // Update a system setting (admin only)
+  app.put("/api/system/settings/:key", async (req, res) => {
+    if (!req.isAuthenticated() || req.user.role !== "admin") {
+      return res.status(403).json({ error: "Only administrators can update system settings" });
+    }
+    
+    try {
+      const { key } = req.params;
+      const { value } = req.body;
+      
+      if (!value) {
+        return res.status(400).json({ error: "Value is required" });
+      }
+      
+      const updated = await storage.updateSystemSetting(key, value, req.user.id);
+      res.json({ success: true, setting: updated });
+    } catch (error) {
+      console.error("Error updating system setting:", error);
+      res.status(500).json({ error: "Failed to update system setting" });
+    }
+  });
+  
   // New endpoint for admin to update profile status (approve/reject/pending)
   app.post("/api/matrimonial/profiles/status/:profileId", async (req, res) => {
     const { status, adminComment, isVisible } = req.body;
