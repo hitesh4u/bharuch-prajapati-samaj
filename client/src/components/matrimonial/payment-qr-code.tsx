@@ -177,6 +177,12 @@ export function PaymentQRCode({ profileId, onPaymentComplete }: PaymentQRCodePro
           description: t('matrimonial.payment.accountActivated', 'Your payment has been verified and your account has been upgraded.'),
           variant: 'default',
         });
+        
+        // Redirect to payment complete page
+        if (profileId) {
+          window.location.href = `/matrimonial/payment-complete?id=${profileId}`;
+          return; // Stop execution after redirect
+        }
       } else if (paymentStatus !== 'paid') {
         toast({
           title: t('matrimonial.payment.paymentPending', 'Payment Pending'),

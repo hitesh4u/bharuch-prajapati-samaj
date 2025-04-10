@@ -16,6 +16,7 @@ type AuthContextType = {
   login: (data: LoginData) => Promise<void>;
   logout: () => Promise<void>;
   register: (data: InsertUser) => Promise<void>;
+  refetchUser: () => Promise<void>;
 };
 
 const AuthContext = createContext<AuthContextType | null>(null);
@@ -26,7 +27,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [safeIsLoading, setSafeIsLoading] = useState(true);
   const [safeError, setSafeError] = useState<Error | null>(null);
 
-  const { data: user, error, isLoading } = useQuery<User>({
+  const { data: user, error, isLoading, refetch } = useQuery<User>({
     queryKey: ["/api/user"],
     queryFn: async () => {
       try {
@@ -117,6 +118,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     },
   });
 
+  // Function to refetch user data
+  const refetchUser = async () => {
+    try {
+      await refetch();
+    } catch (error) {
+      console.error('Error refetching user data:', error);
+    }
+  };
+
   return (
     <AuthContext.Provider
       value={{
@@ -126,6 +136,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         login: loginMutation.mutateAsync,
         logout: logoutMutation.mutateAsync,
         register: registerMutation.mutateAsync,
+        refetchUser,
       }}
     >
       {children}

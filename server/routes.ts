@@ -374,6 +374,31 @@ export function registerRoutes(app: Express) {
       res.status(500).json({ error: "Failed to fetch profiles" });
     }
   });
+  
+  // Get matrimonial profiles for the current user
+  app.get("/api/matrimonial/profiles/user", async (req, res) => {
+    console.log("User profiles request received", {
+      isAuthenticated: req.isAuthenticated(),
+      user: req.user
+    });
+    
+    if (!req.isAuthenticated() || !req.user) {
+      return res.status(401).json({ error: "You must be logged in to view your profiles" });
+    }
+    
+    try {
+      const userId = req.user.id;
+      console.log(`Fetching matrimonial profiles for user ${userId}`);
+      
+      const profiles = await storage.getMatrimonialProfilesByUserId(userId);
+      console.log(`Found ${profiles.length} profiles for user ${userId}`);
+      
+      res.json(profiles);
+    } catch (error) {
+      console.error("Error fetching user profiles:", error);
+      res.status(500).json({ error: "Failed to fetch user profiles" });
+    }
+  });
 
   // Get matrimonial profiles by payment status
   // IMPORTANT: This route must be defined before the /api/matrimonial/profiles/:id route
