@@ -118,25 +118,20 @@ export const insertDonorSchema = createInsertSchema(donors)
 export const searchDonorSchema = z.object({
   name: z.string()
     .max(100, "Name search cannot exceed 100 characters")
-    .regex(/^[A-Za-z\s\.]*$/, "Name search should only contain letters, spaces and periods")
     .transform(val => val.trim())
     .optional(),
     
   bloodType: z.string()
-    .max(3, "Blood type cannot exceed 3 characters")
-    .regex(/^(A|B|AB|O)[+-]?$/, "Invalid blood type format")
+    .max(5, "Blood type cannot exceed 5 characters")
     .transform(val => val.toUpperCase())
     .optional(),
     
   location: z.string()
     .max(50, "Location search cannot exceed 50 characters")
-    .regex(/^[A-Za-z\s-]*$/, "Location should only contain letters, spaces and hyphens")
     .transform(val => val.trim())
     .optional(),
     
   sex: z.string()
-    .length(1, "Sex must be a single character (M/F)")
-    .regex(/^[MF]$/, "Sex must be either M or F")
     .transform(val => val.toUpperCase())
     .optional(),
     

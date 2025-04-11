@@ -512,6 +512,12 @@ export class DatabaseStorage implements IStorage {
       conditions.push(eq(donors.sex, criteria.sex));
     }
 
+    // For age range filtering, we would ideally convert age text to a number
+    // but since our age is stored as text, we'll skip this for now
+    // This could be improved in the future by adding proper age columns
+
+    console.log('Searching donors with conditions:', JSON.stringify(conditions));
+
     return await db
       .select()
       .from(donors)
