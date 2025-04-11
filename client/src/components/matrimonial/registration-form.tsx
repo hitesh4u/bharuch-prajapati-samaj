@@ -82,6 +82,41 @@ export default function RegistrationForm() {
     enabled: isMatrimonialUser(),
   });
 
+  // Check if there's an existing profile and set the editing state
+  useEffect(() => {
+    if (userProfiles && userProfiles.length > 0) {
+      // Get the first profile (users should only have one)
+      const profile = userProfiles[0];
+      setExistingProfile(profile);
+      setIsEditing(true);
+      setCreatedProfileId(profile.id);
+      
+      // Format dates and other values for the form
+      const formattedProfile = {
+        ...profile,
+        // Ensure birthDate is a Date object
+        birthDate: profile.birthDate ? new Date(profile.birthDate) : new Date(),
+        // Convert boolean strings to actual booleans if needed
+        isVegetarian: typeof profile.isVegetarian === 'string' 
+          ? profile.isVegetarian === 'true' 
+          : !!profile.isVegetarian,
+        isMangar: typeof profile.isMangar === 'string' 
+          ? profile.isMangar === 'true' 
+          : !!profile.isMangar,
+        isSani: typeof profile.isSani === 'string' 
+          ? profile.isSani === 'true' 
+          : !!profile.isSani,
+        // Format siblings array properly if it exists
+        siblings: profile.siblings || []
+      };
+      
+      // Reset form with the profile data
+      form.reset(formattedProfile);
+      
+      console.log("Loaded existing profile for editing:", profile);
+    }
+  }, [userProfiles]);
+
   const maxDate = subYears(new Date(), 18);
 
   const form = useForm<InsertMatrimonialProfile>({
@@ -125,6 +160,7 @@ export default function RegistrationForm() {
     name: "siblings",
   });
 
+  // Mutation for creating a new profile
   const registerProfile = useMutation({
     mutationFn: async (data: InsertMatrimonialProfile) => {
       console.log("Submitting profile data:", JSON.stringify(data));
@@ -149,6 +185,7 @@ export default function RegistrationForm() {
     onSuccess: (data) => {
       console.log("Profile created successfully:", data);
       queryClient.invalidateQueries({ queryKey: ["/api/matrimonial/profiles/search"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/matrimonial/profiles/user"] });
       toast({
         title: t("matrimonial.register.success.title"),
         description: t("matrimonial.register.success.description"),
@@ -160,6 +197,47 @@ export default function RegistrationForm() {
       toast({
         title: t("matrimonial.register.error.title"),
         description: error instanceof Error ? error.message : t("matrimonial.register.error.description"),
+        variant: "destructive",
+      });
+    },
+  });
+  
+  // Mutation for updating an existing profile
+  const updateProfile = useMutation({
+    mutationFn: async (data: { id: number, profile: InsertMatrimonialProfile }) => {
+      console.log("Updating profile data:", JSON.stringify(data));
+      
+      try {
+        const res = await apiRequest("PATCH", `/api/matrimonial/profiles/${data.id}`, data.profile);
+        console.log("Update response status:", res.status);
+        
+        if (!res.ok) {
+          console.error("Update error response status:", res.status);
+          const errorText = await res.text();
+          console.error("Update error response text:", errorText);
+          throw new Error(`Failed to update profile: ${errorText}`);
+        }
+        
+        return res.json();
+      } catch (error) {
+        console.error("Error in updateProfile mutation:", error);
+        throw error;
+      }
+    },
+    onSuccess: (data) => {
+      console.log("Profile updated successfully:", data);
+      queryClient.invalidateQueries({ queryKey: ["/api/matrimonial/profiles/search"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/matrimonial/profiles/user"] });
+      toast({
+        title: t("matrimonial.edit.success.title", "Profile Updated"),
+        description: t("matrimonial.edit.success.description", "Your profile has been updated successfully."),
+      });
+    },
+    onError: (error) => {
+      console.error("Profile update failed:", error);
+      toast({
+        title: t("matrimonial.edit.error.title", "Update Failed"),
+        description: error instanceof Error ? error.message : t("matrimonial.edit.error.description", "Failed to update your profile. Please try again."),
         variant: "destructive",
       });
     },
@@ -209,7 +287,93 @@ export default function RegistrationForm() {
 
   const onSubmit = async (data: InsertMatrimonialProfile) => {
     try {
-      // Validate that at least one photo is selected
+      // For editing an existing profile
+      if (isEditing && existingProfile) {
+        // Update the profile with the new data
+        const updatedProfile = await updateProfile.mutateAsync({
+          id: existingProfile.id,
+          profile: data
+        });
+        
+        console.log("Profile updated:", updatedProfile);
+        
+        // Only check for photos if new ones were added
+        if (selectedPhotos.length > 0) {
+          let uploadSuccesses = 0;
+          let uploadFailures = 0;
+          
+          // Upload photos to the updated profile
+          // Function to upload a single photo is defined below
+          const uploadSinglePhoto = (photo: File, isProfilePhoto: boolean, profileId: number): Promise<void> => {
+            return new Promise((resolve, reject) => {
+              // Create form data
+              const formData = new FormData();
+              formData.append('photo', photo);
+              formData.append('isProfilePhoto', isProfilePhoto ? 'true' : 'false');
+              
+              // Use XMLHttpRequest
+              try {
+                const xhr = new XMLHttpRequest();
+                xhr.onreadystatechange = function() {
+                  if (xhr.readyState === 4) {
+                    if (xhr.status >= 200 && xhr.status < 300) {
+                      uploadSuccesses++;
+                      resolve();
+                    } else {
+                      uploadFailures++;
+                      reject(new Error(`Failed to upload photo. Server returned ${xhr.status}`));
+                    }
+                  }
+                };
+                
+                xhr.onerror = function() {
+                  uploadFailures++;
+                  reject(new Error('Network error during photo upload'));
+                };
+                
+                xhr.timeout = 30000;
+                xhr.open('POST', `/api/matrimonial/profiles/${profileId}/photo`, true);
+                xhr.send(formData);
+              } catch (err) {
+                uploadFailures++;
+                reject(err);
+              }
+            });
+          };
+          
+          // Upload photos
+          for (let i = 0; i < selectedPhotos.length; i++) {
+            try {
+              await uploadSinglePhoto(selectedPhotos[i], i === 0, existingProfile.id);
+            } catch (error) {
+              console.error(`Error uploading photo ${i}:`, error);
+            }
+          }
+          
+          // Show feedback about uploads
+          if (uploadFailures > 0) {
+            toast({
+              title: "Partial Photo Upload",
+              description: `${uploadSuccesses} photos uploaded successfully, ${uploadFailures} failed.`,
+              variant: "destructive",
+            });
+          } else if (uploadSuccesses > 0) {
+            toast({
+              title: "Photos Uploaded",
+              description: `Successfully uploaded ${uploadSuccesses} new photos.`,
+            });
+          }
+          
+          // Clear the photo selection
+          setSelectedPhotos([]);
+          setPhotoPreviews([]);
+        }
+        
+        return;
+      }
+      
+      // For creating a new profile
+      // Validate that at least one photo is selected for new profiles
       if (selectedPhotos.length === 0) {
         toast({
           title: t("error"),
@@ -219,7 +383,7 @@ export default function RegistrationForm() {
         return;
       }
 
-      // First, create the profile without explicit extra fields that should be handled by backend
+      // Create a new profile
       // No need to format the birthDate - it's already in the format expected by the schema
       
       // Send the data to the backend
@@ -391,7 +555,7 @@ export default function RegistrationForm() {
               <UserPlus className="h-4 w-4 sm:h-5 sm:w-5" />
             </div>
             <h2 className="text-base sm:text-lg font-semibold bg-clip-text text-transparent bg-gradient-to-r from-indigo-600 to-purple-700">
-              {t("matrimonial.register.title")}
+              {isEditing ? t("matrimonial.edit.title", "Edit Matrimonial Profile") : t("matrimonial.register.title")}
             </h2>
           </div>
         </div>
