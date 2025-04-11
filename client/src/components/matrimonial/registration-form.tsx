@@ -1306,9 +1306,9 @@ export default function RegistrationForm() {
               <Button
                 type="submit"
                 className="w-full md:w-auto bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white transition-all duration-300 shadow-md hover:shadow-lg py-6 px-8 text-lg font-medium rounded-xl"
-                disabled={registerProfile.isPending || updateProfile.isPending}
+                disabled={registerProfile.isPending || updateProfile.isPending || isSubmitting}
               >
-                {registerProfile.isPending || updateProfile.isPending ? (
+                {registerProfile.isPending || updateProfile.isPending || isSubmitting ? (
                   <div className="flex items-center gap-2">
                     <svg className="animate-spin -ml-1 mr-2 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                       <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
