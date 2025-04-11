@@ -89,6 +89,9 @@ export class DatabaseStorage implements IStorage {
           paymentAmount: status.paymentAmount || existingProfile.paymentAmount,
           // Update the status field based on payment status
           status: status.paymentStatus === 'paid' ? 'approved' : existingProfile.status, 
+          // Automatically set the profile to visible and active when payment is verified
+          isVisible: status.paymentStatus === 'paid' ? true : existingProfile.isVisible,
+          isActive: status.paymentStatus === 'paid' ? true : existingProfile.isActive,
           updatedAt: new Date()
         })
         .where(eq(matrimonialProfiles.id, id))

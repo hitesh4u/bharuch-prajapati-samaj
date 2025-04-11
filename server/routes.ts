@@ -878,12 +878,21 @@ app.post("/api/matrimonial/profile/:id/payment-status", async (req, res) => {
         return res.status(404).json({ error: "Profile not found" });
       }
       
-      // Update payment status
-      const updatedProfile = await storage.updateMatrimonialProfile(profileId, {
+      // Update payment status and make profile visible if payment is verified
+      const updateData = {
         paymentStatus: status,
         adminComment: adminComment || profile.adminComment,
         paymentDate: status === 'verified' ? new Date() : profile.paymentDate
-      });
+      };
+      
+      // If payment is verified, automatically set the profile to visible
+      if (status === 'verified') {
+        console.log(`Setting profile ${profileId} to visible as payment is verified`);
+        updateData.isVisible = true;
+        updateData.isActive = true;
+      }
+      
+      const updatedProfile = await storage.updateMatrimonialProfile(profileId, updateData);
       
       // If payment is verified, update the user's role to matrimonial
       if (status === 'verified' && profile.userId) {
