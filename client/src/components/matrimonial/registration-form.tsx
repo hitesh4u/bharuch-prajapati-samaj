@@ -247,6 +247,7 @@ export default function RegistrationForm() {
   const [photoPreviews, setPhotoPreviews] = useState<string[]>([]);
   const [previewIndex, setPreviewIndex] = useState<number>(0);
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
 
   const handlePhotoChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(event.target.files || []);
@@ -286,9 +287,23 @@ export default function RegistrationForm() {
   };
 
   const onSubmit = async (data: InsertMatrimonialProfile) => {
+    console.log("Submit function called, isEditing:", isEditing, "existingProfile:", existingProfile?.id);
+    
+    // Set the submitting state to true to show loading indicators
+    setIsSubmitting(true);
+    
     try {
       // For editing an existing profile
       if (isEditing && existingProfile) {
+        console.log("Attempting to update profile with ID:", existingProfile.id);
+        console.log("Update payload:", JSON.stringify(data, null, 2));
+        
+        // Show toast notification that update is in progress
+        toast({
+          title: t("matrimonial.edit.updating", "Updating Profile..."),
+          description: t("matrimonial.edit.pleaseWait", "Please wait while your profile is being updated."),
+        });
+        
         // Update the profile with the new data
         const updatedProfile = await updateProfile.mutateAsync({
           id: existingProfile.id,
@@ -369,12 +384,22 @@ export default function RegistrationForm() {
           setPhotoPreviews([]);
         }
         
+        // Reset the submitting state
+        setIsSubmitting(false);
+        
+        // Show success toast
+        toast({
+          title: t("matrimonial.edit.success", "Profile Updated"),
+          description: t("matrimonial.edit.successMessage", "Your profile has been successfully updated."),
+        });
+        
         return;
       }
       
       // For creating a new profile
       // Validate that at least one photo is selected for new profiles
       if (selectedPhotos.length === 0) {
+        setIsSubmitting(false);
         toast({
           title: t("error"),
           description: t("matrimonial.register.form.photoRequired"),
@@ -519,12 +544,18 @@ export default function RegistrationForm() {
       }
     } catch (error) {
       console.error("Profile creation error:", error);
+      // Reset submitting state
+      setIsSubmitting(false);
+      
       toast({
         title: t("error"),
         description: error instanceof Error ? error.message : t("matrimonial.register.error.description"),
         variant: "destructive",
       });
     }
+    
+    // Ensure submitting state is reset if not already done
+    setIsSubmitting(false);
   };
 
 
