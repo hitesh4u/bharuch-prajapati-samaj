@@ -61,7 +61,7 @@ export default function Matrimonial() {
             className="flex gap-1.5 items-center justify-center relative overflow-hidden transition-all duration-300 hover:shadow-md data-[state=active]:bg-gradient-to-br data-[state=active]:from-indigo-500 data-[state=active]:to-purple-600 data-[state=active]:text-white data-[state=active]:shadow-lg"
           >
             <UserPlus className="h-4 w-4 transition-transform duration-300 group-hover:scale-110 mr-1.5" />
-            {t("matrimonial.tabs.register")}
+            {t(isMatrimonialUser() ? "matrimonial.tabs.editProfile" : "matrimonial.tabs.register")}
           </TabsTrigger>
         </TabsList>
 

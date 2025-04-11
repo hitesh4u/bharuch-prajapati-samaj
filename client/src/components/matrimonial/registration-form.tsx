@@ -38,18 +38,19 @@ import { format, subYears } from "date-fns";
 import { Calendar as CalendarIcon, UserPlus, ChevronLeft, ChevronRight, X, Plus, Trash2 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { motion } from "framer-motion";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { useTranslation } from "react-i18next";
 import { Input } from "@/components/ui/input";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import DatePicker from "react-datepicker";
 import { Switch } from "@/components/ui/switch";
 import "react-datepicker/dist/react-datepicker.css";
 import ProfileCompletionProgress from "./profile-completion-progress";
 import { PaymentInstructions } from "./payment-instructions";
 import FloatingProgressWidget from "./floating-progress-widget";
+import { useAuth } from "@/hooks/use-auth";
 
 const MARITAL_STATUS = ["single", "divorced", "widowed"];
 
@@ -63,7 +64,23 @@ const RequiredLabel = ({ children }: { children: React.ReactNode }) => (
 export default function RegistrationForm() {
   const { toast } = useToast();
   const { t } = useTranslation(['matrimonial', 'common']);
+  const { isMatrimonialUser } = useAuth();
   const [createdProfileId, setCreatedProfileId] = useState<number | null>(null);
+  const [isEditing, setIsEditing] = useState<boolean>(false);
+  const [existingProfile, setExistingProfile] = useState<any>(null);
+  
+  // Fetch user's matrimonial profile if the user is a matrimonial user
+  const { data: userProfiles, isLoading: isLoadingProfiles } = useQuery({
+    queryKey: ['/api/matrimonial/profiles/user'],
+    queryFn: async () => {
+      const response = await fetch('/api/matrimonial/profiles/user');
+      if (!response.ok) {
+        throw new Error('Failed to fetch user profiles');
+      }
+      return response.json();
+    },
+    enabled: isMatrimonialUser(),
+  });
 
   const maxDate = subYears(new Date(), 18);
 
