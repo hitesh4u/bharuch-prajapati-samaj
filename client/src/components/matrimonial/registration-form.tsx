@@ -304,13 +304,33 @@ export default function RegistrationForm() {
           description: t("matrimonial.edit.pleaseWait", "Please wait while your profile is being updated."),
         });
         
-        // Update the profile with the new data
-        const updatedProfile = await updateProfile.mutateAsync({
-          id: existingProfile.id,
-          profile: data
-        });
-        
-        console.log("Profile updated:", updatedProfile);
+        try {
+          // Update the profile with the new data
+          const updatedProfile = await updateProfile.mutateAsync({
+            id: existingProfile.id,
+            profile: data
+          });
+          
+          console.log("Profile updated:", updatedProfile);
+          
+          // Reset submitting state
+          setIsSubmitting(false);
+          
+          // Show success toast
+          toast({
+            title: t("matrimonial.edit.success", "Profile Updated"),
+            description: t("matrimonial.edit.successMessage", "Your profile has been successfully updated."),
+          });
+        } catch (error) {
+          console.error("Error updating profile:", error);
+          setIsSubmitting(false);
+          toast({
+            title: t("error"),
+            description: error instanceof Error ? error.message : t("matrimonial.edit.error.description", "Failed to update profile"),
+            variant: "destructive",
+          });
+          return;
+        }
         
         // Only check for photos if new ones were added
         if (selectedPhotos.length > 0) {
@@ -386,12 +406,6 @@ export default function RegistrationForm() {
         
         // Reset the submitting state
         setIsSubmitting(false);
-        
-        // Show success toast
-        toast({
-          title: t("matrimonial.edit.success", "Profile Updated"),
-          description: t("matrimonial.edit.successMessage", "Your profile has been successfully updated."),
-        });
         
         return;
       }
