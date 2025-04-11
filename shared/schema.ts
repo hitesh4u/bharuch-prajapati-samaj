@@ -78,7 +78,6 @@ export const insertDonorSchema = createInsertSchema(donors)
     name: z.string()
       .min(2, "Name must be at least 2 characters")
       .max(100, "Name cannot exceed 100 characters")
-      .regex(/^[A-Za-z\s\.]+$/, "Name should only contain letters, spaces and periods")
       .transform(val => val.trim()),
       
     bloodType: z.string()
@@ -96,7 +95,6 @@ export const insertDonorSchema = createInsertSchema(donors)
     location: z.string()
       .min(2, "Location must be at least 2 characters")
       .max(50, "Location cannot exceed 50 characters")
-      .regex(/^[A-Za-z\s-]+$/, "Location should only contain letters, spaces and hyphens")
       .transform(val => val.trim()),
       
     age: z.string()
