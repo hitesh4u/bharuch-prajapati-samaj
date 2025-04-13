@@ -1,33 +1,53 @@
-import http from 'http';
-import fs from 'fs';
+import express from 'express';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
+const app = express();
 const PORT = 5000;
 
-const server = http.createServer((req, res) => {
-  if (req.url === '/') {
-    // Serve the test-page.html
-    fs.readFile(path.join(__dirname, 'test-page.html'), (err, content) => {
-      if (err) {
-        res.writeHead(500);
-        res.end(`Error loading test page: ${err.message}`);
-        return;
-      }
-      
-      res.writeHead(200, { 'Content-Type': 'text/html' });
-      res.end(content);
-    });
-  } else {
-    res.writeHead(404);
-    res.end('Page not found');
-  }
+// Basic middleware and route
+app.use(express.json());
+
+// Simple routes
+app.get('/', (req, res) => {
+  res.send(`
+    <html>
+      <head>
+        <title>Prajapati Samaj - Simple Test Server</title>
+        <style>
+          body { font-family: Arial, sans-serif; max-width: 800px; margin: 0 auto; padding: 20px; }
+          h1 { color: #d97706; }
+          .card { border: 1px solid #e5e7eb; border-radius: 8px; padding: 16px; margin: 16px 0; }
+        </style>
+      </head>
+      <body>
+        <h1>Prajapati Samaj Test Server</h1>
+        <div class="card">
+          <h2>Test Server Running Successfully</h2>
+          <p>This confirms that our Express server can run on port 5000. The issue might be with the workflow configuration.</p>
+        </div>
+        <div class="card">
+          <h2>Gujarati Text Test</h2>
+          <p>Testing Gujarati character display: પ્રજાપતિ સમાજ, ભરૂચ</p>
+        </div>
+        <a href="/api/test">Test API Endpoint</a>
+      </body>
+    </html>
+  `);
 });
 
-server.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
-  console.log(`Open http://localhost:${PORT} to test the Gujarati donor search`);
+app.get('/api/test', (req, res) => {
+  res.json({
+    success: true,
+    message: 'API endpoint working',
+    gujaratiTest: 'પ્રજાપતિ સમાજ'
+  });
+});
+
+// Start the server
+app.listen(PORT, '0.0.0.0', () => {
+  console.log(`Simple test server running on http://0.0.0.0:${PORT}`);
 });
