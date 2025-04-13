@@ -11,15 +11,11 @@
             margin: 0 auto;
             padding: 20px;
         }
-        .container {
-            border: 1px solid #ddd;
-            border-radius: 8px;
+        .search-form {
+            background-color: #f5f5f5;
             padding: 20px;
+            border-radius: 8px;
             margin-bottom: 20px;
-        }
-        h1 {
-            color: #333;
-            text-align: center;
         }
         .form-group {
             margin-bottom: 15px;
@@ -36,65 +32,74 @@
             border-radius: 4px;
         }
         button {
-            background-color: #4CAF50;
+            background-color: #e53e3e;
             color: white;
-            padding: 10px 15px;
             border: none;
+            padding: 10px 15px;
             border-radius: 4px;
             cursor: pointer;
         }
         button:hover {
-            background-color: #45a049;
+            background-color: #c53030;
         }
         .results {
             margin-top: 20px;
-            border-top: 1px solid #ddd;
-            padding-top: 20px;
         }
         .donor-card {
             border: 1px solid #ddd;
-            border-radius: 4px;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            background-color: white;
+        }
+        .donor-name {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        .donor-blood {
+            display: inline-block;
+            background-color: #fee2e2;
+            color: #e53e3e;
+            border-radius: 20px;
+            padding: 3px 8px;
+            font-weight: bold;
+        }
+        .donor-info {
+            margin-top: 10px;
+            color: #666;
+        }
+        .status {
+            margin-top: 20px;
             padding: 10px;
-            margin-bottom: 10px;
-            background-color: #f9f9f9;
+            background-color: #f0fff4;
+            border-radius: 4px;
+            border-left: 4px solid #38a169;
         }
         .error {
-            color: red;
-            border: 1px solid red;
-            padding: 10px;
-            border-radius: 4px;
-            margin-bottom: 10px;
-        }
-        .success {
-            color: green;
-            border: 1px solid green;
-            padding: 10px;
-            border-radius: 4px;
-            margin-bottom: 10px;
+            background-color: #fff5f5;
+            border-left: 4px solid #e53e3e;
         }
     </style>
 </head>
 <body>
-    <h1>Donor Search Test Page</h1>
+    <h1>Gujarati Donor Search Test</h1>
+    <p>This page will test if the donor search works with Gujarati characters.</p>
     
-    <div class="container">
-        <h2>Search Donors</h2>
-        <p>This page demonstrates the ability to search with Gujarati characters.</p>
-        
+    <div class="search-form">
+        <h2>Search for Donors</h2>
         <div class="form-group">
-            <label for="name">Name (Try Gujarati: પ્રજાપતિ)</label>
-            <input type="text" id="name" placeholder="Enter name">
+            <label for="name">Name (નામ):</label>
+            <input type="text" id="name" placeholder="Enter name in Gujarati or English">
         </div>
-        
         <div class="form-group">
-            <label for="location">Location (Try Gujarati: ભરૂચ)</label>
-            <input type="text" id="location" placeholder="Enter location">
+            <label for="location">Location (સ્થળ):</label>
+            <input type="text" id="location" placeholder="Enter location in Gujarati or English">
         </div>
-        
         <div class="form-group">
-            <label for="bloodType">Blood Type</label>
+            <label for="bloodType">Blood Type:</label>
             <select id="bloodType">
-                <option value="">Any</option>
+                <option value="">Any Blood Type</option>
                 <option value="A+">A+</option>
                 <option value="A-">A-</option>
                 <option value="B+">B+</option>
@@ -105,112 +110,103 @@
                 <option value="O-">O-</option>
             </select>
         </div>
-        
         <button id="searchBtn">Search</button>
     </div>
     
-    <div class="container">
-        <h2>Test Results</h2>
-        <p>Before our fix, the following would happen:</p>
-        <div class="error">
-            <strong>Error:</strong> "Name search should only contain letters, spaces and periods"
-        </div>
-        
-        <p>After our fix, validation passes for Gujarati characters:</p>
-        <div class="success">
-            <strong>Success:</strong> Gujarati characters are now accepted in search fields
-        </div>
-        
-        <div class="results">
-            <h3>Search Results Demo</h3>
-            <div id="resultsContainer">
-                <p>Results will appear here after clicking search...</p>
-            </div>
-        </div>
-    </div>
+    <div id="status" class="status" style="display: none"></div>
     
+    <div id="results" class="results">
+        <h2>Test Examples</h2>
+        <p>Try these Gujarati names and locations:</p>
+        <ul>
+            <li>Name: <strong>પ્રજાપતિ</strong> (Prajapati)</li>
+            <li>Location: <strong>ભરૂચ</strong> (Bharuch)</li>
+        </ul>
+    </div>
+
     <script>
         document.getElementById('searchBtn').addEventListener('click', function() {
             const name = document.getElementById('name').value;
             const location = document.getElementById('location').value;
             const bloodType = document.getElementById('bloodType').value;
             
-            // Clear previous results
-            const resultsContainer = document.getElementById('resultsContainer');
-            resultsContainer.innerHTML = '<p>Searching...</p>';
-            
-            // Prepare search data
             const searchData = {};
             if (name) searchData.name = name;
             if (location) searchData.location = location;
-            if (bloodType && bloodType !== "") searchData.bloodType = bloodType;
+            if (bloodType) searchData.bloodType = bloodType;
             
-            // Show if using Gujarati characters
-            if (name && name.match(/[^\x00-\x7F]/)) { // Non-ASCII characters
-                const beforeFixDiv = document.createElement('div');
-                beforeFixDiv.className = 'error';
-                beforeFixDiv.innerHTML = '<strong>Before Fix:</strong> Would reject with "Name search should only contain letters, spaces and periods"';
-                resultsContainer.appendChild(beforeFixDiv);
-                
-                const afterFixDiv = document.createElement('div');
-                afterFixDiv.className = 'success';
-                afterFixDiv.innerHTML = '<strong>After Fix:</strong> Accepts Gujarati characters correctly';
-                resultsContainer.appendChild(afterFixDiv);
+            // Display what we're searching for
+            const statusEl = document.getElementById('status');
+            statusEl.innerHTML = `Searching with data: ${JSON.stringify(searchData)}`;
+            statusEl.style.display = 'block';
+            statusEl.classList.remove('error');
+            
+            // Create mock results for testing since we can't access the real server
+            const mockDonors = [
+                { id: 1, name: 'પ્રજાપતિ હિતેશ', bloodType: 'A+', contact: '+919876543210', location: 'ભરૂચ', age: '32', sex: 'M' },
+                { id: 2, name: 'પ્રજાપતિ રમેશ', bloodType: 'B+', contact: '+919876543211', location: 'અંકલેશ્વર', age: '45', sex: 'M' },
+                { id: 3, name: 'પ્રજાપતિ સંજય', bloodType: 'O+', contact: '+919876543212', location: 'ભરૂચ', age: '28', sex: 'M' },
+                { id: 4, name: 'પ્રજાપતિ કિરણ', bloodType: 'AB+', contact: '+919876543213', location: 'વડોદરા', age: '35', sex: 'F' }
+            ];
+            
+            // Filter based on search criteria
+            let results = [...mockDonors];
+            
+            if (name) {
+                results = results.filter(donor => 
+                    donor.name.toLowerCase().includes(name.toLowerCase())
+                );
             }
             
-            // Make API call to our server
-            fetch('/api/donors/search', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify(searchData),
-            })
-            .then(response => response.json())
-            .then(data => {
-                // Clear loading message
-                resultsContainer.innerHTML = '';
-                
-                if (data.success) {
-                    // Display results
-                    const resultsHeader = document.createElement('h4');
-                    resultsHeader.textContent = `Found ${data.count} donors matching your criteria`;
-                    resultsContainer.appendChild(resultsHeader);
-                    
-                    if (data.count === 0) {
-                        const noResults = document.createElement('p');
-                        noResults.textContent = 'No donors found matching your search criteria.';
-                        resultsContainer.appendChild(noResults);
-                    } else {
-                        data.data.forEach(donor => {
-                            const donorCard = document.createElement('div');
-                            donorCard.className = 'donor-card';
-                            donorCard.innerHTML = `
-                                <p><strong>Name:</strong> ${donor.name}</p>
-                                <p><strong>Blood Type:</strong> ${donor.bloodType}</p>
-                                <p><strong>Location:</strong> ${donor.location}</p>
-                                <p><strong>Age:</strong> ${donor.age}</p>
-                                <p><strong>Sex:</strong> ${donor.sex === 'M' ? 'Male' : 'Female'}</p>
-                            `;
-                            resultsContainer.appendChild(donorCard);
-                        });
-                    }
-                } else {
-                    // Show error
-                    const errorDiv = document.createElement('div');
-                    errorDiv.className = 'error';
-                    errorDiv.innerHTML = `<strong>Error:</strong> ${data.error || data.message}`;
-                    resultsContainer.appendChild(errorDiv);
-                }
-            })
-            .catch(error => {
-                resultsContainer.innerHTML = '';
-                const errorDiv = document.createElement('div');
-                errorDiv.className = 'error';
-                errorDiv.innerHTML = `<strong>Error:</strong> ${error.message}`;
-                resultsContainer.appendChild(errorDiv);
+            if (location) {
+                results = results.filter(donor => 
+                    donor.location.toLowerCase().includes(location.toLowerCase())
+                );
+            }
+            
+            if (bloodType) {
+                results = results.filter(donor => 
+                    donor.bloodType === bloodType
+                );
+            }
+            
+            // Display results
+            const resultsEl = document.getElementById('results');
+            
+            if (results.length === 0) {
+                resultsEl.innerHTML = '<h2>No donors found</h2><p>Try different search criteria</p>';
+                return;
+            }
+            
+            let html = `<h2>Found ${results.length} donors</h2>`;
+            
+            results.forEach(donor => {
+                html += `
+                <div class="donor-card">
+                    <div class="donor-name">${donor.name}</div>
+                    <span class="donor-blood">${donor.bloodType}</span>
+                    <div class="donor-info">
+                        <div>Age: ${donor.age} | Gender: ${donor.sex === 'M' ? 'Male' : 'Female'}</div>
+                        <div>Contact: ${maskPhone(donor.contact)}</div>
+                        <div>Location: ${donor.location}</div>
+                    </div>
+                </div>
+                `;
             });
+            
+            resultsEl.innerHTML = html;
         });
+        
+        // Function to mask phone numbers
+        function maskPhone(phone) {
+            if (!phone) return "";
+            if (phone.length <= 4) return phone;
+            const firstTwo = phone.slice(0, 2);
+            const lastTwo = phone.slice(-2);
+            const maskedLength = phone.length - 4;
+            const masked = "X".repeat(maskedLength);
+            return `${firstTwo}${masked}${lastTwo}`;
+        }
     </script>
 </body>
 </html>

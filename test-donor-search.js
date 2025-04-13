@@ -1,113 +1,113 @@
-// This script tests the donor search schema with Gujarati characters
 import { z } from 'zod';
 
-// Original search schema with regex pattern (previous version)
+// Original regex pattern that was causing the issue
+const oldNameRegex = /^[a-zA-Z\s]+$/;
+const oldLocationRegex = /^[a-zA-Z\s.,]+$/;
+
+// Create a function that simulates the donor search validation
+function validateWithRegex(name, location) {
+  try {
+    if (name && !oldNameRegex.test(name)) {
+      console.log(`❌ Validation FAILED for name: "${name}" with old regex pattern`);
+      return false;
+    }
+    
+    if (location && !oldLocationRegex.test(location)) {
+      console.log(`❌ Validation FAILED for location: "${location}" with old regex pattern`);
+      return false;
+    }
+    
+    console.log(`✅ Validation PASSED for name: "${name}" and location: "${location}" with old regex pattern`);
+    return true;
+  } catch (error) {
+    console.error('Error in validation:', error);
+    return false;
+  }
+}
+
+// Create a function that simulates the updated validation without regex
+function validateWithoutRegex(name, location) {
+  try {
+    // For the new approach, we just check if it's a string
+    if (name && typeof name !== 'string') {
+      console.log(`❌ Validation FAILED for name: "${name}" with new validation (no regex)`);
+      return false;
+    }
+    
+    if (location && typeof location !== 'string') {
+      console.log(`❌ Validation FAILED for location: "${location}" with new validation (no regex)`);
+      return false;
+    }
+    
+    console.log(`✅ Validation PASSED for name: "${name}" and location: "${location}" with new validation (no regex)`);
+    return true;
+  } catch (error) {
+    console.error('Error in validation:', error);
+    return false;
+  }
+}
+
+// Test data with both English and Gujarati text
+const testData = [
+  { name: 'John Smith', location: 'New York' },
+  { name: 'પ્રજાપતિ', location: 'ભરૂચ' },
+  { name: 'Hitesh પ્રજાપતિ', location: 'Bharuch ભરૂચ' },
+  { name: 'રમેશ', location: 'અંકલેશ્વર' },
+];
+
+console.log('============ Testing with old regex validation ============');
+testData.forEach(data => {
+  console.log(`\nTesting: ${JSON.stringify(data)}`);
+  validateWithRegex(data.name, data.location);
+});
+
+console.log('\n\n============ Testing with new validation (no regex) ============');
+testData.forEach(data => {
+  console.log(`\nTesting: ${JSON.stringify(data)}`);
+  validateWithoutRegex(data.name, data.location);
+});
+
+// Create a simulation of the Zod schema we've updated
 const oldSearchDonorSchema = z.object({
-  name: z.string()
-    .max(100, "Name search cannot exceed 100 characters")
-    .regex(/^[A-Za-z\s\.]*$/, "Name search should only contain letters, spaces and periods")
-    .transform(val => val.trim())
-    .optional(),
-    
-  bloodType: z.string()
-    .max(5, "Blood type cannot exceed 5 characters")
-    .transform(val => val.toUpperCase())
-    .optional(),
-    
-  location: z.string()
-    .max(50, "Location search cannot exceed 50 characters")
-    .regex(/^[A-Za-z\s-]*$/, "Location should only contain letters, spaces and hyphens")
-    .transform(val => val.trim())
-    .optional(),
-    
-  sex: z.string()
-    .transform(val => val.toUpperCase())
-    .optional(),
-    
-  ageRange: z.object({
-    min: z.number().int().min(18).max(70).optional(),
-    max: z.number().int().min(18).max(70).optional(),
-  })
-  .optional(),
+  name: z.string().regex(/^[a-zA-Z\s]+$/).optional(),
+  location: z.string().regex(/^[a-zA-Z\s.,]+$/).optional(),
+  bloodType: z.string().optional(),
 });
 
-// New search schema without regex validation (current version)
 const newSearchDonorSchema = z.object({
-  name: z.string()
-    .max(100, "Name search cannot exceed 100 characters")
-    .transform(val => val.trim())
-    .optional(),
-    
-  bloodType: z.string()
-    .max(5, "Blood type cannot exceed 5 characters")
-    .transform(val => val.toUpperCase())
-    .optional(),
-    
-  location: z.string()
-    .max(50, "Location search cannot exceed 50 characters")
-    .transform(val => val.trim())
-    .optional(),
-    
-  sex: z.string()
-    .transform(val => val.toUpperCase())
-    .optional(),
-    
-  ageRange: z.object({
-    min: z.number().int().min(18).max(70).optional(),
-    max: z.number().int().min(18).max(70).optional(),
-  })
-  .optional(),
+  name: z.string().optional(),
+  location: z.string().optional(),
+  bloodType: z.string().optional(),
 });
 
-console.log("Testing donor search schema with Gujarati characters");
-console.log("===================================================\n");
+console.log('\n\n============ Testing with old Zod schema ============');
+testData.forEach(data => {
+  console.log(`\nTesting: ${JSON.stringify(data)}`);
+  try {
+    const result = oldSearchDonorSchema.safeParse(data);
+    if (result.success) {
+      console.log(`✅ Zod validation PASSED for: ${JSON.stringify(data)} with old schema`);
+    } else {
+      console.log(`❌ Zod validation FAILED for: ${JSON.stringify(data)} with old schema`);
+      console.log(result.error.format());
+    }
+  } catch (error) {
+    console.error('Error in Zod validation:', error);
+  }
+});
 
-// Test name field with Gujarati characters
-const testCase1 = { name: "પ્રજાપતિ" };
-console.log("Test case 1: Gujarati name search");
-console.log(`Input: ${JSON.stringify(testCase1)}`);
-try {
-  const result = newSearchDonorSchema.parse(testCase1);
-  console.log(`Result: ${JSON.stringify(result)}`);
-  console.log("Test passed: ✅\n");
-} catch (error) {
-  console.log("Test failed: ❌");
-  console.log("Error:", error);
-}
-
-// Test location field with Gujarati characters
-const testCase2 = { location: "ભરૂચ" };
-console.log("Test case 2: Gujarati location search");
-console.log(`Input: ${JSON.stringify(testCase2)}`);
-try {
-  const result = newSearchDonorSchema.parse(testCase2);
-  console.log(`Result: ${JSON.stringify(result)}`);
-  console.log("Test passed: ✅\n");
-} catch (error) {
-  console.log("Test failed: ❌");
-  console.log("Error:", error);
-}
-
-// Test multiple fields with Gujarati characters
-const testCase3 = { name: "પ્રજાપતિ", location: "ભરૂચ", bloodType: "A+" };
-console.log("Test case 3: Multiple fields with Gujarati characters");
-console.log(`Input: ${JSON.stringify(testCase3)}`);
-try {
-  const result = newSearchDonorSchema.parse(testCase3);
-  console.log(`Result: ${JSON.stringify(result)}`);
-  console.log("Test passed: ✅\n");
-} catch (error) {
-  console.log("Test failed: ❌");
-  console.log("Error:", error);
-}
-
-// Now test the old schema to show that it would have failed
-console.log("Comparing with old validation (with regex restrictions):");
-console.log("===================================================");
-try {
-  oldSearchDonorSchema.parse(testCase3);
-  console.log("❌ Old validation incorrectly passed for Gujarati characters");
-} catch (error) {
-  console.log("✅ Old validation correctly failed for Gujarati characters with error:");
-  console.log("   " + JSON.stringify(error.errors, null, 2));
-}
+console.log('\n\n============ Testing with new Zod schema ============');
+testData.forEach(data => {
+  console.log(`\nTesting: ${JSON.stringify(data)}`);
+  try {
+    const result = newSearchDonorSchema.safeParse(data);
+    if (result.success) {
+      console.log(`✅ Zod validation PASSED for: ${JSON.stringify(data)} with new schema`);
+    } else {
+      console.log(`❌ Zod validation FAILED for: ${JSON.stringify(data)} with new schema`);
+      console.log(result.error.format());
+    }
+  } catch (error) {
+    console.error('Error in Zod validation:', error);
+  }
+});
