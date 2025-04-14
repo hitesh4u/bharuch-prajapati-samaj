@@ -1,0 +1,5 @@
+{
+  "name": "Simple Test Server",
+  "command": "node simple-test-server.js",
+  "waitForPort": 5000
+}

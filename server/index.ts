@@ -106,7 +106,7 @@ app.use((req, res, next) => {
       });
     }
 
-    const PORT = parseInt(process.env.PORT || "3333");
+    const PORT = parseInt(process.env.PORT || "5000");
     server.listen(PORT, "0.0.0.0", () => {
       log(`Server started and serving on 0.0.0.0:${PORT}`);
       log(`Repl URL: ${process.env.REPL_SLUG} - Please open this URL in your browser.`);
