@@ -44,7 +44,19 @@ function BloodTypeDisplay({ bloodType }: BloodTypeDisplayProps) {
 
 export default function DonorList({ searchCriteria }: DonorListProps) {
   // Check if search criteria is empty
-  const hasSearchCriteria = Object.keys(searchCriteria).length > 0;
+  const hasSearchCriteria = Object.keys(searchCriteria).length > 0 && 
+    Object.values(searchCriteria).some(value => 
+      value !== undefined && 
+      value !== "" && 
+      (typeof value !== 'object' || 
+        (value && Object.values(value).some(v => v !== undefined && v !== "")))
+    );
+    
+  console.log("Search criteria check:", { 
+    searchCriteria, 
+    hasSearchCriteria, 
+    criteriaKeys: Object.keys(searchCriteria)
+  });
   
   // Fetch all donors when no search criteria is provided
   const { data: allDonorsData, isLoading: isLoadingAll } = useQuery<Donor[]>({

@@ -149,6 +149,13 @@ export function registerRoutes(app: Express) {
     try {
       console.log("Donor search request body:", req.body);
       
+      // If no body is provided, return empty object rather than undefined
+      if (!req.body || Object.keys(req.body).length === 0) {
+        return res.status(400).json({ 
+          error: "No search criteria provided" 
+        });
+      }
+      
       // Sanitize the input data to prevent any potential injection
       // Preserve original case and Unicode characters (including Gujarati)
       const sanitizedData = {

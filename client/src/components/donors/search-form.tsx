@@ -47,15 +47,21 @@ export default function SearchForm({ onSearch }: SearchFormProps) {
   });
 
   const handleSearch = (data: SearchDonor) => {
+    console.log("Search form submitted with data:", data);
+    
+    // Make sure we're dealing with a clean search object
     const searchData = {
-      ...data,
-      bloodType: data.bloodType === "any" ? undefined : data.bloodType,
-      name: data.name || undefined,
+      // Only include fields with values to avoid empty searches
+      ...(data.name ? { name: data.name } : {}),
+      ...(data.bloodType && data.bloodType !== "any" ? { bloodType: data.bloodType } : {}),
+      ...(data.sex && data.sex !== "any" ? { sex: data.sex } : {}),
       ageRange: {
         min: ageRange[0],
         max: ageRange[1],
       },
     };
+    
+    console.log("Processed search criteria:", searchData);
     onSearch(searchData);
   };
 
