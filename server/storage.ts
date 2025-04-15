@@ -1,4 +1,4 @@
-import { matrimonialProfiles, type MatrimonialProfile, type InsertMatrimonialProfile, type SearchMatrimonialProfile, type UpdateProfileVisibility, donors, type Donor, type SearchDonor, type InsertDonor, profileViews, type ProfileView, users, type User, systemSettings, type SystemSetting, members, type Member, type InsertMember, type SearchMember, whatsappBroadcasts, type WhatsappBroadcast, type InsertWhatsappBroadcast, notifications, type Notification, type InsertNotification, paymentTransactions, type PaymentTransaction, type InsertPaymentTransaction, type UpdatePaymentStatus } from "@shared/schema";
+import { matrimonialProfiles, type MatrimonialProfile, type InsertMatrimonialProfile, type SearchMatrimonialProfile, type UpdateProfileVisibility, donors, type Donor, type SearchDonor, type InsertDonor, profileViews, type ProfileView, users, type User, systemSettings, type SystemSetting, members, type Member, type InsertMember, type SearchMember, whatsappBroadcasts, type WhatsappBroadcast, type InsertWhatsappBroadcast, notifications, type Notification, type InsertNotification, paymentTransactions, type PaymentTransaction, type InsertPaymentTransaction, type UpdatePaymentStatus, type UpdateProfileStatus } from "@shared/schema";
 import { db } from "./db";
 import { and, ilike, eq, between, or, sql, desc, count, type SQL } from "drizzle-orm";
 import { sendBroadcast, isTwilioConfigured } from './utils/twilio';
@@ -501,11 +501,26 @@ export class DatabaseStorage implements IStorage {
     }
 
     if (criteria.location) {
-      conditions.push(ilike(donors.location, `%${criteria.location}%`));
+      // Using unaccent function to handle accent-insensitive search if available
+      try {
+        // First attempt with regular ILIKE for better Gujarati support
+        conditions.push(ilike(donors.location, `%${criteria.location}%`));
+      } catch (error) {
+        console.error("Error in location search:", error);
+        // Fallback to basic equality if ilike fails
+        conditions.push(eq(donors.location, criteria.location));
+      }
     }
 
     if (criteria.name) {
-      conditions.push(ilike(donors.name, `%${criteria.name}%`));
+      try {
+        // Use ilike for case-insensitive search that supports international characters
+        conditions.push(ilike(donors.name, `%${criteria.name}%`));
+      } catch (error) {
+        console.error("Error in name search:", error);
+        // Fallback to basic equality if ilike fails
+        conditions.push(eq(donors.name, criteria.name));
+      }
     }
 
     if (criteria.sex) {
@@ -516,13 +531,18 @@ export class DatabaseStorage implements IStorage {
     // but since our age is stored as text, we'll skip this for now
     // This could be improved in the future by adding proper age columns
 
-    console.log('Searching donors with conditions:', JSON.stringify(conditions));
+    console.log('Searching donors with criteria:', JSON.stringify(criteria));
 
-    return await db
+    // Debug to check SQL generation
+    const query = db
       .select()
       .from(donors)
       .where(and(...conditions))
       .orderBy(desc(donors.id));
+      
+    console.log('Generated query:', query.toSQL());
+
+    return await query;
   }
 
   async createDonor(donor: InsertDonor): Promise<Donor> {

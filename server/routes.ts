@@ -147,7 +147,10 @@ export function registerRoutes(app: Express) {
 
   app.post("/api/donors/search", async (req, res) => {
     try {
+      console.log("Donor search request body:", req.body);
+      
       // Sanitize the input data to prevent any potential injection
+      // Preserve original case and Unicode characters (including Gujarati)
       const sanitizedData = {
         ...req.body,
         name: typeof req.body.name === 'string' ? req.body.name.trim() : undefined,
