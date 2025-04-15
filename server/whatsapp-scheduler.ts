@@ -20,7 +20,7 @@ class WhatsappScheduler {
       }
     });
     
-    console.log('WhatsApp broadcast scheduler initialized - checking for scheduled broadcasts every 10 seconds');
+    // Removed console log for clean startup
     
     // Run immediately on startup
     setTimeout(() => {
@@ -73,7 +73,7 @@ class WhatsappScheduler {
    */
   start() {
     this.task.start();
-    console.log('WhatsApp broadcast scheduler started');
+    // Removed console log
   }
   
   /**
@@ -81,7 +81,7 @@ class WhatsappScheduler {
    */
   stop() {
     this.task.stop();
-    console.log('WhatsApp broadcast scheduler stopped');
+    // Removed console log
   }
 }
 

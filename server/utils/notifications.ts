@@ -14,7 +14,7 @@ export async function sendNotification(
   notificationData: InsertNotification
 ): Promise<Notification> {
   try {
-    console.log(`Creating notification: ${JSON.stringify(notificationData)}`);
+    // Removed notification creation log
     
     // Insert the notification into the database first
     const [notification] = await db
@@ -392,7 +392,7 @@ export async function retryFailedNotifications(maxRetries: number = 3, batchSize
       return;
     }
     
-    console.log(`Retrying ${failedNotifications.length} failed notifications...`);
+    // Silently process failed notifications without logging
     
     for (const notification of failedNotifications) {
       try {
@@ -418,7 +418,7 @@ export async function retryFailedNotifications(maxRetries: number = 3, batchSize
           metadata: notification.metadata as any,
         });
         
-        console.log(`Successfully retried notification ${notification.id}`);
+        // Removed success log
       } catch (error) {
         console.error(`Error retrying notification ${notification.id}:`, error);
       }

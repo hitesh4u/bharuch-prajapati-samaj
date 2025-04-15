@@ -15,8 +15,7 @@ const twilioWhatsAppBusinessProfileId = process.env.TWILIO_WHATSAPP_BUSINESS_PRO
 const isTwilioConfigured = !!(accountSid && authToken && twilioPhoneNumber);
 const isWhatsAppConfigured = !!(twilioWhatsAppBusinessProfileId);
 
-console.log(`Twilio configuration status: ${isTwilioConfigured ? 'Configured' : 'Not Configured'}`);
-console.log(`WhatsApp configuration status: ${isWhatsAppConfigured ? 'Configured' : 'Not Configured'}`);
+// Removed console logs for clean startup
 
 // Create Twilio client only if all credentials are available
 const client = isTwilioConfigured ? twilio(accountSid, authToken) : null;

@@ -20,7 +20,7 @@ class NotificationScheduler {
       }
     });
     
-    console.log('Notification scheduler initialized - processing notifications every 5 minutes');
+    // Removed console log for clean startup
     
     // Run immediately on startup (after 15 seconds) to give server time to fully initialize
     setTimeout(() => {
@@ -52,7 +52,7 @@ class NotificationScheduler {
    */
   start() {
     this.task.start();
-    console.log('Notification scheduler started');
+    // Removed console log
   }
   
   /**
@@ -60,7 +60,7 @@ class NotificationScheduler {
    */
   stop() {
     this.task.stop();
-    console.log('Notification scheduler stopped');
+    // Removed console log
   }
 }
 
