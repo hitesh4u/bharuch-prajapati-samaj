@@ -50,6 +50,7 @@ import "react-datepicker/dist/react-datepicker.css";
 import ProfileCompletionProgress from "./profile-completion-progress";
 import { PaymentInstructions } from "./payment-instructions";
 import FloatingProgressWidget from "./floating-progress-widget";
+import TabbedEditForm from "./tabbed-edit-form";
 import { useAuth } from "@/hooks/use-auth";
 import { useLocation } from "wouter";
 
@@ -74,6 +75,11 @@ export default function RegistrationForm() {
   // Check if we have an edit parameter in the URL
   const params = new URLSearchParams(location.split('?')[1]);
   const editProfileId = params.get('edit');
+  
+  // If we're editing, use the tabbed form instead
+  if (editProfileId) {
+    return <TabbedEditForm profileId={editProfileId} />;
+  }
   
   // Fetch user's matrimonial profile if they are logged in (regardless of role)
   // This allows both 'matrimonial' role and regular 'user' role to edit their profiles

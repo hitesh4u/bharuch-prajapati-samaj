@@ -1,0 +1,1059 @@
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm, useFieldArray } from "react-hook-form";
+import { 
+  insertMatrimonialProfileSchema, 
+  type InsertMatrimonialProfile,
+  type MatrimonialProfile
+} from "@shared/schema";
+import { 
+  User, 
+  Briefcase, 
+  Users, 
+  Phone, 
+  Image, 
+  Upload, 
+  X, 
+  Plus, 
+  Trash2,
+  Save
+} from "lucide-react";
+import React, { useState, useEffect } from "react";
+
+
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+  FormDescription,
+} from "@/components/ui/form";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
+import { format } from "date-fns";
+import { Card } from "@/components/ui/card";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
+import { useTranslation } from "react-i18next";
+import { Input } from "@/components/ui/input";
+import DatePicker from "react-datepicker";
+import { Switch } from "@/components/ui/switch";
+import "react-datepicker/dist/react-datepicker.css";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import ProfileCompletionProgress from "./profile-completion-progress";
+import { useAuth } from "@/hooks/use-auth";
+
+interface Sibling {
+  name: string;
+  occupation: string;
+  isMarried: boolean;
+}
+
+export default function TabbedEditForm({ 
+  profileId, 
+  onComplete 
+}: { 
+  profileId: number | string,
+  onComplete?: () => void
+}) {
+  const { t } = useTranslation(['matrimonial', 'common']);
+  const { toast } = useToast();
+  const [activeTab, setActiveTab] = useState("basicInfo");
+  const { user } = useAuth();
+  
+  // Fetch profile data
+  const { data: profile, isLoading: isLoadingProfile } = useQuery({
+    queryKey: ['/api/matrimonial/profiles/single', profileId],
+    queryFn: async () => {
+      const response = await fetch(`/api/matrimonial/profiles/${profileId}`);
+      if (!response.ok) {
+        throw new Error('Failed to fetch profile');
+      }
+      return response.json();
+    },
+    enabled: !!profileId,
+  });
+
+  // Initialize form with empty values or profile data
+  const form = useForm<InsertMatrimonialProfile>({
+    resolver: zodResolver(insertMatrimonialProfileSchema.omit({ userId: true })),
+    defaultValues: {
+      name: "",
+      gender: "M",
+      birthDate: new Date(),
+      birthTime: "00:00",
+      birthPlace: "",
+      height: "",
+      weight: "",
+      bloodGroup: "",
+      isVegetarian: false,
+      isMangar: false,
+      isSani: false,
+      education: "",
+      occupation: "",
+      jobDescription: "",
+      income: "",
+      location: "",
+      nativePlace: "",
+      mosarPlace: "",
+      mosarContactName: "",
+      mosarContactNumber: "",
+      maritalStatus: "single",
+      about: "",
+      expectations: "",
+      fatherName: "",
+      fatherOccupation: "",
+      motherName: "",
+      motherOccupation: "",
+      siblings: [],
+    }
+  });
+
+  // Update form values when profile data is loaded
+  useEffect(() => {
+    if (profile) {
+      // Convert siblings array if it exists
+      const initialSiblings = profile.siblings && Array.isArray(profile.siblings) 
+        ? profile.siblings.map((sibling: any) => ({
+            name: sibling.name || "",
+            occupation: sibling.occupation || "",
+            isMarried: typeof sibling.isMarried === 'boolean' ? sibling.isMarried : false
+          }))
+        : [];
+      
+      form.reset({
+        ...profile,
+        // Convert string date to Date object for the form
+        birthDate: profile.birthDate ? new Date(profile.birthDate) : new Date(),
+        // Ensure boolean fields have proper boolean values
+        isVegetarian: typeof profile.isVegetarian === 'string' 
+          ? profile.isVegetarian === 'true' 
+          : !!profile.isVegetarian,
+        isMangar: typeof profile.isMangar === 'string' 
+          ? profile.isMangar === 'true' 
+          : !!profile.isMangar,
+        isSani: typeof profile.isSani === 'string' 
+          ? profile.isSani === 'true' 
+          : !!profile.isSani,
+        siblings: initialSiblings
+      });
+      
+      // Set existing photos
+      if (profile.photos && Array.isArray(profile.photos)) {
+        setExistingPhotos(profile.photos);
+      } else if (profile.profilePhoto) {
+        setExistingPhotos([profile.profilePhoto]);
+      }
+    }
+  }, [profile, form]);
+
+  const { fields, append, remove } = useFieldArray({
+    control: form.control,
+    name: "siblings",
+  });
+
+  // Handle photo uploads
+  const [selectedPhotos, setSelectedPhotos] = useState<File[]>([]);
+  const [photoPreviews, setPhotoPreviews] = useState<string[]>([]);
+  const [existingPhotos, setExistingPhotos] = useState<string[]>([]);
+  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  
+  const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files) {
+      const files = Array.from(e.target.files);
+      setSelectedPhotos(prev => [...prev, ...files]);
+      
+      // Create preview URLs
+      const newPreviews = files.map(file => URL.createObjectURL(file));
+      setPhotoPreviews(prev => [...prev, ...newPreviews]);
+    }
+  };
+  
+  const removeSelectedPhoto = (index: number) => {
+    setSelectedPhotos(photos => photos.filter((_, i) => i !== index));
+    
+    // Also clean up the preview URL to prevent memory leaks
+    URL.revokeObjectURL(photoPreviews[index]);
+    setPhotoPreviews(previews => previews.filter((_, i) => i !== index));
+  };
+  
+  const removeExistingPhoto = (index: number) => {
+    setExistingPhotos(photos => photos.filter((_, i) => i !== index));
+    // Note: The actual photo deletion from server happens during form submission
+  };
+
+  // Profile update mutation
+  const updateProfile = useMutation({
+    mutationFn: async (data: InsertMatrimonialProfile) => {
+      const res = await apiRequest("PATCH", `/api/matrimonial/profiles/${profileId}`, data);
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/matrimonial/profiles/user'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/matrimonial/profiles/search'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/matrimonial/profiles/single', profileId] });
+      toast({
+        title: t('matrimonial.profileUpdated', 'Profile Updated'),
+        description: t('matrimonial.profileUpdateSuccess', 'Your matrimonial profile has been updated successfully'),
+      });
+      
+      if (onComplete) {
+        onComplete();
+      } else {
+        // Navigate back to the matrimonial page
+        window.location.href = '/matrimonial';
+      }
+    },
+    onError: (error) => {
+      console.error("Profile update error:", error);
+      toast({
+        title: t('matrimonial.updateFailed', 'Update Failed'),
+        description: t('matrimonial.updateFailedDesc', 'Failed to update matrimonial profile. Please try again.'),
+        variant: "destructive",
+      });
+      setIsSubmitting(false);
+    },
+  });
+
+  // Photo upload helper function
+  const uploadPhoto = (photo: File, index: number, isProfilePhoto: boolean): Promise<boolean> => {
+    const photoFormData = new FormData();
+    photoFormData.append('photo', photo);
+    photoFormData.append('isProfilePhoto', isProfilePhoto ? 'true' : 'false');
+    
+    return new Promise((resolve, reject) => {
+      const xhr = new XMLHttpRequest();
+      xhr.open('POST', `/api/matrimonial/profiles/${profileId}/photo`);
+      
+      xhr.onload = function() {
+        if (xhr.status >= 200 && xhr.status < 300) {
+          resolve(true);
+        } else {
+          reject(new Error(`Failed to upload photo ${index}`));
+        }
+      };
+      
+      xhr.onerror = function() {
+        reject(new Error('Network error'));
+      };
+      
+      xhr.send(photoFormData);
+    });
+  };
+
+  // Form submission handler
+  const onSubmit = async (data: InsertMatrimonialProfile) => {
+    setIsSubmitting(true);
+    try {
+      // First update the profile data
+      const updatedProfile = await updateProfile.mutateAsync(data);
+      
+      if (updatedProfile.id) {
+        // Upload new photos
+        if (selectedPhotos.length > 0) {
+          let uploadSuccesses = 0;
+          let uploadFailures = 0;
+          
+          for (let i = 0; i < selectedPhotos.length; i++) {
+            try {
+              const isProfilePhoto = i === 0 && existingPhotos.length === 0; // First photo becomes profile photo if none exist
+              await uploadPhoto(selectedPhotos[i], i, isProfilePhoto);
+              uploadSuccesses++;
+            } catch (error) {
+              console.error(`Error uploading photo ${i}:`, error);
+              uploadFailures++;
+            }
+          }
+          
+          // Show appropriate toast message based on upload results
+          if (uploadFailures > 0) {
+            toast({
+              title: uploadSuccesses > 0 ? t('matrimonial.partialSuccess', 'Partial Success') : t('matrimonial.uploadFailed', 'Upload Failed'),
+              description: uploadSuccesses > 0 
+                ? t('matrimonial.partialPhotoUpload', '{{successes}} photos uploaded, {{failures}} failed. Profile data was saved.', {successes: uploadSuccesses, failures: uploadFailures})
+                : t('matrimonial.allPhotosFailed', 'All photo uploads failed but profile data was saved'),
+              variant: "destructive",
+            });
+          }
+        }
+      }
+    } catch (error) {
+      console.error('Error in form submission:', error);
+      toast({
+        title: t('common:error.title', 'Error'),
+        description: t('common:error.generalError', 'An unexpected error occurred. Please try again.'),
+        variant: "destructive",
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  // Display loading state
+  if (isLoadingProfile) {
+    return (
+      <div className="p-6 flex justify-center">
+        <div className="animate-pulse space-y-4 w-full max-w-2xl">
+          <div className="h-4 bg-gray-200 rounded w-3/4"></div>
+          <div className="h-4 bg-gray-200 rounded"></div>
+          <div className="h-4 bg-gray-200 rounded"></div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <Form {...form}>
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 pb-8">
+        <div className="mb-6">
+          <h2 className="text-xl font-semibold mb-2">
+            {t('matrimonial.updateProfile', 'Update Profile')}
+          </h2>
+          <p className="text-gray-500 text-sm">
+            {profile?.name && t('matrimonial.updateProfileFor', 'Update profile details for {{name}}', {name: profile.name})}
+          </p>
+        </div>
+
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+          <TabsList className="grid grid-cols-5 mb-6">
+            <TabsTrigger 
+              value="basicInfo" 
+              className="flex gap-1.5 items-center justify-center"
+            >
+              <User className="h-4 w-4 mr-1.5" />
+              {t('matrimonial.tabs.basicInfo', 'Basic Info')}
+            </TabsTrigger>
+            <TabsTrigger 
+              value="educationOccupation" 
+              className="flex gap-1.5 items-center justify-center"
+            >
+              <Briefcase className="h-4 w-4 mr-1.5" />
+              {t('matrimonial.tabs.educationOccupation', 'Education / Occupation')}
+            </TabsTrigger>
+            <TabsTrigger 
+              value="familyInfo" 
+              className="flex gap-1.5 items-center justify-center"
+            >
+              <Users className="h-4 w-4 mr-1.5" />
+              {t('matrimonial.tabs.familyInfo', 'Family Info')}
+            </TabsTrigger>
+            <TabsTrigger 
+              value="contactInfo" 
+              className="flex gap-1.5 items-center justify-center"
+            >
+              <Phone className="h-4 w-4 mr-1.5" />
+              {t('matrimonial.tabs.contactInfo', 'Contact Info')}
+            </TabsTrigger>
+            <TabsTrigger 
+              value="photos" 
+              className="flex gap-1.5 items-center justify-center"
+            >
+              <Image className="h-4 w-4 mr-1.5" />
+              {t('matrimonial.tabs.photos', 'Photos')}
+            </TabsTrigger>
+          </TabsList>
+
+          {/* Basic Info Tab */}
+          <TabsContent value="basicInfo" className="space-y-4">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <FormField
+                control={form.control}
+                name="name"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>{t('matrimonial.name', 'Name')}</FormLabel>
+                    <FormControl>
+                      <Input {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="gender"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>{t('matrimonial.gender', 'Gender')}</FormLabel>
+                    <Select
+                      onValueChange={field.onChange}
+                      defaultValue={field.value}
+                      value={field.value}
+                    >
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select gender" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="M">{t('matrimonial.genders.male', 'Male')}</SelectItem>
+                        <SelectItem value="F">{t('matrimonial.genders.female', 'Female')}</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+            
+            <div className="grid gap-4 sm:grid-cols-2">
+              <FormField
+                control={form.control}
+                name="birthDate"
+                render={({ field }) => (
+                  <FormItem className="flex flex-col">
+                    <FormLabel>{t('matrimonial.birthDate', 'Birth Date')}</FormLabel>
+                    <FormControl>
+                      <DatePicker
+                        selected={field.value}
+                        onChange={(date: Date) => field.onChange(date)}
+                        dateFormat="yyyy-MM-dd"
+                        className="w-full p-2 border rounded"
+                        showYearDropdown
+                        yearDropdownItemNumber={100}
+                        scrollableYearDropdown
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="birthTime"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>{t('matrimonial.birthTime', 'Birth Time')}</FormLabel>
+                    <FormControl>
+                      <Input type="time" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+
+            <FormField
+              control={form.control}
+              name="birthPlace"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t('matrimonial.birthPlace', 'Birth Place')}</FormLabel>
+                  <FormControl>
+                    <Input {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <div className="grid gap-4 sm:grid-cols-3">
+              <FormField
+                control={form.control}
+                name="height"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>{t('matrimonial.height', 'Height (cm)')}</FormLabel>
+                    <FormControl>
+                      <Input {...field} type="text" />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="weight"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>{t('matrimonial.weight', 'Weight')}</FormLabel>
+                    <FormControl>
+                      <Input {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="bloodGroup"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>{t('matrimonial.bloodGroup', 'Blood Group')}</FormLabel>
+                    <FormControl>
+                      <Input {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-3">
+              <FormField
+                control={form.control}
+                name="isVegetarian"
+                render={({ field }) => (
+                  <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm">
+                    <div className="space-y-0.5">
+                      <FormLabel>{t('matrimonial.isVegetarian', 'Vegetarian')}</FormLabel>
+                    </div>
+                    <FormControl>
+                      <Switch
+                        checked={field.value}
+                        onCheckedChange={field.onChange}
+                      />
+                    </FormControl>
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="isMangar"
+                render={({ field }) => (
+                  <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm">
+                    <div className="space-y-0.5">
+                      <FormLabel>{t('matrimonial.isMangar', 'Mangar')}</FormLabel>
+                    </div>
+                    <FormControl>
+                      <Switch
+                        checked={field.value}
+                        onCheckedChange={field.onChange}
+                      />
+                    </FormControl>
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="isSani"
+                render={({ field }) => (
+                  <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm">
+                    <div className="space-y-0.5">
+                      <FormLabel>{t('matrimonial.isSani', 'Sani')}</FormLabel>
+                    </div>
+                    <FormControl>
+                      <Switch
+                        checked={field.value}
+                        onCheckedChange={field.onChange}
+                      />
+                    </FormControl>
+                  </FormItem>
+                )}
+              />
+            </div>
+
+            <FormField
+              control={form.control}
+              name="maritalStatus"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t('matrimonial.maritalStatus', 'Marital Status')}</FormLabel>
+                  <Select
+                    onValueChange={field.onChange}
+                    defaultValue={field.value}
+                    value={field.value}
+                  >
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select marital status" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      <SelectItem value="single">{t('matrimonial.maritalStatuses.single', 'Single')}</SelectItem>
+                      <SelectItem value="divorced">{t('matrimonial.maritalStatuses.divorced', 'Divorced')}</SelectItem>
+                      <SelectItem value="widowed">{t('matrimonial.maritalStatuses.widowed', 'Widowed')}</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <div className="flex justify-between">
+              <Button type="button" onClick={() => setActiveTab("educationOccupation")}>
+                {t('matrimonial.next', 'Next')}
+              </Button>
+            </div>
+          </TabsContent>
+
+          {/* Education/Occupation Tab */}
+          <TabsContent value="educationOccupation" className="space-y-4">
+            <FormField
+              control={form.control}
+              name="education"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t('matrimonial.education', 'Education')}</FormLabel>
+                  <FormControl>
+                    <Input {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="occupation"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t('matrimonial.occupation', 'Occupation')}</FormLabel>
+                  <FormControl>
+                    <Input {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="jobDescription"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t('matrimonial.jobDescription', 'Job Description')}</FormLabel>
+                  <FormControl>
+                    <Textarea {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="income"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t('matrimonial.income', 'Annual Income')}</FormLabel>
+                  <FormControl>
+                    <Input {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="location"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t('matrimonial.location', 'Current Location')}</FormLabel>
+                  <FormControl>
+                    <Input {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <div className="flex justify-between">
+              <Button type="button" onClick={() => setActiveTab("basicInfo")}>
+                {t('matrimonial.previous', 'Previous')}
+              </Button>
+              <Button type="button" onClick={() => setActiveTab("familyInfo")}>
+                {t('matrimonial.next', 'Next')}
+              </Button>
+            </div>
+          </TabsContent>
+
+          {/* Family Info Tab */}
+          <TabsContent value="familyInfo" className="space-y-4">
+            <FormField
+              control={form.control}
+              name="fatherName"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t('matrimonial.fatherName', 'Father\'s Name')}</FormLabel>
+                  <FormControl>
+                    <Input {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="fatherOccupation"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t('matrimonial.fatherOccupation', 'Father\'s Occupation')}</FormLabel>
+                  <FormControl>
+                    <Input {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="motherName"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t('matrimonial.motherName', 'Mother\'s Name')}</FormLabel>
+                  <FormControl>
+                    <Input {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="motherOccupation"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t('matrimonial.motherOccupation', 'Mother\'s Occupation')}</FormLabel>
+                  <FormControl>
+                    <Input {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <div>
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="text-lg font-medium">
+                  {t('matrimonial.siblings', 'Siblings')}
+                </h3>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={() => append({ name: "", occupation: "", isMarried: false })}
+                >
+                  <Plus className="h-4 w-4 mr-2" />
+                  {t('matrimonial.addSibling', 'Add Sibling')}
+                </Button>
+              </div>
+
+              <div className="space-y-4">
+                {fields.map((field, index) => (
+                  <div key={field.id} className="p-4 border rounded-md bg-gray-50 relative">
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      className="absolute top-2 right-2 h-8 w-8 text-gray-500 hover:text-red-500"
+                      onClick={() => remove(index)}
+                    >
+                      <Trash2 className="h-5 w-5" />
+                    </Button>
+
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <FormField
+                        control={form.control}
+                        name={`siblings.${index}.name`}
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>
+                              {t('matrimonial.siblingName', 'Name')}
+                            </FormLabel>
+                            <FormControl>
+                              <Input {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+
+                      <FormField
+                        control={form.control}
+                        name={`siblings.${index}.occupation`}
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>
+                              {t('matrimonial.siblingOccupation', 'Occupation')}
+                            </FormLabel>
+                            <FormControl>
+                              <Input {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                    </div>
+
+                    <FormField
+                      control={form.control}
+                      name={`siblings.${index}.isMarried`}
+                      render={({ field }) => (
+                        <FormItem className="flex flex-row items-center space-x-3 space-y-0 mt-4">
+                          <FormControl>
+                            <Switch
+                              checked={field.value}
+                              onCheckedChange={field.onChange}
+                            />
+                          </FormControl>
+                          <FormLabel>
+                            {t('matrimonial.siblingMarried', 'Married')}
+                          </FormLabel>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="flex justify-between">
+              <Button type="button" onClick={() => setActiveTab("educationOccupation")}>
+                {t('matrimonial.previous', 'Previous')}
+              </Button>
+              <Button type="button" onClick={() => setActiveTab("contactInfo")}>
+                {t('matrimonial.next', 'Next')}
+              </Button>
+            </div>
+          </TabsContent>
+
+          {/* Contact Info Tab */}
+          <TabsContent value="contactInfo" className="space-y-4">
+            <FormField
+              control={form.control}
+              name="nativePlace"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t('matrimonial.nativePlace', 'Native Place')}</FormLabel>
+                  <FormControl>
+                    <Input {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="mosarPlace"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t('matrimonial.mosarPlace', 'Mosar Place')}</FormLabel>
+                  <FormControl>
+                    <Input {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="mosarContactName"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t('matrimonial.mosarContactName', 'Mosar Contact Name')}</FormLabel>
+                  <FormControl>
+                    <Input {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="mosarContactNumber"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t('matrimonial.mosarContactNumber', 'Mosar Contact Number')}</FormLabel>
+                  <FormControl>
+                    <Input {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="about"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t('matrimonial.about', 'About Yourself')}</FormLabel>
+                  <FormControl>
+                    <Textarea {...field} rows={3} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="expectations"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t('matrimonial.expectations', 'Partner Expectations')}</FormLabel>
+                  <FormControl>
+                    <Textarea {...field} rows={3} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <div className="flex justify-between">
+              <Button type="button" onClick={() => setActiveTab("familyInfo")}>
+                {t('matrimonial.previous', 'Previous')}
+              </Button>
+              <Button type="button" onClick={() => setActiveTab("photos")}>
+                {t('matrimonial.next', 'Next')}
+              </Button>
+            </div>
+          </TabsContent>
+
+          {/* Photos Tab */}
+          <TabsContent value="photos" className="space-y-4">
+            <div className="bg-gray-50 p-4 rounded-md border border-dashed border-gray-300 text-center">
+              <Upload className="h-10 w-10 mx-auto text-gray-400 mb-2" />
+              <h3 className="text-lg font-medium mb-2">
+                {t('matrimonial.uploadPhotos', 'Upload Photos')}
+              </h3>
+              <p className="text-gray-500 text-sm mb-4">
+                {t('matrimonial.photoUploadHint', 'Select or drag photos to upload. The first photo will be your profile photo.')}
+              </p>
+              <Input
+                type="file"
+                accept="image/*"
+                multiple
+                className="hidden"
+                id="photo-upload"
+                onChange={handlePhotoChange}
+              />
+              <label htmlFor="photo-upload">
+                <Button type="button" variant="outline" className="cursor-pointer" asChild>
+                  <span>
+                    <Upload className="h-4 w-4 mr-2" />
+                    {t('matrimonial.selectPhotos', 'Select Photos')}
+                  </span>
+                </Button>
+              </label>
+            </div>
+
+            {/* Existing Photos Section */}
+            {existingPhotos.length > 0 && (
+              <div className="space-y-2">
+                <h3 className="text-sm font-medium text-gray-500">
+                  {t('matrimonial.existingPhotos', 'Existing Photos')}
+                </h3>
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+                  {existingPhotos.map((photo, index) => (
+                    <div key={`existing-${index}`} className="relative group">
+                      <img 
+                        src={photo} 
+                        alt={`Existing photo ${index + 1}`} 
+                        className="rounded-md w-full h-40 object-cover border"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => removeExistingPhoto(index)}
+                        className="absolute top-2 right-2 bg-white bg-opacity-80 rounded-full p-1 shadow-sm 
+                                  text-red-500 opacity-0 group-hover:opacity-100 transition-opacity"
+                        aria-label="Remove photo"
+                      >
+                        <X className="h-5 w-5" />
+                      </button>
+                      {index === 0 && (
+                        <div className="absolute bottom-2 left-2 bg-blue-500 text-white text-xs px-2 py-1 rounded">
+                          {t('matrimonial.profilePhoto', 'Profile Photo')}
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* New Photo Previews Section */}
+            {photoPreviews.length > 0 && (
+              <div className="space-y-2">
+                <h3 className="text-sm font-medium text-gray-500">
+                  {t('matrimonial.newPhotos', 'New Photos to Upload')}
+                </h3>
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+                  {photoPreviews.map((preview, index) => (
+                    <div key={`preview-${index}`} className="relative group">
+                      <img 
+                        src={preview} 
+                        alt={`Upload preview ${index + 1}`} 
+                        className="rounded-md w-full h-40 object-cover border border-blue-200"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => removeSelectedPhoto(index)}
+                        className="absolute top-2 right-2 bg-white bg-opacity-80 rounded-full p-1 shadow-sm 
+                                  text-red-500 opacity-0 group-hover:opacity-100 transition-opacity"
+                        aria-label="Remove photo"
+                      >
+                        <X className="h-5 w-5" />
+                      </button>
+                      {existingPhotos.length === 0 && index === 0 && (
+                        <div className="absolute bottom-2 left-2 bg-blue-500 text-white text-xs px-2 py-1 rounded">
+                          {t('matrimonial.willBeProfilePhoto', 'Will be Profile Photo')}
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div className="flex justify-between mt-6">
+              <Button type="button" onClick={() => setActiveTab("contactInfo")}>
+                {t('matrimonial.previous', 'Previous')}
+              </Button>
+              <Button type="submit" disabled={isSubmitting} className="ml-auto">
+                {isSubmitting ? (
+                  <>
+                    <div className="mr-2 h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"></div>
+                    {t('matrimonial.saving', 'Saving...')}
+                  </>
+                ) : (
+                  <>
+                    <Save className="h-4 w-4 mr-2" />
+                    {t('matrimonial.saveProfile', 'Save Profile')}
+                  </>
+                )}
+              </Button>
+            </div>
+          </TabsContent>
+        </Tabs>
+
+        {/* Form completion progress */}
+        <div className="mt-6">
+          <ProfileCompletionProgress profile={form.getValues()} />
+        </div>
+      </form>
+    </Form>
+  );
+}

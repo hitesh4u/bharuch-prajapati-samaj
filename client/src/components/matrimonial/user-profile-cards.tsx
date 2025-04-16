@@ -8,18 +8,7 @@ import { User, Pencil, Eye } from "lucide-react";
 import ProfileDetailsModal from "./profile-details-modal";
 import { useToast } from "@/hooks/use-toast";
 import { useLocation } from "wouter";
-
-interface MatrimonialProfile {
-  id: number;
-  name: string;
-  birthDate: string;
-  maritalStatus: string;
-  profilePhoto?: string;
-  education: string;
-  occupation: string;
-  location: string;
-  [key: string]: any;
-}
+import { type MatrimonialProfile } from "@shared/schema";
 
 export function UserProfileCards() {
   const { t } = useTranslation(['matrimonial', 'common']);
