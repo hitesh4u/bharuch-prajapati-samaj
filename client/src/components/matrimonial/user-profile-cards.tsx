@@ -38,8 +38,9 @@ export function UserProfileCards() {
 
   const handleEditProfile = (profile: MatrimonialProfile) => {
     console.log("Edit button clicked for profile:", profile.id);
-    // Just navigate to the edit tab with the profile ID
-    window.location.href = `/matrimonial?register=true&edit=${profile.id}`;
+    // Use navigate from wouter instead of direct window.location
+    // This ensures that the page re-renders properly
+    navigate(`/matrimonial?register=true&edit=${profile.id}`);
   };
 
   // Define a consistent color set for profile cards
