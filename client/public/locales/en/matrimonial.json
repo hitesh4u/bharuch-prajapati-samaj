@@ -3,7 +3,8 @@
     "title": "Matrimonial",
     "tabs": {
       "search": "Search Profiles",
-      "register": "Create Profile"
+      "register": "Create Profile",
+      "editProfile": "Edit Profile"
     },
     "loading": "Searching for perfect matches...",
     "noProfiles": "No matching profiles found",
