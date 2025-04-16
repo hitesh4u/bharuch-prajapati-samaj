@@ -7,6 +7,7 @@ import type { SearchMatrimonialProfile } from "@shared/schema";
 import MatrimonialSearchForm from "@/components/matrimonial/search-form";
 import MatrimonialProfileList from "@/components/matrimonial/profile-list";
 import RegistrationForm from "@/components/matrimonial/registration-form";
+import UserProfileCards from "@/components/matrimonial/user-profile-cards";
 import { useAuth } from "@/hooks/use-auth";
 import { Search, UserPlus } from "lucide-react";
 
@@ -73,7 +74,11 @@ export default function Matrimonial() {
         )}
 
         <TabsContent value="register">
-          <RegistrationForm />
+          {isMatrimonialUser() && !location.includes("edit=") ? (
+            <UserProfileCards />
+          ) : (
+            <RegistrationForm />
+          )}
         </TabsContent>
       </Tabs>
     </div>
