@@ -11,6 +11,7 @@ import UserProfileCards from "@/components/matrimonial/user-profile-cards";
 import TabbedEditForm from "@/components/matrimonial/tabbed-edit-form";
 import { useAuth } from "@/hooks/use-auth";
 import { Search, UserPlus } from "lucide-react";
+import { queryClient } from "@/lib/queryClient";
 
 export default function Matrimonial() {
   const [searchCriteria, setSearchCriteria] = useState<SearchMatrimonialProfile>({});
@@ -74,6 +75,38 @@ export default function Matrimonial() {
           <TabsTrigger 
             value="register"
             className="flex gap-1.5 items-center justify-center relative overflow-hidden transition-all duration-300 hover:shadow-md data-[state=active]:bg-gradient-to-br data-[state=active]:from-indigo-500 data-[state=active]:to-purple-600 data-[state=active]:text-white data-[state=active]:shadow-lg"
+            onClick={() => {
+              // If user is a matrimonial user, we need to get their profile ID for direct editing
+              if (isMatrimonialUser()) {
+                // Get the first profile from the query cache if available
+                const queryCache = queryClient.getQueryCache();
+                const userProfilesQuery = queryCache.find({
+                  queryKey: ['/api/matrimonial/profiles/user']
+                });
+                
+                if (userProfilesQuery?.state.data) {
+                  const profiles = userProfilesQuery.state.data as any[];
+                  if (profiles && profiles.length > 0) {
+                    const profileId = profiles[0].id;
+                    console.log("Loading edit form directly from tab click with profile ID:", profileId);
+                    
+                    // Store current URL parameters
+                    const currentParams = new URLSearchParams(location.split('?')[1] || '');
+                    
+                    // Update or add the necessary parameters
+                    currentParams.set('register', 'true');
+                    currentParams.set('edit', profileId.toString());
+                    
+                    // Navigate with the updated parameters
+                    const newLocation = `/matrimonial?${currentParams.toString()}`;
+                    window.history.pushState({}, '', newLocation);
+                    
+                    // Force the tab selection update
+                    setActiveTab("register");
+                  }
+                }
+              }
+            }}
           >
             <UserPlus className="h-4 w-4 transition-transform duration-300 group-hover:scale-110 mr-1.5" />
             {t(isMatrimonialUser() ? "matrimonial.tabs.editProfile" : "matrimonial.tabs.register")}

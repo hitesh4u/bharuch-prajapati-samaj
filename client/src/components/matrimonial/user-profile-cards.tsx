@@ -9,6 +9,7 @@ import ProfileDetailsModal from "./profile-details-modal";
 import { useToast } from "@/hooks/use-toast";
 import { useLocation } from "wouter";
 import { type MatrimonialProfile } from "@shared/schema";
+import { queryClient } from "@/lib/queryClient";
 
 export function UserProfileCards() {
   const { t } = useTranslation(['matrimonial', 'common']);
@@ -39,18 +40,32 @@ export function UserProfileCards() {
   const handleEditProfile = (profile: MatrimonialProfile) => {
     console.log("Edit button clicked for profile:", profile.id);
     
-    // Store profile data in sessionStorage for immediate access by edit form
-    // This provides a fallback if API fetching is slow
+    // Directly show the edit form by updating the URL and using client-side navigation
     try {
-      sessionStorage.setItem('editProfileData', JSON.stringify(profile));
-      console.log("Profile data stored in sessionStorage:", profile.id);
+      // First, store the profile data in the query cache so it's immediately available
+      // This helps avoid loading delays when the edit form loads
+      queryClient.setQueryData(['/api/matrimonial/profiles', profile.id.toString()], profile);
+      console.log("Profile data added to query cache for immediate access:", profile.id);
+      
+      // Update URL parameters using history API to avoid full page refresh
+      const currentParams = new URLSearchParams(window.location.search);
+      currentParams.set('register', 'true');
+      currentParams.set('edit', profile.id.toString());
+      
+      // Use history API to update the URL without causing a page reload
+      const newUrl = `/matrimonial?${currentParams.toString()}`;
+      window.history.pushState({ path: newUrl }, '', newUrl);
+      
+      // Manually trigger a state update to force re-render with the new URL parameters
+      // This is necessary because pushState doesn't trigger React re-renders by itself
+      navigate(newUrl);
+      
+      console.log("URL updated and navigation triggered to edit form");
     } catch (error) {
-      console.error("Failed to store profile data in sessionStorage:", error);
+      console.error("Failed to handle edit profile action:", error);
+      // Fallback to basic navigation if the optimized approach fails
+      navigate(`/matrimonial?register=true&edit=${profile.id}`);
     }
-    
-    // Use navigate from wouter instead of direct window.location
-    // This ensures that the page re-renders properly
-    navigate(`/matrimonial?register=true&edit=${profile.id}`);
   };
 
   // Define a consistent color set for profile cards

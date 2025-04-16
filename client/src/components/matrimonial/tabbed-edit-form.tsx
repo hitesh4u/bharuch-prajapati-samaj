@@ -78,57 +78,40 @@ export default function TabbedEditForm({
   const [activeTab, setActiveTab] = useState("basicInfo");
   const { user } = useAuth();
   
-  // Check if we have profile data in sessionStorage
-  const [sessionProfile, setSessionProfile] = useState<MatrimonialProfile | null>(null);
-  
-  // Try to get profile data from sessionStorage first
-  useEffect(() => {
-    try {
-      const storedProfileData = sessionStorage.getItem('editProfileData');
-      if (storedProfileData) {
-        const parsedData = JSON.parse(storedProfileData);
-        console.log("Found stored profile data in sessionStorage:", parsedData.id);
-        
-        // Only use the sessionStorage data if it matches the requested profileId
-        if (parsedData.id === Number(profileId)) {
-          setSessionProfile(parsedData);
-        }
-      }
-    } catch (error) {
-      console.error("Error reading profile data from sessionStorage:", error);
-    }
-  }, [profileId]);
-
-  // Fetch profile data directly from API
+  // Fetch profile data with optimized cache handling
   const { data: profileData, isLoading: isLoadingProfile, error } = useQuery({
-    queryKey: ['/api/matrimonial/profiles', profileId],
+    queryKey: ['/api/matrimonial/profiles', profileId.toString()],
     queryFn: async () => {
       console.log("Fetching profile data for ID:", profileId);
+      
+      // First check if we already have the full profile in the cache
+      // This would be set by the Edit button in the user profile cards
+      const cachedProfile = queryClient.getQueryData(['/api/matrimonial/profiles', profileId.toString()]);
+      if (cachedProfile) {
+        console.log("Using cached profile data from direct edit button click:", profileId);
+        return { profile: cachedProfile };
+      }
+      
+      // If not in cache, fetch from API
       const response = await fetch(`/api/matrimonial/profiles/${profileId}`);
       if (!response.ok) {
         const errorText = await response.text();
         console.error("Failed to fetch profile:", errorText);
         throw new Error(`Failed to fetch profile: ${errorText}`);
       }
+      
       const data = await response.json();
-      console.log("Profile data received:", data);
-      
-      // Once we have API data, clear sessionStorage
-      try {
-        sessionStorage.removeItem('editProfileData');
-      } catch (e) {
-        console.error("Failed to clear sessionStorage:", e);
-      }
-      
+      console.log("Profile data received from API:", data);
       return data;
     },
     enabled: !!profileId,
     retry: 1, // Only retry once to avoid too many failed requests
+    staleTime: 1000 * 60 * 5, // Keep data fresh for 5 minutes
+    refetchOnWindowFocus: false, // Don't refetch when window regains focus
   });
   
-  // Use sessionStorage profile as fallback while API loads
-  // Once API data is loaded, it takes precedence
-  const profile = profileData?.profile || sessionProfile;
+  // Get the profile data from the query result
+  const profile = profileData?.profile;
 
   // We need to define default values for the form first
   const defaultValues = {
@@ -351,8 +334,8 @@ export default function TabbedEditForm({
     }
   };
 
-  // Display loading state only if we don't have either API or sessionStorage data
-  if (isLoadingProfile && !sessionProfile) {
+  // Display loading state when no profile data is available yet
+  if (isLoadingProfile) {
     return (
       <div className="p-6 flex justify-center">
         <div className="animate-pulse space-y-4 w-full max-w-2xl">
@@ -364,7 +347,7 @@ export default function TabbedEditForm({
     );
   }
   
-  // If we don't have a profile yet (neither from API nor from sessionStorage), show an error
+  // If we don't have a profile after loading completes, show an error
   if (!profile) {
     return (
       <div className="p-6 text-center">
@@ -377,21 +360,11 @@ export default function TabbedEditForm({
       </div>
     );
   }
-  
-  // Show a loading indicator at the top if using session data while API data is still loading
-  const isUsingSessionData = !profileData?.profile && sessionProfile;
 
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 pb-8">
-        {isUsingSessionData && (
-          <div className="bg-blue-50 border border-blue-100 rounded p-3 mb-4 flex items-center">
-            <div className="animate-spin h-4 w-4 border-2 border-blue-500 border-t-transparent rounded-full mr-2"></div>
-            <p className="text-sm text-blue-700">
-              {t('matrimonial.loadingProfileData', 'Loading fresh profile data from server...')}
-            </p>
-          </div>
-        )}
+
       
         <div className="mb-6">
           <h2 className="text-xl font-semibold mb-2">
