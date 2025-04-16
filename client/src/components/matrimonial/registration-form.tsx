@@ -51,6 +51,7 @@ import ProfileCompletionProgress from "./profile-completion-progress";
 import { PaymentInstructions } from "./payment-instructions";
 import FloatingProgressWidget from "./floating-progress-widget";
 import { useAuth } from "@/hooks/use-auth";
+import { useLocation } from "wouter";
 
 const MARITAL_STATUS = ["single", "divorced", "widowed"];
 
@@ -68,6 +69,11 @@ export default function RegistrationForm() {
   const [createdProfileId, setCreatedProfileId] = useState<number | null>(null);
   const [isEditing, setIsEditing] = useState<boolean>(false);
   const [existingProfile, setExistingProfile] = useState<any>(null);
+  const [location] = useLocation();
+  
+  // Check if we have an edit parameter in the URL
+  const params = new URLSearchParams(location.split('?')[1]);
+  const editProfileId = params.get('edit');
   
   // Fetch user's matrimonial profile if they are logged in (regardless of role)
   // This allows both 'matrimonial' role and regular 'user' role to edit their profiles
@@ -89,37 +95,56 @@ export default function RegistrationForm() {
   // Check if there's an existing profile and set the editing state
   useEffect(() => {
     if (userProfiles && userProfiles.length > 0) {
-      // Get the first profile (users should only have one)
-      const profile = userProfiles[0];
-      setExistingProfile(profile);
+      let profileToEdit;
+      
+      // Check if a specific profile ID was passed in the URL
+      if (editProfileId) {
+        // Find the profile by ID from the URL parameter
+        profileToEdit = userProfiles.find(p => p.id.toString() === editProfileId);
+        
+        if (!profileToEdit) {
+          toast({
+            title: "Profile Not Found",
+            description: "The requested profile could not be found or you don't have permission to edit it.",
+            variant: "destructive"
+          });
+          return;
+        }
+      } else {
+        // Use the first profile if no specific ID was provided
+        profileToEdit = userProfiles[0];
+      }
+      
+      // Set the editing states
+      setExistingProfile(profileToEdit);
       setIsEditing(true);
-      setCreatedProfileId(profile.id);
+      setCreatedProfileId(profileToEdit.id);
       
       // Format dates and other values for the form
       const formattedProfile = {
-        ...profile,
+        ...profileToEdit,
         // Ensure birthDate is a Date object
-        birthDate: profile.birthDate ? new Date(profile.birthDate) : new Date(),
+        birthDate: profileToEdit.birthDate ? new Date(profileToEdit.birthDate) : new Date(),
         // Convert boolean strings to actual booleans if needed
-        isVegetarian: typeof profile.isVegetarian === 'string' 
-          ? profile.isVegetarian === 'true' 
-          : !!profile.isVegetarian,
-        isMangar: typeof profile.isMangar === 'string' 
-          ? profile.isMangar === 'true' 
-          : !!profile.isMangar,
-        isSani: typeof profile.isSani === 'string' 
-          ? profile.isSani === 'true' 
-          : !!profile.isSani,
+        isVegetarian: typeof profileToEdit.isVegetarian === 'string' 
+          ? profileToEdit.isVegetarian === 'true' 
+          : !!profileToEdit.isVegetarian,
+        isMangar: typeof profileToEdit.isMangar === 'string' 
+          ? profileToEdit.isMangar === 'true' 
+          : !!profileToEdit.isMangar,
+        isSani: typeof profileToEdit.isSani === 'string' 
+          ? profileToEdit.isSani === 'true' 
+          : !!profileToEdit.isSani,
         // Format siblings array properly if it exists
-        siblings: profile.siblings || []
+        siblings: profileToEdit.siblings || []
       };
       
       // Reset form with the profile data
       form.reset(formattedProfile);
       
-      console.log("Loaded existing profile for editing:", profile);
+      console.log("Loaded existing profile for editing:", profileToEdit);
     }
-  }, [userProfiles]);
+  }, [userProfiles, editProfileId, toast]);
 
   const maxDate = subYears(new Date(), 18);
 

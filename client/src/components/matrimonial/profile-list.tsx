@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import type { MatrimonialProfile, SearchMatrimonialProfile } from "@shared/schema";
 import { Card } from "@/components/ui/card";
 import { apiRequest } from "@/lib/queryClient";
-import { User, MapPin, GraduationCap, Briefcase, Heart, Search, Eye, Loader2 } from "lucide-react";
+import { User, MapPin, GraduationCap, Briefcase, Heart, Search, Eye, Loader2, Edit, Pencil } from "lucide-react";
 import { motion } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import { Avatar } from "@/components/ui/avatar";
@@ -13,6 +13,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
 import { useAnalytics } from "@/hooks/use-analytics";
+import { useLocation } from "wouter";
 
 interface ProfileListProps {
   searchCriteria: SearchMatrimonialProfile;
@@ -23,10 +24,17 @@ export default function MatrimonialProfileList({ searchCriteria }: ProfileListPr
   const { t } = useTranslation();
   const { toast } = useToast();
   const { trackEvent } = useAnalytics();
+  const [_, navigate] = useLocation();
   const [selectedProfile, setSelectedProfile] = useState<MatrimonialProfile | null>(null);
   
   // Show full contact info to all users as per client requirement
   const canViewFullContactInfo = true;
+  
+  // Fetch the user's own profiles to check ownership
+  const { data: userProfiles } = useQuery<MatrimonialProfile[]>({
+    queryKey: ["/api/matrimonial/profiles/user"],
+    enabled: !!user, // Only run this query if user is logged in
+  });
 
   // Fetch profiles
   const { data: profiles, isLoading: profilesLoading } = useQuery<MatrimonialProfile[]>({
@@ -55,6 +63,35 @@ export default function MatrimonialProfileList({ searchCriteria }: ProfileListPr
     },
   });
 
+  // Check if the current user owns the profile
+  const isUserOwnProfile = (profile: MatrimonialProfile) => {
+    if (!user || !userProfiles) return false;
+    return userProfiles.some(userProfile => userProfile.id === profile.id);
+  };
+  
+  // Navigate to edit page
+  const handleEditProfile = (profile: MatrimonialProfile) => {
+    if (!user) {
+      toast({
+        title: "Authentication Required",
+        description: "Please login to edit your profile",
+        variant: "default",
+      });
+      return;
+    }
+    
+    // Track edit action in analytics
+    trackEvent({
+      category: 'matrimonial', 
+      action: 'edit_profile', 
+      label: profile.uniqueId, 
+      value: 1
+    });
+    
+    // Navigate to the registration form with edit mode
+    navigate(`/matrimonial?register=true&edit=${profile.id}`);
+  };
+  
   const handleProfileSelect = async (profile: MatrimonialProfile) => {
     if (!user) {
       toast({
@@ -194,13 +231,24 @@ export default function MatrimonialProfileList({ searchCriteria }: ProfileListPr
                       </div>
                     </div>
                     
-                    <button 
-                      onClick={() => handleProfileSelect(profile)}
-                      className={`p-2 rounded-full ${colorSet.bg} ${colorSet.text} hover:scale-110 transition-transform duration-300 touch-manipulation`}
-                      aria-label="View details"
-                    >
-                      <Eye className="h-5 w-5" />
-                    </button>
+                    <div className="flex gap-2">
+                      {isUserOwnProfile(profile) && (
+                        <button 
+                          onClick={() => handleEditProfile(profile)}
+                          className={`p-2 rounded-full bg-white border ${colorSet.border} ${colorSet.text} hover:scale-110 transition-transform duration-300 touch-manipulation`}
+                          aria-label="Edit profile"
+                        >
+                          <Pencil className="h-5 w-5" />
+                        </button>
+                      )}
+                      <button 
+                        onClick={() => handleProfileSelect(profile)}
+                        className={`p-2 rounded-full ${colorSet.bg} ${colorSet.text} hover:scale-110 transition-transform duration-300 touch-manipulation`}
+                        aria-label="View details"
+                      >
+                        <Eye className="h-5 w-5" />
+                      </button>
+                    </div>
                   </div>
 
                   {/* Mobile-optimized info cards */}
