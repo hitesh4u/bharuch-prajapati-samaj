@@ -85,11 +85,21 @@ export default function TabbedEditForm({
       console.log("Fetching profile data for ID:", profileId);
       
       // First check if we already have the full profile in the cache
-      // This would be set by the Edit button in the user profile cards
-      const cachedProfile = queryClient.getQueryData(['/api/matrimonial/profiles', profileId.toString()]);
-      if (cachedProfile) {
-        console.log("Using cached profile data from direct edit button click:", profileId);
-        return { profile: cachedProfile };
+      // This could be in two formats because of how we store it in the Edit button
+      const cachedProfileResponse = queryClient.getQueryData(['/api/matrimonial/profiles', profileId.toString()]) as any;
+      
+      if (cachedProfileResponse) {
+        console.log("Found cached profile data for editing:", profileId);
+        
+        // Check if it's already in the { profile: ... } format
+        if (cachedProfileResponse && cachedProfileResponse.profile) {
+          console.log("Using cached profile response data:", profileId);
+          return cachedProfileResponse;
+        }
+        
+        // If it's just the raw profile, wrap it in the expected response format
+        console.log("Using cached raw profile data:", profileId);
+        return { profile: cachedProfileResponse };
       }
       
       // If not in cache, fetch from API
@@ -113,31 +123,32 @@ export default function TabbedEditForm({
   // Get the profile data from the query result
   const profile = profileData?.profile;
 
-  // We need to define default values for the form first
+  // Create default values for the form
+  // If we already have profile data, use that to pre-populate the form
   const defaultValues = {
-    name: "",
-    gender: "M",
-    birthDate: new Date(),
-    birthTime: "00:00",
-    birthPlace: "",
-    height: "",
-    weight: "",
-    bloodGroup: "",
-    isVegetarian: false,
-    isMangar: false,
-    isSani: false,
-    education: "",
-    occupation: "",
-    jobDescription: "",
-    income: "",
-    location: "",
-    nativePlace: "",
-    mosarPlace: "",
-    mosarContactName: "",
-    mosarContactNumber: "",
-    maritalStatus: "single",
-    about: "",
-    expectations: "",
+    name: profile?.name || "",
+    gender: profile?.gender || "M",
+    birthDate: profile?.birthDate ? new Date(profile.birthDate) : new Date(),
+    birthTime: profile?.birthTime || "00:00",
+    birthPlace: profile?.birthPlace || "",
+    height: profile?.height || "",
+    weight: profile?.weight || "",
+    bloodGroup: profile?.bloodGroup || "",
+    isVegetarian: profile?.isVegetarian || false,
+    isMangar: profile?.isMangar || false,
+    isSani: profile?.isSani || false,
+    education: profile?.education || "",
+    occupation: profile?.occupation || "",
+    jobDescription: profile?.jobDescription || "",
+    income: profile?.income || "",
+    location: profile?.location || "",
+    nativePlace: profile?.nativePlace || "",
+    mosarPlace: profile?.mosarPlace || "",
+    mosarContactName: profile?.mosarContactName || "",
+    mosarContactNumber: profile?.mosarContactNumber || "",
+    maritalStatus: profile?.maritalStatus || "single",
+    about: profile?.about || "",
+    expectations: profile?.expectations || "",
     fatherName: "",
     fatherOccupation: "",
     motherName: "",

@@ -122,12 +122,23 @@ export default function Matrimonial() {
 
         <TabsContent value="register">
           {(() => {
-            // Check for edit parameter
+            // Extract parameters from URL
             const params = new URLSearchParams(location.split('?')[1] || '');
             const editProfileId = params.get('edit');
             const isEditMode = editProfileId !== null;
             
+            // Log current state for debugging
             console.log("Register tab rendering. isEditMode:", isEditMode, "editProfileId:", editProfileId, "isMatrimonialUser:", isMatrimonialUser());
+            
+            // Store URL parameters in an object for easier access
+            const urlParams = {
+              isRegister: params.get('register') === 'true',
+              editProfileId: editProfileId
+            };
+            
+            // Log URL parameters
+            console.log("URL location changed:", location);
+            console.log("URL params:", urlParams);
             
             // Force re-render when edit parameter is present by using a key
             if (isEditMode && editProfileId) {

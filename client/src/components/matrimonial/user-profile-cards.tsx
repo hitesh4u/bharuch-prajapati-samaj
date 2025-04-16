@@ -42,29 +42,24 @@ export function UserProfileCards() {
     
     // Directly show the edit form by updating the URL and using client-side navigation
     try {
-      // First, store the profile data in the query cache so it's immediately available
-      // This helps avoid loading delays when the edit form loads
-      queryClient.setQueryData(['/api/matrimonial/profiles', profile.id.toString()], profile);
+      // Store the profile data in the query cache in the expected response format
+      // This is what the TabbedEditForm component expects from the API
+      queryClient.setQueryData(['/api/matrimonial/profiles', profile.id.toString()], { 
+        profile: profile 
+      });
+      
       console.log("Profile data added to query cache for immediate access:", profile.id);
       
-      // Update URL parameters using history API to avoid full page refresh
-      const currentParams = new URLSearchParams(window.location.search);
-      currentParams.set('register', 'true');
-      currentParams.set('edit', profile.id.toString());
+      // Use React Router navigation with query parameters to load the edit form
+      // This navigation triggers the matrimonial page to switch to register tab
+      // and display the tabbed edit form with the profile ID
+      navigate(`/matrimonial?edit=${profile.id}`);
       
-      // Use history API to update the URL without causing a page reload
-      const newUrl = `/matrimonial?${currentParams.toString()}`;
-      window.history.pushState({ path: newUrl }, '', newUrl);
-      
-      // Manually trigger a state update to force re-render with the new URL parameters
-      // This is necessary because pushState doesn't trigger React re-renders by itself
-      navigate(newUrl);
-      
-      console.log("URL updated and navigation triggered to edit form");
+      console.log("Navigation triggered to edit form for profile ID:", profile.id);
     } catch (error) {
       console.error("Failed to handle edit profile action:", error);
       // Fallback to basic navigation if the optimized approach fails
-      navigate(`/matrimonial?register=true&edit=${profile.id}`);
+      navigate(`/matrimonial?edit=${profile.id}`);
     }
   };
 
