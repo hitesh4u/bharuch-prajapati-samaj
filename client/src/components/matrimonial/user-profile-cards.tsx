@@ -38,16 +38,7 @@ export function UserProfileCards() {
 
   const handleEditProfile = (profile: MatrimonialProfile) => {
     console.log("Edit button clicked for profile:", profile.id);
-    // Store profile data in sessionStorage before navigating
-    try {
-      // Save the profile data to sessionStorage so it can be retrieved on the edit page
-      sessionStorage.setItem('editingProfile', JSON.stringify(profile));
-      console.log("Saved profile data to sessionStorage for editing");
-    } catch (err) {
-      console.error("Error saving profile to sessionStorage:", err);
-    }
-    
-    // Using window.location directly to ensure navigation happens
+    // Just navigate to the edit tab with the profile ID
     window.location.href = `/matrimonial?register=true&edit=${profile.id}`;
   };
 

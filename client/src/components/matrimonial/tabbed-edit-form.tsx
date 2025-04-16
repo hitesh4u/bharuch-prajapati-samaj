@@ -78,26 +78,7 @@ export default function TabbedEditForm({
   const [activeTab, setActiveTab] = useState("basicInfo");
   const { user } = useAuth();
   
-  // Try to get profile from sessionStorage first
-  const [storedProfile, setStoredProfile] = useState<MatrimonialProfile | null>(null);
-  
-  useEffect(() => {
-    try {
-      const storedProfileData = sessionStorage.getItem('editingProfile');
-      if (storedProfileData) {
-        const parsedProfile = JSON.parse(storedProfileData);
-        console.log("Retrieved profile data from sessionStorage:", parsedProfile);
-        setStoredProfile(parsedProfile);
-        
-        // Clear from sessionStorage after retrieving to avoid stale data on future edits
-        sessionStorage.removeItem('editingProfile');
-      }
-    } catch (err) {
-      console.error("Error retrieving profile from sessionStorage:", err);
-    }
-  }, []);
-  
-  // Fetch profile data as a backup if not in sessionStorage
+  // Fetch profile data directly from API
   const { data: profileData, isLoading: isLoadingProfile, error } = useQuery({
     queryKey: ['/api/matrimonial/profiles', profileId],
     queryFn: async () => {
@@ -112,12 +93,12 @@ export default function TabbedEditForm({
       console.log("Profile data received:", data);
       return data;
     },
-    enabled: !!profileId && !storedProfile, // Only run if we don't have stored profile data
+    enabled: !!profileId,
     retry: 1, // Only retry once to avoid too many failed requests
   });
   
-  // Use stored profile from sessionStorage if available, otherwise from API
-  const profile = storedProfile || profileData?.profile;
+  // Get profile from API response
+  const profile = profileData?.profile;
 
   // We need to define default values for the form first
   const defaultValues = {
@@ -340,9 +321,8 @@ export default function TabbedEditForm({
     }
   };
 
-  // Display loading state if needed
-  // Only show loading if we're not using stored profile data and still waiting for API data
-  if (isLoadingProfile && !storedProfile) {
+  // Display loading state
+  if (isLoadingProfile) {
     return (
       <div className="p-6 flex justify-center">
         <div className="animate-pulse space-y-4 w-full max-w-2xl">
@@ -354,7 +334,7 @@ export default function TabbedEditForm({
     );
   }
   
-  // If we don't have a profile yet (not from storage and not from API), show an error
+  // If we don't have a profile yet, show an error
   if (!profile) {
     return (
       <div className="p-6 text-center">
