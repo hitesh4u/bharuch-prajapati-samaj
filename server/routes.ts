@@ -28,7 +28,7 @@ import {
 } from "@shared/schema";
 import { storage } from "./storage";
 import { db } from "./db";
-import { eq, inArray } from "drizzle-orm";
+import { eq, inArray, desc } from "drizzle-orm";
 import multer from "multer";
 import * as XLSX from "xlsx";
 import { z } from "zod";
@@ -1183,7 +1183,7 @@ app.post("/api/payments/manual-update/:profileId", async (req, res) => {
       const allUsers = await db
         .select()
         .from(users)
-        .orderBy(users.id, 'desc');
+        .orderBy(users.createdAt, desc);
 
       console.log("Found users:", allUsers.length);
       res.json(allUsers);
