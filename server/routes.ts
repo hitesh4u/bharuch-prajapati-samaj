@@ -725,13 +725,19 @@ export function registerRoutes(app: Express) {
         });
       }
       
-      // For non-admin users with 'user' role, don't allow modifying certain fields
+      // For non-admin users with 'user' role, allow editing if the profile is approved
       // For users with 'matrimonial' role, allow them to update their own profiles
       if (!isAdmin && req.user.role === 'user') {
-        return res.status(403).json({
-          error: "Unauthorized",
-          message: "Users with 'user' role cannot modify profiles. You need to upgrade to 'matrimonial' role."
-        });
+        // Check if the profile is approved or not
+        if (existingProfile.status === 'approved' || existingProfile.status === 'visible') {
+          // Allow editing if profile is approved or visible
+          console.log(`User ${req.user.id} with 'user' role is editing their approved profile ${profileId}`);
+        } else {
+          return res.status(403).json({
+            error: "Unauthorized",
+            message: "You cannot modify this profile until it's approved by an admin."
+          });
+        }
       }
       
       // Check if status is being changed from pending to approved

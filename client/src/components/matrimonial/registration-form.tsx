@@ -35,7 +35,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Calendar } from "@/components/ui/calendar";
 import { cn } from "@/lib/utils";
 import { format, subYears } from "date-fns";
-import { Calendar as CalendarIcon, UserPlus, ChevronLeft, ChevronRight, X, Plus, Trash2 } from "lucide-react";
+import { Calendar as CalendarIcon, UserPlus, ChevronLeft, ChevronRight, X, Plus, Trash2, Info, Edit } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { motion } from "framer-motion";
 import { useMutation, useQuery } from "@tanstack/react-query";
@@ -69,7 +69,11 @@ export default function RegistrationForm() {
   const [isEditing, setIsEditing] = useState<boolean>(false);
   const [existingProfile, setExistingProfile] = useState<any>(null);
   
-  // Fetch user's matrimonial profile if the user is a matrimonial user
+  // Fetch user's matrimonial profile if they are logged in (regardless of role)
+  // This allows both 'matrimonial' role and regular 'user' role to edit their profiles
+  const { user } = useAuth();
+  const isUserLoggedIn = !!user;
+  
   const { data: userProfiles, isLoading: isLoadingProfiles } = useQuery({
     queryKey: ['/api/matrimonial/profiles/user'],
     queryFn: async () => {
@@ -79,7 +83,7 @@ export default function RegistrationForm() {
       }
       return response.json();
     },
-    enabled: isMatrimonialUser(),
+    enabled: isUserLoggedIn, // Allow any logged-in user to check for their profiles
   });
 
   // Check if there's an existing profile and set the editing state
@@ -604,6 +608,26 @@ export default function RegistrationForm() {
             </h2>
           </div>
         </div>
+
+        {/* Add profile status notice for editing */}
+        {isEditing && existingProfile && (
+          <div className="bg-white p-4 sm:p-6 rounded-xl border border-blue-100 mb-6">
+            <div className="flex items-center gap-2 bg-blue-50 p-3 rounded-lg">
+              <div className="p-2 rounded-full bg-blue-100 flex-shrink-0">
+                <Info className="h-4 w-4 text-blue-600" />
+              </div>
+              <div className="text-sm text-blue-800">
+                {existingProfile.status === 'pending' ? (
+                  t("matrimonial.edit.pendingNotice", "Your profile is pending admin approval. You can make changes, but they will need to be approved before becoming visible.")
+                ) : existingProfile.status === 'approved' || existingProfile.status === 'visible' ? (
+                  t("matrimonial.edit.approvedNotice", "Your profile has been approved. Any changes you make will be immediately visible to others.")
+                ) : (
+                  t("matrimonial.edit.statusNotice", `Your profile status is: ${existingProfile.status}`)
+                )}
+              </div>
+            </div>
+          </div>
+        )}
 
         <div className="bg-white p-4 sm:p-6 rounded-xl border border-indigo-100 mb-6">
           <div className="flex items-center gap-2 bg-indigo-50 p-3 rounded-lg">
