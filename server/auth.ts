@@ -137,7 +137,7 @@ export function setupAuth(app: Express) {
 
       console.log("Attempting to insert new user into database...");
 
-      // Insert new user with default values
+      // Insert new user with default values and auto-approval
       const [user] = await db
         .insert(users)
         .values({
@@ -145,7 +145,7 @@ export function setupAuth(app: Express) {
           password: hashedPassword,
           email: req.body.email,
           role: "user", // Default role
-          isApproved: false,
+          isApproved: true, // Auto-approve new users
           isBlocked: false,
         })
         .returning();
