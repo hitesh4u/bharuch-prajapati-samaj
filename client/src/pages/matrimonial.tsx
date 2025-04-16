@@ -8,6 +8,7 @@ import MatrimonialSearchForm from "@/components/matrimonial/search-form";
 import MatrimonialProfileList from "@/components/matrimonial/profile-list";
 import RegistrationForm from "@/components/matrimonial/registration-form";
 import UserProfileCards from "@/components/matrimonial/user-profile-cards";
+import TabbedEditForm from "@/components/matrimonial/tabbed-edit-form";
 import { useAuth } from "@/hooks/use-auth";
 import { Search, UserPlus } from "lucide-react";
 
@@ -90,19 +91,19 @@ export default function Matrimonial() {
           {(() => {
             // Check for edit parameter
             const params = new URLSearchParams(location.split('?')[1] || '');
-            const isEditMode = params.get('edit') !== null;
+            const editProfileId = params.get('edit');
+            const isEditMode = editProfileId !== null;
             
-            console.log("Register tab rendering. isEditMode:", isEditMode, "isMatrimonialUser:", isMatrimonialUser());
+            console.log("Register tab rendering. isEditMode:", isEditMode, "editProfileId:", editProfileId, "isMatrimonialUser:", isMatrimonialUser());
             
-            if (isEditMode) {
-              // If we're in edit mode, always show the registration form
-              // (which will delegate to TabbedEditForm if edit parameter is present)
-              return <RegistrationForm />;
+            if (isEditMode && editProfileId) {
+              // If we have a valid edit profile ID, show the tabbed edit form directly
+              return <TabbedEditForm profileId={editProfileId} />;
             } else if (isMatrimonialUser()) {
               // If user is a matrimonial user and not in edit mode, show their profile cards
               return <UserProfileCards />;
             } else {
-              // Otherwise show the registration form
+              // Otherwise show the regular registration form
               return <RegistrationForm />;
             }
           })()}

@@ -497,6 +497,8 @@ export function registerRoutes(app: Express) {
       if (isNaN(profileId)) {
         return res.status(400).json({ error: "Invalid profile ID format" });
       }
+      
+      console.log(`Attempting to fetch profile with ID: ${profileId} for user: ${userId}`);
 
       // First, get the profile
       const profile = await storage.getMatrimonialProfile(profileId);

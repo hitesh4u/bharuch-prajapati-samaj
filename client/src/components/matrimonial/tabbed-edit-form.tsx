@@ -78,55 +78,83 @@ export default function TabbedEditForm({
   const [activeTab, setActiveTab] = useState("basicInfo");
   const { user } = useAuth();
   
-  // Fetch profile data
-  const { data: profileData, isLoading: isLoadingProfile } = useQuery({
+  // Try to get profile from sessionStorage first
+  const [storedProfile, setStoredProfile] = useState<MatrimonialProfile | null>(null);
+  
+  useEffect(() => {
+    try {
+      const storedProfileData = sessionStorage.getItem('editingProfile');
+      if (storedProfileData) {
+        const parsedProfile = JSON.parse(storedProfileData);
+        console.log("Retrieved profile data from sessionStorage:", parsedProfile);
+        setStoredProfile(parsedProfile);
+        
+        // Clear from sessionStorage after retrieving to avoid stale data on future edits
+        sessionStorage.removeItem('editingProfile');
+      }
+    } catch (err) {
+      console.error("Error retrieving profile from sessionStorage:", err);
+    }
+  }, []);
+  
+  // Fetch profile data as a backup if not in sessionStorage
+  const { data: profileData, isLoading: isLoadingProfile, error } = useQuery({
     queryKey: ['/api/matrimonial/profiles', profileId],
     queryFn: async () => {
+      console.log("Fetching profile data for ID:", profileId);
       const response = await fetch(`/api/matrimonial/profiles/${profileId}`);
       if (!response.ok) {
-        throw new Error('Failed to fetch profile');
+        const errorText = await response.text();
+        console.error("Failed to fetch profile:", errorText);
+        throw new Error(`Failed to fetch profile: ${errorText}`);
       }
-      return response.json();
+      const data = await response.json();
+      console.log("Profile data received:", data);
+      return data;
     },
-    enabled: !!profileId,
+    enabled: !!profileId && !storedProfile, // Only run if we don't have stored profile data
+    retry: 1, // Only retry once to avoid too many failed requests
   });
   
-  // Extract profile from the response
-  const profile = profileData?.profile;
+  // Use stored profile from sessionStorage if available, otherwise from API
+  const profile = storedProfile || profileData?.profile;
 
+  // We need to define default values for the form first
+  const defaultValues = {
+    name: "",
+    gender: "M",
+    birthDate: new Date(),
+    birthTime: "00:00",
+    birthPlace: "",
+    height: "",
+    weight: "",
+    bloodGroup: "",
+    isVegetarian: false,
+    isMangar: false,
+    isSani: false,
+    education: "",
+    occupation: "",
+    jobDescription: "",
+    income: "",
+    location: "",
+    nativePlace: "",
+    mosarPlace: "",
+    mosarContactName: "",
+    mosarContactNumber: "",
+    maritalStatus: "single",
+    about: "",
+    expectations: "",
+    fatherName: "",
+    fatherOccupation: "",
+    motherName: "",
+    motherOccupation: "",
+    siblings: [],
+  };
+  
   // Initialize form with empty values or profile data
   const form = useForm<InsertMatrimonialProfile>({
     resolver: zodResolver(insertMatrimonialProfileSchema.omit({ userId: true })),
-    defaultValues: {
-      name: "",
-      gender: "M",
-      birthDate: new Date(),
-      birthTime: "00:00",
-      birthPlace: "",
-      height: "",
-      weight: "",
-      bloodGroup: "",
-      isVegetarian: false,
-      isMangar: false,
-      isSani: false,
-      education: "",
-      occupation: "",
-      jobDescription: "",
-      income: "",
-      location: "",
-      nativePlace: "",
-      mosarPlace: "",
-      mosarContactName: "",
-      mosarContactNumber: "",
-      maritalStatus: "single",
-      about: "",
-      expectations: "",
-      fatherName: "",
-      fatherOccupation: "",
-      motherName: "",
-      motherOccupation: "",
-      siblings: [],
-    }
+    defaultValues
   });
 
   // Update form values when profile data is loaded
@@ -217,12 +245,15 @@ export default function TabbedEditForm({
         description: t('matrimonial.profileUpdateSuccess', 'Your matrimonial profile has been updated successfully'),
       });
       
-      if (onComplete) {
-        onComplete();
-      } else {
-        // Navigate back to the matrimonial page
-        window.location.href = '/matrimonial';
-      }
+      // Show success message with a slight delay before navigation
+      setTimeout(() => {
+        if (onComplete) {
+          onComplete();
+        } else {
+          // Navigate back to the matrimonial page
+          window.location.href = '/matrimonial';
+        }
+      }, 1500); // 1.5 second delay to show toast message
     },
     onError: (error) => {
       console.error("Profile update error:", error);
@@ -309,8 +340,9 @@ export default function TabbedEditForm({
     }
   };
 
-  // Display loading state
-  if (isLoadingProfile) {
+  // Display loading state if needed
+  // Only show loading if we're not using stored profile data and still waiting for API data
+  if (isLoadingProfile && !storedProfile) {
     return (
       <div className="p-6 flex justify-center">
         <div className="animate-pulse space-y-4 w-full max-w-2xl">
@@ -318,6 +350,20 @@ export default function TabbedEditForm({
           <div className="h-4 bg-gray-200 rounded"></div>
           <div className="h-4 bg-gray-200 rounded"></div>
         </div>
+      </div>
+    );
+  }
+  
+  // If we don't have a profile yet (not from storage and not from API), show an error
+  if (!profile) {
+    return (
+      <div className="p-6 text-center">
+        <div className="text-red-500 mb-4">
+          {t('matrimonial.profileNotFound', 'Profile not found or could not be loaded.')}
+        </div>
+        <Button onClick={() => window.location.href = '/matrimonial'}>
+          {t('common:backToMatrimonial', 'Back to Matrimonial')}
+        </Button>
       </div>
     );
   }
