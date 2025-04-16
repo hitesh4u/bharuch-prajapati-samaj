@@ -1183,7 +1183,7 @@ app.post("/api/payments/manual-update/:profileId", async (req, res) => {
       const allUsers = await db
         .select()
         .from(users)
-        .orderBy(users.id);
+        .orderBy(users.id, 'desc');
 
       console.log("Found users:", allUsers.length);
       res.json(allUsers);

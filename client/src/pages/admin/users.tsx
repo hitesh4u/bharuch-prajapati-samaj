@@ -24,7 +24,6 @@ import {
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { format } from "date-fns";
-import ProfileViewLimits from "@/components/admin/profile-view-limits";
 import { 
   DropdownMenu,
   DropdownMenuContent,
@@ -142,7 +141,6 @@ export default function AdminUsers() {
               <TableHead>Email</TableHead>
               <TableHead>Role</TableHead>
               <TableHead>Status</TableHead>
-              <TableHead>View Limit</TableHead>
               <TableHead>Created At</TableHead>
               <TableHead>Actions</TableHead>
             </TableRow>
@@ -169,12 +167,6 @@ export default function AdminUsers() {
                   ) : (
                     <Badge variant="secondary">Pending</Badge>
                   )}
-                </TableCell>
-                <TableCell>
-                  <ProfileViewLimits 
-                    userId={user.id} 
-                    currentLimit={user.profileViewLimit ?? undefined}
-                  />
                 </TableCell>
                 <TableCell>
                   {user.createdAt ? format(new Date(user.createdAt), "MMM d, yyyy") : 'N/A'}
