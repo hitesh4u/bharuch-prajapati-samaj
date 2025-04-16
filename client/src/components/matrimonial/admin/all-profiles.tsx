@@ -274,108 +274,119 @@ export default function AllProfiles() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: index * 0.1 }}
           >
-            <Card className={`p-6 ${!profile.isVisible ? 'bg-gray-50' : ''}`}>
-              <div className="flex items-start justify-between mb-4">
-                <div className="flex items-start gap-4">
-                  <Avatar className="h-16 w-16">
-                    {profile.profilePhoto ? (
-                      <img src={profile.profilePhoto} alt={profile.name} className="rounded-full" />
-                    ) : (
-                      <User className="h-8 w-8" />
-                    )}
-                  </Avatar>
-                  <div>
-                    <Button
-                      variant="link"
-                      className="p-0 h-auto font-semibold text-lg hover:text-red-600"
-                      onClick={() => setSelectedProfile(profile)}
-                    >
-                      {profile.name}
-                    </Button>
-                    <p className="text-sm text-muted-foreground">
-                      {calculateAge(new Date(profile.birthDate))} years | {profile.maritalStatus}
-                    </p>
+            <Card className="p-5 hover:shadow-md transition-shadow duration-200">
+              <div className="mb-3">
+                {/* Header with visibility toggle */}
+                <div className="flex items-center justify-between mb-2">
+                  <div className="flex items-center gap-1.5">
+                    <Avatar className="h-10 w-10 rounded-full border border-gray-200">
+                      {profile.profilePhoto ? (
+                        <img src={profile.profilePhoto} alt={profile.name} className="rounded-full object-cover" />
+                      ) : (
+                        <User className="h-5 w-5" />
+                      )}
+                    </Avatar>
+                    <div className="text-sm text-muted-foreground">
+                      {profile.isVisible ? 'Visible' : 'Hidden'}
+                    </div>
+                    <Switch
+                      checked={Boolean(profile.isVisible)}
+                      onCheckedChange={(checked: boolean) =>
+                        visibilityMutation.mutate({ id: profile.id, isVisible: checked })
+                      }
+                      disabled={visibilityMutation.isPending}
+                      className="scale-80"
+                    />
                   </div>
                 </div>
-                <div className="flex items-center gap-2">
-                  <span className="text-sm text-muted-foreground">
-                    {profile.isVisible === true ? 'Visible' : 'Hidden'}
-                  </span>
-                  <Switch
-                    checked={Boolean(profile.isVisible)}
-                    onCheckedChange={(checked: boolean) =>
-                      visibilityMutation.mutate({ id: profile.id, isVisible: checked })
-                    }
-                    disabled={visibilityMutation.isPending}
-                  />
-                  <div className="flex items-center gap-2">
-                    {profile.isMangar === true && (
-                      <span className="px-2 py-1 bg-green-100 text-green-800 rounded text-xs">
-                        Mangal
-                      </span>
-                    )}
-                    {profile.isSani === true && (
-                      <span className="px-2 py-1 bg-blue-100 text-blue-800 rounded text-xs">
-                        Shani
-                      </span>
-                    )}
-                  </div>
+                
+                {/* Profile name and info */}
+                <div>
                   <Button
-                    variant="ghost"
-                    size="icon"
-                    className="text-blue-600 hover:text-blue-700 hover:bg-blue-50"
-                    onClick={() => setProfileToEdit(profile)}
+                    variant="link"
+                    className="p-0 h-auto font-semibold text-lg text-gray-900 hover:text-primary truncate max-w-full"
+                    onClick={() => setSelectedProfile(profile)}
                   >
-                    <Edit className="h-4 w-4" />
+                    {profile.name}
                   </Button>
-                  <AlertDialog>
-                    <AlertDialogTrigger asChild>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                  <p className="text-sm text-muted-foreground">
+                    {calculateAge(new Date(profile.birthDate))} years | {profile.maritalStatus}
+                  </p>
+                </div>
+                
+                {/* Mangal/Shani tags */}
+                <div className="flex items-center gap-2 mt-2">
+                  {profile.isMangar && (
+                    <span className="px-2 py-0.5 bg-green-100 text-green-800 rounded-md text-xs">
+                      Mangal
+                    </span>
+                  )}
+                  {profile.isSani && (
+                    <span className="px-2 py-0.5 bg-blue-100 text-blue-800 rounded-md text-xs">
+                      Shani
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2 mt-3">
+                <div className="flex items-center gap-2 overflow-hidden">
+                  <GraduationCap className="h-4 w-4 text-gray-500 flex-shrink-0" />
+                  <span className="text-sm truncate">{profile.education}</span>
+                </div>
+                <div className="flex items-center gap-2 overflow-hidden">
+                  <Briefcase className="h-4 w-4 text-gray-500 flex-shrink-0" />
+                  <span className="text-sm truncate">{profile.occupation}</span>
+                </div>
+                <div className="flex items-center gap-2 overflow-hidden">
+                  <MapPin className="h-4 w-4 text-gray-500 flex-shrink-0" />
+                  <span className="text-sm truncate">{profile.location}</span>
+                </div>
+                <div className="flex items-center gap-2 overflow-hidden">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 text-gray-500 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M12 6v12m-8-6h16" />
+                  </svg>
+                  <span className="text-sm truncate">{profile.income}</span>
+                </div>
+              </div>
+              
+              <div className="mt-3 border-t pt-3 flex justify-end gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="h-8 px-3 border-gray-200"
+                  onClick={() => setProfileToEdit(profile)}
+                >
+                  Edit
+                </Button>
+                <AlertDialog>
+                  <AlertDialogTrigger asChild>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="h-8 px-3 text-red-500 border-gray-200"
+                    >
+                      Delete
+                    </Button>
+                  </AlertDialogTrigger>
+                  <AlertDialogContent>
+                    <AlertDialogHeader>
+                      <AlertDialogTitle>Archive Profile</AlertDialogTitle>
+                      <AlertDialogDescription>
+                        Are you sure you want to archive {profile.name}'s profile? This will hide it from all searches.
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                      <AlertDialogCancel>Cancel</AlertDialogCancel>
+                      <AlertDialogAction
+                        className="bg-red-600 hover:bg-red-700"
+                        onClick={() => archiveMutation.mutate(profile.id)}
                       >
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
-                    </AlertDialogTrigger>
-                    <AlertDialogContent>
-                      <AlertDialogHeader>
-                        <AlertDialogTitle>Archive Profile</AlertDialogTitle>
-                        <AlertDialogDescription>
-                          Are you sure you want to archive {profile.name}'s profile? This will hide it from all searches.
-                        </AlertDialogDescription>
-                      </AlertDialogHeader>
-                      <AlertDialogFooter>
-                        <AlertDialogCancel>Cancel</AlertDialogCancel>
-                        <AlertDialogAction
-                          className="bg-red-600 hover:bg-red-700"
-                          onClick={() => archiveMutation.mutate(profile.id)}
-                        >
-                          Archive Profile
-                        </AlertDialogAction>
-                      </AlertDialogFooter>
-                    </AlertDialogContent>
-                  </AlertDialog>
-                </div>
-              </div>
-
-              <div className="space-y-3 text-sm text-muted-foreground">
-                <div className="flex items-center gap-2">
-                  <GraduationCap className="h-4 w-4 text-gray-500" />
-                  <span>{profile.education}</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Briefcase className="h-4 w-4 text-gray-500" />
-                  <span>{profile.occupation} | {profile.income}</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <MapPin className="h-4 w-4 text-gray-500" />
-                  <span>{profile.location}</span>
-                </div>
-              </div>
-
-              <div className="mt-4 pt-4 border-t">
-                <p className="text-sm line-clamp-2">{profile.about}</p>
+                        Archive Profile
+                      </AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
               </div>
             </Card>
           </motion.div>

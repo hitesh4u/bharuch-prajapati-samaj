@@ -22,6 +22,9 @@ import {
   insertPaymentTransactionSchema,
   type InsertPaymentTransaction,
   type PaymentTransaction,
+  matrimonialProfiles,
+  profileViews,
+  paymentTransactions
 } from "@shared/schema";
 import { storage } from "./storage";
 import { db } from "./db";
@@ -1206,8 +1209,55 @@ app.post("/api/payments/manual-update/:profileId", async (req, res) => {
     if (isNaN(userId)) {
       return res.status(400).json({ error: "Invalid user ID" });
     }
+    
+    // Prevent the admin from deleting their own account
+    if (action === "delete" && userId === req.user.id) {
+      return res.status(400).json({ error: "Cannot delete your own admin account" });
+    }
 
     try {
+      // Handle delete action specially
+      if (action === "delete") {
+        try {
+          // First, delete any matrimonial profiles associated with the user
+          console.log(`Deleting matrimonial profiles for user ${userId}...`);
+          await db
+            .delete(matrimonialProfiles)
+            .where(eq(matrimonialProfiles.userId, userId));
+          
+          // Delete payment transactions associated with the user
+          console.log(`Deleting payment transactions for user ${userId}...`);
+          await db
+            .delete(paymentTransactions)
+            .where(eq(paymentTransactions.userId, userId));
+          
+          // Delete profile views associated with the user
+          console.log(`Deleting profile views for user ${userId}...`);
+          await db
+            .delete(profileViews)
+            .where(eq(profileViews.userId, userId));
+          
+          // Finally, delete the user
+          console.log(`Deleting user ${userId}...`);
+          const [deletedUser] = await db
+            .delete(users)
+            .where(eq(users.id, userId))
+            .returning();
+            
+          if (!deletedUser) {
+            return res.status(404).json({ error: "User not found" });
+          }
+          
+          return res.json({ success: true, message: "User deleted successfully" });
+        } catch (error) {
+          console.error("Error delete user:", error);
+          // Check if there are other relations preventing deletion
+          return res.status(500).json({ 
+            error: "Failed to delete user. User may have related data in other tables." 
+          });
+        }
+      }
+      
       let updateData = {};
 
       switch (action) {
