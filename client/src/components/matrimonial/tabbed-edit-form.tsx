@@ -79,8 +79,8 @@ export default function TabbedEditForm({
   const { user } = useAuth();
   
   // Fetch profile data
-  const { data: profile, isLoading: isLoadingProfile } = useQuery({
-    queryKey: ['/api/matrimonial/profiles/single', profileId],
+  const { data: profileData, isLoading: isLoadingProfile } = useQuery({
+    queryKey: ['/api/matrimonial/profiles', profileId],
     queryFn: async () => {
       const response = await fetch(`/api/matrimonial/profiles/${profileId}`);
       if (!response.ok) {
@@ -90,6 +90,9 @@ export default function TabbedEditForm({
     },
     enabled: !!profileId,
   });
+  
+  // Extract profile from the response
+  const profile = profileData?.profile;
 
   // Initialize form with empty values or profile data
   const form = useForm<InsertMatrimonialProfile>({
@@ -208,7 +211,7 @@ export default function TabbedEditForm({
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/matrimonial/profiles/user'] });
       queryClient.invalidateQueries({ queryKey: ['/api/matrimonial/profiles/search'] });
-      queryClient.invalidateQueries({ queryKey: ['/api/matrimonial/profiles/single', profileId] });
+      queryClient.invalidateQueries({ queryKey: ['/api/matrimonial/profiles', profileId] });
       toast({
         title: t('matrimonial.profileUpdated', 'Profile Updated'),
         description: t('matrimonial.profileUpdateSuccess', 'Your matrimonial profile has been updated successfully'),
@@ -424,7 +427,7 @@ export default function TabbedEditForm({
                     <FormControl>
                       <DatePicker
                         selected={field.value}
-                        onChange={(date: Date) => field.onChange(date)}
+                        onChange={(date: Date | null) => field.onChange(date || new Date())}
                         dateFormat="yyyy-MM-dd"
                         className="w-full p-2 border rounded"
                         showYearDropdown

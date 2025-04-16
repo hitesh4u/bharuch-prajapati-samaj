@@ -37,7 +37,9 @@ export function UserProfileCards() {
   };
 
   const handleEditProfile = (profile: MatrimonialProfile) => {
-    navigate(`/matrimonial?register=true&edit=${profile.id}`);
+    console.log("Edit button clicked for profile:", profile.id);
+    // Using window.location directly to ensure navigation happens
+    window.location.href = `/matrimonial?register=true&edit=${profile.id}`;
   };
 
   // Define a consistent color set for profile cards

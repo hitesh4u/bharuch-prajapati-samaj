@@ -498,37 +498,57 @@ export function registerRoutes(app: Express) {
         return res.status(400).json({ error: "Invalid profile ID format" });
       }
 
-      // Get current view count and limit
-      const viewCount = await storage.getProfileViewCount(userId);
-      const viewLimit = await storage.getProfileViewLimit(userId);
-
-      console.log("View limit check:", {
-        userId,
-        viewCount,
-        viewLimit,
-        remainingViews: viewLimit - viewCount
-      });
-
-      // Check if user has reached their limit
-      if (viewCount >= viewLimit) {
-        return res.status(403).json({
-          error: "Profile view limit reached",
-          message: "You have reached your profile view limit. Please contact the admin for more access.",
-          viewCount,
-          viewLimit
-        });
-      }
-
+      // First, get the profile
       const profile = await storage.getMatrimonialProfile(profileId);
       if (!profile) {
         return res.status(404).json({ error: "Profile not found" });
       }
-
-      // Track this view
-      await storage.trackProfileView(userId, profileId);
       
-      // Send notification that the profile was viewed (if it's not the owner viewing)
-      if (userId !== profile.userId) {
+      // Check if the user is viewing their own profile
+      const isViewingOwnProfile = profile.userId === userId;
+      console.log("Profile access check:", {
+        isViewingOwnProfile,
+        profileUserId: profile.userId,
+        requestingUserId: userId
+      });
+      
+      // Skip view limit check if viewing own profile
+      if (!isViewingOwnProfile) {
+        // Get current view count and limit
+        const viewCount = await storage.getProfileViewCount(userId);
+        const viewLimit = await storage.getProfileViewLimit(userId);
+
+        console.log("View limit check:", {
+          userId,
+          viewCount,
+          viewLimit,
+          remainingViews: viewLimit - viewCount
+        });
+
+        // Check if user has reached their limit
+        if (viewCount >= viewLimit) {
+          return res.status(403).json({
+            error: "Profile view limit reached",
+            message: "You have reached your profile view limit. Please contact the admin for more access.",
+            viewCount,
+            viewLimit
+          });
+        }
+      }
+
+      // Only track views and send notifications if it's not the owner viewing
+      let viewsRemaining = null;
+      
+      if (!isViewingOwnProfile) {
+        // Track this view
+        await storage.trackProfileView(userId, profileId);
+        
+        // Calculate views remaining
+        const viewCount = await storage.getProfileViewCount(userId);
+        const viewLimit = await storage.getProfileViewLimit(userId);
+        viewsRemaining = viewLimit - viewCount;
+        
+        // Send notification that the profile was viewed
         try {
           const { sendProfileViewedNotification } = await import('./utils/notifications');
           await sendProfileViewedNotification(profile, userId);
@@ -539,10 +559,11 @@ export function registerRoutes(app: Express) {
         }
       }
 
-      // Return profile with view limit info
+      // Return profile with view limit info for non-owners, or just the profile for owners
       res.json({
         profile,
-        viewsRemaining: viewLimit - (viewCount + 1)
+        viewsRemaining,
+        isOwnProfile: isViewingOwnProfile
       });
     } catch (error) {
       console.error("Error fetching profile:", error);

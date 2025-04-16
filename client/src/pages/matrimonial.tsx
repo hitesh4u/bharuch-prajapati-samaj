@@ -24,8 +24,21 @@ export default function Matrimonial() {
   const registerOnly = isRegularUser() && !isMatrimonialUser() && !isAdmin();
 
   useEffect(() => {
-    const params = new URLSearchParams(location.split('?')[1]);
-    if (params.get('register') === 'true' || registerOnly) {
+    console.log("URL location changed:", location);
+    const params = new URLSearchParams(location.split('?')[1] || '');
+    
+    // Check for register and edit parameters
+    const isRegister = params.get('register') === 'true';
+    const editProfileId = params.get('edit');
+    
+    console.log("URL params:", { isRegister, editProfileId });
+    
+    // Set active tab to register if either:
+    // - register=true is in the URL
+    // - edit parameter is present (editing is done in register tab)
+    // - user only has access to register tab
+    if (isRegister || editProfileId || registerOnly) {
+      console.log("Setting active tab to register");
       setActiveTab("register");
     }
   }, [location, registerOnly]);
@@ -74,11 +87,25 @@ export default function Matrimonial() {
         )}
 
         <TabsContent value="register">
-          {isMatrimonialUser() && !location.includes("edit=") ? (
-            <UserProfileCards />
-          ) : (
-            <RegistrationForm />
-          )}
+          {(() => {
+            // Check for edit parameter
+            const params = new URLSearchParams(location.split('?')[1] || '');
+            const isEditMode = params.get('edit') !== null;
+            
+            console.log("Register tab rendering. isEditMode:", isEditMode, "isMatrimonialUser:", isMatrimonialUser());
+            
+            if (isEditMode) {
+              // If we're in edit mode, always show the registration form
+              // (which will delegate to TabbedEditForm if edit parameter is present)
+              return <RegistrationForm />;
+            } else if (isMatrimonialUser()) {
+              // If user is a matrimonial user and not in edit mode, show their profile cards
+              return <UserProfileCards />;
+            } else {
+              // Otherwise show the registration form
+              return <RegistrationForm />;
+            }
+          })()}
         </TabsContent>
       </Tabs>
     </div>

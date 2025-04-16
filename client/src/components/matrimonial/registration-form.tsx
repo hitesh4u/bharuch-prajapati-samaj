@@ -73,11 +73,12 @@ export default function RegistrationForm() {
   const [location] = useLocation();
   
   // Check if we have an edit parameter in the URL
-  const params = new URLSearchParams(location.split('?')[1]);
+  const params = new URLSearchParams(location.split('?')[1] || '');
   const editProfileId = params.get('edit');
   
   // If we're editing, use the tabbed form instead
   if (editProfileId) {
+    console.log("Rendering tabbed edit form for profile:", editProfileId);
     return <TabbedEditForm profileId={editProfileId} />;
   }
   
