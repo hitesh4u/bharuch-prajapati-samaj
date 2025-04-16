@@ -78,6 +78,27 @@ export default function TabbedEditForm({
   const [activeTab, setActiveTab] = useState("basicInfo");
   const { user } = useAuth();
   
+  // Check if we have profile data in sessionStorage
+  const [sessionProfile, setSessionProfile] = useState<MatrimonialProfile | null>(null);
+  
+  // Try to get profile data from sessionStorage first
+  useEffect(() => {
+    try {
+      const storedProfileData = sessionStorage.getItem('editProfileData');
+      if (storedProfileData) {
+        const parsedData = JSON.parse(storedProfileData);
+        console.log("Found stored profile data in sessionStorage:", parsedData.id);
+        
+        // Only use the sessionStorage data if it matches the requested profileId
+        if (parsedData.id === Number(profileId)) {
+          setSessionProfile(parsedData);
+        }
+      }
+    } catch (error) {
+      console.error("Error reading profile data from sessionStorage:", error);
+    }
+  }, [profileId]);
+
   // Fetch profile data directly from API
   const { data: profileData, isLoading: isLoadingProfile, error } = useQuery({
     queryKey: ['/api/matrimonial/profiles', profileId],
@@ -91,14 +112,23 @@ export default function TabbedEditForm({
       }
       const data = await response.json();
       console.log("Profile data received:", data);
+      
+      // Once we have API data, clear sessionStorage
+      try {
+        sessionStorage.removeItem('editProfileData');
+      } catch (e) {
+        console.error("Failed to clear sessionStorage:", e);
+      }
+      
       return data;
     },
     enabled: !!profileId,
     retry: 1, // Only retry once to avoid too many failed requests
   });
   
-  // Get profile from API response
-  const profile = profileData?.profile;
+  // Use sessionStorage profile as fallback while API loads
+  // Once API data is loaded, it takes precedence
+  const profile = profileData?.profile || sessionProfile;
 
   // We need to define default values for the form first
   const defaultValues = {
@@ -321,8 +351,8 @@ export default function TabbedEditForm({
     }
   };
 
-  // Display loading state
-  if (isLoadingProfile) {
+  // Display loading state only if we don't have either API or sessionStorage data
+  if (isLoadingProfile && !sessionProfile) {
     return (
       <div className="p-6 flex justify-center">
         <div className="animate-pulse space-y-4 w-full max-w-2xl">
@@ -334,7 +364,7 @@ export default function TabbedEditForm({
     );
   }
   
-  // If we don't have a profile yet, show an error
+  // If we don't have a profile yet (neither from API nor from sessionStorage), show an error
   if (!profile) {
     return (
       <div className="p-6 text-center">
@@ -347,10 +377,22 @@ export default function TabbedEditForm({
       </div>
     );
   }
+  
+  // Show a loading indicator at the top if using session data while API data is still loading
+  const isUsingSessionData = !profileData?.profile && sessionProfile;
 
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 pb-8">
+        {isUsingSessionData && (
+          <div className="bg-blue-50 border border-blue-100 rounded p-3 mb-4 flex items-center">
+            <div className="animate-spin h-4 w-4 border-2 border-blue-500 border-t-transparent rounded-full mr-2"></div>
+            <p className="text-sm text-blue-700">
+              {t('matrimonial.loadingProfileData', 'Loading fresh profile data from server...')}
+            </p>
+          </div>
+        )}
+      
         <div className="mb-6">
           <h2 className="text-xl font-semibold mb-2">
             {t('matrimonial.updateProfile', 'Update Profile')}

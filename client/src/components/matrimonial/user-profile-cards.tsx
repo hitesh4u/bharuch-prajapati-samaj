@@ -38,6 +38,16 @@ export function UserProfileCards() {
 
   const handleEditProfile = (profile: MatrimonialProfile) => {
     console.log("Edit button clicked for profile:", profile.id);
+    
+    // Store profile data in sessionStorage for immediate access by edit form
+    // This provides a fallback if API fetching is slow
+    try {
+      sessionStorage.setItem('editProfileData', JSON.stringify(profile));
+      console.log("Profile data stored in sessionStorage:", profile.id);
+    } catch (error) {
+      console.error("Failed to store profile data in sessionStorage:", error);
+    }
+    
     // Use navigate from wouter instead of direct window.location
     // This ensures that the page re-renders properly
     navigate(`/matrimonial?register=true&edit=${profile.id}`);
