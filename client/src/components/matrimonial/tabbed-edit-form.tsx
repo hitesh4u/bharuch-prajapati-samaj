@@ -17,7 +17,10 @@ import {
   Trash2,
   Save,
   Cake,
-  MapPin
+  MapPin,
+  Heart,
+  GraduationCap,
+  Ruler
 } from "lucide-react";
 import React, { useState, useEffect } from "react";
 
@@ -385,65 +388,158 @@ export default function TabbedEditForm({
             {t('matrimonial.updateProfile', 'Update Profile')}
           </h2>
           
-          {/* Profile card showing current data */}
-          <div className="bg-gradient-to-r from-blue-50 to-indigo-50 p-4 rounded-lg border border-blue-100 shadow-sm mb-4">
-            <div className="flex items-start gap-3">
-              <div className="relative">
-                {profile?.profilePhoto ? (
-                  <img 
-                    src={profile.profilePhoto} 
-                    alt={profile.name} 
-                    className="w-16 h-16 rounded-full object-cover border-2 border-white shadow-md"
-                  />
-                ) : (
-                  <div className="w-16 h-16 rounded-full bg-gradient-to-br from-blue-100 to-indigo-200 flex items-center justify-center shadow-sm">
-                    <User className="h-7 w-7 text-indigo-500" />
+          {/* Matrimonial profile card showing current data */}
+          <div className="bg-white rounded-xl border overflow-hidden shadow-md mb-6">
+            {/* Header with profile photo */}
+            <div className="relative h-40 sm:h-48 overflow-hidden bg-gradient-to-r from-blue-500 via-indigo-500 to-purple-600">
+              {/* Profile photo overlay */}
+              <div className="absolute -bottom-14 left-4 z-10">
+                <div className="relative flex items-end">
+                  <div className="w-28 h-28 rounded-full border-4 border-white overflow-hidden shadow-lg bg-white">
+                    {profile?.profilePhoto ? (
+                      <img 
+                        src={profile.profilePhoto} 
+                        alt={profile.name}
+                        className="w-full h-full object-cover" 
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-gray-100 to-gray-200">
+                        <User className="h-12 w-12 text-indigo-500" />
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+              
+              {/* Decorative pattern */}
+              <div className="absolute inset-0 opacity-20">
+                <div className="h-full w-full" style={{ 
+                  backgroundImage: 'radial-gradient(circle, #ffffff 1px, transparent 1px)', 
+                  backgroundSize: '20px 20px' 
+                }}></div>
+              </div>
+            </div>
+            
+            {/* Body content */}
+            <div className="pt-16 px-4 pb-5">
+              <div className="flex justify-between items-start">
+                <div>
+                  <h3 className="text-xl font-bold text-gray-900">
+                    {profile?.name || t('matrimonial.profileName', 'Profile Name')}
+                  </h3>
+                  <p className="text-sm text-gray-500">
+                    {profile?.uniqueId && `ID: ${profile.uniqueId}`}
+                  </p>
+                </div>
+                
+                {/* Status badges */}
+                <div className="flex flex-col sm:flex-row gap-1.5 mt-0.5">
+                  {profile?.isVegetarian && (
+                    <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                      <span className="w-2 h-2 rounded-full bg-green-500 mr-1"></span>
+                      {t('matrimonial.vegetarian', 'Vegetarian')}
+                    </span>
+                  )}
+                  
+                  {profile?.isMangar && (
+                    <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-orange-100 text-orange-800">
+                      <span className="w-2 h-2 rounded-full bg-orange-500 mr-1"></span>
+                      {t('matrimonial.mangar', 'Mangar')}
+                    </span>
+                  )}
+                </div>
+              </div>
+              
+              {/* Info grid */}
+              <div className="mt-4 grid grid-cols-2 md:grid-cols-3 gap-y-3 gap-x-4">
+                {/* Age */}
+                {profile?.birthDate && (
+                  <div className="flex items-center gap-2">
+                    <div className="flex-shrink-0 w-8 h-8 flex items-center justify-center rounded-full bg-blue-100">
+                      <Cake className="h-4 w-4 text-blue-700" />
+                    </div>
+                    <div>
+                      <p className="text-xs text-gray-500">{t('matrimonial.age', 'Age')}</p>
+                      <p className="text-sm font-medium">{calculateAge(new Date(profile.birthDate))} {t('matrimonial.years', 'years')}</p>
+                    </div>
+                  </div>
+                )}
+                
+                {/* Education */}
+                {profile?.education && (
+                  <div className="flex items-center gap-2">
+                    <div className="flex-shrink-0 w-8 h-8 flex items-center justify-center rounded-full bg-indigo-100">
+                      <GraduationCap className="h-4 w-4 text-indigo-700" />
+                    </div>
+                    <div>
+                      <p className="text-xs text-gray-500">{t('matrimonial.education', 'Education')}</p>
+                      <p className="text-sm font-medium truncate max-w-[120px]">{profile.education}</p>
+                    </div>
+                  </div>
+                )}
+                
+                {/* Occupation */}
+                {profile?.occupation && (
+                  <div className="flex items-center gap-2">
+                    <div className="flex-shrink-0 w-8 h-8 flex items-center justify-center rounded-full bg-purple-100">
+                      <Briefcase className="h-4 w-4 text-purple-700" />
+                    </div>
+                    <div>
+                      <p className="text-xs text-gray-500">{t('matrimonial.occupation', 'Occupation')}</p>
+                      <p className="text-sm font-medium truncate max-w-[120px]">{profile.occupation}</p>
+                    </div>
+                  </div>
+                )}
+                
+                {/* Location */}
+                {profile?.location && (
+                  <div className="flex items-center gap-2">
+                    <div className="flex-shrink-0 w-8 h-8 flex items-center justify-center rounded-full bg-emerald-100">
+                      <MapPin className="h-4 w-4 text-emerald-700" />
+                    </div>
+                    <div>
+                      <p className="text-xs text-gray-500">{t('matrimonial.location', 'Location')}</p>
+                      <p className="text-sm font-medium truncate max-w-[120px]">{profile.location}</p>
+                    </div>
+                  </div>
+                )}
+                
+                {/* Marital Status */}
+                {profile?.maritalStatus && (
+                  <div className="flex items-center gap-2">
+                    <div className="flex-shrink-0 w-8 h-8 flex items-center justify-center rounded-full bg-pink-100">
+                      <Heart className="h-4 w-4 text-pink-700" />
+                    </div>
+                    <div>
+                      <p className="text-xs text-gray-500">{t('matrimonial.maritalStatus', 'Status')}</p>
+                      <p className="text-sm font-medium capitalize">{profile.maritalStatus}</p>
+                    </div>
+                  </div>
+                )}
+                
+                {/* Height */}
+                {profile?.height && (
+                  <div className="flex items-center gap-2">
+                    <div className="flex-shrink-0 w-8 h-8 flex items-center justify-center rounded-full bg-amber-100">
+                      <Ruler className="h-4 w-4 text-amber-700" />
+                    </div>
+                    <div>
+                      <p className="text-xs text-gray-500">{t('matrimonial.height', 'Height')}</p>
+                      <p className="text-sm font-medium">{profile.height} cm</p>
+                    </div>
                   </div>
                 )}
               </div>
               
-              <div className="flex-1">
-                <h3 className="text-lg font-medium text-gray-900">
-                  {profile?.name || t('matrimonial.profileName', 'Profile Name')}
-                </h3>
-                
-                <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm">
-                  {profile?.birthDate && (
-                    <span className="flex items-center text-gray-600">
-                      <Cake className="inline-block w-3.5 h-3.5 mr-1" />
-                      {calculateAge(new Date(profile.birthDate))} {t('matrimonial.years', 'years')}
-                    </span>
-                  )}
-                  
-                  {profile?.occupation && (
-                    <span className="flex items-center text-gray-600">
-                      <Briefcase className="inline-block w-3.5 h-3.5 mr-1" />
-                      {profile.occupation}
-                    </span>
-                  )}
-                  
-                  {profile?.location && (
-                    <span className="flex items-center text-gray-600">
-                      <MapPin className="inline-block w-3.5 h-3.5 mr-1" />
-                      {profile.location}
-                    </span>
-                  )}
+              {/* About section */}
+              {profile?.about && (
+                <div className="mt-4">
+                  <p className="text-xs uppercase tracking-wider font-medium text-gray-500 mb-1">{t('matrimonial.about', 'About')}</p>
+                  <p className="text-sm text-gray-700 line-clamp-2">
+                    {profile.about}
+                  </p>
                 </div>
-                
-                <div className="mt-2 flex flex-wrap gap-1.5">
-                  {profile?.maritalStatus && (
-                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
-                      {profile.maritalStatus}
-                    </span>
-                  )}
-                  
-                  {profile?.education && (
-                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-indigo-100 text-indigo-800">
-                      {profile.education}
-                    </span>
-                  )}
-                </div>
-              </div>
+              )}
             </div>
           </div>
           
