@@ -15,7 +15,9 @@ import {
   X, 
   Plus, 
   Trash2,
-  Save
+  Save,
+  Cake,
+  MapPin
 } from "lucide-react";
 import React, { useState, useEffect } from "react";
 
@@ -50,6 +52,7 @@ import { format } from "date-fns";
 import { Card } from "@/components/ui/card";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
+import { calculateAge } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import { useTranslation } from "react-i18next";
 import { Input } from "@/components/ui/input";
@@ -381,7 +384,70 @@ export default function TabbedEditForm({
           <h2 className="text-xl font-semibold mb-2">
             {t('matrimonial.updateProfile', 'Update Profile')}
           </h2>
-          <p className="text-gray-500 text-sm">
+          
+          {/* Profile card showing current data */}
+          <div className="bg-gradient-to-r from-blue-50 to-indigo-50 p-4 rounded-lg border border-blue-100 shadow-sm mb-4">
+            <div className="flex items-start gap-3">
+              <div className="relative">
+                {profile?.profilePhoto ? (
+                  <img 
+                    src={profile.profilePhoto} 
+                    alt={profile.name} 
+                    className="w-16 h-16 rounded-full object-cover border-2 border-white shadow-md"
+                  />
+                ) : (
+                  <div className="w-16 h-16 rounded-full bg-gradient-to-br from-blue-100 to-indigo-200 flex items-center justify-center shadow-sm">
+                    <User className="h-7 w-7 text-indigo-500" />
+                  </div>
+                )}
+              </div>
+              
+              <div className="flex-1">
+                <h3 className="text-lg font-medium text-gray-900">
+                  {profile?.name || t('matrimonial.profileName', 'Profile Name')}
+                </h3>
+                
+                <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+                  {profile?.birthDate && (
+                    <span className="flex items-center text-gray-600">
+                      <Cake className="inline-block w-3.5 h-3.5 mr-1" />
+                      {calculateAge(new Date(profile.birthDate))} {t('matrimonial.years', 'years')}
+                    </span>
+                  )}
+                  
+                  {profile?.occupation && (
+                    <span className="flex items-center text-gray-600">
+                      <Briefcase className="inline-block w-3.5 h-3.5 mr-1" />
+                      {profile.occupation}
+                    </span>
+                  )}
+                  
+                  {profile?.location && (
+                    <span className="flex items-center text-gray-600">
+                      <MapPin className="inline-block w-3.5 h-3.5 mr-1" />
+                      {profile.location}
+                    </span>
+                  )}
+                </div>
+                
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {profile?.maritalStatus && (
+                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                      {profile.maritalStatus}
+                    </span>
+                  )}
+                  
+                  {profile?.education && (
+                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-indigo-100 text-indigo-800">
+                      {profile.education}
+                    </span>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <p className="text-gray-500 text-sm mb-4">
             {profile?.name && t('matrimonial.updateProfileFor', 'Update profile details for {{name}}', {name: profile.name})}
           </p>
         </div>
