@@ -6,6 +6,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { Avatar } from "@/components/ui/avatar";
 import { User, Pencil, Eye } from "lucide-react";
 import ProfileDetailsModal from "./profile-details-modal";
+import ProfileEditModal from "./profile-edit-modal";
 import { useToast } from "@/hooks/use-toast";
 import { useLocation } from "wouter";
 import { type MatrimonialProfile } from "@shared/schema";
@@ -18,6 +19,8 @@ export function UserProfileCards() {
   const { user } = useAuth();
   const [selectedProfile, setSelectedProfile] = useState<MatrimonialProfile | null>(null);
   const [showDetailsModal, setShowDetailsModal] = useState(false);
+  const [showEditModal, setShowEditModal] = useState(false);
+  const [editProfileId, setEditProfileId] = useState<number | null>(null);
 
   // Fetch user's matrimonial profiles
   const { data: userProfiles, isLoading, error } = useQuery({
@@ -40,7 +43,6 @@ export function UserProfileCards() {
   const handleEditProfile = (profile: MatrimonialProfile) => {
     console.log("Edit button clicked for profile:", profile.id);
     
-    // Directly show the edit form by updating the URL and using client-side navigation
     try {
       // Store the profile data in the query cache in the expected response format
       // This is what the TabbedEditForm component expects from the API
@@ -50,20 +52,16 @@ export function UserProfileCards() {
       
       console.log("Profile data added to query cache for immediate access:", profile.id);
       
-      // Update URL parameters to include both register=true and edit=profileId
-      // This is needed for the matrimonial page to show the tabbed edit form
-      navigate(`/matrimonial?register=true&edit=${profile.id}`);
-      
-      // Force a page reload to make sure the component renders freshly
-      // This is needed because we've removed the Edit Profile tab
-      window.location.reload();
-      
-      console.log("Navigation triggered to edit form for profile ID:", profile.id);
+      // Open the edit modal with this profile
+      setEditProfileId(profile.id);
+      setShowEditModal(true);
     } catch (error) {
       console.error("Failed to handle edit profile action:", error);
-      // Fallback to basic navigation if the optimized approach fails
-      navigate(`/matrimonial?register=true&edit=${profile.id}`);
-      window.location.reload();
+      toast({
+        title: "Error",
+        description: "Could not open the profile editor. Please try again.",
+        variant: "destructive",
+      });
     }
   };
 
@@ -199,6 +197,20 @@ export function UserProfileCards() {
           profile={selectedProfile}
           open={showDetailsModal}
           onOpenChange={setShowDetailsModal}
+        />
+      )}
+      
+      {editProfileId && (
+        <ProfileEditModal
+          profileId={editProfileId}
+          open={showEditModal}
+          onOpenChange={(open) => {
+            setShowEditModal(open);
+            if (!open) {
+              // Clean up when modal is closed
+              setTimeout(() => setEditProfileId(null), 300);
+            }
+          }}
         />
       )}
     </div>

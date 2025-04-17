@@ -74,10 +74,16 @@ interface Sibling {
 
 export default function TabbedEditForm({ 
   profileId, 
-  onComplete 
+  onComplete,
+  isModal = false,
+  onSuccess,
+  initialData
 }: { 
   profileId: number | string,
-  onComplete?: () => void
+  onComplete?: () => void,
+  isModal?: boolean,
+  onSuccess?: () => void,
+  initialData?: MatrimonialProfile
 }) {
   const { t } = useTranslation(['matrimonial', 'common']);
   const { toast } = useToast();
@@ -251,12 +257,19 @@ export default function TabbedEditForm({
       queryClient.invalidateQueries({ queryKey: ['/api/matrimonial/profiles/user'] });
       queryClient.invalidateQueries({ queryKey: ['/api/matrimonial/profiles/search'] });
       queryClient.invalidateQueries({ queryKey: ['/api/matrimonial/profiles', profileId] });
+      
       toast({
         title: t('matrimonial.profileUpdated', 'Profile Updated'),
         description: t('matrimonial.profileUpdateSuccess', 'Your matrimonial profile has been updated successfully'),
       });
       
-      // Show success message with a slight delay before navigation
+      // If this is a modal context and onSuccess callback is provided, use that
+      if (isModal && onSuccess) {
+        onSuccess();
+        return;
+      }
+      
+      // Otherwise, show success message with a slight delay before navigation
       setTimeout(() => {
         if (onComplete) {
           onComplete();
@@ -380,7 +393,7 @@ export default function TabbedEditForm({
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 pb-8">
+      <form onSubmit={form.handleSubmit(onSubmit)} className={`space-y-4 ${isModal ? 'pb-4' : 'pb-8'}`}>
 
       
         <div className="mb-6">
@@ -1249,7 +1262,12 @@ export default function TabbedEditForm({
               <Button type="button" onClick={() => setActiveTab("contactInfo")}>
                 {t('matrimonial.previous', 'Previous')}
               </Button>
-              <Button type="submit" disabled={isSubmitting} className="ml-auto">
+              <Button 
+                type="submit" 
+                disabled={isSubmitting} 
+                className="ml-auto"
+                variant={isModal ? "default" : "default"}
+              >
                 {isSubmitting ? (
                   <>
                     <div className="mr-2 h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"></div>
@@ -1258,7 +1276,10 @@ export default function TabbedEditForm({
                 ) : (
                   <>
                     <Save className="h-4 w-4 mr-2" />
-                    {t('matrimonial.saveProfile', 'Save Profile')}
+                    {isModal 
+                      ? t('matrimonial.applyChanges', 'Apply Changes') 
+                      : t('matrimonial.saveProfile', 'Save Profile')
+                    }
                   </>
                 )}
               </Button>
