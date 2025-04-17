@@ -143,7 +143,11 @@ export default function Matrimonial() {
             // Force re-render when edit parameter is present by using a key
             if (isEditMode && editProfileId) {
               // If we have a valid edit profile ID, show the tabbed edit form directly
-              return <TabbedEditForm key={`edit-${editProfileId}`} profileId={editProfileId} />;
+              // Using timestamp to force refresh of component
+              return <TabbedEditForm 
+                key={`edit-${editProfileId}-${Date.now()}`} 
+                profileId={editProfileId} 
+              />;
             } else if (isMatrimonialUser()) {
               // If user is a matrimonial user and not in edit mode, show their profile cards
               return <UserProfileCards />;
