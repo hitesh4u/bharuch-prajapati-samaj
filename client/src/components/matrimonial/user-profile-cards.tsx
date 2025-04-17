@@ -50,16 +50,20 @@ export function UserProfileCards() {
       
       console.log("Profile data added to query cache for immediate access:", profile.id);
       
-      // Use React Router navigation with query parameters to load the edit form
-      // This navigation triggers the matrimonial page to switch to register tab
-      // and display the tabbed edit form with the profile ID
-      navigate(`/matrimonial?edit=${profile.id}`);
+      // Update URL parameters to include both register=true and edit=profileId
+      // This is needed for the matrimonial page to show the tabbed edit form
+      navigate(`/matrimonial?register=true&edit=${profile.id}`);
+      
+      // Force a page reload to make sure the component renders freshly
+      // This is needed because we've removed the Edit Profile tab
+      window.location.reload();
       
       console.log("Navigation triggered to edit form for profile ID:", profile.id);
     } catch (error) {
       console.error("Failed to handle edit profile action:", error);
       // Fallback to basic navigation if the optimized approach fails
-      navigate(`/matrimonial?edit=${profile.id}`);
+      navigate(`/matrimonial?register=true&edit=${profile.id}`);
+      window.location.reload();
     }
   };
 

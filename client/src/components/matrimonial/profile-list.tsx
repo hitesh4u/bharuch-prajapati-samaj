@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import type { MatrimonialProfile, SearchMatrimonialProfile } from "@shared/schema";
 import { Card } from "@/components/ui/card";
-import { apiRequest } from "@/lib/queryClient";
+import { apiRequest, queryClient } from "@/lib/queryClient";
 import { User, MapPin, GraduationCap, Briefcase, Heart, Search, Eye, Loader2, Edit, Pencil } from "lucide-react";
 import { motion } from "framer-motion";
 import { useTranslation } from "react-i18next";
@@ -88,8 +88,17 @@ export default function MatrimonialProfileList({ searchCriteria }: ProfileListPr
       value: 1
     });
     
+    // Store the profile data in the query cache for immediate access
+    queryClient.setQueryData(['/api/matrimonial/profiles', profile.id.toString()], { 
+      profile: profile 
+    });
+    
     // Navigate to the registration form with edit mode
     navigate(`/matrimonial?register=true&edit=${profile.id}`);
+    
+    // Force a page reload to make sure the component renders freshly
+    // This is needed because we've removed the Edit Profile tab
+    window.location.reload();
   };
   
   const handleProfileSelect = async (profile: MatrimonialProfile) => {
