@@ -20,7 +20,7 @@ export function UserProfileCards() {
   const [selectedProfile, setSelectedProfile] = useState<MatrimonialProfile | null>(null);
   const [showDetailsModal, setShowDetailsModal] = useState(false);
   const [showEditModal, setShowEditModal] = useState(false);
-  const [editProfileId, setEditProfileId] = useState<number | null>(null);
+  const [editingProfile, setEditingProfile] = useState<MatrimonialProfile | null>(null);
 
   // Fetch user's matrimonial profiles
   const { data: userProfiles, isLoading, error } = useQuery({
@@ -44,8 +44,7 @@ export function UserProfileCards() {
     console.log("Edit button clicked for profile:", profile.id);
     
     try {
-      // Store the profile data in the query cache in the expected response format
-      // This is what the TabbedEditForm component expects from the API
+      // Store the profile data in the query cache for immediate access
       queryClient.setQueryData(['/api/matrimonial/profiles', profile.id.toString()], { 
         profile: profile 
       });
@@ -53,7 +52,7 @@ export function UserProfileCards() {
       console.log("Profile data added to query cache for immediate access:", profile.id);
       
       // Open the edit modal with this profile
-      setEditProfileId(profile.id);
+      setEditingProfile(profile);
       setShowEditModal(true);
     } catch (error) {
       console.error("Failed to handle edit profile action:", error);
@@ -200,16 +199,22 @@ export function UserProfileCards() {
         />
       )}
       
-      {editProfileId && (
+      {editingProfile && (
         <ProfileEditModal
-          profileId={editProfileId}
+          profile={editingProfile}
           open={showEditModal}
           onOpenChange={(open) => {
             setShowEditModal(open);
             if (!open) {
               // Clean up when modal is closed
-              setTimeout(() => setEditProfileId(null), 300);
+              setTimeout(() => setEditingProfile(null), 300);
             }
+          }}
+          onSaved={() => {
+            // Refresh user profiles after saving
+            queryClient.invalidateQueries({
+              queryKey: ["/api/matrimonial/profiles/user"]
+            });
           }}
         />
       )}

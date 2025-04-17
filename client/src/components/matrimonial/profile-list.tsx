@@ -8,6 +8,7 @@ import { motion } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import { Avatar } from "@/components/ui/avatar";
 import ProfileDetailsModal from "./profile-details-modal";
+import ProfileEditModal from "./profile-edit-modal";
 import AnimatedCountBadge from "@/components/ui/animated-count-badge";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { useAuth } from "@/hooks/use-auth";
@@ -26,6 +27,7 @@ export default function MatrimonialProfileList({ searchCriteria }: ProfileListPr
   const { trackEvent } = useAnalytics();
   const [_, navigate] = useLocation();
   const [selectedProfile, setSelectedProfile] = useState<MatrimonialProfile | null>(null);
+  const [editingProfile, setEditingProfile] = useState<MatrimonialProfile | null>(null);
   
   // Show full contact info to all users as per client requirement
   const canViewFullContactInfo = true;
@@ -69,7 +71,7 @@ export default function MatrimonialProfileList({ searchCriteria }: ProfileListPr
     return userProfiles.some(userProfile => userProfile.id === profile.id);
   };
   
-  // Navigate to edit page
+  // Open the edit profile modal
   const handleEditProfile = (profile: MatrimonialProfile) => {
     if (!user) {
       toast({
@@ -93,12 +95,8 @@ export default function MatrimonialProfileList({ searchCriteria }: ProfileListPr
       profile: profile 
     });
     
-    // Navigate to the registration form with edit mode
-    navigate(`/matrimonial?register=true&edit=${profile.id}`);
-    
-    // Force a page reload to make sure the component renders freshly
-    // This is needed because we've removed the Edit Profile tab
-    window.location.reload();
+    // Open the edit modal instead of navigation
+    setEditingProfile(profile);
   };
   
   const handleProfileSelect = async (profile: MatrimonialProfile) => {
@@ -327,6 +325,24 @@ export default function MatrimonialProfileList({ searchCriteria }: ProfileListPr
           open={!!selectedProfile}
           onOpenChange={(open) => !open && setSelectedProfile(null)}
           showFullContactInfo={canViewFullContactInfo}
+        />
+      )}
+      
+      {/* Profile Edit Modal */}
+      {editingProfile && (
+        <ProfileEditModal
+          profile={editingProfile}
+          open={!!editingProfile}
+          onOpenChange={(open) => !open && setEditingProfile(null)}
+          onSaved={() => {
+            // Refresh profile data after saving
+            queryClient.invalidateQueries({
+              queryKey: ["/api/matrimonial/profiles/search"]
+            });
+            queryClient.invalidateQueries({
+              queryKey: ["/api/matrimonial/profiles/user"]
+            });
+          }}
         />
       )}
     </div>

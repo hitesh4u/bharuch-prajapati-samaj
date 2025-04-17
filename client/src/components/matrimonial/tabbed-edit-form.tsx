@@ -72,19 +72,21 @@ interface Sibling {
   isMarried: boolean;
 }
 
+interface TabbedEditFormProps {
+  profileId: number | string;
+  onComplete?: () => void;
+  isModal?: boolean;
+  onSuccess?: () => void;
+  initialData?: MatrimonialProfile;
+}
+
 export default function TabbedEditForm({ 
   profileId, 
   onComplete,
   isModal = false,
   onSuccess,
   initialData
-}: { 
-  profileId: number | string,
-  onComplete?: () => void,
-  isModal?: boolean,
-  onSuccess?: () => void,
-  initialData?: MatrimonialProfile
-}) {
+}: TabbedEditFormProps) {
   const { t } = useTranslation(['matrimonial', 'common']);
   const { toast } = useToast();
   const [activeTab, setActiveTab] = useState("basicInfo");

@@ -17,15 +17,17 @@ import TabbedEditForm from "./tabbed-edit-form";
 import { useToast } from "@/hooks/use-toast";
 
 interface ProfileEditModalProps {
-  profileId: number | string;
+  profile: MatrimonialProfile;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  onSaved?: () => void;
 }
 
 export default function ProfileEditModal({ 
-  profileId, 
+  profile, 
   open, 
-  onOpenChange 
+  onOpenChange,
+  onSaved
 }: ProfileEditModalProps) {
   const { t } = useTranslation();
   const { toast } = useToast();
@@ -39,19 +41,6 @@ export default function ProfileEditModal({
       setWasSubmitted(false);
     }
   }, [open]);
-
-  // Fetch profile data for editing
-  const { data, isLoading, error } = useQuery({
-    queryKey: ['/api/matrimonial/profiles', profileId.toString()],
-    queryFn: async () => {
-      const response = await fetch(`/api/matrimonial/profiles/${profileId}`);
-      if (!response.ok) {
-        throw new Error('Failed to fetch profile');
-      }
-      return response.json();
-    },
-    enabled: open, // Only fetch when modal is open
-  });
 
   // Handle successful form submission
   const handleSuccess = () => {
@@ -68,8 +57,10 @@ export default function ProfileEditModal({
       queryKey: ['/api/matrimonial/profiles/user']
     });
     
-    // Optionally close the modal after successful submission
-    // onOpenChange(false);
+    // Call the onSaved callback if provided
+    if (onSaved) {
+      onSaved();
+    }
   };
 
   return (
@@ -94,31 +85,14 @@ export default function ProfileEditModal({
           </DialogDescription>
         </DialogHeader>
         
-        {isLoading && (
-          <div className="flex justify-center items-center py-12">
-            <Loader2 className="h-8 w-8 animate-spin text-primary" />
-            <span className="ml-2 text-muted-foreground">
-              {t("matrimonial.loadingProfile", "Loading your profile...")}
-            </span>
-          </div>
-        )}
-        
-        {error && (
-          <div className="text-red-500 text-center py-8">
-            {t("matrimonial.errorLoadingProfile", "Error loading profile. Please try again.")}
-          </div>
-        )}
-        
-        {data && !isLoading && (
-          <TabbedEditForm 
-            profileId={profileId} 
-            onComplete={handleSuccess}
-            isModal={true}
-            onSuccess={handleSuccess}
-            initialData={data.profile}
-            key={`modal-edit-${profileId}`}
-          />
-        )}
+        <TabbedEditForm 
+          profileId={profile.id} 
+          onComplete={handleSuccess}
+          isModal={true}
+          onSuccess={handleSuccess}
+          initialData={profile}
+          key={`modal-edit-${profile.id}`}
+        />
         
         <DialogFooter className="flex justify-between items-center mt-4 gap-2">
           <Button

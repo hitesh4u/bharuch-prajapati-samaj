@@ -26,24 +26,11 @@ export default function Matrimonial() {
   const registerOnly = isRegularUser() && !isMatrimonialUser() && !isAdmin();
 
   useEffect(() => {
-    console.log("URL location changed:", location);
-    const params = new URLSearchParams(location.split('?')[1] || '');
-    
-    // Check for register and edit parameters
-    const isRegister = params.get('register') === 'true';
-    const editProfileId = params.get('edit');
-    
-    console.log("URL params:", { isRegister, editProfileId });
-    
-    // Set active tab to register if either:
-    // - register=true is in the URL
-    // - edit parameter is present (editing is done in register tab)
-    // - user only has access to register tab
-    if (isRegister || editProfileId || registerOnly) {
-      console.log("Setting active tab to register");
+    // If user only has access to register tab, set it active automatically
+    if (registerOnly) {
       setActiveTab("register");
     }
-  }, [location, registerOnly]);
+  }, [registerOnly]);
 
   const handleSearch = (criteria: SearchMatrimonialProfile) => {
     setSearchCriteria(criteria);
@@ -92,41 +79,14 @@ export default function Matrimonial() {
         )}
 
         <TabsContent value="register">
-          {(() => {
-            // Extract parameters from URL
-            const params = new URLSearchParams(location.split('?')[1] || '');
-            const editProfileId = params.get('edit');
-            const isEditMode = editProfileId !== null;
-            
-            // Log current state for debugging
-            console.log("Register tab rendering. isEditMode:", isEditMode, "editProfileId:", editProfileId, "isMatrimonialUser:", isMatrimonialUser());
-            
-            // Store URL parameters in an object for easier access
-            const urlParams = {
-              isRegister: params.get('register') === 'true',
-              editProfileId: editProfileId
-            };
-            
-            // Log URL parameters
-            console.log("URL location changed:", location);
-            console.log("URL params:", urlParams);
-            
-            // Force re-render when edit parameter is present by using a key
-            if (isEditMode && editProfileId) {
-              // If we have a valid edit profile ID, show the tabbed edit form directly
-              // Using timestamp to force refresh of component
-              return <TabbedEditForm 
-                key={`edit-${editProfileId}-${Date.now()}`} 
-                profileId={editProfileId} 
-              />;
-            } else if (isMatrimonialUser()) {
-              // If user is a matrimonial user and not in edit mode, show their profile cards
-              return <UserProfileCards />;
-            } else {
-              // Otherwise show the regular registration form
-              return <RegistrationForm />;
-            }
-          })()}
+          {isMatrimonialUser() ? (
+            // If user is a matrimonial user, show their profile cards
+            // The UserProfileCards component now handles editing via modals
+            <UserProfileCards />
+          ) : (
+            // Otherwise show the regular registration form
+            <RegistrationForm />
+          )}
         </TabsContent>
       </Tabs>
     </div>
