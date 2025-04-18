@@ -324,10 +324,16 @@ export class DatabaseStorage implements IStorage {
   }
 
   async searchMatrimonialProfiles(criteria: SearchMatrimonialProfile): Promise<MatrimonialProfile[]> {
+    console.log("Search matrimonial profiles with criteria:", JSON.stringify(criteria));
+    
+    // Simply include visible profiles with either approved status or verified payment
     const conditions = [
       eq(matrimonialProfiles.isVisible, true),
       eq(matrimonialProfiles.isActive, true),
-      eq(matrimonialProfiles.status, 'approved')
+      or(
+        eq(matrimonialProfiles.status, 'approved'),
+        eq(matrimonialProfiles.paymentStatus, 'verified')
+      )
     ];
 
     // Add name filter
