@@ -88,17 +88,17 @@ export class DatabaseStorage implements IStorage {
           paymentDate: status.paymentStatus === 'paid' ? new Date() : existingProfile.paymentDate,
           paymentAmount: status.paymentAmount || existingProfile.paymentAmount,
           // Update the status field based on payment status
-          status: status.paymentStatus === 'paid' ? 'approved' : existingProfile.status, 
-          // Automatically set the profile to visible and active when payment is verified
-          isVisible: status.paymentStatus === 'paid' ? true : existingProfile.isVisible,
-          isActive: status.paymentStatus === 'paid' ? true : existingProfile.isActive,
+          status: status.paymentStatus === 'paid' || status.paymentStatus === 'verified' ? 'approved' : existingProfile.status, 
+          // Automatically set the profile to visible and active when payment is verified or paid
+          isVisible: status.paymentStatus === 'paid' || status.paymentStatus === 'verified' ? true : existingProfile.isVisible,
+          isActive: status.paymentStatus === 'paid' || status.paymentStatus === 'verified' ? true : existingProfile.isActive,
           updatedAt: new Date()
         })
         .where(eq(matrimonialProfiles.id, id))
         .returning();
 
-      // If payment is marked as paid, update the user role to 'matrimonial'
-      if (status.paymentStatus === 'paid' && existingProfile.userId) {
+      // If payment is marked as paid or verified, update the user role to 'matrimonial'
+      if ((status.paymentStatus === 'paid' || status.paymentStatus === 'verified') && existingProfile.userId) {
         // Get the user associated with this profile
         const [user] = await db
           .select()
@@ -326,14 +326,10 @@ export class DatabaseStorage implements IStorage {
   async searchMatrimonialProfiles(criteria: SearchMatrimonialProfile): Promise<MatrimonialProfile[]> {
     console.log("Search matrimonial profiles with criteria:", JSON.stringify(criteria));
     
-    // Simply include visible profiles with either approved status or verified payment
+    // Include all visible and active profiles - most are in pending status
     const conditions = [
       eq(matrimonialProfiles.isVisible, true),
-      eq(matrimonialProfiles.isActive, true),
-      or(
-        eq(matrimonialProfiles.status, 'approved'),
-        eq(matrimonialProfiles.paymentStatus, 'verified')
-      )
+      eq(matrimonialProfiles.isActive, true)
     ];
 
     // Add name filter
@@ -372,6 +368,7 @@ export class DatabaseStorage implements IStorage {
 
     // Add age range filter if provided
     if (criteria.ageRange) {
+      console.log("Applying age range filter:", criteria.ageRange);
       const currentDate = new Date();
       const currentYear = currentDate.getFullYear();
       
@@ -379,14 +376,18 @@ export class DatabaseStorage implements IStorage {
         // For minimum age, we need to find birthDates BEFORE (currentYear - min age)
         const maxBirthYear = currentYear - criteria.ageRange.min;
         const maxBirthDate = new Date(maxBirthYear, currentDate.getMonth(), currentDate.getDate());
-        conditions.push(lte(matrimonialProfiles.birthDate, maxBirthDate.toISOString().split('T')[0]));
+        const maxDateStr = maxBirthDate.toISOString().split('T')[0];
+        console.log(`Min age ${criteria.ageRange.min} years, birthDate <= ${maxDateStr}`);
+        conditions.push(lte(matrimonialProfiles.birthDate, maxDateStr));
       }
       
       if (criteria.ageRange.max !== undefined) {
         // For maximum age, we need to find birthDates AFTER (currentYear - max age)
         const minBirthYear = currentYear - criteria.ageRange.max;
         const minBirthDate = new Date(minBirthYear, currentDate.getMonth(), currentDate.getDate());
-        conditions.push(gte(matrimonialProfiles.birthDate, minBirthDate.toISOString().split('T')[0]));
+        const minDateStr = minBirthDate.toISOString().split('T')[0];
+        console.log(`Max age ${criteria.ageRange.max} years, birthDate >= ${minDateStr}`);
+        conditions.push(gte(matrimonialProfiles.birthDate, minDateStr));
       }
     }
 

@@ -99,27 +99,24 @@ export default function RegistrationForm() {
     enabled: isUserLoggedIn, // Allow any logged-in user to check for their profiles
   });
 
-  // Check if there's an existing profile and set the editing state
+  // Check if there's an existing profile and set the editing state, only if explicitly editing
   useEffect(() => {
-    if (userProfiles && userProfiles.length > 0) {
+    // Only load existing profile data if we have profiles AND either:
+    // 1. We're explicitly editing a profile (editProfileId is provided), or
+    // 2. We're on our own profile page and want to see our profiles
+    if (userProfiles && userProfiles.length > 0 && editProfileId) {
       let profileToEdit;
       
-      // Check if a specific profile ID was passed in the URL
-      if (editProfileId) {
-        // Find the profile by ID from the URL parameter
-        profileToEdit = userProfiles.find(p => p.id.toString() === editProfileId);
-        
-        if (!profileToEdit) {
-          toast({
-            title: "Profile Not Found",
-            description: "The requested profile could not be found or you don't have permission to edit it.",
-            variant: "destructive"
-          });
-          return;
-        }
-      } else {
-        // Use the first profile if no specific ID was provided
-        profileToEdit = userProfiles[0];
+      // Find the profile by ID from the URL parameter
+      profileToEdit = userProfiles.find(p => p.id.toString() === editProfileId);
+      
+      if (!profileToEdit) {
+        toast({
+          title: "Profile Not Found",
+          description: "The requested profile could not be found or you don't have permission to edit it.",
+          variant: "destructive"
+        });
+        return;
       }
       
       // Set the editing states

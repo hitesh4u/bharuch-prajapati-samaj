@@ -318,30 +318,22 @@ export function PaymentQRCode({ profileId, onPaymentComplete }: PaymentQRCodePro
           
           <div className="bg-purple-50 p-4 rounded-lg border border-purple-200 my-4">
             <h4 className="font-semibold text-purple-800 mb-2">{t('matrimonial.payment.instructions', 'How to Complete Your Registration')}</h4>
-            <ol className="text-sm text-gray-700 list-decimal pl-5 space-y-1">
+            <ol className="text-sm text-gray-700 list-decimal pl-5 space-y-3">
               <li>{t('matrimonial.payment.step1', 'Open any UPI app (Google Pay, PhonePe, Paytm, or other UPI app)')}</li>
               <li>{t('matrimonial.payment.step2', 'Scan the QR code above using your payment app')}</li>
-              <li>{t('matrimonial.payment.step3', `Verify the amount (₹${paymentAmount}) and make the payment`)}</li>
-              <li>{t('matrimonial.payment.step4', 'After payment, click "Verify Payment" below to activate your profile')}</li>
+              <li>{t('matrimonial.payment.step3', `Verify the amount (₹${paymentAmount}) and make the payment : this amount will come from admin payment configuration section`)}</li>
+              <li>
+                {t('matrimonial.payment.step4', 'After completing the payment, please share your payment screenshot with the numbers provided below.')}
+                <div className="mt-2 pl-2 border-l-2 border-purple-300">
+                  <p><span className="font-medium">Hitesh Bhai:</span> <a href="tel:9429427319" className="text-blue-600 hover:underline">9429427319</a></p>
+                  <p><span className="font-medium">Manish Bhai:</span> <a href="tel:9998946476" className="text-blue-600 hover:underline">9998946476</a></p>
+                  <p><span className="font-medium">Manu Bhai:</span> <a href="tel:9662054493" className="text-blue-600 hover:underline">9662054493</a></p>
+                </div>
+              </li>
             </ol>
           </div>
           
-          <div className="flex justify-center mt-4">
-            <Button
-              onClick={verifyPayment}
-              disabled={isVerifying}
-              className="bg-green-600 hover:bg-green-700 text-white font-medium py-2 px-4 rounded-md w-full"
-            >
-              {isVerifying ? (
-                <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  {t('matrimonial.payment.verifying')}
-                </>
-              ) : (
-                t('matrimonial.payment.verify')
-              )}
-            </Button>
-          </div>
+          {/* Removed "Verify Payment" button as requested */}
         </CardContent>
         
         <CardFooter className="bg-gray-50 p-4 border-t flex justify-between items-center">

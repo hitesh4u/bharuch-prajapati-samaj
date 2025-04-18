@@ -122,16 +122,16 @@ export const PaymentInstructions = ({ profileId }: PaymentInstructionsProps) => 
                   </h4>
                   <ul className="mt-2 space-y-2">
                     <li className="flex items-start">
+                      <span className="text-yellow-700 font-medium">Hitesh Bhai:</span>
+                      <a href="tel:9429427319" className="ml-2 text-blue-600 hover:underline">9429427319</a>
+                    </li>
+                    <li className="flex items-start">
                       <span className="text-yellow-700 font-medium">Manish Bhai:</span>
                       <a href="tel:9998946476" className="ml-2 text-blue-600 hover:underline">9998946476</a>
                     </li>
                     <li className="flex items-start">
                       <span className="text-yellow-700 font-medium">Manu Bhai:</span>
                       <a href="tel:9662054493" className="ml-2 text-blue-600 hover:underline">9662054493</a>
-                    </li>
-                    <li className="flex items-start">
-                      <span className="text-yellow-700 font-medium">Hitesh Bhai:</span>
-                      <a href="tel:9429427319" className="ml-2 text-blue-600 hover:underline">9429427319</a>
                     </li>
                   </ul>
                 </div>
