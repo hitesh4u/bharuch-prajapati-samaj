@@ -293,6 +293,16 @@ export function PaymentQRCode({
           <CardDescription className="text-purple-100 font-medium">
             {t("matrimonial.payment.subtitle")}
           </CardDescription>
+          {profileId && (
+            <div className="mt-4 bg-white/20 p-3 rounded-lg">
+              <div className="text-center">
+                <div className="font-bold text-white text-sm uppercase mb-1">Your Profile ID</div>
+                <div className="text-4xl font-extrabold text-white tracking-wider shadow-sm">
+                  {paymentData?.profile?.uniqueId || `ID-${profileId}`}
+                </div>
+              </div>
+            </div>
+          )}
         </CardHeader>
 
         <CardContent className="p-6">

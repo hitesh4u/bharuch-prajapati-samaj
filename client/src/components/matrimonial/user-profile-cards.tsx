@@ -114,6 +114,43 @@ export function UserProfileCards() {
 
   return (
     <div className="space-y-6 pb-8">
+      {/* Status notification for pending profiles */}
+      {userProfiles.some((profile) => profile.status === 'pending' || profile.paymentStatus !== 'verified') && (
+        <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 mb-6">
+          <div className="flex items-start">
+            <div className="flex-shrink-0">
+              <svg className="h-5 w-5 text-amber-500" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                <path fillRule="evenodd" d="M8.485 2.495c.673-1.167 2.357-1.167 3.03 0l6.28 10.875c.673 1.167-.17 2.625-1.516 2.625H3.72c-1.347 0-2.189-1.458-1.515-2.625L8.485 2.495zM10 5a.75.75 0 01.75.75v4.5a.75.75 0 01-1.5 0v-4.5A.75.75 0 0110 5zm0 10a1 1 0 100-2 1 1 0 000 2z" clipRule="evenodd" />
+              </svg>
+            </div>
+            <div className="ml-3">
+              <h3 className="text-sm font-medium text-amber-800">{t('matrimonial.profilePendingTitle', 'Profile Awaiting Approval')}</h3>
+              <div className="mt-2 text-sm text-amber-700">
+                <p>{t('matrimonial.profilePendingDesc', 'Your profile is pending admin approval. If you have not completed the payment yet, please do so to activate your profile.')}</p>
+                
+                <div className="mt-3 p-3 bg-white rounded-md border border-amber-100 shadow-sm">
+                  <div className="font-semibold mb-2 text-amber-900">{t('matrimonial.contactsForPayment', 'Contact for Payment Verification:')}</div>
+                  <div className="space-y-1.5">
+                    <p>
+                      <span className="font-medium text-amber-800">Hitesh Bhai:</span>{" "}
+                      <a href="tel:9429427319" className="text-blue-600 hover:underline">9429427319</a>
+                    </p>
+                    <p>
+                      <span className="font-medium text-amber-800">Manish Bhai:</span>{" "}
+                      <a href="tel:9998946476" className="text-blue-600 hover:underline">9998946476</a>
+                    </p>
+                    <p>
+                      <span className="font-medium text-amber-800">Manu Bhai:</span>{" "}
+                      <a href="tel:9662054493" className="text-blue-600 hover:underline">9662054493</a>
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+      
       <div className="grid gap-4">
         {userProfiles.map((profile: MatrimonialProfile) => (
           <div
@@ -177,6 +214,30 @@ export function UserProfileCards() {
                   <span className={`text-xs sm:text-sm px-2 py-0.5 rounded-full ${colorSet.bg} ${colorSet.text} font-medium`}>
                     {profile.maritalStatus}
                   </span>
+                  
+                  {/* Profile status badge */}
+                  {profile.status && (
+                    <span className={`text-xs sm:text-sm px-2 py-0.5 rounded-full font-medium ml-1 
+                      ${profile.status === 'approved' ? 'bg-green-100 text-green-700' : 
+                        profile.status === 'pending' ? 'bg-amber-100 text-amber-700' : 
+                        'bg-red-100 text-red-700'}`}>
+                      {profile.status === 'approved' ? t('matrimonial.approved', 'Approved') : 
+                        profile.status === 'pending' ? t('matrimonial.pending', 'Pending') : 
+                        t('matrimonial.rejected', 'Rejected')}
+                    </span>
+                  )}
+                  
+                  {/* Payment status badge */}
+                  {profile.paymentStatus && (
+                    <span className={`text-xs sm:text-sm px-2 py-0.5 rounded-full font-medium ml-1 
+                      ${profile.paymentStatus === 'verified' ? 'bg-emerald-100 text-emerald-700' : 
+                        profile.paymentStatus === 'paid' ? 'bg-blue-100 text-blue-700' : 
+                        'bg-gray-100 text-gray-700'}`}>
+                      {profile.paymentStatus === 'verified' ? t('matrimonial.verified', 'Verified') : 
+                        profile.paymentStatus === 'paid' ? t('matrimonial.paid', 'Paid') : 
+                        t('matrimonial.unpaid', 'Unpaid')}
+                    </span>
+                  )}
                 </div>
               </div>
               
