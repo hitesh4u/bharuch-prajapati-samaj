@@ -128,7 +128,11 @@
       "ageRangeLabel": "ઉંમર રેન્જ",
       "years": "વર્ષ",
       "searchButton": "પ્રોફાઇલ શોધો",
-      "searching": "શોધી રહ્યા છીએ..."
+      "searching": "શોધી રહ્યા છીએ...",
+      "name": "નામ",
+      "namePlaceholder": "નામ દ્વારા શોધો...",
+      "mobileNumber": "મોબાઈલ નંબર",
+      "mobileNumberPlaceholder": "મોબાઈલ નંબર દ્વારા શોધો..."
     },
     "profile": {
       "tabs": {

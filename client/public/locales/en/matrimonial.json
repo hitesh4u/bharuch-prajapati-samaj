@@ -128,7 +128,11 @@
       "ageRangeLabel": "Age Range",
       "years": "years",
       "searchButton": "Search Profiles",
-      "searching": "Searching..."
+      "searching": "Searching...",
+      "name": "Name",
+      "namePlaceholder": "Search by name...",
+      "mobileNumber": "Mobile Number",
+      "mobileNumberPlaceholder": "Search by mobile number..."
     },
     "profile": {
       "tabs": {

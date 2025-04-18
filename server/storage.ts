@@ -247,7 +247,13 @@ export class DatabaseStorage implements IStorage {
     return await db
       .select()
       .from(matrimonialProfiles)
-      .where(eq(matrimonialProfiles.isVisible, true))
+      .where(
+        and(
+          eq(matrimonialProfiles.isVisible, true),
+          eq(matrimonialProfiles.isActive, true),
+          eq(matrimonialProfiles.status, 'approved')
+        )
+      )
       .orderBy(desc(matrimonialProfiles.createdAt));
   }
 
@@ -318,7 +324,11 @@ export class DatabaseStorage implements IStorage {
   }
 
   async searchMatrimonialProfiles(criteria: SearchMatrimonialProfile): Promise<MatrimonialProfile[]> {
-    const conditions = [eq(matrimonialProfiles.isVisible, true)];
+    const conditions = [
+      eq(matrimonialProfiles.isVisible, true),
+      eq(matrimonialProfiles.isActive, true),
+      eq(matrimonialProfiles.status, 'approved')
+    ];
 
     // Add name filter
     if (criteria.name && criteria.name.trim() !== '') {

@@ -113,10 +113,10 @@ export default function MatrimonialSearchForm({ onSearch, isSearching = false }:
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>{t("search.name", "Name")}</FormLabel>
+                  <FormLabel>{t("matrimonial.search.name")}</FormLabel>
                   <FormControl>
                     <Input 
-                      placeholder={t("matrimonial.search.namePlaceholder", "Search by name...")} 
+                      placeholder={t("matrimonial.search.namePlaceholder")} 
                       {...field} 
                       value={field.value || ''}
                     />
@@ -131,10 +131,10 @@ export default function MatrimonialSearchForm({ onSearch, isSearching = false }:
               name="contact"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>{t("search.mobileNumber", "Mobile Number")}</FormLabel>
+                  <FormLabel>{t("matrimonial.search.mobileNumber")}</FormLabel>
                   <FormControl>
                     <Input 
-                      placeholder={t("matrimonial.search.mobileNumberPlaceholder", "Search by mobile number...")} 
+                      placeholder={t("matrimonial.search.mobileNumberPlaceholder")} 
                       {...field}
                       value={field.value || ''}
                     />
@@ -193,7 +193,7 @@ export default function MatrimonialSearchForm({ onSearch, isSearching = false }:
               name="location"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>{t("search.location")}</FormLabel>
+                  <FormLabel>{t("matrimonial.search.location")}</FormLabel>
                   <FormControl>
                     <Input placeholder={t("matrimonial.search.locationPlaceholder")} {...field} />
                   </FormControl>
@@ -243,7 +243,7 @@ export default function MatrimonialSearchForm({ onSearch, isSearching = false }:
 
           <div className="space-y-4">
             <FormLabel>
-              {t("search.ageRangeLabel")}: {ageRange[0]} - {ageRange[1]} {t("search.years")}
+              {t("matrimonial.search.ageRangeLabel")}: {ageRange[0]} - {ageRange[1]} {t("matrimonial.search.years")}
             </FormLabel>
             <Slider
               defaultValue={DEFAULT_AGE_RANGE}
@@ -264,12 +264,12 @@ export default function MatrimonialSearchForm({ onSearch, isSearching = false }:
             {isSearching ? (
               <>
                 <RefreshCw className="mr-2 h-4 w-4 animate-spin" />
-                {t("search.searching")}
+                {t("matrimonial.search.searching")}
               </>
             ) : (
               <>
                 <Search className="mr-2 h-4 w-4" />
-                {t("search.findMatches")}
+                {t("matrimonial.search.findMatches")}
               </>
             )}
           </Button>

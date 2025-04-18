@@ -606,7 +606,10 @@ export function registerRoutes(app: Express) {
       // Check if user already has a matrimonial profile
       const existingProfiles = await storage.getMatrimonialProfilesByUserId(userId);
       
-      if (existingProfiles.length > 0) {
+      // Admin users can create multiple profiles
+      if (req.user.role === "admin" && existingProfiles.length > 0) {
+        console.log(`Admin user ${userId} creating additional matrimonial profile (already has ${existingProfiles.length} profiles)`);
+      } else if (existingProfiles.length > 0) {
         console.log(`User ${userId} already has a matrimonial profile (${existingProfiles.length} profiles found)`);
         
         // Different message based on user role
@@ -928,21 +931,20 @@ app.post("/api/matrimonial/profile/:id/payment-status", async (req, res) => {
         return res.status(404).json({ error: "Profile not found" });
       }
       
-      // Update payment status and make profile visible if payment is verified
+      // For the payment verification endpoint, we should use updateProfilePaymentStatus
+      // which handles all the necessary status updates in one place
       const updateData = {
         paymentStatus: status,
         adminComment: adminComment || profile.adminComment,
-        paymentDate: status === 'verified' ? new Date() : profile.paymentDate
       };
       
-      // If payment is verified, automatically set the profile to visible
-      if (status === 'verified') {
-        console.log(`Setting profile ${profileId} to visible as payment is verified`);
-        updateData.isVisible = true;
-        updateData.isActive = true;
-      }
+      console.log(`Updating payment status for profile ${profileId} to ${status}`);
       
-      const updatedProfile = await storage.updateMatrimonialProfile(profileId, updateData);
+      // Use the dedicated method that ensures all fields are updated consistently
+      const updatedProfile = await storage.updateProfilePaymentStatus(profileId, {
+        paymentStatus: status,
+        adminComment: adminComment
+      });
       
       // If payment is verified, update the user's role to matrimonial
       if (status === 'verified' && profile.userId) {
