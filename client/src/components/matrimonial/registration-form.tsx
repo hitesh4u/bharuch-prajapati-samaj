@@ -1402,8 +1402,8 @@ export default function RegistrationForm() {
             </div>
           </form>
         </Form>
-        {/* Payment Instructions Section - Only show for new profiles */}
-        {!isEditing && <PaymentInstructions profileId={createdProfileId} />}
+        {/* Payment Instructions Section - Only show immediately after profile creation */}
+        {!isEditing && createdProfileId && <PaymentInstructions profileId={createdProfileId} />}
       </Card>
     </motion.div>
   );
