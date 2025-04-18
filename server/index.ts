@@ -14,8 +14,8 @@ const __dirname = dirname(__filename);
 const app = express();
 
 // Middleware order is crucial - add before any routes
-app.use(express.json());
-app.use(express.urlencoded({ extended: false }));
+app.use(express.json({ limit: '10mb' })); // Increased limit for large profile images
+app.use(express.urlencoded({ extended: false, limit: '10mb' }));
 
 // Set proper headers for all responses
 app.use((req, res, next) => {

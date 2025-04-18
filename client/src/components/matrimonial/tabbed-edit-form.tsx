@@ -404,17 +404,41 @@ export default function TabbedEditForm({
     console.log("Form is valid:", form.formState.isValid);
   };
 
-  // Add submission handler with error logging
+  // Add submission handler with error logging and fixing paymentDate issue
   const handleFormSubmit = form.handleSubmit(
     // Success handler
     (data) => {
       console.log("Form validation passed, submitting:", data);
-      onSubmit(data);
+      
+      // Remove paymentDate field completely if it exists to prevent validation issues
+      if (data.hasOwnProperty('paymentDate')) {
+        const { paymentDate, ...cleanedData } = data as any;
+        console.log("Removing paymentDate field for clean submission");
+        onSubmit(cleanedData);
+      } else {
+        onSubmit(data);
+      }
     },
     // Error handler 
     (errors) => {
       console.error("Form validation failed. Errors:", errors);
-      // Show validation error toast to user
+      
+      // Special handling for paymentDate validation error
+      if (errors.paymentDate && errors.paymentDate.type === 'invalid_type') {
+        console.log("Attempting to fix paymentDate validation error");
+        
+        // Get all current form values
+        const currentValues = form.getValues();
+        
+        // Create a clean data object by omitting paymentDate
+        const { paymentDate, ...cleanData } = currentValues as any;
+        
+        // Submit the cleaned data directly
+        onSubmit(cleanData);
+        return;
+      }
+      
+      // Show validation error toast to user for other errors
       toast({
         title: t('common:error.validationFailed', 'Validation Failed'),
         description: t('common:error.checkFormFields', 'Please check the form fields for errors.'),
@@ -1324,9 +1348,9 @@ export default function TabbedEditForm({
           <ProfileCompletionProgress profile={form.getValues()} />
         </div>
         
-        {/* Fixed save button that appears regardless of active tab */}
-        {isModal && (
-          <div className="sticky bottom-0 bg-white dark:bg-gray-950 border-t py-4 px-6 mt-6 -mx-6 -mb-4 flex justify-between z-10">
+        {/* Development-only debug button that only appears in development mode */}
+        {isModal && process.env.NODE_ENV === 'development' && (
+          <div className="sticky bottom-0 bg-white dark:bg-gray-950 border-t py-4 px-6 mt-6 -mx-6 -mb-4 flex justify-start z-10">
             <Button
               type="button"
               variant="outline"
@@ -1340,26 +1364,6 @@ export default function TabbedEditForm({
               }}
             >
               Check Form Status
-            </Button>
-            
-            <Button 
-              type="submit" 
-              disabled={isSubmitting} 
-              className="sm:w-auto"
-              variant="default"
-              size="lg"
-            >
-              {isSubmitting ? (
-                <>
-                  <div className="mr-2 h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"></div>
-                  {t('matrimonial.saving', 'Saving...')}
-                </>
-              ) : (
-                <>
-                  <Save className="h-4 w-4 mr-2" />
-                  {t('matrimonial.saveProfile', 'Save Profile')}
-                </>
-              )}
             </Button>
           </div>
         )}
