@@ -9,7 +9,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Loader2, X } from "lucide-react";
+import { Loader2, Save, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { type MatrimonialProfile } from "@shared/schema";
 import { queryClient } from "@/lib/queryClient";
@@ -63,9 +63,23 @@ export default function ProfileEditModal({
     }
   };
 
+  // Prevent automatic close of the dialog when clicking outside
+  const handleOpenChange = (newOpenState: boolean) => {
+    // Only allow closing if we're not in the middle of submitting
+    if (wasSubmitted || newOpenState === true) {
+      onOpenChange(newOpenState);
+    } else {
+      // Prevent closing if form is dirty and not yet submitted
+      const confirmClose = window.confirm(t("matrimonial.confirmClose", "Are you sure you want to close? Your changes will be lost."));
+      if (confirmClose) {
+        onOpenChange(false);
+      }
+    }
+  };
+
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[800px] md:max-w-[900px] max-h-[90vh] overflow-y-auto">
+    <Dialog open={open} onOpenChange={handleOpenChange}>
+      <DialogContent className="sm:max-w-[800px] md:max-w-[900px] max-h-[90vh] overflow-y-auto" onPointerDownOutside={(e) => e.preventDefault()}>
         <DialogHeader className="mb-4">
           <div className="flex items-center justify-between">
             <DialogTitle className="text-xl">
@@ -74,7 +88,11 @@ export default function ProfileEditModal({
             <Button
               variant="ghost"
               size="icon"
-              onClick={() => onOpenChange(false)}
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                handleOpenChange(false);
+              }}
               className="h-8 w-8 rounded-full"
             >
               <X className="h-4 w-4" />
@@ -106,11 +124,32 @@ export default function ProfileEditModal({
             }
           </Button>
           
-          {wasSubmitted && (
+          {wasSubmitted ? (
             <div className="text-sm text-green-600 flex items-center gap-1">
               <div className="w-2 h-2 bg-green-600 rounded-full animate-pulse" />
               {t("matrimonial.changesSaved", "Changes saved successfully")}
             </div>
+          ) : (
+            <Button
+              type="button"
+              variant="default"
+              size="lg"
+              className="bg-primary hover:bg-primary/90"
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                // Directly create and dispatch a submit event on the form
+                const formElement = document.querySelector('.profile-edit-form');
+                if (formElement) {
+                  console.log("Submitting form from modal button");
+                  const submitEvent = new Event('submit', { bubbles: true, cancelable: true });
+                  formElement.dispatchEvent(submitEvent);
+                }
+              }}
+            >
+              <Save className="h-4 w-4 mr-2" />
+              {t("matrimonial.saveProfile", "Save Profile")}
+            </Button>
           )}
         </DialogFooter>
       </DialogContent>

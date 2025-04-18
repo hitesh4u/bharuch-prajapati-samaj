@@ -22,7 +22,7 @@ import {
   GraduationCap,
   Ruler
 } from "lucide-react";
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 
 
 import { Button } from "@/components/ui/button";
@@ -87,6 +87,8 @@ export default function TabbedEditForm({
   onSuccess,
   initialData
 }: TabbedEditFormProps) {
+  // Create a ref for the submit button
+  const submitButtonRef = useRef<HTMLButtonElement>(null);
   const { t } = useTranslation(['matrimonial', 'common']);
   const { toast } = useToast();
   const [activeTab, setActiveTab] = useState("basicInfo");
@@ -320,9 +322,11 @@ export default function TabbedEditForm({
 
   // Form submission handler
   const onSubmit = async (data: InsertMatrimonialProfile) => {
+    console.log("Form submission started with data:", data);
     setIsSubmitting(true);
     try {
       // First update the profile data
+      console.log("Making PATCH request to update profile:", profileId);
       const updatedProfile = await updateProfile.mutateAsync(data);
       
       if (updatedProfile.id) {
@@ -393,9 +397,35 @@ export default function TabbedEditForm({
     );
   }
 
+  // Debug form values and errors
+  const logFormErrors = () => {
+    console.log("Form errors:", form.formState.errors);
+    console.log("Form values:", form.getValues());
+    console.log("Form is valid:", form.formState.isValid);
+  };
+
+  // Add submission handler with error logging
+  const handleFormSubmit = form.handleSubmit(
+    // Success handler
+    (data) => {
+      console.log("Form validation passed, submitting:", data);
+      onSubmit(data);
+    },
+    // Error handler 
+    (errors) => {
+      console.error("Form validation failed. Errors:", errors);
+      // Show validation error toast to user
+      toast({
+        title: t('common:error.validationFailed', 'Validation Failed'),
+        description: t('common:error.checkFormFields', 'Please check the form fields for errors.'),
+        variant: "destructive",
+      });
+    }
+  );
+
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className={`space-y-4 ${isModal ? 'pb-4' : 'pb-8'}`}>
+      <form onSubmit={handleFormSubmit} className={`space-y-4 profile-edit-form ${isModal ? 'pb-4' : 'pb-8'}`}>
 
       
         <div className="mb-6">
@@ -1296,18 +1326,28 @@ export default function TabbedEditForm({
         
         {/* Fixed save button that appears regardless of active tab */}
         {isModal && (
-          <div className="sticky bottom-0 bg-white dark:bg-gray-950 border-t py-4 px-6 mt-6 -mx-6 -mb-4 flex justify-end z-10">
+          <div className="sticky bottom-0 bg-white dark:bg-gray-950 border-t py-4 px-6 mt-6 -mx-6 -mb-4 flex justify-between z-10">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                logFormErrors();
+                toast({
+                  title: "Form Validation Check",
+                  description: "Check console for form validation details",
+                });
+              }}
+            >
+              Check Form Status
+            </Button>
+            
             <Button 
-              type="button" 
+              type="submit" 
               disabled={isSubmitting} 
-              className="w-full sm:w-auto"
+              className="sm:w-auto"
               variant="default"
               size="lg"
-              onClick={() => {
-                // Manually trigger form submission
-                const submitEvent = new Event('submit', { cancelable: true, bubbles: true });
-                document.querySelector('form')?.dispatchEvent(submitEvent);
-              }}
             >
               {isSubmitting ? (
                 <>
