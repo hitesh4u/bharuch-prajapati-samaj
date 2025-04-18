@@ -1293,6 +1293,31 @@ export default function TabbedEditForm({
         <div className="mt-6">
           <ProfileCompletionProgress profile={form.getValues()} />
         </div>
+        
+        {/* Fixed save button that appears regardless of active tab */}
+        {isModal && (
+          <div className="sticky bottom-0 bg-white dark:bg-gray-950 border-t py-4 px-6 mt-6 -mx-6 -mb-4 flex justify-end">
+            <Button 
+              type="submit" 
+              disabled={isSubmitting} 
+              className="w-full sm:w-auto"
+              variant="default"
+              size="lg"
+            >
+              {isSubmitting ? (
+                <>
+                  <div className="mr-2 h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"></div>
+                  {t('matrimonial.saving', 'Saving...')}
+                </>
+              ) : (
+                <>
+                  <Save className="h-4 w-4 mr-2" />
+                  {t('matrimonial.saveProfile', 'Save Profile')}
+                </>
+              )}
+            </Button>
+          </div>
+        )}
       </form>
     </Form>
   );
