@@ -92,7 +92,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     onSuccess: () => {
       toast({
         title: "Registration Successful",
-        description: "Your account is pending admin approval. You will be notified once approved.",
+        description: "Your account has been created successfully. You can now log in to access all features.",
       });
     },
     onError: (error: Error) => {
