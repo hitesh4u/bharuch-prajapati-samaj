@@ -321,7 +321,7 @@ export function PaymentQRCode({ profileId, onPaymentComplete }: PaymentQRCodePro
             <ol className="text-sm text-gray-700 list-decimal pl-5 space-y-3">
               <li>{t('matrimonial.payment.step1', 'Open any UPI app (Google Pay, PhonePe, Paytm, or other UPI app)')}</li>
               <li>{t('matrimonial.payment.step2', 'Scan the QR code above using your payment app')}</li>
-              <li>{t('matrimonial.payment.step3', `Verify the amount (₹${paymentAmount}) and make the payment : this amount will come from admin payment configuration section`)}</li>
+              <li>{t('matrimonial.payment.step3', 'Verify the amount (##amount##) and make the payment')}</li>
               <li>
                 {t('matrimonial.payment.step4', 'After completing the payment, please share your payment screenshot with the numbers provided below.')}
                 <div className="mt-2 pl-2 border-l-2 border-purple-300">
