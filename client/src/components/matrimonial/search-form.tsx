@@ -31,6 +31,8 @@ interface SearchFormProps {
 const MARITAL_STATUS = ["single", "divorced", "widowed"];
 const DEFAULT_AGE_RANGE: [number, number] = [18, 60];
 const DEFAULT_VALUES = {
+  name: undefined,
+  contact: undefined,
   gender: undefined,
   maritalStatus: undefined,
   location: undefined,
@@ -105,6 +107,42 @@ export default function MatrimonialSearchForm({ onSearch, isSearching = false }:
           </div>
 
           <div className="grid gap-6 md:grid-cols-2">
+            {/* Name search field */}
+            <FormField
+              control={form.control}
+              name="name"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t("search.name", "Name")}</FormLabel>
+                  <FormControl>
+                    <Input 
+                      placeholder={t("matrimonial.search.namePlaceholder", "Search by name...")} 
+                      {...field} 
+                      value={field.value || ''}
+                    />
+                  </FormControl>
+                </FormItem>
+              )}
+            />
+
+            {/* Mobile number search field */}
+            <FormField
+              control={form.control}
+              name="contact"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t("search.mobileNumber", "Mobile Number")}</FormLabel>
+                  <FormControl>
+                    <Input 
+                      placeholder={t("matrimonial.search.mobileNumberPlaceholder", "Search by mobile number...")} 
+                      {...field}
+                      value={field.value || ''}
+                    />
+                  </FormControl>
+                </FormItem>
+              )}
+            />
+
             <FormField
               control={form.control}
               name="gender"

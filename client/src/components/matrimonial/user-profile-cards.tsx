@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { calculateAge } from "@/lib/utils";
 import { useAuth } from "@/hooks/use-auth";
 import { Avatar } from "@/components/ui/avatar";
-import { User, Pencil, Eye } from "lucide-react";
+import { User, Pencil, Eye, CheckCircle2 } from "lucide-react";
 import ProfileDetailsModal from "./profile-details-modal";
 import ProfileEditModal from "./profile-edit-modal";
 import { useToast } from "@/hooks/use-toast";
@@ -21,6 +21,7 @@ export function UserProfileCards() {
   const [showDetailsModal, setShowDetailsModal] = useState(false);
   const [showEditModal, setShowEditModal] = useState(false);
   const [editingProfile, setEditingProfile] = useState<MatrimonialProfile | null>(null);
+  const [updatedProfileId, setUpdatedProfileId] = useState<number | null>(null);
 
   // Fetch user's matrimonial profiles
   const { data: userProfiles, isLoading, error } = useQuery({
@@ -117,9 +118,33 @@ export function UserProfileCards() {
         {userProfiles.map((profile: MatrimonialProfile) => (
           <div
             key={profile.id}
-            className="group relative overflow-hidden bg-white rounded-lg shadow-md hover:shadow-lg border border-gray-200 transition-all duration-300 p-4"
+            className={`group relative overflow-hidden bg-white rounded-lg shadow-md hover:shadow-lg border transition-all duration-300 p-4 
+              ${updatedProfileId === profile.id ? 'border-green-400 shadow-green-100' : 'border-gray-200'}`}
           >
             <div className="absolute top-0 right-0 left-0 h-1 bg-gradient-to-r from-indigo-500 to-purple-600 transform origin-left transition-transform duration-500"></div>
+            
+            {/* Success indicator */}
+            {updatedProfileId === profile.id && (
+              <div className="absolute top-0 left-0 w-full h-full flex items-center justify-center z-10 pointer-events-none">
+                <div className="relative">
+                  {/* Success badge */}
+                  <div className="absolute -top-14 -right-14 bg-green-500 text-white rounded-full p-3 shadow-lg animate-bounce">
+                    <CheckCircle2 className="h-8 w-8" />
+                  </div>
+                  
+                  {/* Success message banner */}
+                  <div className="bg-green-50 border border-green-200 rounded-lg py-3 px-4 shadow-md animate-fadeIn flex items-center gap-3 max-w-sm">
+                    <div className="flex-shrink-0 w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
+                      <CheckCircle2 className="h-7 w-7 text-green-600" />
+                    </div>
+                    <div>
+                      <h4 className="font-semibold text-green-800">{t("matrimonial.profileUpdated", "Profile Updated!")}</h4>
+                      <p className="text-sm text-green-700">{t("matrimonial.profileUpdateSuccess", "Your changes have been saved successfully")}</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
             
             <div className="flex items-start gap-3 sm:gap-5 mb-4 sm:mb-5">
               <div className="relative">
@@ -215,6 +240,16 @@ export function UserProfileCards() {
             queryClient.invalidateQueries({
               queryKey: ["/api/matrimonial/profiles/user"]
             });
+            
+            // Show success animation on the card
+            if (editingProfile) {
+              setUpdatedProfileId(editingProfile.id);
+              
+              // Auto-clear the success state after 5 seconds
+              setTimeout(() => {
+                setUpdatedProfileId(null);
+              }, 5000);
+            }
           }}
         />
       )}

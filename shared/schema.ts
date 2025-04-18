@@ -248,6 +248,14 @@ export const insertMatrimonialProfileSchema = createInsertSchema(matrimonialProf
   });
 
 export const searchMatrimonialProfileSchema = z.object({
+  name: z.string()
+    .max(100, "Name search cannot exceed 100 characters")
+    .transform(val => val?.trim())
+    .optional(),
+  contact: z.string()
+    .max(15, "Mobile number cannot exceed 15 digits")
+    .transform(val => val?.trim())
+    .optional(),
   gender: z.string().optional(),
   ageRange: z.object({
     min: z.number().optional(),

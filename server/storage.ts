@@ -1,6 +1,6 @@
 import { matrimonialProfiles, type MatrimonialProfile, type InsertMatrimonialProfile, type SearchMatrimonialProfile, type UpdateProfileVisibility, donors, type Donor, type SearchDonor, type InsertDonor, profileViews, type ProfileView, users, type User, systemSettings, type SystemSetting, members, type Member, type InsertMember, type SearchMember, whatsappBroadcasts, type WhatsappBroadcast, type InsertWhatsappBroadcast, notifications, type Notification, type InsertNotification, paymentTransactions, type PaymentTransaction, type InsertPaymentTransaction, type UpdatePaymentStatus, type UpdateProfileStatus } from "@shared/schema";
 import { db } from "./db";
-import { and, ilike, eq, between, or, sql, desc, count, type SQL } from "drizzle-orm";
+import { and, ilike, eq, between, or, sql, desc, count, lte, gte, type SQL } from "drizzle-orm";
 import { sendBroadcast, isTwilioConfigured } from './utils/twilio';
 import { sendNotification, sendProfileCreationNotification, sendProfileApprovalNotification, sendProfileRejectionNotification, sendPaymentReceivedNotification, sendNewUserRegisteredNotification, sendNewMatrimonialProfileNotification } from './utils/notifications';
 
@@ -320,6 +320,16 @@ export class DatabaseStorage implements IStorage {
   async searchMatrimonialProfiles(criteria: SearchMatrimonialProfile): Promise<MatrimonialProfile[]> {
     const conditions = [eq(matrimonialProfiles.isVisible, true)];
 
+    // Add name filter
+    if (criteria.name && criteria.name.trim() !== '') {
+      conditions.push(ilike(matrimonialProfiles.name, `%${criteria.name.trim()}%`));
+    }
+
+    // Add mobile number (contact) filter
+    if (criteria.contact && criteria.contact.trim() !== '') {
+      conditions.push(ilike(matrimonialProfiles.contact, `%${criteria.contact.trim()}%`));
+    }
+
     if (criteria.gender) {
       conditions.push(eq(matrimonialProfiles.gender, criteria.gender));
     }
@@ -334,6 +344,34 @@ export class DatabaseStorage implements IStorage {
 
     if (criteria.education) {
       conditions.push(ilike(matrimonialProfiles.education, `%${criteria.education}%`));
+    }
+
+    if (criteria.nativePlace) {
+      conditions.push(ilike(matrimonialProfiles.nativePlace, `%${criteria.nativePlace}%`));
+    }
+
+    if (criteria.mosarPlace) {
+      conditions.push(ilike(matrimonialProfiles.mosarPlace, `%${criteria.mosarPlace}%`));
+    }
+
+    // Add age range filter if provided
+    if (criteria.ageRange) {
+      const currentDate = new Date();
+      const currentYear = currentDate.getFullYear();
+      
+      if (criteria.ageRange.min !== undefined) {
+        // For minimum age, we need to find birthDates BEFORE (currentYear - min age)
+        const maxBirthYear = currentYear - criteria.ageRange.min;
+        const maxBirthDate = new Date(maxBirthYear, currentDate.getMonth(), currentDate.getDate());
+        conditions.push(lte(matrimonialProfiles.birthDate, maxBirthDate.toISOString().split('T')[0]));
+      }
+      
+      if (criteria.ageRange.max !== undefined) {
+        // For maximum age, we need to find birthDates AFTER (currentYear - max age)
+        const minBirthYear = currentYear - criteria.ageRange.max;
+        const minBirthDate = new Date(minBirthYear, currentDate.getMonth(), currentDate.getDate());
+        conditions.push(gte(matrimonialProfiles.birthDate, minBirthDate.toISOString().split('T')[0]));
+      }
     }
 
     return await db

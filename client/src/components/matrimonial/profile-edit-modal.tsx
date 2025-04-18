@@ -9,7 +9,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Loader2, Save, X } from "lucide-react";
+import { Loader2, Save, X, CheckCircle2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { type MatrimonialProfile } from "@shared/schema";
 import { queryClient } from "@/lib/queryClient";
@@ -61,6 +61,11 @@ export default function ProfileEditModal({
     if (onSaved) {
       onSaved();
     }
+    
+    // Automatically close the modal after a delay
+    setTimeout(() => {
+      onOpenChange(false);
+    }, 1500); // Close after 1.5 seconds to show the success message
   };
 
   // Prevent automatic close of the dialog when clicking outside
@@ -79,10 +84,13 @@ export default function ProfileEditModal({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="sm:max-w-[800px] md:max-w-[900px] max-h-[90vh] overflow-y-auto" onPointerDownOutside={(e) => e.preventDefault()}>
-        <DialogHeader className="mb-4">
+      <DialogContent 
+        className="w-[95vw] sm:max-w-[800px] md:max-w-[900px] max-h-[95vh] overflow-y-auto p-3 sm:p-6" 
+        onPointerDownOutside={(e) => e.preventDefault()}
+      >
+        <DialogHeader className="mb-2 sm:mb-4">
           <div className="flex items-center justify-between">
-            <DialogTitle className="text-xl">
+            <DialogTitle className="text-lg sm:text-xl">
               {t("matrimonial.editYourProfile", "Edit Your Profile")}
             </DialogTitle>
             <Button
@@ -98,7 +106,7 @@ export default function ProfileEditModal({
               <X className="h-4 w-4" />
             </Button>
           </div>
-          <DialogDescription>
+          <DialogDescription className="text-sm">
             {t("matrimonial.editProfileDescription", "Make changes to your matrimonial profile information.")}
           </DialogDescription>
         </DialogHeader>
@@ -112,44 +120,55 @@ export default function ProfileEditModal({
           key={`modal-edit-${profile.id}`}
         />
         
+        {/* Only show the footer with buttons, not duplicating the save button */}
         <DialogFooter className="flex justify-between items-center mt-4 gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => onOpenChange(false)}
-          >
-            {wasSubmitted 
-              ? t("matrimonial.close", "Close") 
-              : t("matrimonial.cancel", "Cancel")
-            }
-          </Button>
-          
           {wasSubmitted ? (
-            <div className="text-sm text-green-600 flex items-center gap-1">
-              <div className="w-2 h-2 bg-green-600 rounded-full animate-pulse" />
-              {t("matrimonial.changesSaved", "Changes saved successfully")}
-            </div>
+            <>
+              <div className="py-2 px-3 rounded-md bg-green-50 border border-green-200 text-sm text-green-700 flex items-center gap-2 animate-fadeIn">
+                <CheckCircle2 className="h-5 w-5 text-green-500" />
+                <span className="font-medium">{t("matrimonial.changesSaved", "Changes saved successfully")}</span>
+              </div>
+              
+              <Button
+                type="button"
+                variant="default"
+                className="bg-green-600 hover:bg-green-700 text-white"
+                onClick={() => onOpenChange(false)}
+              >
+                {t("matrimonial.close", "Close")}
+              </Button>
+            </>
           ) : (
-            <Button
-              type="button"
-              variant="default"
-              size="lg"
-              className="bg-primary hover:bg-primary/90"
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                // Directly create and dispatch a submit event on the form
-                const formElement = document.querySelector('.profile-edit-form');
-                if (formElement) {
-                  console.log("Submitting form from modal button");
-                  const submitEvent = new Event('submit', { bubbles: true, cancelable: true });
-                  formElement.dispatchEvent(submitEvent);
-                }
-              }}
-            >
-              <Save className="h-4 w-4 mr-2" />
-              {t("matrimonial.saveProfile", "Save Profile")}
-            </Button>
+            <>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => onOpenChange(false)}
+              >
+                {t("matrimonial.cancel", "Cancel")}
+              </Button>
+              
+              <Button
+                type="button"
+                variant="default"
+                size="lg"
+                className="bg-primary hover:bg-primary/90"
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  // Directly create and dispatch a submit event on the form
+                  const formElement = document.querySelector('.profile-edit-form');
+                  if (formElement) {
+                    console.log("Submitting form from modal button");
+                    const submitEvent = new Event('submit', { bubbles: true, cancelable: true });
+                    formElement.dispatchEvent(submitEvent);
+                  }
+                }}
+              >
+                <Save className="h-4 w-4 mr-2" />
+                {t("matrimonial.saveProfile", "Save Profile")}
+              </Button>
+            </>
           )}
         </DialogFooter>
       </DialogContent>

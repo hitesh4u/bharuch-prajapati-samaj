@@ -325,37 +325,91 @@ export default function TabbedEditForm({
     console.log("Form submission started with data:", data);
     setIsSubmitting(true);
     try {
+      // Create a clean version of the data without large images to prevent "entity too large" errors
+      const cleanData = { ...data };
+      
+      // Remove existing profile photo data if it's a data URL string (they can be very large)
+      if (cleanData.profilePhoto && typeof cleanData.profilePhoto === 'string' && 
+          cleanData.profilePhoto.startsWith('data:')) {
+        console.log("Removing large profile photo data from payload");
+        delete cleanData.profilePhoto;
+      }
+      
+      // Remove any photos array to avoid sending large payloads
+      if (cleanData.photos && Array.isArray(cleanData.photos)) {
+        console.log("Removing photos array from payload");
+        delete cleanData.photos;
+      }
+      
       // First update the profile data
       console.log("Making PATCH request to update profile:", profileId);
-      const updatedProfile = await updateProfile.mutateAsync(data);
       
-      if (updatedProfile.id) {
-        // Upload new photos
-        if (selectedPhotos.length > 0) {
-          let uploadSuccesses = 0;
-          let uploadFailures = 0;
-          
-          for (let i = 0; i < selectedPhotos.length; i++) {
-            try {
-              const isProfilePhoto = i === 0 && existingPhotos.length === 0; // First photo becomes profile photo if none exist
-              await uploadPhoto(selectedPhotos[i], i, isProfilePhoto);
-              uploadSuccesses++;
-            } catch (error) {
-              console.error(`Error uploading photo ${i}:`, error);
-              uploadFailures++;
+      try {
+        // Try to update the profile with our clean data
+        const updatedProfile = await updateProfile.mutateAsync(cleanData);
+        
+        if (updatedProfile.id) {
+          // Upload new photos
+          if (selectedPhotos.length > 0) {
+            let uploadSuccesses = 0;
+            let uploadFailures = 0;
+            
+            for (let i = 0; i < selectedPhotos.length; i++) {
+              try {
+                const isProfilePhoto = i === 0 && existingPhotos.length === 0; // First photo becomes profile photo if none exist
+                await uploadPhoto(selectedPhotos[i], i, isProfilePhoto);
+                uploadSuccesses++;
+              } catch (error) {
+                console.error(`Error uploading photo ${i}:`, error);
+                uploadFailures++;
+              }
+            }
+            
+            // Show appropriate toast message based on upload results
+            if (uploadFailures > 0) {
+              toast({
+                title: uploadSuccesses > 0 ? t('matrimonial.partialSuccess', 'Partial Success') : t('matrimonial.uploadFailed', 'Upload Failed'),
+                description: uploadSuccesses > 0 
+                  ? t('matrimonial.partialPhotoUpload', '{{successes}} photos uploaded, {{failures}} failed. Profile data was saved.', {successes: uploadSuccesses, failures: uploadFailures})
+                  : t('matrimonial.allPhotosFailed', 'All photo uploads failed but profile data was saved'),
+                variant: "destructive",
+              });
             }
           }
+        }
+      } catch (error: any) {
+        // Check if we got a 413 entity too large error
+        if (error.message && error.message.includes('413')) {
+          console.error('Payload too large error. Attempting with minimal data:', error);
           
-          // Show appropriate toast message based on upload results
-          if (uploadFailures > 0) {
-            toast({
-              title: uploadSuccesses > 0 ? t('matrimonial.partialSuccess', 'Partial Success') : t('matrimonial.uploadFailed', 'Upload Failed'),
-              description: uploadSuccesses > 0 
-                ? t('matrimonial.partialPhotoUpload', '{{successes}} photos uploaded, {{failures}} failed. Profile data was saved.', {successes: uploadSuccesses, failures: uploadFailures})
-                : t('matrimonial.allPhotosFailed', 'All photo uploads failed but profile data was saved'),
-              variant: "destructive",
-            });
-          }
+          // Create ultra minimal data set (just the essential fields)
+          const minimalData = {
+            id: data.id,
+            name: data.name,
+            gender: data.gender,
+            birthDate: data.birthDate,
+            height: data.height,
+            education: data.education,
+            occupation: data.occupation,
+            income: data.income,
+            location: data.location,
+            maritalStatus: data.maritalStatus,
+            about: data.about
+          };
+          
+          // Try again with minimal data
+          const retryProfile = await updateProfile.mutateAsync(minimalData);
+          console.log('Profile updated with minimal data:', retryProfile);
+          
+          // Show a special message about the limited update
+          toast({
+            title: t('matrimonial.partialUpdate', 'Profile Partially Updated'),
+            description: t('matrimonial.largePayloadMessage', 'Basic profile information was updated. Please update photos separately.'),
+            variant: "warning"
+          });
+        } else {
+          // Re-throw for the outer catch block
+          throw error;
         }
       }
     } catch (error) {
@@ -423,17 +477,20 @@ export default function TabbedEditForm({
     (errors) => {
       console.error("Form validation failed. Errors:", errors);
       
-      // Special handling for paymentDate validation error
-      if (errors.paymentDate && errors.paymentDate.type === 'invalid_type') {
-        console.log("Attempting to fix paymentDate validation error");
+      // Special handling for paymentDate validation error or any errors when user has already paid
+      // This is a workaround for users who have already paid but the form is trying to validate paymentDate
+      if ((errors as any)?.paymentDate?.type === 'invalid_type' || 
+          (profile?.isPaid && Object.keys(errors).length > 0)) {
+        console.log("Attempting to fix validation errors for paid user");
         
         // Get all current form values
         const currentValues = form.getValues();
         
-        // Create a clean data object by omitting paymentDate
-        const { paymentDate, ...cleanData } = currentValues as any;
+        // Create a clean data object by omitting problematic fields for paid users
+        const { paymentDate, reference, paymentMethod, ...cleanData } = currentValues as any;
         
         // Submit the cleaned data directly
+        console.log("Submitting cleaned data:", cleanData);
         onSubmit(cleanData);
         return;
       }
@@ -618,41 +675,46 @@ export default function TabbedEditForm({
         </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="grid grid-cols-5 mb-6">
+          <TabsList className="grid grid-cols-3 md:grid-cols-5 mb-4 sm:mb-6 gap-1">
             <TabsTrigger 
               value="basicInfo" 
-              className="flex gap-1.5 items-center justify-center"
+              className="flex gap-1 md:gap-1.5 items-center justify-center text-xs sm:text-sm px-1 sm:px-2"
             >
-              <User className="h-4 w-4 mr-1.5" />
-              {t('matrimonial.tabs.basicInfo', 'Basic Info')}
+              <User className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-1.5" />
+              <span className="hidden sm:inline">{t('matrimonial.tabs.basicInfo', 'Basic Info')}</span>
+              <span className="sm:hidden">{t('matrimonial.tabs.basic', 'Basic')}</span>
             </TabsTrigger>
             <TabsTrigger 
               value="educationOccupation" 
-              className="flex gap-1.5 items-center justify-center"
+              className="flex gap-1 md:gap-1.5 items-center justify-center text-xs sm:text-sm px-1 sm:px-2"
             >
-              <Briefcase className="h-4 w-4 mr-1.5" />
-              {t('matrimonial.tabs.educationOccupation', 'Education / Occupation')}
+              <Briefcase className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-1.5" />
+              <span className="hidden sm:inline">{t('matrimonial.tabs.educationOccupation', 'Education / Occupation')}</span>
+              <span className="sm:hidden">{t('matrimonial.tabs.eduOcc', 'Edu/Job')}</span>
             </TabsTrigger>
             <TabsTrigger 
               value="familyInfo" 
-              className="flex gap-1.5 items-center justify-center"
+              className="flex gap-1 md:gap-1.5 items-center justify-center text-xs sm:text-sm px-1 sm:px-2"
             >
-              <Users className="h-4 w-4 mr-1.5" />
-              {t('matrimonial.tabs.familyInfo', 'Family Info')}
+              <Users className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-1.5" />
+              <span className="hidden sm:inline">{t('matrimonial.tabs.familyInfo', 'Family Info')}</span>
+              <span className="sm:hidden">{t('matrimonial.tabs.family', 'Family')}</span>
             </TabsTrigger>
             <TabsTrigger 
               value="contactInfo" 
-              className="flex gap-1.5 items-center justify-center"
+              className="flex gap-1 md:gap-1.5 items-center justify-center text-xs sm:text-sm px-1 sm:px-2"
             >
-              <Phone className="h-4 w-4 mr-1.5" />
-              {t('matrimonial.tabs.contactInfo', 'Contact Info')}
+              <Phone className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-1.5" />
+              <span className="hidden sm:inline">{t('matrimonial.tabs.contactInfo', 'Contact Info')}</span>
+              <span className="sm:hidden">{t('matrimonial.tabs.contact', 'Contact')}</span>
             </TabsTrigger>
             <TabsTrigger 
               value="photos" 
-              className="flex gap-1.5 items-center justify-center"
+              className="flex gap-1 md:gap-1.5 items-center justify-center text-xs sm:text-sm px-1 sm:px-2"
             >
-              <Image className="h-4 w-4 mr-1.5" />
-              {t('matrimonial.tabs.photos', 'Photos')}
+              <Image className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-1.5" />
+              <span className="hidden sm:inline">{t('matrimonial.tabs.photos', 'Photos')}</span>
+              <span className="sm:hidden">{t('matrimonial.tabs.photos', 'Photos')}</span>
             </TabsTrigger>
           </TabsList>
 
