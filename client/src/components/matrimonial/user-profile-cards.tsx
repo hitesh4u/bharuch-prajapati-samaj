@@ -105,10 +105,10 @@ export function UserProfileCards() {
       <div className="p-6 bg-gray-50 rounded-lg text-center border-2 border-dashed border-gray-300">
         <User className="mx-auto h-12 w-12 text-gray-400 mb-3" />
         <h3 className="text-lg font-medium text-gray-900 mb-1">
-          {t('matrimonial.noProfilesYet', 'No Profiles Yet')}
+          {t('matrimonial:noProfilesYet', 'No Profiles Yet')}
         </h3>
         <p className="text-gray-500 mb-4">
-          {t('matrimonial.createYourFirstProfile', 'You have not created a matrimonial profile yet. Fill out the form to create your profile.')}
+          {t('matrimonial:createYourFirstProfile', 'You have not created a matrimonial profile yet. Fill out the form to create your profile.')}
         </p>
       </div>
     );
@@ -126,12 +126,12 @@ export function UserProfileCards() {
               </svg>
             </div>
             <div className="ml-3">
-              <h3 className="text-sm font-medium text-amber-800">{t('matrimonial.profilePendingTitle', 'Profile Awaiting Approval')}</h3>
+              <h3 className="text-sm font-medium text-amber-800">{t('matrimonial:profilePendingTitle', 'Profile Awaiting Approval')}</h3>
               <div className="mt-2 text-sm text-amber-700">
-                <p>{t('matrimonial.profilePendingDesc', 'Your profile is pending admin approval. If you have not completed the payment yet, please do so to activate your profile.')}</p>
+                <p>{t('matrimonial:profilePendingDesc', 'Your profile is pending admin approval. If you have not completed the payment yet, please do so to activate your profile.')}</p>
                 
                 <div className="mt-3 p-3 bg-white rounded-md border border-amber-100 shadow-sm">
-                  <div className="font-semibold mb-2 text-amber-900">{t('matrimonial.contactsForPayment', 'Contact for Payment Verification:')}</div>
+                  <div className="font-semibold mb-2 text-amber-900">{t('matrimonial:contactsForPayment', 'Contact for Payment Verification:')}</div>
                   <div className="space-y-1.5">
                     <p>
                       <span className="font-medium text-amber-800">Hitesh Bhai:</span>{" "}
@@ -164,22 +164,22 @@ export function UserProfileCards() {
                 </div>
                 <div>
                   <h3 className="text-xl font-bold">{t('matrimonial:completePayment', 'Complete Your Payment')}</h3>
-                  <p className="text-purple-100">One final step to activate your profile</p>
+                  <p className="text-purple-100">{t('matrimonial:paymentInstructions', 'Complete the payment to activate your profile')}</p>
                 </div>
               </div>
               <div className="hidden sm:flex items-center gap-2 bg-white/10 rounded-lg py-2 px-3">
-                <span className="text-sm font-medium">Activate now</span>
+                <span className="text-sm font-medium">{t('common:activate', 'Activate now')}</span>
                 <ArrowRight className="h-4 w-4" />
               </div>
             </div>
             
             {/* Display profile ID prominently */}
             <div className="mt-4 bg-white/20 p-3 rounded-lg text-center">
-              <div className="text-xs uppercase text-purple-100">Your Profile ID</div>
+              <div className="text-xs uppercase text-purple-100">{t('matrimonial:profileID', 'Your Profile ID')}</div>
               <div className="text-3xl font-extrabold text-white tracking-wider">
                 {userProfiles.find((p: MatrimonialProfile) => p.paymentStatus === 'pending')?.uniqueId}
               </div>
-              <div className="text-sm text-purple-100 mt-1">Reference this ID when sharing payment screenshots</div>
+              <div className="text-sm text-purple-100 mt-1">{t('matrimonial:referenceID', 'Reference this ID when sharing payment screenshots')}</div>
             </div>
           </div>
           
@@ -188,7 +188,7 @@ export function UserProfileCards() {
               {/* QR Code section */}
               <div className="md:w-1/2">
                 <div className="text-center">
-                  <h4 className="font-medium text-lg text-gray-800 mb-3">Scan QR Code to Pay</h4>
+                  <h4 className="font-medium text-lg text-gray-800 mb-3">{t('matrimonial:scanQRCode', 'Scan QR Code to Pay')}</h4>
                   <DynamicQRCode 
                     pendingProfile={userProfiles.find((p: MatrimonialProfile) => p.paymentStatus === 'pending')}
                   />
@@ -197,13 +197,13 @@ export function UserProfileCards() {
               
               {/* Instructions section */}
               <div className="md:w-1/2">
-                <h4 className="font-medium text-lg text-gray-800 mb-3">How to Complete Payment</h4>
+                <h4 className="font-medium text-lg text-gray-800 mb-3">{t('matrimonial:howToCompletePayment', 'How to Complete Payment')}</h4>
                 <ol className="space-y-3 list-decimal pl-5 text-gray-700">
-                  <li>Open any UPI app (Google Pay, PhonePe, Paytm)</li>
-                  <li>Scan the QR code using your payment app</li>
-                  <li>{t('matrimonial.paymentInstructions', 'Complete the payment to activate your profile')}</li>
+                  <li>{t('matrimonial:openUPIApp', 'Open any UPI app (Google Pay, PhonePe, Paytm)')}</li>
+                  <li>{t('matrimonial:scanQRCodeUsingApp', 'Scan the QR code using your payment app')}</li>
+                  <li>{t('matrimonial:paymentInstructions', 'Complete the payment to activate your profile')}</li>
                   <li>
-                    After payment, share screenshot with your Profile ID to:
+                    {t('matrimonial:shareScreenshot', 'After payment, share screenshot with your Profile ID to:')}
                     <div className="mt-2 pl-2 border-l-2 border-purple-300 space-y-1">
                       <p><span className="font-medium">Hitesh Bhai:</span> <a href="tel:9429427319" className="text-blue-600 hover:underline">9429427319</a></p>
                       <p><span className="font-medium">Manish Bhai:</span> <a href="tel:9998946476" className="text-blue-600 hover:underline">9998946476</a></p>
@@ -241,8 +241,8 @@ export function UserProfileCards() {
                       <CheckCircle2 className="h-7 w-7 text-green-600" />
                     </div>
                     <div>
-                      <h4 className="font-semibold text-green-800">{t("matrimonial.profileUpdated", "Profile Updated!")}</h4>
-                      <p className="text-sm text-green-700">{t("matrimonial.profileUpdateSuccess", "Your changes have been saved successfully")}</p>
+                      <h4 className="font-semibold text-green-800">{t("matrimonial:profileUpdated", "Profile Updated!")}</h4>
+                      <p className="text-sm text-green-700">{t("matrimonial:profileUpdateSuccess", "Your changes have been saved successfully")}</p>
                     </div>
                   </div>
                 </div>
@@ -275,7 +275,7 @@ export function UserProfileCards() {
                 </button>
                 <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 mt-1">
                   <span className={`text-xs sm:text-sm px-2 py-0.5 rounded-full ${colorSet.bg} ${colorSet.text} font-medium`}>
-                    {calculateAge(new Date(profile.birthDate))} {t("matrimonial.years", "years")}
+                    {calculateAge(new Date(profile.birthDate))} {t("matrimonial:years", "years")}
                   </span>
                   <span className={`text-xs sm:text-sm px-2 py-0.5 rounded-full ${colorSet.bg} ${colorSet.text} font-medium`}>
                     {profile.maritalStatus}
@@ -287,9 +287,9 @@ export function UserProfileCards() {
                       ${profile.status === 'approved' ? 'bg-green-100 text-green-700' : 
                         profile.status === 'pending' ? 'bg-amber-100 text-amber-700' : 
                         'bg-red-100 text-red-700'}`}>
-                      {profile.status === 'approved' ? t('matrimonial.approved', 'Approved') : 
-                        profile.status === 'pending' ? t('matrimonial.pending', 'Pending') : 
-                        t('matrimonial.rejected', 'Rejected')}
+                      {profile.status === 'approved' ? t('matrimonial:approved', 'Approved') : 
+                        profile.status === 'pending' ? t('matrimonial:pending', 'Pending') : 
+                        t('matrimonial:rejected', 'Rejected')}
                     </span>
                   )}
                   
@@ -299,9 +299,9 @@ export function UserProfileCards() {
                       ${profile.paymentStatus === 'verified' ? 'bg-emerald-100 text-emerald-700' : 
                         profile.paymentStatus === 'paid' ? 'bg-blue-100 text-blue-700' : 
                         'bg-gray-100 text-gray-700'}`}>
-                      {profile.paymentStatus === 'verified' ? t('matrimonial.verified', 'Verified') : 
-                        profile.paymentStatus === 'paid' ? t('matrimonial.paid', 'Paid') : 
-                        t('matrimonial.unpaid', 'Unpaid')}
+                      {profile.paymentStatus === 'verified' ? t('matrimonial:verified', 'Verified') : 
+                        profile.paymentStatus === 'paid' ? t('matrimonial:paid', 'Paid') : 
+                        t('matrimonial:unpaid', 'Unpaid')}
                     </span>
                   )}
                 </div>
@@ -327,15 +327,15 @@ export function UserProfileCards() {
             
             <div className="grid grid-cols-2 gap-2 sm:gap-4 mt-2">
               <div className="bg-gray-50 p-2 sm:p-3 rounded-md">
-                <div className="text-xs text-gray-500 mb-0.5">{t("matrimonial.education", "Education")}</div>
+                <div className="text-xs text-gray-500 mb-0.5">{t("matrimonial:education", "Education")}</div>
                 <div className="font-medium text-sm sm:text-base line-clamp-1">{profile.education}</div>
               </div>
               <div className="bg-gray-50 p-2 sm:p-3 rounded-md">
-                <div className="text-xs text-gray-500 mb-0.5">{t("matrimonial.occupation", "Occupation")}</div>
+                <div className="text-xs text-gray-500 mb-0.5">{t("matrimonial:occupation", "Occupation")}</div>
                 <div className="font-medium text-sm sm:text-base line-clamp-1">{profile.occupation}</div>
               </div>
               <div className="bg-gray-50 p-2 sm:p-3 rounded-md col-span-2">
-                <div className="text-xs text-gray-500 mb-0.5">{t("matrimonial.location", "Location")}</div>
+                <div className="text-xs text-gray-500 mb-0.5">{t("matrimonial:location", "Location")}</div>
                 <div className="font-medium text-sm sm:text-base line-clamp-1">{profile.location}</div>
               </div>
             </div>

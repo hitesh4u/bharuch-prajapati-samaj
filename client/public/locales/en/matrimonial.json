@@ -1,11 +1,19 @@
 {
-  "matrimonial": {
     "title": "Matrimonial",
     "tabs": {
       "search": "Search Profiles",
       "register": "Create Profile",
       "editProfile": "Edit Profile"
     },
+    "completePayment": "Complete Your Payment",
+    "paymentInstructions": "Complete the payment to activate your profile",
+    "scanQRCode": "Scan QR Code to Pay",
+    "howToCompletePayment": "How to Complete Payment",
+    "openUPIApp": "Open any UPI app (Google Pay, PhonePe, Paytm)",
+    "scanQRCodeUsingApp": "Scan the QR code using your payment app",
+    "shareScreenshot": "After payment, share screenshot with your Profile ID to:",
+    "profileID": "Your Profile ID",
+    "referenceID": "Reference this ID when sharing payment screenshots",
     "loading": "Searching for perfect matches...",
     "noProfiles": "No matching profiles found",
     "tryAdjusting": "Try adjusting your search criteria to find more matches",
@@ -149,6 +157,31 @@
       "married": "Married",
       "unmarried": "Unmarried",
       "occupation": "Occupation"
-    }
-  }
+    },
+    "approved": "Approved",
+    "pending": "Pending",
+    "rejected": "Rejected",
+    "verified": "Verified",
+    "paid": "Paid",
+    "unpaid": "Unpaid",
+    "years": "years",
+    "location": "Location",
+    "profileUpdated": "Profile Updated!",
+    "profileUpdateSuccess": "Your changes have been saved successfully",
+    "noProfilesYet": "No Profiles Yet",
+    "createYourFirstProfile": "You have not created a matrimonial profile yet. Fill out the form to create your profile.",
+    "profilePendingTitle": "Profile Awaiting Approval",
+    "profilePendingDesc": "Your profile is pending admin approval. If you have not completed the payment yet, please do so to activate your profile.",
+    "contactsForPayment": "Contact for Payment Verification:",
+    "completePayment": "Complete Your Payment",
+    "profileID": "Your Profile ID",
+    "referenceID": "Reference this ID when sharing payment screenshots",
+    "scanQRCode": "Scan QR Code to Pay",
+    "howToCompletePayment": "How to Complete Payment",
+    "openUPIApp": "Open any UPI app (Google Pay, PhonePe, Paytm)",
+    "scanQRCodeUsingApp": "Scan the QR code using your payment app",
+    "shareScreenshot": "After payment, share screenshot with your Profile ID to:",
+    "upiID": "UPI ID",
+    "paymentAccount": "PRAJAPATI SAMAJ EDUCATION AND",
+    "paymentQRCode": "Payment QR Code"
 }

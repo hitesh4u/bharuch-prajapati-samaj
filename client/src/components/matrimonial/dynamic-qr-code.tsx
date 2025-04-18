@@ -54,13 +54,13 @@ export function DynamicQRCode({ pendingProfile }: QRCodeProps) {
       <div className="bg-white p-3 border-4 border-purple-200 rounded-lg shadow-md inline-block">
         <img
           src={qrCodeUrl}
-          alt="Payment QR Code"
+          alt={t('matrimonial:paymentQRCode', 'Payment QR Code')}
           className="w-full max-w-[200px] h-auto"
         />
       </div>
       <div className="mt-3 text-center">
-        <p className="text-green-700 font-semibold">UPI ID: 39510269849@sbi</p>
-        <p className="text-sm text-green-600">PRAJAPATI SAMAJ EDUCATION AND</p>
+        <p className="text-green-700 font-semibold">{t('matrimonial:upiID', 'UPI ID')}: 39510269849@sbi</p>
+        <p className="text-sm text-green-600">{t('matrimonial:paymentAccount', 'PRAJAPATI SAMAJ EDUCATION AND')}</p>
         <p className="mt-2 bg-purple-100 text-purple-800 px-3 py-1 rounded-md inline-block font-medium">
           {t('common:amount', 'Amount')}: ₹{paymentAmount}
         </p>
