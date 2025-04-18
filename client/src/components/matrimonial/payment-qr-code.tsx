@@ -382,7 +382,7 @@ export function PaymentQRCode({
                 )}
               </li>
               <li>
-                {t("matrimonial.payment.step3", { amount: paymentAmount })}
+                {t("matrimonial.payment.step3").replace("##amount##", `₹${paymentAmount}`)}
               </li>
               <li>
                 {t(
