@@ -9,9 +9,101 @@ import MatrimonialProfileList from "@/components/matrimonial/profile-list";
 import RegistrationForm from "@/components/matrimonial/registration-form";
 import UserProfileCards from "@/components/matrimonial/user-profile-cards";
 import TabbedEditForm from "@/components/matrimonial/tabbed-edit-form";
+import { PaymentInstructions } from "@/components/matrimonial/payment-instructions";
+import { PaymentQRCode } from "@/components/matrimonial/payment-qr-code";
 import { useAuth } from "@/hooks/use-auth";
 import { Search, UserPlus } from "lucide-react";
 import { queryClient } from "@/lib/queryClient";
+
+// This component will check if the user has profiles and render the appropriate content
+function UserProfilesOrRegistration() {
+  const { t } = useTranslation();
+  const { user } = useAuth();
+  const [hasProfiles, setHasProfiles] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+  const [profiles, setProfiles] = useState<any[]>([]);
+
+  useEffect(() => {
+    // Fetch user's matrimonial profiles
+    const fetchUserProfiles = async () => {
+      try {
+        setIsLoading(true);
+        if (!user?.id) {
+          setIsLoading(false);
+          return;
+        }
+
+        const response = await fetch(`/api/matrimonial/profiles/user`);
+        if (!response.ok) {
+          throw new Error('Failed to fetch user profiles');
+        }
+
+        const data = await response.json();
+        setProfiles(data);
+        setHasProfiles(data && data.length > 0);
+      } catch (error) {
+        console.error("Error fetching user profiles:", error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchUserProfiles();
+  }, [user]);
+
+  if (isLoading) {
+    return (
+      <div className="flex justify-center items-center p-8">
+        <div className="animate-pulse flex space-x-4">
+          <div className="rounded-full bg-gray-200 h-12 w-12"></div>
+          <div className="flex-1 space-y-4 py-1">
+            <div className="h-4 bg-gray-200 rounded w-3/4"></div>
+            <div className="space-y-2">
+              <div className="h-4 bg-gray-200 rounded"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // If user has profiles, show them along with payment info
+  if (hasProfiles) {
+    // Find the first profile with pending payment status
+    const pendingProfile = profiles.find(profile => profile.payment_status === 'pending');
+    
+    return (
+      <div className="space-y-8">
+        <UserProfileCards />
+        
+        {/* Show payment instructions for profiles with pending payment */}
+        {pendingProfile && (
+          <div className="mt-8 border-t border-gray-200 pt-8">
+            <h2 className="text-2xl font-bold mb-4">{t('matrimonial.completePayment', 'Complete Your Payment')}</h2>
+            <div className="bg-gradient-to-r from-purple-50 to-indigo-50 rounded-lg p-4 mb-6">
+              <p className="text-purple-800">{t('matrimonial.paymentInstructions', 'Follow the instructions below to activate your profile through payment:')}</p>
+              
+              {/* Display profile ID prominently */}
+              <div className="mt-4 text-center bg-indigo-100 p-3 rounded-lg border border-indigo-200">
+                <div className="text-sm uppercase text-indigo-700 font-medium">Your Profile ID</div>
+                <div className="text-3xl font-extrabold text-indigo-800 tracking-wider mt-1">
+                  {pendingProfile.uniqueId}
+                </div>
+                <div className="text-xs text-indigo-600 mt-1">Reference this ID when sending payment screenshots</div>
+              </div>
+            </div>
+            
+            {/* Show full payment QR code and instructions */}
+            <PaymentQRCode profileId={pendingProfile.id} />
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  // Otherwise show the registration form
+  return <RegistrationForm />;
+}
 
 export default function Matrimonial() {
   const [searchCriteria, setSearchCriteria] = useState<SearchMatrimonialProfile>({});
@@ -79,14 +171,7 @@ export default function Matrimonial() {
         )}
 
         <TabsContent value="register">
-          {isMatrimonialUser() ? (
-            // If user is a matrimonial user, show their profile cards
-            // The UserProfileCards component now handles editing via modals
-            <UserProfileCards />
-          ) : (
-            // Otherwise show the regular registration form
-            <RegistrationForm />
-          )}
+          <UserProfilesOrRegistration />
         </TabsContent>
       </Tabs>
     </div>

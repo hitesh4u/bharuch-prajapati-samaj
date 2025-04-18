@@ -4,13 +4,14 @@ import { useTranslation } from "react-i18next";
 import { calculateAge } from "@/lib/utils";
 import { useAuth } from "@/hooks/use-auth";
 import { Avatar } from "@/components/ui/avatar";
-import { User, Pencil, Eye, CheckCircle2 } from "lucide-react";
+import { User, Pencil, Eye, CheckCircle2, BadgeIndianRupee, ArrowRight } from "lucide-react";
 import ProfileDetailsModal from "./profile-details-modal";
 import ProfileEditModal from "./profile-edit-modal";
 import { useToast } from "@/hooks/use-toast";
 import { useLocation } from "wouter";
 import { type MatrimonialProfile } from "@shared/schema";
 import { queryClient } from "@/lib/queryClient";
+import { Card } from "@/components/ui/card";
 
 export function UserProfileCards() {
   const { t } = useTranslation(['matrimonial', 'common']);
@@ -115,7 +116,7 @@ export function UserProfileCards() {
   return (
     <div className="space-y-6 pb-8">
       {/* Status notification for pending profiles */}
-      {userProfiles.some((profile) => profile.status === 'pending' || profile.paymentStatus !== 'verified') && (
+      {userProfiles.some((profile: MatrimonialProfile) => profile.status === 'pending' || profile.paymentStatus !== 'paid') && (
         <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 mb-6">
           <div className="flex items-start">
             <div className="flex-shrink-0">
@@ -149,6 +150,78 @@ export function UserProfileCards() {
             </div>
           </div>
         </div>
+      )}
+      
+      {/* Find first pending payment profile for QR code section */}
+      {userProfiles.find((profile: MatrimonialProfile) => profile.paymentStatus === 'pending') && (
+        <Card className="mb-6 border-2 border-purple-200 overflow-hidden shadow-md">
+          <div className="bg-gradient-to-r from-purple-600 to-indigo-600 text-white p-5">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="bg-white/20 rounded-full p-2">
+                  <BadgeIndianRupee className="h-6 w-6" />
+                </div>
+                <div>
+                  <h3 className="text-xl font-bold">{t('matrimonial:completePayment', 'Complete Your Payment')}</h3>
+                  <p className="text-purple-100">One final step to activate your profile</p>
+                </div>
+              </div>
+              <div className="hidden sm:flex items-center gap-2 bg-white/10 rounded-lg py-2 px-3">
+                <span className="text-sm font-medium">Activate now</span>
+                <ArrowRight className="h-4 w-4" />
+              </div>
+            </div>
+            
+            {/* Display profile ID prominently */}
+            <div className="mt-4 bg-white/20 p-3 rounded-lg text-center">
+              <div className="text-xs uppercase text-purple-100">Your Profile ID</div>
+              <div className="text-3xl font-extrabold text-white tracking-wider">
+                {userProfiles.find((p: MatrimonialProfile) => p.paymentStatus === 'pending')?.uniqueId}
+              </div>
+              <div className="text-sm text-purple-100 mt-1">Reference this ID when sharing payment screenshots</div>
+            </div>
+          </div>
+          
+          <div className="p-5">
+            <div className="flex flex-col md:flex-row gap-6">
+              {/* QR Code section */}
+              <div className="md:w-1/2">
+                <div className="text-center">
+                  <h4 className="font-medium text-lg text-gray-800 mb-3">Scan QR Code to Pay</h4>
+                  <div className="bg-white p-3 border-4 border-purple-200 rounded-lg shadow-md inline-block">
+                    <img
+                      src={`https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=upi://pay?pa=39510269849@sbi&pn=PRAJAPATI%20SAMAJ%20EDUCATION%20AND&cu=INR&am=500`}
+                      alt="Payment QR Code"
+                      className="w-full max-w-[200px] h-auto"
+                    />
+                  </div>
+                  <div className="mt-3 text-center">
+                    <p className="text-green-700 font-semibold">UPI ID: 39510269849@sbi</p>
+                    <p className="text-sm text-green-600">PRAJAPATI SAMAJ EDUCATION AND</p>
+                  </div>
+                </div>
+              </div>
+              
+              {/* Instructions section */}
+              <div className="md:w-1/2">
+                <h4 className="font-medium text-lg text-gray-800 mb-3">How to Complete Payment</h4>
+                <ol className="space-y-3 list-decimal pl-5 text-gray-700">
+                  <li>Open any UPI app (Google Pay, PhonePe, Paytm)</li>
+                  <li>Scan the QR code using your payment app</li>
+                  <li>Pay ₹500 to complete your registration</li>
+                  <li>
+                    After payment, share screenshot with your Profile ID to:
+                    <div className="mt-2 pl-2 border-l-2 border-purple-300 space-y-1">
+                      <p><span className="font-medium">Hitesh Bhai:</span> <a href="tel:9429427319" className="text-blue-600 hover:underline">9429427319</a></p>
+                      <p><span className="font-medium">Manish Bhai:</span> <a href="tel:9998946476" className="text-blue-600 hover:underline">9998946476</a></p>
+                      <p><span className="font-medium">Manu Bhai:</span> <a href="tel:9662054493" className="text-blue-600 hover:underline">9662054493</a></p>
+                    </div>
+                  </li>
+                </ol>
+              </div>
+            </div>
+          </div>
+        </Card>
       )}
       
       <div className="grid gap-4">
