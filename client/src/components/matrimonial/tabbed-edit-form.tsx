@@ -1296,13 +1296,18 @@ export default function TabbedEditForm({
         
         {/* Fixed save button that appears regardless of active tab */}
         {isModal && (
-          <div className="sticky bottom-0 bg-white dark:bg-gray-950 border-t py-4 px-6 mt-6 -mx-6 -mb-4 flex justify-end">
+          <div className="sticky bottom-0 bg-white dark:bg-gray-950 border-t py-4 px-6 mt-6 -mx-6 -mb-4 flex justify-end z-10">
             <Button 
-              type="submit" 
+              type="button" 
               disabled={isSubmitting} 
               className="w-full sm:w-auto"
               variant="default"
               size="lg"
+              onClick={() => {
+                // Manually trigger form submission
+                const submitEvent = new Event('submit', { cancelable: true, bubbles: true });
+                document.querySelector('form')?.dispatchEvent(submitEvent);
+              }}
             >
               {isSubmitting ? (
                 <>
