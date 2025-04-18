@@ -7,6 +7,7 @@ import { Avatar } from "@/components/ui/avatar";
 import { User, Pencil, Eye, CheckCircle2, BadgeIndianRupee, ArrowRight } from "lucide-react";
 import ProfileDetailsModal from "./profile-details-modal";
 import ProfileEditModal from "./profile-edit-modal";
+import { DynamicQRCode } from "./dynamic-qr-code";
 import { useToast } from "@/hooks/use-toast";
 import { useLocation } from "wouter";
 import { type MatrimonialProfile } from "@shared/schema";
@@ -188,17 +189,9 @@ export function UserProfileCards() {
               <div className="md:w-1/2">
                 <div className="text-center">
                   <h4 className="font-medium text-lg text-gray-800 mb-3">Scan QR Code to Pay</h4>
-                  <div className="bg-white p-3 border-4 border-purple-200 rounded-lg shadow-md inline-block">
-                    <img
-                      src={`https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=upi://pay?pa=39510269849@sbi&pn=PRAJAPATI%20SAMAJ%20EDUCATION%20AND&cu=INR&am=500`}
-                      alt="Payment QR Code"
-                      className="w-full max-w-[200px] h-auto"
-                    />
-                  </div>
-                  <div className="mt-3 text-center">
-                    <p className="text-green-700 font-semibold">UPI ID: 39510269849@sbi</p>
-                    <p className="text-sm text-green-600">PRAJAPATI SAMAJ EDUCATION AND</p>
-                  </div>
+                  <DynamicQRCode 
+                    pendingProfile={userProfiles.find((p: MatrimonialProfile) => p.paymentStatus === 'pending')}
+                  />
                 </div>
               </div>
               
@@ -208,7 +201,7 @@ export function UserProfileCards() {
                 <ol className="space-y-3 list-decimal pl-5 text-gray-700">
                   <li>Open any UPI app (Google Pay, PhonePe, Paytm)</li>
                   <li>Scan the QR code using your payment app</li>
-                  <li>Pay ₹500 to complete your registration</li>
+                  <li>{t('matrimonial.paymentInstructions', 'Complete the payment to activate your profile')}</li>
                   <li>
                     After payment, share screenshot with your Profile ID to:
                     <div className="mt-2 pl-2 border-l-2 border-purple-300 space-y-1">
