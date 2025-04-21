@@ -1,4 +1,5 @@
 import NotebookRegistrationForm from "@/components/notebook/registration-form";
+import AdvertisementBanner from "@/components/notebook/advertisement-banner";
 import { useTranslation } from "react-i18next";
 
 export default function NotebookRegistrationPage() {
@@ -6,13 +7,9 @@ export default function NotebookRegistrationPage() {
   
   return (
     <div className="container mx-auto py-8 px-4">
-      <div className="max-w-3xl mx-auto">
-        <div className="mb-6 text-center">
-          <h1 className="text-3xl font-bold mb-2">{t("notebook.title")}</h1>
-          <p className="text-muted-foreground">
-            {t("notebook.subtitle")}
-          </p>
-        </div>
+      <div className="max-w-4xl mx-auto">
+        {/* Advertisement Banner */}
+        <AdvertisementBanner />
         
         <NotebookRegistrationForm />
         

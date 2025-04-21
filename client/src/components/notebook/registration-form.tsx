@@ -154,9 +154,20 @@ export default function NotebookRegistrationForm() {
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>{t("notebook.form.area")}*</FormLabel>
-                  <FormControl>
-                    <Input placeholder={t("notebook.form.areaPlaceholder")} {...field} />
-                  </FormControl>
+                  <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder={t("notebook.form.areaPlaceholder")} />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {["Bharuch", "Ankleshwer", "Gadkhol_Mandva_Andara", "Hasot", "Jambuser", "Valia", "Zadeshwar", "Jhagadia"].map((loc) => (
+                        <SelectItem key={loc} value={loc}>
+                          {t(`careerGuidance.registration.form.locations.${loc}`)}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                   <FormMessage />
                 </FormItem>
               )}
