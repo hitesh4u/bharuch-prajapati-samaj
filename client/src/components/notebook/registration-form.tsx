@@ -3,7 +3,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import * as z from "zod";
 import { useTranslation } from "react-i18next";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { insertNotebookRegistrationSchema } from "@shared/schema";
 
@@ -26,9 +26,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { CheckCircle2, Loader2 } from "lucide-react";
+import { CheckCircle2, Loader2, Phone, User } from "lucide-react";
 
 // Define form validation schema that matches the backend schema
 const formSchema = z.object({
@@ -48,9 +48,23 @@ const formSchema = z.object({
 
 type FormValues = z.infer<typeof formSchema>;
 
+// Committee area member type definition
+type CommitteeMember = {
+  id: number;
+  name: string;
+  position: string;
+  contactNumber: string;
+};
+
+type AreaMembers = {
+  area: string;
+  members: CommitteeMember[];
+};
+
 export default function NotebookRegistrationForm() {
   const { t } = useTranslation(["common"]);
   const [submitSuccess, setSubmitSuccess] = useState(false);
+  const [selectedAreaMembers, setSelectedAreaMembers] = useState<CommitteeMember[]>([]);
   
   // Set up the form
   const form = useForm<FormValues>({
@@ -64,6 +78,12 @@ export default function NotebookRegistrationForm() {
     },
   });
 
+  // Fetch committee areas data
+  const { data: committeeAreas, isLoading: areasLoading } = useQuery({
+    queryKey: ["/api/notebook/committee-areas"],
+    select: (data: AreaMembers[]) => data,
+  });
+
   // Set up the mutation
   const mutation = useMutation({
     mutationFn: async (values: FormValues) => {
@@ -73,6 +93,7 @@ export default function NotebookRegistrationForm() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/notebook/registrations"] });
       setSubmitSuccess(true);
+      setSelectedAreaMembers([]);
       form.reset();
     },
   });
@@ -83,6 +104,20 @@ export default function NotebookRegistrationForm() {
   // Handle form submission
   function onSubmit(values: FormValues) {
     mutation.mutate(values);
+  }
+  
+  // Handle area selection change
+  function handleAreaChange(area: string) {
+    // Update the form value
+    form.setValue("area", area);
+    
+    // Update the selected area members
+    if (committeeAreas) {
+      const areaData = committeeAreas.find(item => item.area === area);
+      setSelectedAreaMembers(areaData?.members || []);
+    } else {
+      setSelectedAreaMembers([]);
+    }
   }
 
   if (submitSuccess) {
@@ -154,24 +189,72 @@ export default function NotebookRegistrationForm() {
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>{t("notebook.form.area")}*</FormLabel>
-                  <Select onValueChange={field.onChange} defaultValue={field.value}>
+                  <Select 
+                    onValueChange={(value) => {
+                      field.onChange(value);
+                      handleAreaChange(value);
+                    }} 
+                    defaultValue={field.value}
+                  >
                     <FormControl>
                       <SelectTrigger>
-                        <SelectValue placeholder={t("notebook.form.areaPlaceholder")} />
+                        <SelectValue placeholder={
+                          areasLoading 
+                            ? t("notebook.form.loadingAreas") 
+                            : t("notebook.form.areaPlaceholder")
+                        } />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      {["Bharuch", "Ankleshwer", "Gadkhol_Mandva_Andara", "Hasot", "Jambuser", "Valia", "Zadeshwar", "Jhagadia"].map((loc) => (
-                        <SelectItem key={loc} value={loc}>
-                          {t(`careerGuidance.registration.form.locations.${loc}`)}
+                      {areasLoading ? (
+                        <SelectItem value="loading" disabled>
+                          <Loader2 className="h-4 w-4 animate-spin mr-2 inline" />
+                          {t("notebook.form.loadingAreas")}
                         </SelectItem>
-                      ))}
+                      ) : committeeAreas && committeeAreas.length > 0 ? (
+                        committeeAreas.map((areaData) => (
+                          <SelectItem key={areaData.area} value={areaData.area}>
+                            {areaData.area}
+                          </SelectItem>
+                        ))
+                      ) : (
+                        <SelectItem value="no-areas" disabled>
+                          {t("notebook.form.noAreasAvailable")}
+                        </SelectItem>
+                      )}
                     </SelectContent>
                   </Select>
                   <FormMessage />
                 </FormItem>
               )}
             />
+            
+            {/* Committee member details section - show when area is selected */}
+            {selectedAreaMembers.length > 0 && (
+              <div className="rounded-md border p-4 bg-muted/40 mt-2">
+                <h4 className="font-medium mb-2">{t("notebook.form.areaContactTitle")}</h4>
+                {selectedAreaMembers.map(member => (
+                  <div key={member.id} className="flex flex-col space-y-1 mb-2 last:mb-0 border-b pb-2 last:border-b-0 last:pb-0">
+                    <div className="flex items-center gap-1 text-sm">
+                      <User className="h-4 w-4 text-primary/70" />
+                      <span>{member.name}</span>
+                      {member.position && (
+                        <span className="text-muted-foreground ml-1">({member.position})</span>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-1 text-sm">
+                      <Phone className="h-4 w-4 text-primary/70" />
+                      <a 
+                        href={`tel:${member.contactNumber}`} 
+                        className="text-primary hover:underline"
+                      >
+                        {member.contactNumber}
+                      </a>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
 
             <FormField
               control={form.control}

@@ -28,6 +28,7 @@ import {
   notebookRegistrations,
   insertNotebookRegistrationSchema,
   type NotebookRegistration,
+  committeeMembers,
   type InsertNotebookRegistration
 } from "@shared/schema";
 import { storage } from "./storage";
@@ -2213,6 +2214,55 @@ app.post("/api/payments/manual-update/:profileId", async (req, res) => {
   });
 
   // Notebook Registration Routes
+  app.get("/api/notebook/committee-areas", async (req, res) => {
+    try {
+      // Direct SQL query to get committee members
+      const result = await db.execute(
+        `SELECT * FROM committee_members ORDER BY serial_number ASC`
+      );
+      
+      const members = result.rows;
+      
+      if (!members || members.length === 0) {
+        return res.json([]);
+      }
+      
+      // Get all unique work areas
+      const areas = [];
+      const areaSet = new Set();
+      
+      for (const member of members) {
+        if (member.work_area && member.work_area.trim() !== '' && !areaSet.has(member.work_area)) {
+          areaSet.add(member.work_area);
+          areas.push(member.work_area);
+        }
+      }
+      
+      // Sort areas alphabetically
+      areas.sort();
+      
+      // Create a map of area to committee members
+      const areaMembers = areas.map(area => {
+        // Find committee members for this area (might be multiple)
+        const membersInArea = members.filter(member => member.work_area === area);
+        return {
+          area,
+          members: membersInArea.map(member => ({
+            id: member.id,
+            name: member.name,
+            position: member.position,
+            contactNumber: member.contact_number
+          }))
+        };
+      });
+      
+      res.json(areaMembers);
+    } catch (error) {
+      console.error("Error fetching committee areas:", error);
+      res.status(500).json({ error: "Failed to fetch committee areas" });
+    }
+  });
+
   app.post("/api/notebook/register", async (req, res) => {
     try {
       // Validate request body
