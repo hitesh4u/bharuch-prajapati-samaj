@@ -91,14 +91,16 @@ export default function NotebookRegistrationForm() {
         <CardContent className="pt-6">
           <Alert className="bg-green-50 border-green-200">
             <CheckCircle2 className="h-5 w-5 text-green-600" />
-            <AlertTitle className="text-green-800 font-semibold">Registration Successful!</AlertTitle>
+            <AlertTitle className="text-green-800 font-semibold">
+              {t("notebook.success.title")}
+            </AlertTitle>
             <AlertDescription className="text-green-700">
-              Your notebook registration has been submitted successfully.
+              {t("notebook.success.description")}
             </AlertDescription>
           </Alert>
           <div className="mt-4 flex justify-center">
             <Button onClick={() => setSubmitSuccess(false)} className="w-full">
-              Register Another
+              {t("notebook.success.registerAnother")}
             </Button>
           </div>
         </CardContent>
@@ -109,8 +111,8 @@ export default function NotebookRegistrationForm() {
   return (
     <Card className="w-full max-w-md mx-auto">
       <CardHeader>
-        <CardTitle>Notebook Registration</CardTitle>
-        <CardDescription>Fill in the details to register for notebooks</CardDescription>
+        <CardTitle>{t("notebook.title")}</CardTitle>
+        <CardDescription>{t("notebook.subtitle")}</CardDescription>
       </CardHeader>
       <CardContent>
         <Form {...form}>
@@ -120,9 +122,9 @@ export default function NotebookRegistrationForm() {
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Full Name*</FormLabel>
+                  <FormLabel>{t("notebook.form.name")}*</FormLabel>
                   <FormControl>
-                    <Input placeholder="Enter your full name" {...field} />
+                    <Input placeholder={t("notebook.form.namePlaceholder")} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -134,12 +136,12 @@ export default function NotebookRegistrationForm() {
               name="contactNumber"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Contact Number*</FormLabel>
+                  <FormLabel>{t("notebook.form.contactNumber")}*</FormLabel>
                   <FormControl>
-                    <Input placeholder="Enter your phone number" {...field} />
+                    <Input placeholder={t("notebook.form.contactNumberPlaceholder")} {...field} />
                   </FormControl>
                   <FormDescription>
-                    Enter a valid phone number including country code if needed
+                    {t("notebook.form.contactNumberHelp")}
                   </FormDescription>
                   <FormMessage />
                 </FormItem>
@@ -151,9 +153,9 @@ export default function NotebookRegistrationForm() {
               name="area"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Area*</FormLabel>
+                  <FormLabel>{t("notebook.form.area")}*</FormLabel>
                   <FormControl>
-                    <Input placeholder="Enter your area or locality" {...field} />
+                    <Input placeholder={t("notebook.form.areaPlaceholder")} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -165,14 +167,14 @@ export default function NotebookRegistrationForm() {
               name="dazonQuantity"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>How many Dazon you want*</FormLabel>
+                  <FormLabel>{t("notebook.form.dazonQuantity")}*</FormLabel>
                   <FormControl>
                     <Select
                       onValueChange={(value) => field.onChange(parseInt(value))}
                       value={field.value.toString()}
                     >
                       <SelectTrigger>
-                        <SelectValue placeholder="Select quantity" />
+                        <SelectValue placeholder={t("notebook.form.dazonQuantity")} />
                       </SelectTrigger>
                       <SelectContent>
                         {quantityOptions.map((num) => (
@@ -183,7 +185,7 @@ export default function NotebookRegistrationForm() {
                       </SelectContent>
                     </Select>
                   </FormControl>
-                  <FormDescription>Select the number of Dazon you require</FormDescription>
+                  <FormDescription>{t("notebook.form.dazonQuantityHelp")}</FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
@@ -194,10 +196,10 @@ export default function NotebookRegistrationForm() {
               name="address"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Full Address*</FormLabel>
+                  <FormLabel>{t("notebook.form.address")}*</FormLabel>
                   <FormControl>
                     <Textarea
-                      placeholder="Enter your complete address"
+                      placeholder={t("notebook.form.addressPlaceholder")}
                       rows={3}
                       {...field}
                     />
@@ -215,10 +217,10 @@ export default function NotebookRegistrationForm() {
               {mutation.isPending ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Submitting...
+                  {t("notebook.form.submitting")}
                 </>
               ) : (
-                "Submit Registration"
+                t("notebook.form.submit")
               )}
             </Button>
           </form>

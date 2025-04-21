@@ -67,7 +67,7 @@ export default function Nav() {
       </Link>
       <Link href="/notebook-registration">
         <span className={`cursor-pointer ${location === "/notebook-registration" ? "text-red-600" : ""}`}>
-          Notebook Registration
+          {t("notebook.nav")}
         </span>
       </Link>
       {showMatrimonialLink && (
@@ -131,7 +131,7 @@ export default function Nav() {
           size="sm" 
           className={`justify-start w-full px-2 ${location === "/notebook-registration" ? "text-red-600 font-medium" : ""}`}
         >
-          Notebook Registration
+          {t("notebook.nav")}
         </Button>
       </Link>
       {showMatrimonialLink && (
