@@ -372,6 +372,44 @@ export const insertProfileViewSchema = createInsertSchema(profileViews)
 export type ProfileView = typeof profileViews.$inferSelect;
 export type InsertProfileView = z.infer<typeof insertProfileViewSchema>;
 
+// Notebook Registration table for Dazon notebooks
+export const notebookRegistrations = pgTable("notebook_registrations", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  contactNumber: varchar("contact_number", { length: 15 }).notNull(),
+  area: text("area").notNull(),
+  dazonQuantity: integer("dazon_quantity").notNull(),
+  address: text("address").notNull(),
+  status: text("status").default("pending").notNull(), // pending, approved, completed
+  dateCreated: timestamp("date_created").defaultNow(),
+  dateUpdated: timestamp("date_updated").defaultNow(),
+  adminComment: text("admin_comment"),
+});
+
+export const insertNotebookRegistrationSchema = createInsertSchema(notebookRegistrations)
+  .extend({
+    name: z.string().min(2, { message: "Name must be at least 2 characters" }),
+    contactNumber: z.string()
+      .min(10, { message: "Contact number must be at least 10 digits" })
+      .max(15, { message: "Contact number must not exceed 15 digits" })
+      .regex(/^[0-9+\-\s]+$/, { message: "Invalid phone number format" }),
+    area: z.string().min(2, { message: "Area is required" }),
+    dazonQuantity: z.number()
+      .min(1, { message: "Quantity must be at least 1" })
+      .max(100, { message: "Quantity cannot exceed 100" }),
+    address: z.string().min(5, { message: "Address must be at least 5 characters" }),
+  })
+  .omit({
+    id: true,
+    status: true,
+    dateCreated: true,
+    dateUpdated: true,
+    adminComment: true,
+  });
+
+export type NotebookRegistration = typeof notebookRegistrations.$inferSelect;
+export type InsertNotebookRegistration = z.infer<typeof insertNotebookRegistrationSchema>;
+
 // Simplified career guidance registration table
 export const careerGuidanceRegistrations = pgTable("career_guidance_registrations", {
   id: serial("id").primaryKey(),

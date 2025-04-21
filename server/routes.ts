@@ -24,7 +24,11 @@ import {
   type PaymentTransaction,
   matrimonialProfiles,
   profileViews,
-  paymentTransactions
+  paymentTransactions,
+  notebookRegistrations,
+  insertNotebookRegistrationSchema,
+  type NotebookRegistration,
+  type InsertNotebookRegistration
 } from "@shared/schema";
 import { storage } from "./storage";
 import { db } from "./db";
@@ -2205,6 +2209,107 @@ app.post("/api/payments/manual-update/:profileId", async (req, res) => {
         error: "Failed to create test notifications",
         message: error instanceof Error ? error.message : String(error)
       });
+    }
+  });
+
+  // Notebook Registration Routes
+  app.post("/api/notebook/register", async (req, res) => {
+    try {
+      // Validate request body
+      const validatedData = insertNotebookRegistrationSchema.parse(req.body);
+      
+      // Insert data into database
+      const [registration] = await db
+        .insert(notebookRegistrations)
+        .values({
+          name: validatedData.name,
+          contactNumber: validatedData.contactNumber,
+          area: validatedData.area,
+          dazonQuantity: validatedData.dazonQuantity,
+          address: validatedData.address,
+          status: "pending", // Default status
+          dateCreated: new Date(),
+          dateUpdated: new Date(),
+        })
+        .returning();
+      
+      res.status(201).json({
+        success: true,
+        message: "Notebook registration submitted successfully",
+        registration
+      });
+    } catch (error) {
+      console.error("Error registering for notebook:", error);
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ error: error.errors });
+      }
+      res.status(500).json({ error: "Failed to register for notebook" });
+    }
+  });
+
+  // Get all notebook registrations (admin access)
+  app.get("/api/notebook/registrations", async (req, res) => {
+    try {
+      // Check if user is admin
+      if (!req.isAuthenticated() || req.user?.role !== "admin") {
+        return res.status(403).json({ error: "Unauthorized access" });
+      }
+      
+      const registrations = await db
+        .select()
+        .from(notebookRegistrations)
+        .orderBy(notebookRegistrations.dateCreated, "desc");
+      
+      res.json(registrations);
+    } catch (error) {
+      console.error("Error fetching notebook registrations:", error);
+      res.status(500).json({ error: "Failed to fetch notebook registrations" });
+    }
+  });
+
+  // Update notebook registration status (admin access)
+  app.patch("/api/notebook/registrations/:id", async (req, res) => {
+    try {
+      // Check if user is admin
+      if (!req.isAuthenticated() || req.user?.role !== "admin") {
+        return res.status(403).json({ error: "Unauthorized access" });
+      }
+      
+      const id = parseInt(req.params.id);
+      if (isNaN(id)) {
+        return res.status(400).json({ error: "Invalid registration ID" });
+      }
+      
+      const { status, adminComment } = req.body;
+      
+      // Validate status
+      if (status && !["pending", "approved", "completed"].includes(status)) {
+        return res.status(400).json({ error: "Invalid status value" });
+      }
+      
+      // Update the registration
+      const [updatedRegistration] = await db
+        .update(notebookRegistrations)
+        .set({
+          status: status || undefined,
+          adminComment: adminComment || undefined,
+          dateUpdated: new Date(),
+        })
+        .where(eq(notebookRegistrations.id, id))
+        .returning();
+      
+      if (!updatedRegistration) {
+        return res.status(404).json({ error: "Registration not found" });
+      }
+      
+      res.json({
+        success: true,
+        message: "Registration updated successfully",
+        registration: updatedRegistration
+      });
+    } catch (error) {
+      console.error("Error updating notebook registration:", error);
+      res.status(500).json({ error: "Failed to update registration" });
     }
   });
 

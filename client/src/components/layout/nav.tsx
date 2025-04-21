@@ -65,6 +65,11 @@ export default function Nav() {
           {t("nav.members")}
         </span>
       </Link>
+      <Link href="/notebook-registration">
+        <span className={`cursor-pointer ${location === "/notebook-registration" ? "text-red-600" : ""}`}>
+          Notebook Registration
+        </span>
+      </Link>
       {showMatrimonialLink && (
         <Link href="/matrimonial">
           <span className={`cursor-pointer ${location === "/matrimonial" ? "text-red-600" : ""}`}>
@@ -118,6 +123,15 @@ export default function Nav() {
           className={`justify-start w-full px-2 ${location === "/members" ? "text-red-600 font-medium" : ""}`}
         >
           {t("nav.members")}
+        </Button>
+      </Link>
+      <Link href="/notebook-registration">
+        <Button 
+          variant="ghost" 
+          size="sm" 
+          className={`justify-start w-full px-2 ${location === "/notebook-registration" ? "text-red-600 font-medium" : ""}`}
+        >
+          Notebook Registration
         </Button>
       </Link>
       {showMatrimonialLink && (
