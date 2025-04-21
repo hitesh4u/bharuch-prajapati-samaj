@@ -667,3 +667,36 @@ export type InsertWhatsappBroadcast = z.infer<typeof insertWhatsappBroadcastSche
 export type Notification = typeof notifications.$inferSelect;
 export type InsertNotification = z.infer<typeof insertNotificationSchema>;
 
+// Committee Members table for managing samaj committee members
+export const committeeMembers = pgTable("committee_members", {
+  id: serial("id").primaryKey(),
+  serialNumber: integer("serial_number").notNull(),
+  name: text("name").notNull(),
+  position: text("position").notNull(),
+  workArea: text("work_area").notNull(),
+  address: text("address").notNull(),
+  contactNumber: varchar("contact_number", { length: 15 }).notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const insertCommitteeMemberSchema = createInsertSchema(committeeMembers)
+  .omit({
+    id: true,
+    createdAt: true,
+    updatedAt: true,
+  })
+  .extend({
+    name: z.string().min(2, { message: "Name must be at least 2 characters" }),
+    position: z.string().min(2, { message: "Position is required" }),
+    workArea: z.string().min(2, { message: "Work area is required" }),
+    address: z.string().min(5, { message: "Address must be at least 5 characters" }),
+    contactNumber: z.string()
+      .min(10, { message: "Contact number must be at least 10 digits" })
+      .max(15, { message: "Contact number must not exceed 15 digits" })
+      .regex(/^[0-9+\-\s]+$/, { message: "Invalid phone number format" }),
+  });
+
+export type CommitteeMember = typeof committeeMembers.$inferSelect;
+export type InsertCommitteeMember = z.infer<typeof insertCommitteeMemberSchema>;
+

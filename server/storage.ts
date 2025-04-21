@@ -1,4 +1,4 @@
-import { matrimonialProfiles, type MatrimonialProfile, type InsertMatrimonialProfile, type SearchMatrimonialProfile, type UpdateProfileVisibility, donors, type Donor, type SearchDonor, type InsertDonor, profileViews, type ProfileView, users, type User, systemSettings, type SystemSetting, members, type Member, type InsertMember, type SearchMember, whatsappBroadcasts, type WhatsappBroadcast, type InsertWhatsappBroadcast, notifications, type Notification, type InsertNotification, paymentTransactions, type PaymentTransaction, type InsertPaymentTransaction, type UpdatePaymentStatus, type UpdateProfileStatus } from "@shared/schema";
+import { matrimonialProfiles, type MatrimonialProfile, type InsertMatrimonialProfile, type SearchMatrimonialProfile, type UpdateProfileVisibility, donors, type Donor, type SearchDonor, type InsertDonor, profileViews, type ProfileView, users, type User, systemSettings, type SystemSetting, members, type Member, type InsertMember, type SearchMember, whatsappBroadcasts, type WhatsappBroadcast, type InsertWhatsappBroadcast, notifications, type Notification, type InsertNotification, paymentTransactions, type PaymentTransaction, type InsertPaymentTransaction, type UpdatePaymentStatus, type UpdateProfileStatus, committeeMembers, type CommitteeMember, type InsertCommitteeMember } from "@shared/schema";
 import { db } from "./db";
 import { and, ilike, eq, between, or, sql, desc, count, lte, gte, type SQL } from "drizzle-orm";
 import { sendBroadcast, isTwilioConfigured } from './utils/twilio';
@@ -65,6 +65,14 @@ export interface IStorage {
   createNotification(notification: InsertNotification): Promise<Notification>;
   getNotifications(userId: number, limit?: number): Promise<Notification[]>;
   markNotificationAsRead(id: number): Promise<Notification>;
+  
+  // Committee Members methods
+  getCommitteeMembers(): Promise<CommitteeMember[]>;
+  getCommitteeMember(id: number): Promise<CommitteeMember | undefined>;
+  createCommitteeMember(member: InsertCommitteeMember): Promise<CommitteeMember>;
+  createManyCommitteeMembers(members: InsertCommitteeMember[]): Promise<{ count: number }>;
+  updateCommitteeMember(id: number, member: Partial<CommitteeMember>): Promise<CommitteeMember>;
+  deleteCommitteeMember(id: number): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -1155,6 +1163,110 @@ export class DatabaseStorage implements IStorage {
         success: false, 
         message: `Failed to send broadcast: ${error instanceof Error ? error.message : 'Unknown error'}` 
       };
+    }
+  }
+  
+  // Committee Members implementation
+  async getCommitteeMembers(): Promise<CommitteeMember[]> {
+    try {
+      return await db
+        .select()
+        .from(committeeMembers)
+        .orderBy(asc(committeeMembers.serialNumber));
+    } catch (error) {
+      console.error('Error getting committee members:', error);
+      throw error;
+    }
+  }
+  
+  async getCommitteeMember(id: number): Promise<CommitteeMember | undefined> {
+    try {
+      const [member] = await db
+        .select()
+        .from(committeeMembers)
+        .where(eq(committeeMembers.id, id));
+      return member;
+    } catch (error) {
+      console.error(`Error getting committee member with ID ${id}:`, error);
+      throw error;
+    }
+  }
+  
+  async createCommitteeMember(member: InsertCommitteeMember): Promise<CommitteeMember> {
+    try {
+      const [created] = await db
+        .insert(committeeMembers)
+        .values({
+          ...member,
+          createdAt: new Date(),
+          updatedAt: new Date()
+        })
+        .returning();
+      return created;
+    } catch (error) {
+      console.error('Error creating committee member:', error);
+      throw error;
+    }
+  }
+  
+  async createManyCommitteeMembers(members: InsertCommitteeMember[]): Promise<{ count: number }> {
+    try {
+      // Insert in batches to handle a potentially large number of records
+      const batchSize = 50;
+      let insertedCount = 0;
+      
+      for (let i = 0; i < members.length; i += batchSize) {
+        const batch = members.slice(i, i + batchSize).map(member => ({
+          ...member,
+          createdAt: new Date(),
+          updatedAt: new Date()
+        }));
+        
+        const result = await db
+          .insert(committeeMembers)
+          .values(batch)
+          .returning();
+        
+        insertedCount += result.length;
+      }
+      
+      return { count: insertedCount };
+    } catch (error) {
+      console.error('Error creating multiple committee members:', error);
+      throw error;
+    }
+  }
+  
+  async updateCommitteeMember(id: number, member: Partial<CommitteeMember>): Promise<CommitteeMember> {
+    try {
+      const [updated] = await db
+        .update(committeeMembers)
+        .set({
+          ...member,
+          updatedAt: new Date()
+        })
+        .where(eq(committeeMembers.id, id))
+        .returning();
+      
+      if (!updated) {
+        throw new Error(`Committee member with ID ${id} not found`);
+      }
+      
+      return updated;
+    } catch (error) {
+      console.error(`Error updating committee member with ID ${id}:`, error);
+      throw error;
+    }
+  }
+  
+  async deleteCommitteeMember(id: number): Promise<void> {
+    try {
+      await db
+        .delete(committeeMembers)
+        .where(eq(committeeMembers.id, id));
+    } catch (error) {
+      console.error(`Error deleting committee member with ID ${id}:`, error);
+      throw error;
     }
   }
 }
