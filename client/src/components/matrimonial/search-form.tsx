@@ -92,7 +92,7 @@ export default function MatrimonialSearchForm({ onSearch, isSearching = false }:
           <div className="flex items-center justify-between mb-6">
             <div className="flex items-center gap-2">
               <Filter className="h-5 w-5 text-red-500" />
-              <h2 className="text-lg font-semibold">{t("matrimonial.search.filters")}</h2>
+              <h2 className="text-lg font-semibold">શોધ ફિલ્ટર્સ</h2>
             </div>
             <Button
               type="button"
@@ -102,7 +102,7 @@ export default function MatrimonialSearchForm({ onSearch, isSearching = false }:
               className="text-muted-foreground hover:text-primary"
             >
               <RefreshCw className="h-4 w-4 mr-2" />
-              {t("matrimonial.search.resetFilters")}
+              ફિલ્ટર રીસેટ કરો
             </Button>
           </div>
 
@@ -113,10 +113,10 @@ export default function MatrimonialSearchForm({ onSearch, isSearching = false }:
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>{t("matrimonial.search.name")}</FormLabel>
+                  <FormLabel>નામ</FormLabel>
                   <FormControl>
                     <Input 
-                      placeholder={t("matrimonial.search.namePlaceholder")} 
+                      placeholder="નામ દ્વારા શોધો..." 
                       {...field} 
                       value={field.value || ''}
                     />
@@ -131,10 +131,10 @@ export default function MatrimonialSearchForm({ onSearch, isSearching = false }:
               name="contact"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>{t("matrimonial.search.mobileNumber")}</FormLabel>
+                  <FormLabel>મોબાઈલ નંબર</FormLabel>
                   <FormControl>
                     <Input 
-                      placeholder={t("matrimonial.search.mobileNumberPlaceholder")} 
+                      placeholder="મોબાઈલ નંબર દ્વારા શોધો..." 
                       {...field}
                       value={field.value || ''}
                     />
@@ -148,16 +148,16 @@ export default function MatrimonialSearchForm({ onSearch, isSearching = false }:
               name="gender"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>{t("matrimonial.search.lookingFor")}</FormLabel>
+                  <FormLabel>આ માટે શોધી રહ્યા છો</FormLabel>
                   <Select onValueChange={field.onChange} value={field.value}>
                     <FormControl>
                       <SelectTrigger>
-                        <SelectValue placeholder={t("matrimonial.search.selectGender")} />
+                        <SelectValue placeholder="જાતિ પસંદ કરો" />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      <SelectItem value="M">{t("matrimonial.search.male")}</SelectItem>
-                      <SelectItem value="F">{t("matrimonial.search.female")}</SelectItem>
+                      <SelectItem value="M">પુરુષ</SelectItem>
+                      <SelectItem value="F">સ્ત્રી</SelectItem>
                     </SelectContent>
                   </Select>
                 </FormItem>
@@ -169,19 +169,17 @@ export default function MatrimonialSearchForm({ onSearch, isSearching = false }:
               name="maritalStatus"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>{t("matrimonial.search.maritalStatus")}</FormLabel>
+                  <FormLabel>વૈવાહિક સ્થિતિ</FormLabel>
                   <Select onValueChange={field.onChange} value={field.value}>
                     <FormControl>
                       <SelectTrigger>
-                        <SelectValue placeholder={t("matrimonial.search.selectMaritalStatus")} />
+                        <SelectValue placeholder="વૈવાહિક સ્થિતિ પસંદ કરો" />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      {MARITAL_STATUS.map((status) => (
-                        <SelectItem key={status} value={status}>
-                          {t(`matrimonial.search.${status}`)}
-                        </SelectItem>
-                      ))}
+                      <SelectItem key="single" value="single">અપરિણીત</SelectItem>
+                      <SelectItem key="divorced" value="divorced">છૂટાછેડા લીધેલ</SelectItem>
+                      <SelectItem key="widowed" value="widowed">વિધુર/વિધવા</SelectItem>
                     </SelectContent>
                   </Select>
                 </FormItem>
@@ -193,9 +191,9 @@ export default function MatrimonialSearchForm({ onSearch, isSearching = false }:
               name="location"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>{t("matrimonial.search.location")}</FormLabel>
+                  <FormLabel>સ્થળ</FormLabel>
                   <FormControl>
-                    <Input placeholder={t("matrimonial.search.locationPlaceholder")} {...field} />
+                    <Input placeholder="સ્થળ દાખલ કરો" {...field} />
                   </FormControl>
                 </FormItem>
               )}
@@ -206,9 +204,9 @@ export default function MatrimonialSearchForm({ onSearch, isSearching = false }:
               name="education"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>{t("matrimonial.search.education")}</FormLabel>
+                  <FormLabel>શિક્ષણ</FormLabel>
                   <FormControl>
-                    <Input placeholder={t("matrimonial.search.educationPlaceholder")} {...field} />
+                    <Input placeholder="શિક્ષણ દાખલ કરો" {...field} />
                   </FormControl>
                 </FormItem>
               )}
@@ -219,9 +217,9 @@ export default function MatrimonialSearchForm({ onSearch, isSearching = false }:
               name="nativePlace"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>{t("matrimonial.search.nativePlace")}</FormLabel>
+                  <FormLabel>વતન</FormLabel>
                   <FormControl>
-                    <Input placeholder={t("matrimonial.search.nativePlacePlaceholder")} {...field} />
+                    <Input placeholder="વતન દાખલ કરો" {...field} />
                   </FormControl>
                 </FormItem>
               )}
@@ -232,9 +230,9 @@ export default function MatrimonialSearchForm({ onSearch, isSearching = false }:
               name="mosarPlace"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>{t("matrimonial.search.mosarPlace")}</FormLabel>
+                  <FormLabel>મોસાળ</FormLabel>
                   <FormControl>
-                    <Input placeholder={t("matrimonial.search.mosarPlacePlaceholder")} {...field} />
+                    <Input placeholder="મોસાળ દાખલ કરો" {...field} />
                   </FormControl>
                 </FormItem>
               )}
@@ -243,7 +241,7 @@ export default function MatrimonialSearchForm({ onSearch, isSearching = false }:
 
           <div className="space-y-4">
             <FormLabel>
-              {t("matrimonial.search.ageRangeLabel")}: {ageRange[0]} - {ageRange[1]} {t("matrimonial.search.years")}
+              ઉંમર (વર્ષ): {ageRange[0]} - {ageRange[1]} વર્ષ
             </FormLabel>
             <Slider
               defaultValue={DEFAULT_AGE_RANGE}
@@ -264,12 +262,12 @@ export default function MatrimonialSearchForm({ onSearch, isSearching = false }:
             {isSearching ? (
               <>
                 <RefreshCw className="mr-2 h-4 w-4 animate-spin" />
-                {t("matrimonial.search.searching")}
+                શોધી રહ્યા છીએ...
               </>
             ) : (
               <>
                 <Search className="mr-2 h-4 w-4" />
-                {t("matrimonial.search.findMatches")}
+                પ્રોફાઇલ શોધો
               </>
             )}
           </Button>

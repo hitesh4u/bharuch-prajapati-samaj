@@ -17,7 +17,7 @@ import { queryClient } from "@/lib/queryClient";
 
 // This component will check if the user has profiles and render the appropriate content
 function UserProfilesOrRegistration() {
-  const { t } = useTranslation();
+  const { t } = useTranslation('matrimonial');
   const { user } = useAuth();
   const [hasProfiles, setHasProfiles] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
@@ -107,7 +107,7 @@ function UserProfilesOrRegistration() {
 
 export default function Matrimonial() {
   const [searchCriteria, setSearchCriteria] = useState<SearchMatrimonialProfile>({});
-  const { t } = useTranslation();
+  const { t } = useTranslation('matrimonial');
   const [location] = useLocation();
   const [activeTab, setActiveTab] = useState<string>("search");
   const { isMatrimonialUser, isAdmin, isRegularUser } = useAuth();
