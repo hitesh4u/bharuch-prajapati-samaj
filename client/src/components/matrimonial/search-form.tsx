@@ -92,7 +92,7 @@ export default function MatrimonialSearchForm({ onSearch, isSearching = false }:
           <div className="flex items-center justify-between mb-6">
             <div className="flex items-center gap-2">
               <Filter className="h-5 w-5 text-red-500" />
-              <h2 className="text-lg font-semibold">{t("search.filters")}</h2>
+              <h2 className="text-lg font-semibold">{t("matrimonial.search.filters")}</h2>
             </div>
             <Button
               type="button"
@@ -102,7 +102,7 @@ export default function MatrimonialSearchForm({ onSearch, isSearching = false }:
               className="text-muted-foreground hover:text-primary"
             >
               <RefreshCw className="h-4 w-4 mr-2" />
-              {t("search.resetFilters")}
+              {t("matrimonial.search.resetFilters")}
             </Button>
           </div>
 
@@ -148,7 +148,7 @@ export default function MatrimonialSearchForm({ onSearch, isSearching = false }:
               name="gender"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>{t("search.lookingFor")}</FormLabel>
+                  <FormLabel>{t("matrimonial.search.lookingFor")}</FormLabel>
                   <Select onValueChange={field.onChange} value={field.value}>
                     <FormControl>
                       <SelectTrigger>
