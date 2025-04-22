@@ -16,6 +16,7 @@ import AdminCareerGuidance from "@/pages/admin/career-guidance";
 import AdminMembers from "@/pages/admin/members";
 import WhatsappBroadcast from "@/pages/admin/whatsapp-broadcast";
 import PaymentVerificationPage from "@/pages/admin/payment-verification";
+import AdminNotebookRegistrations from "@/pages/admin/notebook-registrations";
 import Profile from "@/pages/profile";
 import AuthPage from "@/pages/auth-page";
 import CareerGuidance from "@/pages/career-guidance";
@@ -97,6 +98,12 @@ function Router() {
           <Route path="/admin/payment-verification">
             <ProtectedRoute adminOnly>
               <PaymentVerificationPage />
+            </ProtectedRoute>
+          </Route>
+
+          <Route path="/admin/notebook-registrations">
+            <ProtectedRoute adminOnly>
+              <AdminNotebookRegistrations />
             </ProtectedRoute>
           </Route>
 

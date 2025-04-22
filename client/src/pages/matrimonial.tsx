@@ -79,17 +79,17 @@ function UserProfilesOrRegistration() {
         {/* Show payment instructions for profiles with pending payment */}
         {pendingProfile && (
           <div className="mt-8 border-t border-gray-200 pt-8">
-            <h2 className="text-2xl font-bold mb-4">{t('matrimonial.completePayment', 'Complete Your Payment')}</h2>
+            <h2 className="text-2xl font-bold mb-4">તમારી ચુકવણી પૂર્ણ કરો</h2>
             <div className="bg-gradient-to-r from-purple-50 to-indigo-50 rounded-lg p-4 mb-6">
-              <p className="text-purple-800">{t('matrimonial.paymentInstructions', 'Follow the instructions below to activate your profile through payment:')}</p>
+              <p className="text-purple-800">ચુકવણી દ્વારા તમારી પ્રોફાઇલ સક્રિય કરવા માટે નીચેની સૂચનાઓનું પાલન કરો:</p>
               
               {/* Display profile ID prominently */}
               <div className="mt-4 text-center bg-indigo-100 p-3 rounded-lg border border-indigo-200">
-                <div className="text-sm uppercase text-indigo-700 font-medium">Your Profile ID</div>
+                <div className="text-sm uppercase text-indigo-700 font-medium">તમારો પ્રોફાઇલ ID</div>
                 <div className="text-3xl font-extrabold text-indigo-800 tracking-wider mt-1">
                   {pendingProfile.uniqueId}
                 </div>
-                <div className="text-xs text-indigo-600 mt-1">Reference this ID when sending payment screenshots</div>
+                <div className="text-xs text-indigo-600 mt-1">પેમેન્ટ સ્ક્રીનશોટ મોકલતી વખતે આ ID નો ઉલ્લેખ કરો</div>
               </div>
             </div>
             
@@ -130,12 +130,12 @@ export default function Matrimonial() {
 
   return (
     <div className="max-w-4xl mx-auto px-4">
-      <h1 className="text-3xl font-bold mb-8">{t("matrimonial.title")}</h1>
+      <h1 className="text-3xl font-bold mb-8">મેટ્રિમોનિયલ</h1>
 
       {registerOnly && (
         <Alert className="mb-6">
           <AlertDescription>
-            {t("matrimonial.accessNotice")}
+            તમે હાલમાં ફક્ત રજીસ્ટર અને એક પ્રોફાઇલ જોઈ શકો છો. શોધ માટે પેમેન્ટ પૂર્ણ કરો.
           </AlertDescription>
         </Alert>
       )}
@@ -148,7 +148,7 @@ export default function Matrimonial() {
               className="flex gap-1.5 items-center justify-center relative overflow-hidden transition-all duration-300 hover:shadow-md data-[state=active]:bg-gradient-to-br data-[state=active]:from-blue-500 data-[state=active]:to-indigo-600 data-[state=active]:text-white data-[state=active]:shadow-lg"
             >
               <Search className="h-4 w-4 transition-transform duration-300 group-hover:scale-110 mr-1.5" />
-              {t("matrimonial.tabs.search")}
+              શોધ
             </TabsTrigger>
           )}
           {/* Only show register tab for non-matrimonial users */}
@@ -158,7 +158,7 @@ export default function Matrimonial() {
               className="flex gap-1.5 items-center justify-center relative overflow-hidden transition-all duration-300 hover:shadow-md data-[state=active]:bg-gradient-to-br data-[state=active]:from-indigo-500 data-[state=active]:to-purple-600 data-[state=active]:text-white data-[state=active]:shadow-lg"
             >
               <UserPlus className="h-4 w-4 transition-transform duration-300 group-hover:scale-110 mr-1.5" />
-              {t("matrimonial.tabs.register")}
+              રજીસ્ટર
             </TabsTrigger>
           )}
         </TabsList>

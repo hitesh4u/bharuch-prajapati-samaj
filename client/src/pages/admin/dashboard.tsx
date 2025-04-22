@@ -2,7 +2,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
-import { Users, Heart, Settings, ChevronRight, GraduationCap, MessageCircle, CreditCard } from "lucide-react";
+import { Users, Heart, Settings, ChevronRight, GraduationCap, MessageCircle, CreditCard, BookOpen } from "lucide-react";
 
 export default function AdminDashboard() {
   const { user } = useAuth();
@@ -25,6 +25,12 @@ export default function AdminDashboard() {
       description: "Manage matrimonial profiles, approvals, and settings",
       icon: Heart,
       href: "/admin/matrimonial",
+    },
+    {
+      title: "Notebook Registrations",
+      description: "Manage and track dozen notebook registrations",
+      icon: BookOpen,
+      href: "/admin/notebook-registrations",
     },
     {
       title: "Payment Verification",
