@@ -645,15 +645,23 @@ export function registerRoutes(app: Express) {
       
       // Send a notification to the user about profile creation
       try {
-        const { sendProfileCreationNotification, sendNewMatrimonialProfileNotification } = await import('./utils/notifications');
+        const { 
+          sendProfileCreationNotification, 
+          sendNewMatrimonialProfileNotification,
+          sendAdminNewProfileNotification 
+        } = await import('./utils/notifications');
         
         // Notify the user who created the profile
         await sendProfileCreationNotification(profile, userId);
         console.log("Profile creation notification sent to user");
         
-        // Notify admin users about the new profile
+        // Notify admin users about the new profile through the app
         await sendNewMatrimonialProfileNotification(profile, userId);
-        console.log("Profile creation notification sent to admins");
+        console.log("Profile creation notification sent to admins in-app");
+        
+        // Send WhatsApp notification to specific admin number
+        await sendAdminNewProfileNotification(profile);
+        console.log("WhatsApp notification sent to admin about new profile");
       } catch (notificationError) {
         console.error("Failed to send profile creation notification:", notificationError);
         // We don't want to fail the request if notification fails

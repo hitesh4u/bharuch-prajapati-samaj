@@ -427,3 +427,44 @@ export async function retryFailedNotifications(maxRetries: number = 3, batchSize
     console.error('Error retrying failed notifications:', error);
   }
 }
+
+/**
+ * Send a notification to a specific admin number when a new matrimonial profile is created
+ * @param profile The newly created matrimonial profile
+ */
+export async function sendAdminNewProfileNotification(
+  profile: MatrimonialProfile
+): Promise<boolean> {
+  try {
+    // Admin phone number - hardcoded as requested
+    const adminPhoneNumber = '9429427319';
+    
+    // Ensure the number is formatted correctly
+    const formattedNumber = adminPhoneNumber.startsWith('+') 
+      ? adminPhoneNumber 
+      : `+91${adminPhoneNumber}`;
+    
+    // Create a message for the admin
+    const message = `🆕 नया वैवाहिक प्रोफाइल बनाया गया है!\n\n`;
+    const profileDetails = `प्रोफाइल ID: ${profile.uniqueId}\n`;
+    const nameDetails = `नाम: ${profile.name}\n`;
+    const genderDetails = `लिंग: ${profile.gender === 'M' ? 'पुरुष' : 'महिला'}\n`;
+    const contactDetails = `संपर्क: ${profile.contact || 'उपलब्ध नहीं'}\n`;
+    
+    const fullMessage = message + profileDetails + nameDetails + genderDetails + contactDetails;
+    
+    // Send the message using the Twilio utility
+    const result = await sendWhatsAppMessage(formattedNumber, fullMessage);
+    
+    if (result.success) {
+      console.log(`Successfully sent admin notification to ${formattedNumber} for new profile ${profile.uniqueId}`);
+      return true;
+    } else {
+      console.error(`Failed to send admin notification for new profile ${profile.uniqueId}:`, result.error);
+      return false;
+    }
+  } catch (error) {
+    console.error('Error sending admin notification for new matrimonial profile:', error);
+    return false;
+  }
+}
