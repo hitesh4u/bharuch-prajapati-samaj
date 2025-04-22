@@ -179,8 +179,8 @@ const RegistrationDetailsDialog = ({
 // Main component for notebook registrations admin page
 export default function AdminNotebookRegistrations() {
   const { toast } = useToast();
-  const [filterArea, setFilterArea] = useState<string>("");
-  const [filterStatus, setFilterStatus] = useState<string>("");
+  const [filterArea, setFilterArea] = useState<string>("all");
+  const [filterStatus, setFilterStatus] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState<string>("");
   
   // Fetch all notebook registrations
@@ -233,8 +233,8 @@ export default function AdminNotebookRegistrations() {
     if (!registrations || !Array.isArray(registrations)) return [];
     
     return registrations.filter((reg: NotebookRegistration) => {
-      const areaMatch = !filterArea || reg.area === filterArea;
-      const statusMatch = !filterStatus || reg.status === filterStatus;
+      const areaMatch = !filterArea || filterArea === "all" || reg.area === filterArea;
+      const statusMatch = !filterStatus || filterStatus === "all" || reg.status === filterStatus;
       const searchMatch = !searchQuery || 
         reg.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
         reg.contactNumber.includes(searchQuery) ||
@@ -367,7 +367,7 @@ export default function AdminNotebookRegistrations() {
                     <SelectValue placeholder="બધા એરિયા" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">બધા એરિયા</SelectItem>
+                    <SelectItem value="all">બધા એરિયા</SelectItem>
                     {uniqueAreas.map((area) => (
                       <SelectItem key={area} value={area}>{area}</SelectItem>
                     ))}
@@ -381,7 +381,7 @@ export default function AdminNotebookRegistrations() {
                     <SelectValue placeholder="બધી સ્થિતિ" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">બધી સ્થિતિ</SelectItem>
+                    <SelectItem value="all">બધી સ્થિતિ</SelectItem>
                     <SelectItem value="pending">પેન્ડિંગ</SelectItem>
                     <SelectItem value="approved">મંજૂર</SelectItem>
                     <SelectItem value="completed">પૂર્ણ</SelectItem>
@@ -499,7 +499,7 @@ export default function AdminNotebookRegistrations() {
                               size="sm"
                               onClick={() => {
                                 setFilterArea(stat.area);
-                                setFilterStatus("");
+                                setFilterStatus("all");
                                 // Switch to all tab
                                 const allTabTrigger = document.querySelector('[data-value="all"]');
                                 if (allTabTrigger) {
