@@ -1,6 +1,6 @@
-import { Notification, InsertNotification, User, MatrimonialProfile } from '@shared/schema';
+import { Notification, InsertNotification, User, MatrimonialProfile, NotificationRecipient } from '@shared/schema';
 import { db } from '../db';
-import { notifications } from '@shared/schema';
+import { notifications, notificationRecipients } from '@shared/schema';
 import { eq, and, sql } from 'drizzle-orm';
 import { sendWhatsAppMessage } from './twilio';
 import { storage } from '../storage';
@@ -429,42 +429,104 @@ export async function retryFailedNotifications(maxRetries: number = 3, batchSize
 }
 
 /**
- * Send a notification to a specific admin number when a new matrimonial profile is created
+ * Get all active notification recipients for a specific notification type
+ * @param notificationType The type of notification (default: 'matrimonial')
+ * @returns Array of notification recipients
+ */
+async function getNotificationRecipients(notificationType: string = 'matrimonial'): Promise<NotificationRecipient[]> {
+  try {
+    const recipients = await db
+      .select()
+      .from(notificationRecipients)
+      .where(
+        and(
+          eq(notificationRecipients.isActive, true),
+          eq(notificationRecipients.notificationType, notificationType)
+        )
+      );
+    
+    return recipients;
+  } catch (error) {
+    console.error('Error fetching notification recipients:', error);
+    return [];
+  }
+}
+
+/**
+ * Send a notification to configured recipients when a new matrimonial profile is created
  * @param profile The newly created matrimonial profile
  */
 export async function sendAdminNewProfileNotification(
   profile: MatrimonialProfile
 ): Promise<boolean> {
   try {
-    // Admin phone number - hardcoded as requested
-    const adminPhoneNumber = '9429427319';
+    // Get all active notification recipients for matrimonial profiles
+    const recipients = await getNotificationRecipients('matrimonial');
     
-    // Ensure the number is formatted correctly
-    const formattedNumber = adminPhoneNumber.startsWith('+') 
-      ? adminPhoneNumber 
-      : `+91${adminPhoneNumber}`;
-    
-    // Create a message for the admin
-    const message = `🆕 नया वैवाहिक प्रोफाइल बनाया गया है!\n\n`;
-    const profileDetails = `प्रोफाइल ID: ${profile.uniqueId}\n`;
-    const nameDetails = `नाम: ${profile.name}\n`;
-    const genderDetails = `लिंग: ${profile.gender === 'M' ? 'पुरुष' : 'महिला'}\n`;
-    const contactDetails = `संपर्क: ${profile.contact || 'उपलब्ध नहीं'}\n`;
-    
-    const fullMessage = message + profileDetails + nameDetails + genderDetails + contactDetails;
-    
-    // Send the message using the Twilio utility
-    const result = await sendWhatsAppMessage(formattedNumber, fullMessage);
-    
-    if (result.success) {
-      console.log(`Successfully sent admin notification to ${formattedNumber} for new profile ${profile.uniqueId}`);
-      return true;
-    } else {
-      console.error(`Failed to send admin notification for new profile ${profile.uniqueId}:`, result.error);
-      return false;
+    // If no recipients found, fall back to the default number
+    if (recipients.length === 0) {
+      console.log('No notification recipients configured, using default number');
+      
+      // Default admin phone number (fallback)
+      const defaultPhoneNumber = '9429427319';
+      const formattedDefaultNumber = defaultPhoneNumber.startsWith('+') 
+        ? defaultPhoneNumber 
+        : `+91${defaultPhoneNumber}`;
+      
+      // Create and send the message
+      const message = createProfileNotificationMessage(profile);
+      const result = await sendWhatsAppMessage(formattedDefaultNumber, message);
+      
+      if (result.success) {
+        console.log(`Successfully sent notification to default number ${formattedDefaultNumber} for new profile ${profile.uniqueId}`);
+        return true;
+      } else {
+        console.error(`Failed to send notification to default number for profile ${profile.uniqueId}:`, result.error);
+        return false;
+      }
     }
+    
+    // Send to all configured recipients
+    let successCount = 0;
+    for (const recipient of recipients) {
+      // Format the phone number
+      const formattedNumber = recipient.phone.startsWith('+') 
+        ? recipient.phone 
+        : `+91${recipient.phone}`;
+      
+      // Create the message for this recipient
+      const message = createProfileNotificationMessage(profile);
+      
+      // Send the message
+      const result = await sendWhatsAppMessage(formattedNumber, message);
+      
+      if (result.success) {
+        console.log(`Successfully sent notification to ${recipient.name} (${formattedNumber}) for new profile ${profile.uniqueId}`);
+        successCount++;
+      } else {
+        console.error(`Failed to send notification to ${recipient.name} (${formattedNumber}) for profile ${profile.uniqueId}:`, result.error);
+      }
+    }
+    
+    // Return true if at least one message was sent successfully
+    return successCount > 0;
   } catch (error) {
-    console.error('Error sending admin notification for new matrimonial profile:', error);
+    console.error('Error sending notifications for new matrimonial profile:', error);
     return false;
   }
+}
+
+/**
+ * Create a notification message for a matrimonial profile
+ * @param profile The matrimonial profile to create a message for
+ * @returns Formatted notification message
+ */
+function createProfileNotificationMessage(profile: MatrimonialProfile): string {
+  const message = `🆕 नया वैवाहिक प्रोफाइल बनाया गया है!\n\n`;
+  const profileDetails = `प्रोफाइल ID: ${profile.uniqueId}\n`;
+  const nameDetails = `नाम: ${profile.name}\n`;
+  const genderDetails = `लिंग: ${profile.gender === 'M' ? 'पुरुष' : 'महिला'}\n`;
+  const contactDetails = `संपर्क: ${profile.contact || 'उपलब्ध नहीं'}\n`;
+  
+  return message + profileDetails + nameDetails + genderDetails + contactDetails;
 }

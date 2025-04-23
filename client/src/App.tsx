@@ -22,6 +22,7 @@ import AuthPage from "@/pages/auth-page";
 import CareerGuidance from "@/pages/career-guidance";
 import NotificationsPage from "@/pages/notifications";
 import NotebookRegistration from "@/pages/notebook-registration";
+import NotificationRecipients from "@/pages/admin/notification-recipients";
 import Nav from "@/components/layout/nav";
 import "./lib/i18n";
 import { AuthProvider } from "@/hooks/use-auth";
@@ -104,6 +105,12 @@ function Router() {
           <Route path="/admin/notebook-registrations">
             <ProtectedRoute adminOnly>
               <AdminNotebookRegistrations />
+            </ProtectedRoute>
+          </Route>
+
+          <Route path="/admin/notification-recipients">
+            <ProtectedRoute adminOnly>
+              <NotificationRecipients />
             </ProtectedRoute>
           </Route>
 

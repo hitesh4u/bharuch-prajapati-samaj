@@ -4,7 +4,7 @@ import { useAuth } from '@/hooks/use-auth';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { Users, Heart, Settings, Home, GraduationCap, MessageCircle, Sliders, CreditCard, Loader2, BookOpen } from 'lucide-react';
+import { Users, Heart, Settings, Home, GraduationCap, MessageCircle, Sliders, CreditCard, Loader2, BookOpen, Bell } from 'lucide-react';
 
 // Fallback loading component
 const AdminContentFallback = () => (
@@ -62,6 +62,11 @@ const AdminLayoutContent = ({ children }: AdminLayoutProps) => {
       title: t('whatsappBroadcast', 'WhatsApp Broadcast'),
       href: "/admin/whatsapp-broadcast",
       icon: MessageCircle,
+    },
+    {
+      title: t('notificationRecipients', 'Notification Recipients'),
+      href: "/admin/notification-recipients",
+      icon: Bell,
     },
     {
       title: t('settings', 'Settings'),

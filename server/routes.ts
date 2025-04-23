@@ -29,7 +29,11 @@ import {
   insertNotebookRegistrationSchema,
   type NotebookRegistration,
   committeeMembers,
-  type InsertNotebookRegistration
+  type InsertNotebookRegistration,
+  notificationRecipients,
+  insertNotificationRecipientSchema,
+  type NotificationRecipient,
+  type InsertNotificationRecipient
 } from "@shared/schema";
 import { storage } from "./storage";
 import { db } from "./db";
@@ -1691,6 +1695,141 @@ app.post("/api/payments/manual-update/:profileId", async (req, res) => {
     } catch (error) {
       console.error("Error deleting career guidance registration:", error);
       res.status(500).json({ error: "Failed to delete registration" });
+    }
+  });
+
+  // Notification Recipients Routes
+  
+  // Get all notification recipients
+  app.get("/api/admin/notification-recipients", async (req, res) => {
+    if (!req.isAuthenticated() || req.user?.role !== "admin") {
+      return res.status(403).json({ error: "Unauthorized" });
+    }
+
+    try {
+      const recipients = await db
+        .select()
+        .from(notificationRecipients)
+        .orderBy(desc(notificationRecipients.createdAt));
+
+      res.json(recipients);
+    } catch (error) {
+      console.error("Error fetching notification recipients:", error);
+      res.status(500).json({ error: "Failed to fetch notification recipients" });
+    }
+  });
+
+  // Create new notification recipient
+  app.post("/api/admin/notification-recipients", async (req, res) => {
+    if (!req.isAuthenticated() || req.user?.role !== "admin") {
+      return res.status(403).json({ error: "Unauthorized" });
+    }
+
+    try {
+      // Validate request data
+      const result = insertNotificationRecipientSchema.safeParse(req.body);
+      if (!result.success) {
+        const formattedErrors = result.error.format();
+        return res.status(400).json({ 
+          error: "Invalid notification recipient data", 
+          details: formattedErrors 
+        });
+      }
+
+      // Create the notification recipient
+      const [recipient] = await db
+        .insert(notificationRecipients)
+        .values({
+          ...result.data,
+          createdAt: new Date(),
+          updatedAt: new Date()
+        })
+        .returning();
+
+      res.json({
+        success: true,
+        message: "Notification recipient added successfully",
+        recipient
+      });
+    } catch (error) {
+      console.error("Error creating notification recipient:", error);
+      // Handle unique constraint violation
+      if (error.code === '23505' && error.constraint === 'notification_recipients_phone_key') {
+        return res.status(400).json({ error: "Phone number already exists" });
+      }
+      res.status(500).json({ error: "Failed to create notification recipient" });
+    }
+  });
+
+  // Update notification recipient (active status)
+  app.patch("/api/admin/notification-recipients/:id", async (req, res) => {
+    if (!req.isAuthenticated() || req.user?.role !== "admin") {
+      return res.status(403).json({ error: "Unauthorized" });
+    }
+
+    try {
+      const id = parseInt(req.params.id);
+      if (isNaN(id)) {
+        return res.status(400).json({ error: "Invalid ID" });
+      }
+
+      // Only allow updating isActive status
+      if (typeof req.body.isActive !== 'boolean') {
+        return res.status(400).json({ error: "Invalid data. Only isActive field can be updated." });
+      }
+
+      const [updated] = await db
+        .update(notificationRecipients)
+        .set({
+          isActive: req.body.isActive,
+          updatedAt: new Date()
+        })
+        .where(eq(notificationRecipients.id, id))
+        .returning();
+
+      if (!updated) {
+        return res.status(404).json({ error: "Notification recipient not found" });
+      }
+
+      res.json({
+        success: true,
+        message: "Notification recipient updated successfully",
+        recipient: updated
+      });
+    } catch (error) {
+      console.error("Error updating notification recipient:", error);
+      res.status(500).json({ error: "Failed to update notification recipient" });
+    }
+  });
+
+  // Delete notification recipient
+  app.delete("/api/admin/notification-recipients/:id", async (req, res) => {
+    if (!req.isAuthenticated() || req.user?.role !== "admin") {
+      return res.status(403).json({ error: "Unauthorized" });
+    }
+
+    try {
+      const id = parseInt(req.params.id);
+      if (isNaN(id)) {
+        return res.status(400).json({ error: "Invalid ID" });
+      }
+
+      const [deleted] = await db
+        .delete(notificationRecipients)
+        .where(eq(notificationRecipients.id, id))
+        .returning();
+
+      if (!deleted) {
+        return res.status(404).json({ error: "Notification recipient not found" });
+      }
+
+      res.json({
+        success: true,
+        message: "Notification recipient deleted successfully"
+      });
+    } catch (error) {
+      console.error("Error deleting notification recipient:", error);
+      res.status(500).json({ error: "Failed to delete notification recipient" });
     }
   });
 
