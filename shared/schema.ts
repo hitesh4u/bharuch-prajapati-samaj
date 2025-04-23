@@ -700,3 +700,33 @@ export const insertCommitteeMemberSchema = createInsertSchema(committeeMembers)
 export type CommitteeMember = typeof committeeMembers.$inferSelect;
 export type InsertCommitteeMember = z.infer<typeof insertCommitteeMemberSchema>;
 
+// Notification Recipients table for configuring who receives automated notifications
+export const notificationRecipients = pgTable("notification_recipients", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  phone: varchar("phone", { length: 15 }).notNull().unique("notification_recipients_phone_key"),
+  isActive: boolean("is_active").default(true),
+  notificationType: varchar("notification_type", { length: 20 }).default("matrimonial"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const insertNotificationRecipientSchema = createInsertSchema(notificationRecipients)
+  .omit({
+    id: true,
+    createdAt: true,
+    updatedAt: true,
+  })
+  .extend({
+    name: z.string().min(2, { message: "Name must be at least 2 characters" }),
+    phone: z.string()
+      .min(10, { message: "Phone number must be at least 10 digits" })
+      .max(15, { message: "Phone number must not exceed 15 digits" })
+      .regex(/^[0-9+\-\s]+$/, { message: "Invalid phone number format" }),
+    notificationType: z.string().default("matrimonial"),
+    isActive: z.boolean().default(true),
+  });
+
+export type NotificationRecipient = typeof notificationRecipients.$inferSelect;
+export type InsertNotificationRecipient = z.infer<typeof insertNotificationRecipientSchema>;
+
