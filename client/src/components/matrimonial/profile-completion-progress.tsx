@@ -41,13 +41,16 @@ const familySection = {
 } as const;
 
 export default function ProfileCompletionProgress({ profile }: ProfileCompletionProps) {
+  // Ensure profile exists, otherwise use an empty object
+  const safeProfile = profile || {};
+  
   const calculateSectionCompletion = (
     fields: readonly (keyof InsertMatrimonialProfile)[],
     optionalFields: readonly (keyof InsertMatrimonialProfile)[] = []
   ) => {
     const requiredFieldsCompletion = fields.filter(
-      field => profile[field] && 
-      (typeof profile[field] === 'string' ? profile[field].trim().length > 0 : true)
+      field => safeProfile[field] && 
+      (typeof safeProfile[field] === 'string' ? safeProfile[field].trim().length > 0 : true)
     ).length;
 
     const optionalFieldsCompletion = optionalFields.filter(
@@ -55,10 +58,10 @@ export default function ProfileCompletionProgress({ profile }: ProfileCompletion
         if (field === 'siblings') {
           // Consider siblings field complete if it's either undefined/empty (no siblings)
           // or if it has valid entries
-          return !profile[field] || 
-            (Array.isArray(profile[field]) && profile[field].length > 0 && 
-             profile[field].every(sibling => 
-               sibling.name && sibling.occupation !== undefined && 
+          return !safeProfile[field] || 
+            (Array.isArray(safeProfile[field]) && safeProfile[field].length > 0 && 
+             safeProfile[field].every(sibling => 
+               sibling && sibling.name && sibling.occupation !== undefined && 
                sibling.isMarried !== undefined
              ));
         }

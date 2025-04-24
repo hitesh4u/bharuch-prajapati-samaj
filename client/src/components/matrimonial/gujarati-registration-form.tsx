@@ -538,8 +538,8 @@ export default function GujaratiRegistrationForm() {
   return (
     <div className="space-y-6">
       {/* Show the progress indicator and floating widget */}
-      <ProfileCompletionProgress form={form} />
-      <FloatingProgressWidget form={form} />
+      <ProfileCompletionProgress profile={form.watch()} />
+      <FloatingProgressWidget profile={form.watch()} />
 
       {/* Main form */}
       <Card className="p-4 md:p-6">

@@ -43,6 +43,9 @@ export default function FloatingProgressWidget({ profile }: FloatingProgressWidg
   const [expanded, setExpanded] = useState(false);
   const [animate, setAnimate] = useState(false);
   
+  // Ensure profile exists, otherwise use an empty object
+  const safeProfile = profile || {};
+  
   // Add a pulsing animation effect every few seconds
   useEffect(() => {
     const interval = setInterval(() => {
@@ -58,8 +61,8 @@ export default function FloatingProgressWidget({ profile }: FloatingProgressWidg
     optionalFields: readonly (keyof InsertMatrimonialProfile)[] = []
   ) => {
     const requiredFieldsCompletion = fields.filter(
-      field => profile[field] && 
-      (typeof profile[field] === 'string' ? profile[field].trim().length > 0 : true)
+      field => safeProfile[field] && 
+      (typeof safeProfile[field] === 'string' ? safeProfile[field].trim().length > 0 : true)
     ).length;
 
     const optionalFieldsCompletion = optionalFields.filter(
@@ -67,10 +70,10 @@ export default function FloatingProgressWidget({ profile }: FloatingProgressWidg
         if (field === 'siblings') {
           // Consider siblings field complete if it's either undefined/empty (no siblings)
           // or if it has valid entries
-          return !profile[field] || 
-            (Array.isArray(profile[field]) && profile[field].length > 0 && 
-             profile[field].every(sibling => 
-               sibling.name && sibling.occupation !== undefined && 
+          return !safeProfile[field] || 
+            (Array.isArray(safeProfile[field]) && safeProfile[field].length > 0 && 
+             safeProfile[field].every(sibling => 
+               sibling && sibling.name && sibling.occupation !== undefined && 
                sibling.isMarried !== undefined
              ));
         }
@@ -290,7 +293,7 @@ export default function FloatingProgressWidget({ profile }: FloatingProgressWidg
         
         {/* Dialog for full profile completion details */}
         <DialogContent className="max-w-lg">
-          <ProfileCompletionProgress profile={profile} />
+          <ProfileCompletionProgress profile={safeProfile} />
         </DialogContent>
       </Dialog>
     </>
