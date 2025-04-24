@@ -55,10 +55,7 @@ export default function NotificationRecipientsPage() {
   // Create new recipient mutation
   const createMutation = useMutation({
     mutationFn: (data: FormValues) => 
-      apiRequest('/api/admin/notification-recipients', { 
-        method: 'POST', 
-        data 
-      } as any),
+      apiRequest('POST', '/api/admin/notification-recipients', data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/admin/notification-recipients'] });
       toast({
@@ -79,10 +76,7 @@ export default function NotificationRecipientsPage() {
   // Update recipient status mutation
   const updateMutation = useMutation({
     mutationFn: ({ id, isActive }: { id: number, isActive: boolean }) => 
-      apiRequest(`/api/admin/notification-recipients/${id}`, { 
-        method: 'PATCH', 
-        data: { isActive } 
-      } as any),
+      apiRequest('PATCH', `/api/admin/notification-recipients/${id}`, { isActive }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/admin/notification-recipients'] });
       toast({
@@ -102,9 +96,7 @@ export default function NotificationRecipientsPage() {
   // Delete recipient mutation
   const deleteMutation = useMutation({
     mutationFn: (id: number) => 
-      apiRequest(`/api/admin/notification-recipients/${id}`, { 
-        method: 'DELETE' 
-      } as any),
+      apiRequest('DELETE', `/api/admin/notification-recipients/${id}`),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/admin/notification-recipients'] });
       toast({
