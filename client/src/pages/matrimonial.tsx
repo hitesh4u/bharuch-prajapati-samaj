@@ -7,6 +7,7 @@ import type { SearchMatrimonialProfile } from "@shared/schema";
 import MatrimonialSearchForm from "@/components/matrimonial/search-form";
 import MatrimonialProfileList from "@/components/matrimonial/profile-list";
 import RegistrationForm from "@/components/matrimonial/registration-form";
+import GujaratiRegistrationForm from "@/components/matrimonial/gujarati-registration-form";
 import UserProfileCards from "@/components/matrimonial/user-profile-cards";
 import TabbedEditForm from "@/components/matrimonial/tabbed-edit-form";
 import { PaymentInstructions } from "@/components/matrimonial/payment-instructions";
@@ -101,8 +102,8 @@ function UserProfilesOrRegistration() {
     );
   }
 
-  // Otherwise show the registration form
-  return <RegistrationForm />;
+  // Otherwise show the Gujarati registration form
+  return <GujaratiRegistrationForm />;
 }
 
 export default function Matrimonial() {
