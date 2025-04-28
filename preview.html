@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Response</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            line-height: 1.6;
+        }
+        h1 {
+            color: #333;
+        }
+        pre {
+            background: #f4f4f4;
+            border: 1px solid #ddd;
+            padding: 10px;
+            border-radius: 5px;
+            overflow: auto;
+        }
+        .success {
+            color: green;
+        }
+        .error {
+            color: red;
+        }
+    </style>
+</head>
+<body>
+    <h1>API Response Preview</h1>
+    <p>This page makes a request to your server and displays the response from specific API endpoints.</p>
+    
+    <h2>Matrimonial Visibility Settings</h2>
+    <div id="matrimonial-visibility">Loading...</div>
+    
+    <script>
+        // Function to make API requests and display results
+        async function fetchAndDisplayAPI(endpoint, elementId) {
+            try {
+                const response = await fetch('http://localhost:5000' + endpoint);
+                const data = await response.json();
+                document.getElementById(elementId).innerHTML = 
+                    `<p class="success">✅ API Response: <pre>${JSON.stringify(data, null, 2)}</pre></p>`;
+            } catch (error) {
+                document.getElementById(elementId).innerHTML = 
+                    `<p class="error">❌ Error: ${error.message}</p>`;
+            }
+        }
+        
+        // Fetch the matrimonial visibility setting
+        fetchAndDisplayAPI('/api/settings/matrimonial-visibility', 'matrimonial-visibility');
+    </script>
+</body>
+</html>

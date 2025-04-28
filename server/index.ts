@@ -7,6 +7,7 @@ import { fileURLToPath } from 'url';
 import { dirname } from 'path';
 import { whatsappScheduler } from './whatsapp-scheduler';
 import { notificationScheduler } from './notification-scheduler';
+import { createServer } from 'http';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -63,10 +64,11 @@ app.use((req, res, next) => {
 (async () => {
   try {
     log("Starting server...");
-
-    // Register routes after all middleware is set up
+    
+    // Register all API routes FIRST, before any other middleware that might
+    // have catch-all routes (especially Vite middleware)
     const server = registerRoutes(app);
-
+    
     // Global error handler must be last
     app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
       console.error('Global error handler:', err);
@@ -82,6 +84,7 @@ app.use((req, res, next) => {
       }
     });
 
+    // Setup Vite middleware for development (AFTER registering API routes)
     if (app.get("env") === "development") {
       await setupVite(app, server);
     } else {
