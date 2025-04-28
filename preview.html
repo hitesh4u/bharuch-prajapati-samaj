@@ -3,54 +3,77 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>API Response</title>
+    <title>Application Preview</title>
     <style>
         body {
             font-family: Arial, sans-serif;
-            margin: 20px;
+            margin: 0;
+            padding: 20px;
             line-height: 1.6;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
         }
         h1 {
             color: #333;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
         }
-        pre {
-            background: #f4f4f4;
+        .preview-frame {
+            width: 100%;
+            height: 600px;
             border: 1px solid #ddd;
-            padding: 10px;
             border-radius: 5px;
-            overflow: auto;
+            margin: 20px 0;
         }
-        .success {
-            color: green;
+        .btn {
+            display: inline-block;
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px 15px;
+            text-decoration: none;
+            border-radius: 4px;
+            margin-right: 10px;
         }
-        .error {
-            color: red;
+        .endpoint {
+            background-color: #f5f5f5;
+            padding: 10px;
+            border-radius: 3px;
+            margin: 5px 0;
         }
     </style>
 </head>
 <body>
-    <h1>API Response Preview</h1>
-    <p>This page makes a request to your server and displays the response from specific API endpoints.</p>
-    
-    <h2>Matrimonial Visibility Settings</h2>
-    <div id="matrimonial-visibility">Loading...</div>
-    
-    <script>
-        // Function to make API requests and display results
-        async function fetchAndDisplayAPI(endpoint, elementId) {
-            try {
-                const response = await fetch('http://localhost:5000' + endpoint);
-                const data = await response.json();
-                document.getElementById(elementId).innerHTML = 
-                    `<p class="success">✅ API Response: <pre>${JSON.stringify(data, null, 2)}</pre></p>`;
-            } catch (error) {
-                document.getElementById(elementId).innerHTML = 
-                    `<p class="error">❌ Error: ${error.message}</p>`;
-            }
-        }
+    <div class="container">
+        <h1>Bharuch Prajapati Samaj Application</h1>
+        <p>This is a preview of the application running on port 5000.</p>
         
-        // Fetch the matrimonial visibility setting
-        fetchAndDisplayAPI('/api/settings/matrimonial-visibility', 'matrimonial-visibility');
-    </script>
+        <h2>Direct Links</h2>
+        <p>
+            <a href="http://localhost:5000" target="_blank" class="btn">Open Application</a>
+            <a href="https://workspace.hiteshprajapat7.repl.co" target="_blank" class="btn">Open via Replit URL</a>
+        </p>
+        
+        <h2>Available API Endpoints</h2>
+        <div class="endpoint">/api/donors - Blood donor directory</div>
+        <div class="endpoint">/api/matrimonial - Matrimonial profiles</div>
+        <div class="endpoint">/api/members - Community members</div>
+        <div class="endpoint">/api/settings - System settings</div>
+        
+        <h2>Application Features</h2>
+        <ul>
+            <li>Multi-channel notification system</li>
+            <li>Role-based access control</li>
+            <li>Multilingual support</li>
+            <li>Matrimonial profile management</li>
+            <li>Blood donor directory</li>
+            <li>Community member directory</li>
+            <li>Admin dashboard for system management</li>
+        </ul>
+    </div>
 </body>
 </html>
