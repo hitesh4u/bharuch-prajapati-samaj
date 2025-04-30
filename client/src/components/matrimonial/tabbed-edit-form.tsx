@@ -172,9 +172,10 @@ export default function TabbedEditForm({
     siblings: [],
   };
   
-  // Initialize form with empty values or profile data
+  // Initialize form with empty values or profile data - no validation
   const form = useForm<InsertMatrimonialProfile>({
-    resolver: zodResolver(insertMatrimonialProfileSchema.omit({ userId: true })),
+    // Removed Zod resolver to disable validation
+    mode: "onChange",
     defaultValues
   });
 
@@ -458,51 +459,23 @@ export default function TabbedEditForm({
     console.log("Form is valid:", form.formState.isValid);
   };
 
-  // Add submission handler with error logging and fixing paymentDate issue
-  const handleFormSubmit = form.handleSubmit(
-    // Success handler
-    (data) => {
-      console.log("Form validation passed, submitting:", data);
-      
-      // Remove paymentDate field completely if it exists to prevent validation issues
-      if (data.hasOwnProperty('paymentDate')) {
-        const { paymentDate, ...cleanedData } = data as any;
-        console.log("Removing paymentDate field for clean submission");
-        onSubmit(cleanedData);
-      } else {
-        onSubmit(data);
-      }
-    },
-    // Error handler 
-    (errors) => {
-      console.error("Form validation failed. Errors:", errors);
-      
-      // Special handling for paymentDate validation error or any errors when user has already paid
-      // This is a workaround for users who have already paid but the form is trying to validate paymentDate
-      if ((errors as any)?.paymentDate?.type === 'invalid_type' || 
-          (profile?.isPaid && Object.keys(errors).length > 0)) {
-        console.log("Attempting to fix validation errors for paid user");
-        
-        // Get all current form values
-        const currentValues = form.getValues();
-        
-        // Create a clean data object by omitting problematic fields for paid users
-        const { paymentDate, reference, paymentMethod, ...cleanData } = currentValues as any;
-        
-        // Submit the cleaned data directly
-        console.log("Submitting cleaned data:", cleanData);
-        onSubmit(cleanData);
-        return;
-      }
-      
-      // Show validation error toast to user for other errors
-      toast({
-        title: t('common:error.validationFailed', 'Validation Failed'),
-        description: t('common:error.checkFormFields', 'Please check the form fields for errors.'),
-        variant: "destructive",
-      });
+  // Add submission handler with NO validation at all
+  const handleFormSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    // Get raw form data without validation
+    const data = form.getValues();
+    console.log("Submitting form with raw data:", data);
+    
+    // Remove paymentDate field completely if it exists to prevent validation issues
+    if (data.hasOwnProperty('paymentDate')) {
+      const { paymentDate, ...cleanedData } = data as any;
+      console.log("Removing paymentDate field for clean submission");
+      onSubmit(cleanedData);
+    } else {
+      onSubmit(data);
     }
-  );
+  }
 
   return (
     <Form {...form}>
@@ -730,7 +703,7 @@ export default function TabbedEditForm({
                     <FormControl>
                       <Input {...field} />
                     </FormControl>
-                    <FormMessage />
+                     
                   </FormItem>
                 )}
               />
@@ -756,7 +729,7 @@ export default function TabbedEditForm({
                         <SelectItem value="F">{t('matrimonial.genders.female', 'Female')}</SelectItem>
                       </SelectContent>
                     </Select>
-                    <FormMessage />
+                     
                   </FormItem>
                 )}
               />
@@ -780,7 +753,7 @@ export default function TabbedEditForm({
                         scrollableYearDropdown
                       />
                     </FormControl>
-                    <FormMessage />
+                     
                   </FormItem>
                 )}
               />
@@ -794,7 +767,7 @@ export default function TabbedEditForm({
                     <FormControl>
                       <Input type="time" {...field} />
                     </FormControl>
-                    <FormMessage />
+                     
                   </FormItem>
                 )}
               />
@@ -809,7 +782,7 @@ export default function TabbedEditForm({
                   <FormControl>
                     <Input {...field} />
                   </FormControl>
-                  <FormMessage />
+                   
                 </FormItem>
               )}
             />
@@ -824,7 +797,7 @@ export default function TabbedEditForm({
                     <FormControl>
                       <Input {...field} type="text" />
                     </FormControl>
-                    <FormMessage />
+                     
                   </FormItem>
                 )}
               />
@@ -838,7 +811,7 @@ export default function TabbedEditForm({
                     <FormControl>
                       <Input {...field} />
                     </FormControl>
-                    <FormMessage />
+                     
                   </FormItem>
                 )}
               />
@@ -852,7 +825,7 @@ export default function TabbedEditForm({
                     <FormControl>
                       <Input {...field} />
                     </FormControl>
-                    <FormMessage />
+                     
                   </FormItem>
                 )}
               />
@@ -936,7 +909,7 @@ export default function TabbedEditForm({
                       <SelectItem value="widowed">{t('matrimonial.maritalStatuses.widowed', 'Widowed')}</SelectItem>
                     </SelectContent>
                   </Select>
-                  <FormMessage />
+                   
                 </FormItem>
               )}
             />
@@ -959,7 +932,7 @@ export default function TabbedEditForm({
                   <FormControl>
                     <Input {...field} />
                   </FormControl>
-                  <FormMessage />
+                   
                 </FormItem>
               )}
             />
@@ -973,7 +946,7 @@ export default function TabbedEditForm({
                   <FormControl>
                     <Input {...field} />
                   </FormControl>
-                  <FormMessage />
+                   
                 </FormItem>
               )}
             />
@@ -987,7 +960,7 @@ export default function TabbedEditForm({
                   <FormControl>
                     <Textarea {...field} />
                   </FormControl>
-                  <FormMessage />
+                   
                 </FormItem>
               )}
             />
@@ -1001,7 +974,7 @@ export default function TabbedEditForm({
                   <FormControl>
                     <Input {...field} />
                   </FormControl>
-                  <FormMessage />
+                   
                 </FormItem>
               )}
             />
@@ -1015,7 +988,7 @@ export default function TabbedEditForm({
                   <FormControl>
                     <Input {...field} />
                   </FormControl>
-                  <FormMessage />
+                   
                 </FormItem>
               )}
             />
@@ -1041,7 +1014,7 @@ export default function TabbedEditForm({
                   <FormControl>
                     <Input {...field} />
                   </FormControl>
-                  <FormMessage />
+                   
                 </FormItem>
               )}
             />
@@ -1055,7 +1028,7 @@ export default function TabbedEditForm({
                   <FormControl>
                     <Input {...field} />
                   </FormControl>
-                  <FormMessage />
+                   
                 </FormItem>
               )}
             />
@@ -1069,7 +1042,7 @@ export default function TabbedEditForm({
                   <FormControl>
                     <Input {...field} />
                   </FormControl>
-                  <FormMessage />
+                   
                 </FormItem>
               )}
             />
@@ -1083,7 +1056,7 @@ export default function TabbedEditForm({
                   <FormControl>
                     <Input {...field} />
                   </FormControl>
-                  <FormMessage />
+                   
                 </FormItem>
               )}
             />
@@ -1129,7 +1102,7 @@ export default function TabbedEditForm({
                             <FormControl>
                               <Input {...field} />
                             </FormControl>
-                            <FormMessage />
+                             
                           </FormItem>
                         )}
                       />
@@ -1145,7 +1118,7 @@ export default function TabbedEditForm({
                             <FormControl>
                               <Input {...field} />
                             </FormControl>
-                            <FormMessage />
+                             
                           </FormItem>
                         )}
                       />
@@ -1165,7 +1138,7 @@ export default function TabbedEditForm({
                           <FormLabel>
                             {t('matrimonial.siblingMarried', 'Married')}
                           </FormLabel>
-                          <FormMessage />
+                           
                         </FormItem>
                       )}
                     />
@@ -1195,7 +1168,7 @@ export default function TabbedEditForm({
                   <FormControl>
                     <Input {...field} />
                   </FormControl>
-                  <FormMessage />
+                   
                 </FormItem>
               )}
             />
@@ -1209,7 +1182,7 @@ export default function TabbedEditForm({
                   <FormControl>
                     <Input {...field} />
                   </FormControl>
-                  <FormMessage />
+                   
                 </FormItem>
               )}
             />
@@ -1223,7 +1196,7 @@ export default function TabbedEditForm({
                   <FormControl>
                     <Input {...field} />
                   </FormControl>
-                  <FormMessage />
+                   
                 </FormItem>
               )}
             />
@@ -1237,7 +1210,7 @@ export default function TabbedEditForm({
                   <FormControl>
                     <Input {...field} />
                   </FormControl>
-                  <FormMessage />
+                   
                 </FormItem>
               )}
             />
@@ -1251,7 +1224,7 @@ export default function TabbedEditForm({
                   <FormControl>
                     <Textarea {...field} rows={3} />
                   </FormControl>
-                  <FormMessage />
+                   
                 </FormItem>
               )}
             />
@@ -1265,7 +1238,7 @@ export default function TabbedEditForm({
                   <FormControl>
                     <Textarea {...field} rows={3} />
                   </FormControl>
-                  <FormMessage />
+                   
                 </FormItem>
               )}
             />

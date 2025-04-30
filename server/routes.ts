@@ -602,16 +602,10 @@ export function registerRoutes(app: Express) {
       }
       
       // Removed server-side photo validation as requested
-      // Now relying only on client-side validation for photo requirements
+      // Completely disabled all validation as requested by client
+      // No schema validation check at all - accept any data
       
-      const result = insertMatrimonialProfileSchema.safeParse(req.body);
-      if (!result.success) {
-        console.error("Invalid profile data:", result.error);
-        return res.status(400).json({ 
-          error: "Invalid profile data",
-          details: result.error.format()
-        });
-      }
+      console.log("Skipping all validation - accepting any data format")
 
       const userId = req.user.id;
       
@@ -643,7 +637,8 @@ export function registerRoutes(app: Express) {
         }
       }
       
-      const profileData = { ...result.data, userId };
+      // Use req.body directly without validation result
+      const profileData = { ...req.body, userId };
       
       console.log("Creating profile with data:", { ...profileData, photos: '[redacted]' });
       
@@ -748,10 +743,8 @@ export function registerRoutes(app: Express) {
       return res.status(400).json({ error: "Invalid profile ID" });
     }
 
-    const result = insertMatrimonialProfileSchema.safeParse(req.body);
-    if (!result.success) {
-      return res.status(400).json({ error: "Invalid profile data" });
-    }
+    // Completely skip validation as requested by client
+    console.log("Skipping validation during profile update");
 
     try {
       // Get the existing profile
@@ -789,15 +782,15 @@ export function registerRoutes(app: Express) {
       // Check if status is being changed from pending to approved
       const isBeingApproved = 
         existingProfile.status === 'pending' && 
-        result.data.status === 'approved';
+        req.body.status === 'approved';
         
       // Check if payment status is being updated to paid
       const isPaymentConfirmed = 
         existingProfile.paymentStatus === 'pending' && 
-        result.data.paymentStatus === 'paid';
+        req.body.paymentStatus === 'paid';
         
-      // Update the profile
-      const profile = await storage.updateMatrimonialProfile(profileId, result.data);
+      // Update the profile with raw data, skipping validation
+      const profile = await storage.updateMatrimonialProfile(profileId, req.body);
       
       // Send notifications based on status changes
       try {
