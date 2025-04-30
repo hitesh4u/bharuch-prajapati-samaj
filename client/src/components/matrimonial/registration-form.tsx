@@ -1,6 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, useFieldArray } from "react-hook-form";
 import { insertMatrimonialProfileSchema, type InsertMatrimonialProfile } from "@shared/schema";
+import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -152,8 +153,38 @@ export default function RegistrationForm() {
 
   const maxDate = subYears(new Date(), 18);
 
+  // Create a custom validation schema that extends the original one with more strict requirements
+  // Create a more comprehensive validation schema with all required fields
+  const customMatrimonialSchema = insertMatrimonialProfileSchema.extend({
+    // Personal Details
+    name: z.string().min(2, "Name is required"),
+    gender: z.string().min(1, "Gender is required"),
+    birthDate: z.date({required_error: "Birth date is required"}),
+    birthTime: z.string().min(1, "Birth time is required"),
+    birthPlace: z.string().min(2, "Birth place is required"),
+    height: z.string().min(1, "Height is required"),
+    weight: z.string().min(1, "Weight is required"),
+    bloodGroup: z.string().min(1, "Blood group is required"),
+    maritalStatus: z.string().min(1, "Marital status is required"),
+    
+    // Contact Information
+    contact: z.string().min(10, "Contact number is required"),
+    email: z.string().email("Valid email is required"),
+    
+    // About Section
+    about: z.string().min(10, "About section is required (min 10 characters)"),
+    expectations: z.string().min(10, "Expectations section is required (min 10 characters)"),
+    
+    // Family Information
+    fatherName: z.string().min(2, "Father's name is required"),
+    fatherOccupation: z.string().min(2, "Father's occupation is required"),
+    motherName: z.string().min(2, "Mother's name is required"),
+    motherOccupation: z.string().min(2, "Mother's occupation is required"),
+  });
+
   const form = useForm<InsertMatrimonialProfile>({
-    resolver: zodResolver(insertMatrimonialProfileSchema),
+    resolver: zodResolver(customMatrimonialSchema),
+    mode: "onChange", // Validate fields as they change
     defaultValues: {
       name: "",
       gender: "M",
@@ -691,20 +722,58 @@ export default function RegistrationForm() {
 
         <Form {...form}>
           <form onSubmit={(e) => {
-            // Add pre-submission validation for photo requirement
-            if (!isEditing && selectedPhotos.length < 3) {
-              e.preventDefault();
-              console.log("Photo validation failed in form submit handler - less than 3 photos");
-              toast({
-                title: t("error"),
-                description: t("matrimonial.register.form.photoRequired", `You have uploaded ${selectedPhotos.length}/3 photos. At least three photos are required to create a profile.`),
-                variant: "destructive",
-              });
-              return;
-            }
+            e.preventDefault();
+
+            // First validate all the form fields using React Hook Form validation
+            const formIsValid = form.trigger();
             
-            // Continue with normal submission if validation passes
-            form.handleSubmit(onSubmit)(e);
+            // Add console logging to help debug validation issues
+            console.log("Form fields:", Object.keys(form.getValues()));
+            console.log("Validating form fields first...");
+            
+            formIsValid.then(isValid => {
+              if (!isValid) {
+                console.log("Form validation failed - required fields missing");
+                // Get all errors
+                const errors = form.formState.errors;
+                console.log("Form errors:", errors);
+                
+                // Get error field names and format them for the error message
+                const errorFields = Object.keys(errors)
+                  .filter(field => Object.prototype.hasOwnProperty.call(errors, field))
+                  .map(field => {
+                    // Convert camelCase to Title Case for better readability
+                    const formatted = field.replace(/([A-Z])/g, ' $1')
+                      .replace(/^./, str => str.toUpperCase());
+                    return formatted;
+                  });
+                
+                const errorMessage = errorFields.length > 0 
+                  ? `Please fill in these required fields: ${errorFields.join(', ')}`
+                  : "Please fill in all required fields marked with *";
+                
+                toast({
+                  title: t("error"),
+                  description: t("matrimonial.register.form.requiredFieldsError", errorMessage),
+                  variant: "destructive",
+                });
+                return;
+              }
+              
+              // Then check photo requirement for new profiles
+              if (!isEditing && selectedPhotos.length < 3) {
+                console.log("Photo validation failed in form submit handler - less than 3 photos");
+                toast({
+                  title: t("error"),
+                  description: t("matrimonial.register.form.photoRequired", `You have uploaded ${selectedPhotos.length}/3 photos. At least three photos are required to create a profile.`),
+                  variant: "destructive",
+                });
+                return;
+              }
+              
+              // If all validations pass, submit the form
+              form.handleSubmit(onSubmit)(e);
+            });
           }} className="space-y-6">
             <div className="space-y-4">
               <div className="flex items-center gap-2.5 mb-2">
@@ -1355,19 +1424,26 @@ export default function RegistrationForm() {
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
                           </svg>
                         </div>
-                        <div className="text-center">
-                          <p className="text-sm font-medium text-indigo-900">{t("matrimonial.register.form.photoPlaceholder")} <span className="font-bold text-red-600">(3 minimum required)</span></p>
-                          <p className={`text-xs mt-1 ${selectedPhotos.length >= 3 ? 'text-green-700' : 'text-red-600'}`}>
-                            {selectedPhotos.length} photos uploaded 
-                            <span className={`font-medium ${selectedPhotos.length >= 3 ? 'text-green-700' : 'text-red-600'}`}> (minimum 3 required)</span>
-                          </p>
+                        <div className="text-center mb-3">
+                          <p className="text-sm font-bold text-indigo-900">{t("matrimonial.register.form.photoPlaceholder")}</p>
+                          <div className="bg-yellow-50 border border-yellow-200 rounded-md p-2 mt-2">
+                            <p className="font-bold text-red-600 text-sm">REQUIRED: Upload at least 3 photos</p>
+                            <p className={`text-sm mt-1 ${selectedPhotos.length >= 3 ? 'text-green-700 font-bold' : 'text-red-600 font-bold'}`}>
+                              Currently uploaded: {selectedPhotos.length}/3 photos
+                              {selectedPhotos.length >= 3 ? 
+                                <span className="text-green-700"> ✓ Requirement met</span> : 
+                                <span className="text-red-600"> ✗ Need {3 - selectedPhotos.length} more</span>
+                              }
+                            </p>
+                          </div>
                         </div>
                         <Input
                           type="file"
                           name="photos"
                           accept="image/*"
                           multiple
-                          className="cursor-pointer max-w-xs"
+                          required={!isEditing && selectedPhotos.length < 3}
+                          className="cursor-pointer max-w-xs border-2 border-dashed hover:border-primary p-2"
                           onChange={handlePhotoChange}
                         />
                       </div>
@@ -1404,7 +1480,30 @@ export default function RegistrationForm() {
                 </FormControl>
               </FormItem>
             </div>
-            <div className="flex justify-center mt-8">
+            {!isEditing && (
+              <div className="mt-6 p-4 border-2 border-yellow-200 bg-yellow-50 rounded-lg">
+                <h4 className="font-semibold text-amber-800 mb-2 flex items-center">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-2 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                  {t("matrimonial.register.form.validationSummary", "Validation Summary")}
+                </h4>
+                <ul className="list-disc pl-5 text-sm space-y-2">
+                  <li className={`${Object.keys(form.formState.errors).length === 0 ? "text-green-600 font-bold" : "text-red-500 font-bold"}`}>
+                    {Object.keys(form.formState.errors).length === 0 
+                      ? "✓ All required fields are complete" 
+                      : `✗ Please fill in all required fields marked with * (${Object.keys(form.formState.errors).length} field(s) need attention)`}
+                  </li>
+                  <li className={`${selectedPhotos.length >= 3 ? "text-green-600 font-bold" : "text-red-500 font-bold"}`}>
+                    {selectedPhotos.length >= 3
+                      ? `✓ Photo requirement met (${selectedPhotos.length}/3 uploaded)`
+                      : `✗ Photo requirement not met (${selectedPhotos.length}/3 uploaded - need ${3-selectedPhotos.length} more)`}
+                  </li>
+                </ul>
+              </div>
+            )}
+            
+            <div className="flex justify-center mt-6">
               <Button
                 type="submit"
                 className="w-full md:w-auto bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white transition-all duration-300 shadow-md hover:shadow-lg py-6 px-8 text-lg font-medium rounded-xl"
