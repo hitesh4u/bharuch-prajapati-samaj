@@ -230,6 +230,7 @@ export const insertMatrimonialProfileSchema = createInsertSchema(matrimonialProf
     motherOccupation: z.string().optional(),
     siblings: z.array(siblingSchema).optional(),
     userId: z.number().optional(),
+    photos: z.array(z.string()).optional(), // Add photos field for client validation
   })
   .omit({
     id: true,
@@ -243,7 +244,6 @@ export const insertMatrimonialProfileSchema = createInsertSchema(matrimonialProf
     createdAt: true,
     updatedAt: true,
     profilePhoto: true,
-    photos: true,
     uniqueId: true,
   });
 

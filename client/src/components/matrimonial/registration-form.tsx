@@ -184,7 +184,7 @@ export default function RegistrationForm() {
 
   const form = useForm<InsertMatrimonialProfile>({
     resolver: zodResolver(customMatrimonialSchema),
-    mode: "onChange", // Validate fields as they change
+    mode: "onTouched", // Validate fields when they are touched for better UX
     defaultValues: {
       name: "",
       gender: "M",
@@ -501,16 +501,19 @@ export default function RegistrationForm() {
         return;
       }
       
-      // Prepare a photos array to send with the profile data (required by server validation)
-      data.photos = selectedPhotos.map(photo => URL.createObjectURL(photo));
+      // Create a copy of the data object with photos
+      const dataWithPhotos = {
+        ...data,
+        photos: selectedPhotos.map(photo => URL.createObjectURL(photo))
+      };
       
-      console.log("Photo validation passed - continuing with profile creation with", data.photos.length, "photos");
+      console.log("Photo validation passed - continuing with profile creation with", selectedPhotos.length, "photos");
 
       // Create a new profile
       // No need to format the birthDate - it's already in the format expected by the schema
       
-      // Send the data to the backend
-      const profile = await registerProfile.mutateAsync(data);
+      // Send the data with photos to the backend
+      const profile = await registerProfile.mutateAsync(dataWithPhotos);
 
       if (profile.id) {
         // Set the profile ID for the payment section
@@ -721,60 +724,26 @@ export default function RegistrationForm() {
         </div>
 
         <Form {...form}>
-          <form onSubmit={(e) => {
-            e.preventDefault();
-
-            // First validate all the form fields using React Hook Form validation
-            const formIsValid = form.trigger();
+          <form onSubmit={form.handleSubmit((data) => {
+            console.log("Form validation passed, checking photos next");
             
-            // Add console logging to help debug validation issues
-            console.log("Form fields:", Object.keys(form.getValues()));
-            console.log("Validating form fields first...");
+            // Only check photo requirement if creating a new profile
+            if (!isEditing && selectedPhotos.length < 3) {
+              console.log("Photo validation failed - only", selectedPhotos.length, "photos provided");
+              
+              toast({
+                title: t("error"),
+                description: t("matrimonial.register.form.photoRequired", 
+                  `You have uploaded ${selectedPhotos.length}/3 photos. At least three photos are required to create a profile.`),
+                variant: "destructive",
+              });
+              return;
+            }
             
-            formIsValid.then(isValid => {
-              if (!isValid) {
-                console.log("Form validation failed - required fields missing");
-                // Get all errors
-                const errors = form.formState.errors;
-                console.log("Form errors:", errors);
-                
-                // Get error field names and format them for the error message
-                const errorFields = Object.keys(errors)
-                  .filter(field => Object.prototype.hasOwnProperty.call(errors, field))
-                  .map(field => {
-                    // Convert camelCase to Title Case for better readability
-                    const formatted = field.replace(/([A-Z])/g, ' $1')
-                      .replace(/^./, str => str.toUpperCase());
-                    return formatted;
-                  });
-                
-                const errorMessage = errorFields.length > 0 
-                  ? `Please fill in these required fields: ${errorFields.join(', ')}`
-                  : "Please fill in all required fields marked with *";
-                
-                toast({
-                  title: t("error"),
-                  description: t("matrimonial.register.form.requiredFieldsError", errorMessage),
-                  variant: "destructive",
-                });
-                return;
-              }
-              
-              // Then check photo requirement for new profiles
-              if (!isEditing && selectedPhotos.length < 3) {
-                console.log("Photo validation failed in form submit handler - less than 3 photos");
-                toast({
-                  title: t("error"),
-                  description: t("matrimonial.register.form.photoRequired", `You have uploaded ${selectedPhotos.length}/3 photos. At least three photos are required to create a profile.`),
-                  variant: "destructive",
-                });
-                return;
-              }
-              
-              // If all validations pass, submit the form
-              form.handleSubmit(onSubmit)(e);
-            });
-          }} className="space-y-6">
+            // If photo validation passes, proceed with submission
+            console.log("All validation passed - submitting form data");
+            onSubmit(data);
+          })} className="space-y-6">
             <div className="space-y-4">
               <div className="flex items-center gap-2.5 mb-2">
                 <div className="w-1.5 h-6 bg-gradient-to-b from-indigo-500 to-purple-600 rounded-full"></div>
