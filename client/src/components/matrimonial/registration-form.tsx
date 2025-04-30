@@ -284,6 +284,7 @@ export default function RegistrationForm() {
 
   const handlePhotoChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(event.target.files || []);
+    console.log("Photo selection change, selected files:", files.length, "existing photos:", selectedPhotos.length);
 
     if (files.length + selectedPhotos.length > 5) {
       toast({
@@ -321,6 +322,18 @@ export default function RegistrationForm() {
 
   const onSubmit = async (data: InsertMatrimonialProfile) => {
     console.log("Submit function called, isEditing:", isEditing, "existingProfile:", existingProfile?.id);
+    
+    // First check if enough photos are selected when creating a new profile
+    if (!isEditing && selectedPhotos.length < 3) {
+      console.log("Photo validation failed - less than 3 photos, preventing form submission");
+      toast({
+        title: t("error"),
+        description: t("matrimonial.register.form.photoRequired", "At least three photos are required. Please upload profile photos"),
+        variant: "destructive",
+      });
+      setIsSubmitting(false); // Make sure to reset submission state
+      return;
+    }
     
     // Set the submitting state to true to show loading indicators
     setIsSubmitting(true);
@@ -443,9 +456,11 @@ export default function RegistrationForm() {
         return;
       }
       
-      // For creating a new profile
-      // Validate that at least three photos are selected for new profiles
+      // For creating a new profile - final validation check
+      console.log("Final photo validation check, photos count:", selectedPhotos.length);
+      
       if (selectedPhotos.length < 3) {
+        console.log("FINAL PHOTO VALIDATION FAILED - photos count is less than 3, strict block");
         setIsSubmitting(false);
         toast({
           title: t("error"),
@@ -454,6 +469,11 @@ export default function RegistrationForm() {
         });
         return;
       }
+      
+      // Prepare a photos array to send with the profile data (required by server validation)
+      data.photos = selectedPhotos.map(photo => URL.createObjectURL(photo));
+      
+      console.log("Photo validation passed - continuing with profile creation with", data.photos.length, "photos");
 
       // Create a new profile
       // No need to format the birthDate - it's already in the format expected by the schema
@@ -670,7 +690,22 @@ export default function RegistrationForm() {
         </div>
 
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+          <form onSubmit={(e) => {
+            // Add pre-submission validation for photo requirement
+            if (!isEditing && selectedPhotos.length < 3) {
+              e.preventDefault();
+              console.log("Photo validation failed in form submit handler - less than 3 photos");
+              toast({
+                title: t("error"),
+                description: t("matrimonial.register.form.photoRequired", "At least three photos are required. Please upload profile photos"),
+                variant: "destructive",
+              });
+              return;
+            }
+            
+            // Continue with normal submission if validation passes
+            form.handleSubmit(onSubmit)(e);
+          }} className="space-y-6">
             <div className="space-y-4">
               <div className="flex items-center gap-2.5 mb-2">
                 <div className="w-1.5 h-6 bg-gradient-to-b from-indigo-500 to-purple-600 rounded-full"></div>
@@ -1321,10 +1356,10 @@ export default function RegistrationForm() {
                           </svg>
                         </div>
                         <div className="text-center">
-                          <p className="text-sm font-medium text-indigo-900">{t("matrimonial.register.form.photoPlaceholder")}</p>
-                          <p className="text-xs text-indigo-700 mt-1">
+                          <p className="text-sm font-medium text-indigo-900">{t("matrimonial.register.form.photoPlaceholder")} <span className="font-bold text-red-600">(3 minimum required)</span></p>
+                          <p className={`text-xs mt-1 ${selectedPhotos.length >= 3 ? 'text-green-700' : 'text-red-600'}`}>
                             {selectedPhotos.length} photos uploaded 
-                            <span className="font-normal text-gray-600"> (minimum 3 required)</span>
+                            <span className={`font-medium ${selectedPhotos.length >= 3 ? 'text-green-700' : 'text-red-600'}`}> (minimum 3 required)</span>
                           </p>
                         </div>
                         <Input

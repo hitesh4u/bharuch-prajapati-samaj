@@ -601,6 +601,18 @@ export function registerRoutes(app: Express) {
         return res.status(401).json({ error: "You must be logged in to create a profile" });
       }
       
+      // Check if photos field exists and is an array with at least 3 items
+      const photosField = req.body.photos || [];
+      const photoCount = Array.isArray(photosField) ? photosField.length : 0;
+      
+      if (photoCount < 3) {
+        console.error(`Photo validation failed on server side - received only ${photoCount} photos`);
+        return res.status(400).json({ 
+          error: "Photo validation failed",
+          message: "At least three photos are required for creating a matrimonial profile."
+        });
+      }
+      
       const result = insertMatrimonialProfileSchema.safeParse(req.body);
       if (!result.success) {
         console.error("Invalid profile data:", result.error);
