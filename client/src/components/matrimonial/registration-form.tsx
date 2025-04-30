@@ -464,7 +464,7 @@ export default function RegistrationForm() {
         setIsSubmitting(false);
         toast({
           title: t("error"),
-          description: t("matrimonial.register.form.photoRequired", "At least three photos are required. Please upload profile photos"),
+          description: t("matrimonial.register.form.photoRequired", `You have uploaded ${selectedPhotos.length}/3 photos. At least three photos are required to create a profile.`),
           variant: "destructive",
         });
         return;
@@ -697,7 +697,7 @@ export default function RegistrationForm() {
               console.log("Photo validation failed in form submit handler - less than 3 photos");
               toast({
                 title: t("error"),
-                description: t("matrimonial.register.form.photoRequired", "At least three photos are required. Please upload profile photos"),
+                description: t("matrimonial.register.form.photoRequired", `You have uploaded ${selectedPhotos.length}/3 photos. At least three photos are required to create a profile.`),
                 variant: "destructive",
               });
               return;
