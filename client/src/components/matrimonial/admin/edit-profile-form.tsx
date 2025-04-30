@@ -280,7 +280,7 @@ export default function EditProfileForm({ profile, open, onOpenChange }: EditPro
                   className="flex gap-1.5 items-center relative overflow-hidden transition-all duration-300 hover:shadow-md data-[state=active]:bg-gradient-to-br data-[state=active]:from-blue-500 data-[state=active]:to-indigo-600 data-[state=active]:text-white data-[state=active]:shadow-lg"
                 >
                   <User className="h-4 w-4 transition-transform duration-300 group-hover:scale-110 mr-1" />
-                  {t("matrimonial.register.form.basicInformation")} (Basic Info)
+                  {t("matrimonial.register.form.basicInformation", "Basic Information")} (Basic Info)
                 </TabsTrigger>
                 <TabsTrigger 
                   value="career"
@@ -294,7 +294,7 @@ export default function EditProfileForm({ profile, open, onOpenChange }: EditPro
                   className="flex gap-1.5 items-center relative overflow-hidden transition-all duration-300 hover:shadow-md data-[state=active]:bg-gradient-to-br data-[state=active]:from-purple-500 data-[state=active]:to-pink-600 data-[state=active]:text-white data-[state=active]:shadow-lg"
                 >
                   <Users className="h-4 w-4 transition-transform duration-300 group-hover:scale-110 mr-1" />
-                  {t("matrimonial.register.form.familyInformation")}
+                  {t("matrimonial.register.form.familyInformation", "Family Information")}
                 </TabsTrigger>
                 <TabsTrigger 
                   value="contact"
@@ -315,7 +315,7 @@ export default function EditProfileForm({ profile, open, onOpenChange }: EditPro
               {/* Basic Information */}
               <TabsContent value="basic" className="space-y-4">
                 <Card className="p-4">
-                  <h3 className="text-lg font-medium mb-4">{t("matrimonial.register.form.basicInformation")} (Basic Information)</h3>
+                  <h3 className="text-lg font-medium mb-4">{t("matrimonial.register.form.basicInformation", "Basic Information")} (Basic Information)</h3>
                   <div className="grid gap-4 md:grid-cols-2">
                     <FormField
                       control={form.control}
@@ -502,7 +502,7 @@ export default function EditProfileForm({ profile, open, onOpenChange }: EditPro
                 </Card>
 
                 <Card className="p-4">
-                  <h3 className="text-lg font-medium mb-4">{t("matrimonial.register.form.mangal")} / {t("matrimonial.register.form.shani")} (Astrological Information)</h3>
+                  <h3 className="text-lg font-medium mb-4">{t("matrimonial.register.form.mangal", "Mangal")} / {t("matrimonial.register.form.shani", "Shani")} (Astrological Information)</h3>
                   <div className="grid gap-4 md:grid-cols-2">
                     <FormField
                       control={form.control}

@@ -444,12 +444,12 @@ export default function RegistrationForm() {
       }
       
       // For creating a new profile
-      // Validate that at least one photo is selected for new profiles
-      if (selectedPhotos.length === 0) {
+      // Validate that at least three photos are selected for new profiles
+      if (selectedPhotos.length < 3) {
         setIsSubmitting(false);
         toast({
           title: t("error"),
-          description: t("matrimonial.register.form.photoRequired"),
+          description: t("matrimonial.register.form.photoRequired", "At least three photos are required. Please upload profile photos"),
           variant: "destructive",
         });
         return;
@@ -1307,7 +1307,7 @@ export default function RegistrationForm() {
                     <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-yellow-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                     </svg>
-                    <p className="text-sm font-medium">At least one photo is required. The first photo will be used as your profile photo.</p>
+                    <p className="text-sm font-medium">At least three photos are required. The first photo will be used as your profile photo.</p>
                   </div>
                 </div>
                 
@@ -1324,7 +1324,7 @@ export default function RegistrationForm() {
                           <p className="text-sm font-medium text-indigo-900">{t("matrimonial.register.form.photoPlaceholder")}</p>
                           <p className="text-xs text-indigo-700 mt-1">
                             {selectedPhotos.length} photos uploaded 
-                            <span className="font-normal text-gray-600"> (minimum 1 required)</span>
+                            <span className="font-normal text-gray-600"> (minimum 3 required)</span>
                           </p>
                         </div>
                         <Input

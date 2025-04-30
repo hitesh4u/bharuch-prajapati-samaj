@@ -26,7 +26,7 @@
         "requiredFields": "* Fields marked with an asterisk are required",
         "maxPhotosError": "Maximum 5 photos allowed",
         "photoSizeError": "Photo {{name}} exceeds the 5MB limit",
-        "photoRequired": "At least one photo is required. Please upload a profile photo",
+        "photoRequired": "At least three photos are required. Please upload profile photos",
         "basicInformation": "Basic Information",
         "birthDate": "Birth Date",
         "birthDatePlaceholder": "Select your birth date",

@@ -651,13 +651,13 @@ export default function ProfileDetailsModal({
                           {sibling.name}
                         </div>
                         <div className="text-sm text-gray-700">
-                          {t("matrimonial.profile.maritalStatus")}: {sibling.isMarried ? 
-                            t("matrimonial.profile.married") : 
-                            t("matrimonial.profile.unmarried")}
+                          {t("matrimonial.profile.maritalStatus", "Marital Status")}: {sibling.isMarried ? 
+                            t("matrimonial.profile.married", "Married") : 
+                            t("matrimonial.profile.unmarried", "Unmarried")}
                         </div>
                         {sibling.occupation && (
                           <div className="text-xs text-gray-500 mt-1">
-                            {t("matrimonial.profile.occupation")}: {sibling.occupation}
+                            {t("matrimonial.profile.occupation", "Occupation")}: {sibling.occupation}
                           </div>
                         )}
                       </div>
