@@ -1385,28 +1385,7 @@ export default function RegistrationForm() {
                 </FormControl>
               </FormItem>
             </div>
-            {!isEditing && (
-              <div className="mt-6 p-4 border-2 border-yellow-200 bg-yellow-50 rounded-lg">
-                <h4 className="font-semibold text-amber-800 mb-2 flex items-center">
-                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-2 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                  </svg>
-                  {t("matrimonial.register.form.validationSummary", "Validation Summary")}
-                </h4>
-                <ul className="list-disc pl-5 text-sm space-y-2">
-                  <li className={`${Object.keys(form.formState.errors).length === 0 ? "text-green-600 font-bold" : "text-red-500 font-bold"}`}>
-                    {Object.keys(form.formState.errors).length === 0 
-                      ? "✓ All required fields are complete" 
-                      : `✗ Please fill in all required fields marked with * (${Object.keys(form.formState.errors).length} field(s) need attention)`}
-                  </li>
-                  <li className={`${selectedPhotos.length >= 3 ? "text-green-600 font-bold" : "text-red-500 font-bold"}`}>
-                    {selectedPhotos.length >= 3
-                      ? `✓ Photo requirement met (${selectedPhotos.length}/3 uploaded)`
-                      : `✗ Photo requirement not met (${selectedPhotos.length}/3 uploaded - need ${3-selectedPhotos.length} more)`}
-                  </li>
-                </ul>
-              </div>
-            )}
+            {/* Removed validation summary section */}
             
             <div className="flex justify-center mt-6">
               <Button
