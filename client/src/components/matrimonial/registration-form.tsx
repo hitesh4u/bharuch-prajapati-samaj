@@ -177,6 +177,8 @@ export default function RegistrationForm() {
     motherName: z.string().min(1, "Mother's name is required"),
     nativePlace: z.string().min(1, "Native place is required"),
     mosarPlace: z.string().min(1, "Mosar place is required"),
+    about: z.string().min(1, "About section is required"),
+    expectations: z.string().min(1, "Expectations are required"),
   });
 
   const form = useForm<InsertMatrimonialProfile>({
@@ -351,7 +353,16 @@ export default function RegistrationForm() {
   const onSubmit = async (data: InsertMatrimonialProfile) => {
     console.log("Submit function called, isEditing:", isEditing, "existingProfile:", existingProfile?.id);
     
-    // No validation at all - directly submit whatever data is provided
+    // Check if at least 3 photos are selected
+    if (selectedPhotos.length < 3 && !isEditing) {
+      toast({
+        title: t("error"),
+        description: "At least 3 photos are required",
+        variant: "destructive",
+      });
+      setIsSubmitting(false);
+      return;
+    }
     
     // Set the submitting state to true to show loading indicators
     setIsSubmitting(true);

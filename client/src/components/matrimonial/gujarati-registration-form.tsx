@@ -163,6 +163,8 @@ export default function GujaratiRegistrationForm() {
     motherName: z.string().min(1, "માતાનું નામ જરૂરી છે"),
     nativePlace: z.string().min(1, "મૂળ વતન જરૂરી છે"),
     mosarPlace: z.string().min(1, "મોસાળ જરૂરી છે"),
+    about: z.string().min(1, "તમારા વિશે જરૂરી છે"),
+    expectations: z.string().min(1, "અપેક્ષાઓ જરૂરી છે"),
   });
 
   const form = useForm<InsertMatrimonialProfile>({
@@ -335,6 +337,17 @@ export default function GujaratiRegistrationForm() {
 
   const onSubmit = async (data: InsertMatrimonialProfile) => {
     console.log("Submit function called, isEditing:", isEditing, "existingProfile:", existingProfile?.id);
+    
+    // Check if at least 3 photos are selected
+    if (selectedPhotos.length < 3 && !isEditing) {
+      toast({
+        title: "ભૂલ",
+        description: "ઓછામાં ઓછા 3 ફોટા જરૂરી છે",
+        variant: "destructive",
+      });
+      setIsSubmitting(false);
+      return;
+    }
     
     // Set the submitting state to true to show loading indicators
     setIsSubmitting(true);
