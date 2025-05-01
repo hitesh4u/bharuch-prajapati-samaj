@@ -352,6 +352,8 @@ export default function RegistrationForm() {
 
   const onSubmit = async (data: InsertMatrimonialProfile) => {
     console.log("Submit function called, isEditing:", isEditing, "existingProfile:", existingProfile?.id);
+    console.log("Validation data:", data);
+    console.log("Number of photos:", selectedPhotos.length);
     
     // Check if at least 3 photos are selected
     if (selectedPhotos.length < 3 && !isEditing) {

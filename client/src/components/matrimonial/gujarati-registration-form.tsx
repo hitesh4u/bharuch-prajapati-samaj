@@ -155,7 +155,7 @@ export default function GujaratiRegistrationForm() {
     education: z.string().min(1, "શિક્ષણ જરૂરી છે"),
     occupation: z.string().min(1, "વ્યવસાય જરૂરી છે"),
     income: z.string().min(1, "આવક જરૂરી છે"),
-    currentAddress: z.string().min(1, "વર્તમાન સ્થળ જરૂરી છે"),
+    location: z.string().min(1, "વર્તમાન સ્થળ જરૂરી છે"),
     contact: z.string().min(1, "સંપર્ક નંબર જરૂરી છે"),
     email: z.string().min(1, "ઈમેલ જરૂરી છે").email("ઈમેલ માન્ય હોવો જોઈએ"),
     bloodGroup: z.string().min(1, "બ્લડ ગ્રુપ જરૂરી છે"),
@@ -186,7 +186,7 @@ export default function GujaratiRegistrationForm() {
       occupation: "",
       jobDescription: "",
       income: "",
-      currentAddress: "",
+      location: "",
       maritalStatus: "single",
       about: "",
       expectations: "",
@@ -337,6 +337,10 @@ export default function GujaratiRegistrationForm() {
 
   const onSubmit = async (data: InsertMatrimonialProfile) => {
     console.log("Submit function called, isEditing:", isEditing, "existingProfile:", existingProfile?.id);
+    console.log("Validation data:", data);
+    console.log("Form data:", form.getValues());
+    console.log("Form errors:", form.formState.errors);
+    console.log("Number of photos:", selectedPhotos.length);
     
     // Check if at least 3 photos are selected
     if (selectedPhotos.length < 3 && !isEditing) {
