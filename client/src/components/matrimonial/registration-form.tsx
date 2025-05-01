@@ -171,7 +171,12 @@ export default function RegistrationForm() {
       required_error: "Marital status is required",
     }),
     contact: z.string().min(10, "Valid contact number is required"),
+    email: z.string().min(1, "Email is required").email("Email must be valid"),
     bloodGroup: z.string().min(1, "Blood group is required"),
+    fatherName: z.string().min(1, "Father's name is required"),
+    motherName: z.string().min(1, "Mother's name is required"),
+    nativePlace: z.string().min(1, "Native place is required"),
+    mosarPlace: z.string().min(1, "Mosar place is required"),
   });
 
   const form = useForm<InsertMatrimonialProfile>({

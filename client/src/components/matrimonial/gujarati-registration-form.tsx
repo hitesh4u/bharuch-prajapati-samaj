@@ -157,8 +157,12 @@ export default function GujaratiRegistrationForm() {
     income: z.string().min(1, "આવક જરૂરી છે"),
     currentAddress: z.string().min(1, "વર્તમાન સ્થળ જરૂરી છે"),
     contact: z.string().min(1, "સંપર્ક નંબર જરૂરી છે"),
-    email: z.string().email("ઈમેલ માન્ય હોવો જોઈએ").or(z.string().length(0)),
+    email: z.string().min(1, "ઈમેલ જરૂરી છે").email("ઈમેલ માન્ય હોવો જોઈએ"),
     bloodGroup: z.string().min(1, "બ્લડ ગ્રુપ જરૂરી છે"),
+    fatherName: z.string().min(1, "પિતાનું નામ જરૂરી છે"),
+    motherName: z.string().min(1, "માતાનું નામ જરૂરી છે"),
+    nativePlace: z.string().min(1, "મૂળ વતન જરૂરી છે"),
+    mosarPlace: z.string().min(1, "મોસાળ જરૂરી છે"),
   });
 
   const form = useForm<InsertMatrimonialProfile>({
