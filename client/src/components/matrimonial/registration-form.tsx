@@ -151,9 +151,32 @@ export default function RegistrationForm() {
   // No validation - using the original schema as-is
   const customMatrimonialSchema = insertMatrimonialProfileSchema;
 
+  // Create an extended schema with validation rules
+  const validationSchema = insertMatrimonialProfileSchema.extend({
+    name: z.string().min(1, "Name is required"),
+    gender: z.enum(["M", "F"], {
+      required_error: "Gender is required",
+    }),
+    birthDate: z.date({
+      required_error: "Birth date is required",
+      invalid_type_error: "Birth date must be a valid date",
+    }),
+    birthPlace: z.string().min(1, "Birth place is required"),
+    height: z.string().min(1, "Height is required"),
+    education: z.string().min(1, "Education is required"),
+    occupation: z.string().min(1, "Occupation is required"),
+    income: z.string().min(1, "Income is required"),
+    location: z.string().min(1, "Current location is required"),
+    maritalStatus: z.enum(["single", "divorced", "widowed"], {
+      required_error: "Marital status is required",
+    }),
+    contact: z.string().min(10, "Valid contact number is required"),
+    bloodGroup: z.string().min(1, "Blood group is required"),
+  });
+
   const form = useForm<InsertMatrimonialProfile>({
-    // Removing the Zod resolver to disable all validation
-    mode: "onChange", // Still need a mode for the form to work properly
+    resolver: zodResolver(validationSchema),
+    mode: "onChange",
     defaultValues: {
       name: "",
       gender: "M",
@@ -672,11 +695,7 @@ export default function RegistrationForm() {
         </div>
 
         <Form {...form}>
-          <form onSubmit={(e) => {
-            e.preventDefault();
-            console.log("Completely bypassing form validation - directly submitting data");
-            onSubmit(form.getValues());
-          }} className="space-y-6">
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
             <div className="space-y-4">
               <div className="flex items-center gap-2.5 mb-2">
                 <div className="w-1.5 h-6 bg-gradient-to-b from-indigo-500 to-purple-600 rounded-full"></div>
@@ -696,6 +715,7 @@ export default function RegistrationForm() {
                       <FormControl>
                         <Input placeholder={t("matrimonial.register.form.namePlaceholder")} {...field} />
                       </FormControl>
+                      <FormMessage />
                     </FormItem>
                   )}
                 />
@@ -718,7 +738,7 @@ export default function RegistrationForm() {
                           <SelectItem value="F">{t("matrimonial.search.female")}</SelectItem>
                         </SelectContent>
                       </Select>
-                      
+                      <FormMessage />
                     </FormItem>
                   )}
                 />
@@ -746,7 +766,7 @@ export default function RegistrationForm() {
                           className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
                         />
                       </FormControl>
-                      
+                      <FormMessage />
                     </FormItem>
                   )}
                 />
@@ -780,7 +800,7 @@ export default function RegistrationForm() {
                       <FormControl>
                         <Input placeholder={t("matrimonial.register.form.birthPlacePlaceholder")} {...field} />
                       </FormControl>
-                      
+                      <FormMessage />
                     </FormItem>
                   )}
                 />
@@ -795,7 +815,7 @@ export default function RegistrationForm() {
                       <FormControl>
                         <Input placeholder={t("matrimonial.register.form.heightPlaceholder")} {...field} />
                       </FormControl>
-                      
+                      <FormMessage />
                     </FormItem>
                   )}
                 />
@@ -834,7 +854,7 @@ export default function RegistrationForm() {
                           ))}
                         </SelectContent>
                       </Select>
-                      
+                      <FormMessage />
                     </FormItem>
                   )}
                 />
@@ -1072,7 +1092,7 @@ export default function RegistrationForm() {
                   <FormControl>
                     <Input placeholder={t("matrimonial.register.form.educationPlaceholder")} {...field} />
                   </FormControl>
-                  
+                  <FormMessage />
                 </FormItem>
               )}
             />
@@ -1087,7 +1107,7 @@ export default function RegistrationForm() {
                   <FormControl>
                     <Input placeholder={t("matrimonial.register.form.occupationPlaceholder")} {...field} />
                   </FormControl>
-                  
+                  <FormMessage />
                 </FormItem>
               )}
             />
@@ -1237,7 +1257,7 @@ export default function RegistrationForm() {
                   <FormControl>
                     <Input placeholder={t("matrimonial.register.form.contactPlaceholder")} {...field} />
                   </FormControl>
-                  
+                  <FormMessage />
                 </FormItem>
               )}
             />
@@ -1252,7 +1272,7 @@ export default function RegistrationForm() {
                   <FormControl>
                     <Input placeholder={t("matrimonial.register.form.emailPlaceholder")} {...field} />
                   </FormControl>
-                  
+                  <FormMessage />
                 </FormItem>
               )}
             />

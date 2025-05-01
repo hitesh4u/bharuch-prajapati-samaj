@@ -1,6 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, useFieldArray } from "react-hook-form";
 import { insertMatrimonialProfileSchema, type InsertMatrimonialProfile } from "@shared/schema";
+import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -139,9 +140,30 @@ export default function GujaratiRegistrationForm() {
 
   const maxDate = subYears(new Date(), 18);
 
+  // Create a validation schema with Gujarati error messages
+  const validationSchema = insertMatrimonialProfileSchema.extend({
+    name: z.string().min(1, "નામ જરૂરી છે"),
+    gender: z.enum(["M", "F"], {
+      required_error: "જાતિ જરૂરી છે",
+    }),
+    birthDate: z.date({
+      required_error: "જન્મ તારીખ જરૂરી છે",
+      invalid_type_error: "જન્મ તારીખ માન્ય હોવી જોઈએ",
+    }),
+    birthPlace: z.string().min(1, "જન્મસ્થળ જરૂરી છે"),
+    height: z.string().min(1, "ઊંચાઈ જરૂરી છે"),
+    education: z.string().min(1, "શિક્ષણ જરૂરી છે"),
+    occupation: z.string().min(1, "વ્યવસાય જરૂરી છે"),
+    income: z.string().min(1, "આવક જરૂરી છે"),
+    currentAddress: z.string().min(1, "વર્તમાન સ્થળ જરૂરી છે"),
+    contact: z.string().min(1, "સંપર્ક નંબર જરૂરી છે"),
+    email: z.string().email("ઈમેલ માન્ય હોવો જોઈએ").or(z.string().length(0)),
+    bloodGroup: z.string().min(1, "બ્લડ ગ્રુપ જરૂરી છે"),
+  });
+
   const form = useForm<InsertMatrimonialProfile>({
-    // Removing the Zod resolver to disable all validation
-    mode: "onChange", // Still need a mode for the form to work properly
+    resolver: zodResolver(validationSchema),
+    mode: "onSubmit", // Only validate on form submission
     defaultValues: {
       name: "",
       gender: "M",
@@ -158,7 +180,7 @@ export default function GujaratiRegistrationForm() {
       occupation: "",
       jobDescription: "",
       income: "",
-      location: "",
+      currentAddress: "",
       maritalStatus: "single",
       about: "",
       expectations: "",
