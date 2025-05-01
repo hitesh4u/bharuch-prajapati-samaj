@@ -23,7 +23,7 @@
     "accessNotice": "You currently have access to create matrimonial profiles. To view and search other profiles, you need the Matrimonial role. Please contact an administrator for access.",
     "register": {
       "form": {
-        "requiredFields": "* Fields marked with an asterisk are required",
+        "requiredFields": "Form Details",
         "maxPhotosError": "Maximum 5 photos allowed",
         "photoSizeError": "Photo {{name}} exceeds the 5MB limit",
         "photoRequired": "At least three photos are required. Please upload profile photos",
