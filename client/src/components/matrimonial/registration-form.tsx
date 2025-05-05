@@ -369,6 +369,12 @@ export default function RegistrationForm() {
     // Set the submitting state to true to show loading indicators
     setIsSubmitting(true);
     
+    // Show a toast notification that form submission is in progress
+    toast({
+      title: "Creating Profile...",
+      description: "Please wait while your profile is being created.",
+    });
+    
     try {
       // For editing an existing profile
       if (isEditing && existingProfile) {
@@ -637,9 +643,45 @@ export default function RegistrationForm() {
       // Reset submitting state
       setIsSubmitting(false);
       
+      // Enhanced error message extraction
+      let errorTitle = t("error");
+      let errorMessage = t("matrimonial.register.error.description");
+      
+      if (error instanceof Error) {
+        // Attempt to parse the error message for server response details
+        const jsonMatch = error.message.match(/Failed to register profile: (.*)/);
+        
+        if (jsonMatch && jsonMatch[1]) {
+          try {
+            const errorObj = JSON.parse(jsonMatch[1]);
+            
+            if (errorObj.message) {
+              // Use server's specific error message
+              errorMessage = errorObj.message;
+            } else if (errorObj.error) {
+              errorMessage = errorObj.error;
+
+              // Check for specific error conditions
+              if (errorMessage.includes("Profile limit reached")) {
+                errorTitle = "Profile Limit Reached";
+                errorMessage = "You have already created a matrimonial profile. Please edit your existing profile instead.";
+              } else if (errorMessage.includes("must be logged in")) {
+                errorTitle = "Authentication Required";
+                errorMessage = "You must be logged in to create a profile.";
+              }
+            }
+          } catch (e) {
+            // If parsing fails, use the raw message
+            errorMessage = error.message;
+          }
+        } else {
+          errorMessage = error.message;
+        }
+      }
+      
       toast({
-        title: t("error"),
-        description: error instanceof Error ? error.message : t("matrimonial.register.error.description"),
+        title: errorTitle,
+        description: errorMessage,
         variant: "destructive",
       });
     }

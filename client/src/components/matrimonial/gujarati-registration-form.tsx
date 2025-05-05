@@ -341,6 +341,17 @@ export default function GujaratiRegistrationForm() {
     console.log("Form data:", form.getValues());
     console.log("Form errors:", form.formState.errors);
     console.log("Number of photos:", selectedPhotos.length);
+    console.log("User in state:", user);
+    
+    // Check if user is authenticated
+    if (!user || !user.id) {
+      toast({
+        title: "સત્ર ની ભૂલ",
+        description: "તમારી સત્ર સમાપ્ત થઈ ગઈ છે. કૃપા કરીને ફરીથી લોગિન કરો અને ફરીથી પ્રયાસ કરો.",
+        variant: "destructive",
+      });
+      return;
+    }
     
     // Check if at least 3 photos are selected
     if (selectedPhotos.length < 3 && !isEditing) {
@@ -355,6 +366,12 @@ export default function GujaratiRegistrationForm() {
     
     // Set the submitting state to true to show loading indicators
     setIsSubmitting(true);
+    
+    // Show a toast notification that form submission is in progress
+    toast({
+      title: "પ્રોફાઇલ બનાવી રહ્યા છીએ...",
+      description: "કૃપા કરીને રાહ જુઓ જ્યારે તમારી પ્રોફાઇલ બની રહી છે.",
+    });
     
     try {
       // For editing an existing profile
@@ -550,6 +567,46 @@ export default function GujaratiRegistrationForm() {
         } catch (error) {
           console.error("Failed to create profile:", error);
           setIsSubmitting(false);
+          
+          // Extract and show more specific error messages
+          let errorMessage = "પ્રોફાઇલ બનાવવામાં નિષ્ફળ";
+          
+          if (error instanceof Error) {
+            // Attempt to parse the error message for server response details
+            const jsonMatch = error.message.match(/Failed to register profile: (.*)/);
+            
+            if (jsonMatch && jsonMatch[1]) {
+              try {
+                const errorObj = JSON.parse(jsonMatch[1]);
+                
+                if (errorObj.message) {
+                  // Use server's specific error message
+                  errorMessage = errorObj.message;
+                } else if (errorObj.error) {
+                  errorMessage = errorObj.error;
+
+                  // Check for specific error conditions
+                  if (errorMessage.includes("Profile limit reached")) {
+                    errorMessage = "તમે પહેલાથી જ એક પ્રોફાઇલ બનાવી છે. તમે તમારી વર્તમાન પ્રોફાઇલ સંપાદિત કરી શકો છો.";
+                  } else if (errorMessage.includes("must be logged in")) {
+                    errorMessage = "તમારે પ્રોફાઇલ બનાવવા માટે લૉગ ઇન કરવું આવશ્યક છે.";
+                  }
+                }
+              } catch (e) {
+                // If parsing fails, use the raw message
+                errorMessage = error.message;
+              }
+            } else {
+              errorMessage = error.message;
+            }
+          }
+          
+          toast({
+            title: "ભૂલ",
+            description: errorMessage,
+            variant: "destructive",
+          });
+          
           return;
         }
       }
