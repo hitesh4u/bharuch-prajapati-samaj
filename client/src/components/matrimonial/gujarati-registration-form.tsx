@@ -140,38 +140,7 @@ export default function GujaratiRegistrationForm() {
 
   const maxDate = subYears(new Date(), 18);
 
-  // Create a validation schema with Gujarati error messages - aligned with actual database schema
-  const validationSchema = insertMatrimonialProfileSchema.extend({
-    name: z.string().min(1, "નામ જરૂરી છે"),
-    gender: z.enum(["M", "F"], {
-      required_error: "જાતિ જરૂરી છે",
-    }),
-    birthDate: z.date({
-      required_error: "જન્મ તારીખ જરૂરી છે",
-      invalid_type_error: "જન્મ તારીખ માન્ય હોવી જોઈએ",
-    }),
-    height: z.string().min(1, "ઊંચાઈ જરૂરી છે"),
-    education: z.string().min(1, "શિક્ષણ જરૂરી છે"),
-    occupation: z.string().min(1, "વ્યવસાય જરૂરી છે"),
-    income: z.string().min(1, "આવક જરૂરી છે"),
-    location: z.string().min(1, "વર્તમાન સ્થળ જરૂરી છે"),
-    maritalStatus: z.string().min(1, "વૈવાહિક સ્થિતિ જરૂરી છે"),
-    contact: z.string().min(1, "સંપર્ક નંબર જરૂરી છે"),
-    email: z.string().min(1, "ઈમેલ જરૂરી છે").email("ઈમેલ માન્ય હોવો જોઈએ"),
-    about: z.string().min(1, "તમારા વિશે જરૂરી છે"),
-    // Optional fields - align with schema
-    birthPlace: z.string().optional(),
-    bloodGroup: z.string().optional(),
-    fatherName: z.string().optional(),
-    motherName: z.string().optional(),
-    nativePlace: z.string().optional(),
-    mosarPlace: z.string().optional(),
-    expectations: z.string().optional(),
-  });
-
   const form = useForm<any>({
-    resolver: zodResolver(validationSchema),
-    mode: "onSubmit", // Only validate on form submission
     defaultValues: {
       name: "",
       gender: "M",
@@ -346,21 +315,6 @@ export default function GujaratiRegistrationForm() {
     console.log("Number of photos:", selectedPhotos.length);
     console.log("User in state:", user);
     
-    // Check which required fields are missing - only check actually required fields
-    const requiredFields = ['name', 'gender', 'birthDate', 'height', 'education', 'occupation', 'income', 'location', 'maritalStatus', 'contact', 'email', 'about'];
-    const missingFields = requiredFields.filter(field => {
-      const value = data[field];
-      if (field === 'birthDate') {
-        return !value || !(value instanceof Date);
-      }
-      return !value || value === '' || (typeof value === 'string' && value.trim() === '');
-    });
-    console.log("Missing required fields:", missingFields);
-    
-    // Debug specific field values
-    console.log("maritalStatus value:", data.maritalStatus, "type:", typeof data.maritalStatus);
-    console.log("birthDate value:", data.birthDate, "type:", typeof data.birthDate);
-    
     // Check if user is authenticated
     if (!user || !user.id) {
       toast({
@@ -368,42 +322,6 @@ export default function GujaratiRegistrationForm() {
         description: "તમારી સત્ર સમાપ્ત થઈ ગઈ છે. કૃપા કરીને ફરીથી લોગિન કરો અને ફરીથી પ્રયાસ કરો.",
         variant: "destructive",
       });
-      return;
-    }
-    
-    // Check if at least 3 photos are selected
-    if (selectedPhotos.length < 3 && !isEditing) {
-      toast({
-        title: "ફોટા આવશ્યક",
-        description: "ઓછામાં ઓછા 3 ફોટા જરૂરી છે",
-        variant: "destructive",
-      });
-      console.log("Form submission blocked - insufficient photos:", selectedPhotos.length);
-      setIsSubmitting(false);
-      return;
-    }
-    
-    // Check if any required fields are missing
-    if (missingFields.length > 0) {
-      toast({
-        title: "આવશ્યક ફીલ્ડ ખાલી",
-        description: `આ ફીલ્ડ ભરો: ${missingFields.join(', ')}`,
-        variant: "destructive",
-      });
-      console.log("Form submission blocked - missing fields:", missingFields);
-      setIsSubmitting(false);
-      return;
-    }
-    
-    // Check form validation state
-    if (!form.formState.isValid) {
-      toast({
-        title: "વેલિડેશન ભૂલ",
-        description: "કૃપા કરીને બધા આવશ્યક ફીલ્ડ યોગ્ય રીતે ભરો",
-        variant: "destructive",
-      });
-      console.log("Form submission blocked - validation failed");
-      setIsSubmitting(false);
       return;
     }
     

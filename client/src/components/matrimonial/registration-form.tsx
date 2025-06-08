@@ -148,51 +148,7 @@ export default function RegistrationForm() {
 
   const maxDate = subYears(new Date(), 18);
 
-  // Use the base schema and add required field validation
-  const validationSchema = z.object({
-    name: z.string().min(1, "Name is required"),
-    gender: z.enum(["M", "F"], {
-      required_error: "Gender is required",
-    }),
-    birthDate: z.date({
-      required_error: "Birth date is required",
-      invalid_type_error: "Birth date must be a valid date",
-    }),
-    birthPlace: z.string().min(1, "Birth place is required"),
-    height: z.string().min(1, "Height is required"),
-    education: z.string().min(1, "Education is required"),
-    occupation: z.string().min(1, "Occupation is required"),
-    income: z.string().min(1, "Income is required"),
-    location: z.string().min(1, "Current location is required"),
-    maritalStatus: z.enum(["single", "divorced", "widowed"], {
-      required_error: "Marital status is required",
-    }),
-    contact: z.string().min(10, "Valid contact number is required"),
-    email: z.string().min(1, "Email is required").email("Email must be valid"),
-    bloodGroup: z.string().min(1, "Blood group is required"),
-    fatherName: z.string().min(1, "Father's name is required"),
-    motherName: z.string().min(1, "Mother's name is required"),
-    nativePlace: z.string().min(1, "Native place is required"),
-    mosarPlace: z.string().min(1, "Mosar place is required"),
-    about: z.string().min(1, "About section is required"),
-    expectations: z.string().min(1, "Expectations are required"),
-    // Optional fields
-    birthTime: z.string().optional(),
-    weight: z.string().optional(),
-    isVegetarian: z.boolean().optional(),
-    isMangar: z.boolean().optional(),
-    isSani: z.boolean().optional(),
-    jobDescription: z.string().optional(),
-    fatherOccupation: z.string().optional(),
-    motherOccupation: z.string().optional(),
-    siblings: z.array(z.string()).optional(),
-    mosarContactName: z.string().optional(),
-    mosarContactNumber: z.string().optional(),
-  });
-
   const form = useForm<any>({
-    resolver: zodResolver(validationSchema),
-    mode: "onChange",
     defaultValues: {
       name: "",
       gender: "M",
