@@ -12,13 +12,14 @@
 7. ✓ Removed field-specific validation messages
 
 ### English Registration Form (registration-form.tsx)
-1. Removing Zod validation schema
-2. Removing zodResolver from useForm
-3. Removing required field validation checks
-4. Removing missing fields validation
-5. Removing form validation state checks
-6. Removing photo count validation
-7. Removing field-specific validation messages
+1. ✓ Removed Zod validation imports
+2. ✓ Removed zodResolver from useForm
+3. ✓ Removed required field validation checks
+4. ✓ Removed missing fields validation
+5. ✓ Removed form validation state checks
+6. ✓ Removed photo count validation (3 photos minimum)
+7. ✓ Removed photo size validation (5MB limit)
+8. ✓ Removed maximum photo count validation (5 photos max)
 
 ### Server-Side Validations Removed:
 

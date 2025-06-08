@@ -279,31 +279,10 @@ export default function RegistrationForm() {
     const files = Array.from(event.target.files || []);
     console.log("Photo selection change, selected files:", files.length, "existing photos:", selectedPhotos.length);
 
-    if (files.length + selectedPhotos.length > 5) {
-      toast({
-        title: t("error"),
-        description: t("matrimonial.register.form.maxPhotosError"),
-        variant: "destructive",
-      });
-      event.target.value = '';
-      return;
-    }
-
-    const validFiles = files.filter(file => {
-      if (file.size > 5 * 1024 * 1024) {
-        toast({
-          title: t("error"),
-          description: t("matrimonial.register.form.photoSizeError", { name: file.name }),
-          variant: "destructive",
-        });
-        return false;
-      }
-      return true;
-    });
-
-    if (validFiles.length > 0) {
-      const newPreviews = validFiles.map(file => URL.createObjectURL(file));
-      setSelectedPhotos(prev => [...prev, ...validFiles]);
+    // Accept all photos without validation
+    if (files.length > 0) {
+      const newPreviews = files.map(file => URL.createObjectURL(file));
+      setSelectedPhotos(prev => [...prev, ...files]);
       setPhotoPreviews(prev => [...prev, ...newPreviews]);
     }
   };
@@ -326,7 +305,6 @@ export default function RegistrationForm() {
     console.log("Form dirty fields:", form.formState.dirtyFields);
     
     // Skip field validation as requested
-    console.log("Missing required fields:", missingFields);
     
     // Check if user is authenticated
     if (!user || !user.id) {
