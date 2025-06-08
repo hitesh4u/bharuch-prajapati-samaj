@@ -365,6 +365,17 @@ export default function RegistrationForm() {
     console.log("Number of photos:", selectedPhotos.length);
     console.log("User authentication state:", user);
     
+    // Debug: Check all form errors
+    const formErrors = form.formState.errors;
+    console.log("Form validation errors:", formErrors);
+    console.log("Form is valid:", form.formState.isValid);
+    console.log("Form dirty fields:", form.formState.dirtyFields);
+    
+    // Check which required fields are missing
+    const requiredFields = ['name', 'gender', 'birthDate', 'birthPlace', 'height', 'education', 'occupation', 'income', 'location', 'maritalStatus', 'contact', 'email', 'bloodGroup', 'fatherName', 'motherName', 'nativePlace', 'mosarPlace', 'about', 'expectations'];
+    const missingFields = requiredFields.filter(field => !data[field] || data[field] === '');
+    console.log("Missing required fields:", missingFields);
+    
     // Check if user is authenticated
     if (!user || !user.id) {
       toast({
@@ -378,10 +389,23 @@ export default function RegistrationForm() {
     // Check if at least 3 photos are selected
     if (selectedPhotos.length < 3 && !isEditing) {
       toast({
-        title: t("error"),
-        description: "At least 3 photos are required",
+        title: "Photo Requirement",
+        description: "At least 3 photos are required to create a profile",
         variant: "destructive",
       });
+      console.log("Form submission blocked - insufficient photos:", selectedPhotos.length);
+      setIsSubmitting(false);
+      return;
+    }
+    
+    // Check form validation before proceeding
+    if (!form.formState.isValid) {
+      toast({
+        title: "Validation Error", 
+        description: "Please check all required fields are filled correctly",
+        variant: "destructive",
+      });
+      console.log("Form submission blocked - validation failed");
       setIsSubmitting(false);
       return;
     }
