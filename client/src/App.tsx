@@ -27,6 +27,7 @@ import Nav from "@/components/layout/nav";
 import "./lib/i18n";
 import { AuthProvider } from "@/hooks/use-auth";
 import { ProtectedRoute } from "@/components/auth/protected-route";
+import { Suspense } from "react";
 
 
 function Router() {
@@ -137,10 +138,12 @@ function Router() {
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <Router />
-        <Toaster />
-      </AuthProvider>
+      <Suspense fallback={<div>Loading...</div>}>
+        <AuthProvider>
+          <Router />
+          <Toaster />
+        </AuthProvider>
+      </Suspense>
     </QueryClientProvider>
   );
 }

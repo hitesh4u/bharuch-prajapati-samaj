@@ -8,14 +8,21 @@ i18n
   .init({
     lng: "gu", // changed default language to Gujarati
     fallbackLng: "en",
+    debug: true, // Enable debug mode to see what's happening
     interpolation: {
       escapeValue: false,
     },
     backend: {
       loadPath: "/locales/{{lng}}/{{ns}}.json",
+      requestOptions: {
+        cache: 'no-store' // Prevent caching issues
+      }
     },
     ns: ["common", "matrimonial"],
     defaultNS: "common",
+    react: {
+      useSuspense: false // Disable suspense mode
+    }
   });
 
 export default i18n;
