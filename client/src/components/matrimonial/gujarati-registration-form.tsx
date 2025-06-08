@@ -140,7 +140,7 @@ export default function GujaratiRegistrationForm() {
 
   const maxDate = subYears(new Date(), 18);
 
-  // Create a validation schema with Gujarati error messages
+  // Create a validation schema with Gujarati error messages - aligned with actual database schema
   const validationSchema = insertMatrimonialProfileSchema.extend({
     name: z.string().min(1, "નામ જરૂરી છે"),
     gender: z.enum(["M", "F"], {
@@ -150,21 +150,23 @@ export default function GujaratiRegistrationForm() {
       required_error: "જન્મ તારીખ જરૂરી છે",
       invalid_type_error: "જન્મ તારીખ માન્ય હોવી જોઈએ",
     }),
-    birthPlace: z.string().min(1, "જન્મસ્થળ જરૂરી છે"),
     height: z.string().min(1, "ઊંચાઈ જરૂરી છે"),
     education: z.string().min(1, "શિક્ષણ જરૂરી છે"),
     occupation: z.string().min(1, "વ્યવસાય જરૂરી છે"),
     income: z.string().min(1, "આવક જરૂરી છે"),
     location: z.string().min(1, "વર્તમાન સ્થળ જરૂરી છે"),
+    maritalStatus: z.string().min(1, "વૈવાહિક સ્થિતિ જરૂરી છે"),
     contact: z.string().min(1, "સંપર્ક નંબર જરૂરી છે"),
     email: z.string().min(1, "ઈમેલ જરૂરી છે").email("ઈમેલ માન્ય હોવો જોઈએ"),
-    bloodGroup: z.string().min(1, "બ્લડ ગ્રુપ જરૂરી છે"),
-    fatherName: z.string().min(1, "પિતાનું નામ જરૂરી છે"),
-    motherName: z.string().min(1, "માતાનું નામ જરૂરી છે"),
-    nativePlace: z.string().min(1, "મૂળ વતન જરૂરી છે"),
-    mosarPlace: z.string().min(1, "મોસાળ જરૂરી છે"),
     about: z.string().min(1, "તમારા વિશે જરૂરી છે"),
-    expectations: z.string().min(1, "અપેક્ષાઓ જરૂરી છે"),
+    // Optional fields - align with schema
+    birthPlace: z.string().optional(),
+    bloodGroup: z.string().optional(),
+    fatherName: z.string().optional(),
+    motherName: z.string().optional(),
+    nativePlace: z.string().optional(),
+    mosarPlace: z.string().optional(),
+    expectations: z.string().optional(),
   });
 
   const form = useForm<any>({
@@ -344,8 +346,8 @@ export default function GujaratiRegistrationForm() {
     console.log("Number of photos:", selectedPhotos.length);
     console.log("User in state:", user);
     
-    // Check which required fields are missing
-    const requiredFields = ['name', 'gender', 'birthDate', 'birthPlace', 'height', 'education', 'occupation', 'income', 'location', 'maritalStatus', 'contact', 'email', 'bloodGroup', 'fatherName', 'motherName', 'nativePlace', 'mosarPlace', 'about', 'expectations'];
+    // Check which required fields are missing - only check actually required fields
+    const requiredFields = ['name', 'gender', 'birthDate', 'height', 'education', 'occupation', 'income', 'location', 'maritalStatus', 'contact', 'email', 'about'];
     const missingFields = requiredFields.filter(field => {
       const value = data[field];
       if (field === 'birthDate') {
