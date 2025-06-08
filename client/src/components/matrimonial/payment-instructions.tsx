@@ -4,7 +4,6 @@ import { Card } from "@/components/ui/card";
 import { useState, useEffect } from "react";
 import { PaymentQRCode } from "./payment-qr-code";
 import { useAuth } from "@/hooks/use-auth";
-import { apiRequest } from "@/lib/queryClient";
 
 interface PaymentInstructionsProps {
   profileId?: number | null;
@@ -62,148 +61,146 @@ export const PaymentInstructions = ({
   }
 
   return (
-    <Card className="p-4 sm:p-6 mt-6">
-      <div className="space-y-4">
-        <div className="flex items-center gap-3">
-          <div className="bg-purple-500 rounded-full p-3">
-            <BadgeIndianRupee className="h-6 w-6 text-white" />
+    <Card className="p-0 mt-6 overflow-hidden border-2 border-purple-200 shadow-lg">
+      {/* Header with prominent call-to-action */}
+      <div className="bg-gradient-to-r from-purple-600 via-indigo-600 to-blue-600 text-white p-6">
+        <div className="text-center">
+          <div className="inline-flex items-center justify-center w-16 h-16 bg-white/20 rounded-full mb-4">
+            <BadgeIndianRupee className="h-8 w-8 text-white" />
           </div>
-          <div>
-            <h2 className="text-xl font-semibold text-purple-700">
-              {t("matrimonial.payment.title", "Complete Your Registration")}
-            </h2>
-            <p className="text-purple-600">
-              One final step to activate your profile
-            </p>
-          </div>
-        </div>
-
-        <div className="bg-gradient-to-r from-purple-600 to-indigo-600 text-white rounded-lg p-4 flex items-center justify-between">
-          <div className="flex items-center gap-2">
+          <h2 className="text-2xl font-bold mb-2">
+            {t("matrimonial.payment.title", "Complete Your Payment")}
+          </h2>
+          <p className="text-purple-100 text-lg mb-4">
+            Your profile is created! Pay ₹500 to activate and start receiving matches
+          </p>
+          <div className="inline-flex items-center gap-2 bg-white/20 rounded-full px-4 py-2">
             <CheckCircle className="h-5 w-5" />
-            <span className="font-medium">
-              Your profile is ready for activation!
-            </span>
+            <span className="font-medium">Profile Created Successfully</span>
           </div>
-          <div className="flex items-center gap-2">
-            <span>Complete payment to activate</span>
-            <ArrowRight className="h-4 w-4" />
+        </div>
+      </div>
+
+      <div className="p-6 space-y-6">
+        {/* Payment Amount and Steps */}
+        <div className="bg-gradient-to-r from-green-50 to-emerald-50 border border-green-200 rounded-xl p-6">
+          <div className="text-center mb-6">
+            <h3 className="text-2xl font-bold text-green-800 mb-2">Payment Amount</h3>
+            <div className="text-4xl font-extrabold text-green-600">₹500</div>
+            <p className="text-green-700 mt-2">One-time activation fee for lifetime access</p>
           </div>
         </div>
 
-        {/* QR Code and payment details */}
-        <div className="mt-8">
-          <div className="flex flex-col md:flex-row gap-6">
-            {/* QR Code section with our new component */}
-            <div className="md:w-1/2">
-              {createdProfile ? (
-                <PaymentQRCode profileId={createdProfile} />
-              ) : (
-                <div className="p-4 border border-yellow-200 bg-yellow-50 rounded-lg text-yellow-800">
-                  <p className="text-center">
-                    Please complete your profile registration first before
-                    proceeding to payment.
-                  </p>
+        {/* QR Code and Payment Steps */}
+        <div className="grid md:grid-cols-2 gap-8">
+          {/* QR Code section */}
+          <div className="space-y-4">
+            <h3 className="text-xl font-semibold text-gray-800 mb-4 text-center">
+              Scan QR Code to Pay
+            </h3>
+            {createdProfile ? (
+              <PaymentQRCode profileId={createdProfile} />
+            ) : (
+              <div className="p-4 border border-yellow-200 bg-yellow-50 rounded-lg text-yellow-800 text-center">
+                <p>Please complete your profile registration first before proceeding to payment.</p>
+              </div>
+            )}
+          </div>
+
+          {/* Payment Steps */}
+          <div className="space-y-6">
+            <h3 className="text-xl font-semibold text-gray-800 mb-4">
+              {t("matrimonial.payment.instructions", "How to Complete Payment")}
+            </h3>
+            
+            <div className="space-y-4">
+              <div className="flex items-start gap-3 p-4 bg-blue-50 rounded-lg border border-blue-200">
+                <div className="flex-shrink-0 w-8 h-8 bg-blue-600 text-white rounded-full flex items-center justify-center font-bold text-sm">1</div>
+                <div>
+                  <h4 className="font-semibold text-blue-800">Open UPI App</h4>
+                  <p className="text-blue-700 text-sm">Use Google Pay, PhonePe, Paytm, or any UPI app</p>
                 </div>
-              )}
+              </div>
+              
+              <div className="flex items-start gap-3 p-4 bg-purple-50 rounded-lg border border-purple-200">
+                <div className="flex-shrink-0 w-8 h-8 bg-purple-600 text-white rounded-full flex items-center justify-center font-bold text-sm">2</div>
+                <div>
+                  <h4 className="font-semibold text-purple-800">Scan QR Code</h4>
+                  <p className="text-purple-700 text-sm">Point your camera at the QR code on the left</p>
+                </div>
+              </div>
+              
+              <div className="flex items-start gap-3 p-4 bg-green-50 rounded-lg border border-green-200">
+                <div className="flex-shrink-0 w-8 h-8 bg-green-600 text-white rounded-full flex items-center justify-center font-bold text-sm">3</div>
+                <div>
+                  <h4 className="font-semibold text-green-800">Pay ₹500</h4>
+                  <p className="text-green-700 text-sm">Complete the payment for profile activation</p>
+                </div>
+              </div>
+              
+              <div className="flex items-start gap-3 p-4 bg-orange-50 rounded-lg border border-orange-200">
+                <div className="flex-shrink-0 w-8 h-8 bg-orange-600 text-white rounded-full flex items-center justify-center font-bold text-sm">4</div>
+                <div>
+                  <h4 className="font-semibold text-orange-800">Share Screenshot</h4>
+                  <p className="text-orange-700 text-sm">Send payment screenshot with your Profile ID to confirm</p>
+                </div>
+              </div>
             </div>
+          </div>
+        </div>
 
-            {/* Instructions section */}
-            <div className="md:w-1/2">
-              <h3 className="text-lg font-semibold text-purple-700 mb-4">
-                {t(
-                  "matrimonial.payment.instructions",
-                  "How to Complete Your Registration",
-                )}
-              </h3>
+        {/* Benefits and Contact Information */}
+        <div className="grid md:grid-cols-2 gap-6 mt-8">
+          {/* Benefits */}
+          <div className="bg-white p-6 rounded-xl border border-purple-100 shadow-sm">
+            <h4 className="text-lg font-semibold text-purple-800 mb-4 flex items-center gap-2">
+              <CheckCircle className="h-5 w-5" />
+              Benefits After Activation
+            </h4>
+            <ul className="space-y-3 text-gray-700">
+              <li className="flex items-start gap-2">
+                <span className="text-green-500 font-bold">✓</span>
+                <span>View unlimited matrimonial profiles</span>
+              </li>
+              <li className="flex items-start gap-2">
+                <span className="text-green-500 font-bold">✓</span>
+                <span>Get contacted by prospective matches</span>
+              </li>
+              <li className="flex items-start gap-2">
+                <span className="text-green-500 font-bold">✓</span>
+                <span>Receive profile view notifications</span>
+              </li>
+              <li className="flex items-start gap-2">
+                <span className="text-green-500 font-bold">✓</span>
+                <span>Priority in search results</span>
+              </li>
+              <li className="flex items-start gap-2">
+                <span className="text-green-500 font-bold">✓</span>
+                <span>Access to exclusive matrimonial events</span>
+              </li>
+            </ul>
+          </div>
 
-              <div className="space-y-4">
-                <div className="bg-white p-4 rounded-lg border border-purple-100">
-                  <h4 className="font-semibold text-purple-800">
-                    {t(
-                      "matrimonial.payment.benefits",
-                      "Benefits of Activation:",
-                    )}
-                  </h4>
-                  <ul className="list-disc pl-5 mt-2 space-y-2 text-gray-700">
-                    <li>View unlimited matrimonial profiles</li>
-                    <li>Get contacted by prospective matches</li>
-                    <li>
-                      Receive notifications when someone views your profile
-                    </li>
-                    <li>Get priority in search results</li>
-                    <li>Access to exclusive matrimonial events</li>
-                  </ul>
+          {/* Contact Information */}
+          <div className="bg-gradient-to-br from-yellow-50 to-orange-50 p-6 rounded-xl border border-yellow-200 shadow-sm">
+            <h4 className="text-lg font-semibold text-orange-800 mb-4">
+              Payment Confirmation Contacts
+            </h4>
+            <div className="space-y-4">
+              <div className="flex items-center gap-3 p-3 bg-white rounded-lg border border-orange-200">
+                <div className="w-10 h-10 bg-orange-100 rounded-full flex items-center justify-center">
+                  <span className="text-orange-600 font-bold text-sm">HB</span>
                 </div>
-
-                <div className="bg-yellow-50 p-4 rounded-lg border border-yellow-100">
-                  <h4 className="font-semibold text-yellow-800">
-                    {t(
-                      "matrimonial.payment.contacts",
-                      "Payment Confirmation Contacts:",
-                    )}
-                  </h4>
-                  <ul className="mt-2 space-y-2">
-                    <li className="flex items-start">
-                      <span className="text-yellow-700 font-medium">
-                        Hitesh Bhai:
-                      </span>
-                      <a
-                        href="tel:9429427319"
-                        className="ml-2 text-blue-600 hover:underline"
-                      >
-                        9429427319
-                      </a>
-                    </li>
-                    <li className="flex items-start">
-                      <span className="text-yellow-700 font-medium">
-                        Manish Bhai:
-                      </span>
-                      <a
-                        href="tel:9998946476"
-                        className="ml-2 text-blue-600 hover:underline"
-                      >
-                        9998946476
-                      </a>
-                    </li>
-                    <li className="flex items-start">
-                      <span className="text-yellow-700 font-medium">
-                        Manu Bhai:
-                      </span>
-                      <a
-                        href="tel:9662054493"
-                        className="ml-2 text-blue-600 hover:underline"
-                      >
-                        9662054493
-                      </a>
-                    </li>
-                  </ul>
+                <div>
+                  <p className="font-semibold text-orange-800">Hitesh Bhai</p>
+                  <a href="tel:9429427319" className="text-blue-600 hover:underline font-medium">
+                    📞 9429427319
+                  </a>
                 </div>
-
-                <div className="bg-red-50 p-4 rounded-lg border border-red-100">
-                  <h4 className="font-semibold text-red-800">
-                    {t("matrimonial.payment.technical", "Technical Support:")}
-                  </h4>
-                  <div className="mt-2">
-                    <p className="text-red-700">
-                      {t(
-                        "matrimonial.payment.technicalText",
-                        "If you're facing any technical problems, please contact:",
-                      )}
-                    </p>
-                    <p className="mt-1">
-                      <span className="text-red-700 font-medium">
-                        Hitesh Bhai:
-                      </span>
-                      <a
-                        href="tel:9429427319"
-                        className="ml-2 text-blue-600 hover:underline"
-                      >
-                        9429427319
-                      </a>
-                    </p>
-                  </div>
-                </div>
+              </div>
+              <div className="text-sm text-orange-700 bg-white/70 p-3 rounded-lg">
+                <p className="font-medium mb-1">After payment:</p>
+                <p>Send screenshot with your Profile ID #{createdProfile} to confirm payment</p>
               </div>
             </div>
           </div>

@@ -1373,6 +1373,42 @@ export default function GujaratiRegistrationForm() {
             </div>
           </form>
         </Form>
+        {/* Enhanced Payment Instructions Section - Only show immediately after profile creation */}
+        {!isEditing && createdProfileId && (
+          <div className="mt-8">
+            {/* Success notification with payment call-to-action */}
+            <div className="bg-gradient-to-r from-green-50 to-blue-50 border border-green-200 rounded-xl p-6 mb-6">
+              <div className="flex items-center gap-4">
+                <div className="bg-green-100 p-3 rounded-full">
+                  <svg className="h-8 w-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                  </svg>
+                </div>
+                <div className="flex-1">
+                  <h3 className="text-xl font-bold text-green-800 mb-2">
+                    પ્રોફાઇલ સફળતાપૂર્વક બનાવવામાં આવી!
+                  </h3>
+                  <p className="text-green-700 mb-4">
+                    તમારી પ્રોફાઇલ બનાવવામાં આવી છે. તમારી પ્રોફાઇલ સક્રિય કરવા અને મેચ મેળવવા માટે પેમેન્ટ પૂર્ણ કરો.
+                  </p>
+                  <div className="bg-white/70 p-4 rounded-lg border border-green-200">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="text-sm text-gray-600">તમારી પ્રોફાઇલ ID:</p>
+                        <p className="text-2xl font-bold text-indigo-600">#{createdProfileId}</p>
+                      </div>
+                      <div className="text-right">
+                        <p className="text-sm text-gray-600">પેમેન્ટ રકમ:</p>
+                        <p className="text-2xl font-bold text-green-600">₹500</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <PaymentInstructions profileId={createdProfileId} />
+          </div>
+        )}
       </Card>
     </div>
   );

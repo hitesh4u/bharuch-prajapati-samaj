@@ -1444,8 +1444,42 @@ export default function RegistrationForm() {
             </div>
           </form>
         </Form>
-        {/* Payment Instructions Section - Only show immediately after profile creation */}
-        {!isEditing && createdProfileId && <PaymentInstructions profileId={createdProfileId} />}
+        {/* Enhanced Payment Instructions Section - Only show immediately after profile creation */}
+        {!isEditing && createdProfileId && (
+          <div className="mt-8">
+            {/* Success notification with payment call-to-action */}
+            <div className="bg-gradient-to-r from-green-50 to-blue-50 border border-green-200 rounded-xl p-6 mb-6">
+              <div className="flex items-center gap-4">
+                <div className="bg-green-100 p-3 rounded-full">
+                  <svg className="h-8 w-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                  </svg>
+                </div>
+                <div className="flex-1">
+                  <h3 className="text-xl font-bold text-green-800 mb-2">
+                    {t("matrimonial.register.success.title", "Profile Created Successfully!")}
+                  </h3>
+                  <p className="text-green-700 mb-4">
+                    {t("matrimonial.register.success.description", "Your matrimonial profile has been created. Complete payment to activate your profile and start receiving matches.")}
+                  </p>
+                  <div className="bg-white/70 p-4 rounded-lg border border-green-200">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="text-sm text-gray-600">Your Profile ID:</p>
+                        <p className="text-2xl font-bold text-indigo-600">#{createdProfileId}</p>
+                      </div>
+                      <div className="text-right">
+                        <p className="text-sm text-gray-600">Payment Amount:</p>
+                        <p className="text-2xl font-bold text-green-600">₹500</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <PaymentInstructions profileId={createdProfileId} />
+          </div>
+        )}
       </Card>
     </motion.div>
   );
