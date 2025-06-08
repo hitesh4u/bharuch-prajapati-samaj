@@ -512,29 +512,7 @@ export function registerRoutes(app: Express) {
         requestingUserId: userId
       });
       
-      // Skip view limit check if viewing own profile
-      if (!isViewingOwnProfile) {
-        // Get current view count and limit
-        const viewCount = await storage.getProfileViewCount(userId);
-        const viewLimit = await storage.getProfileViewLimit(userId);
-
-        console.log("View limit check:", {
-          userId,
-          viewCount,
-          viewLimit,
-          remainingViews: viewLimit - viewCount
-        });
-
-        // Check if user has reached their limit
-        if (viewCount >= viewLimit) {
-          return res.status(403).json({
-            error: "Profile view limit reached",
-            message: "You have reached your profile view limit. Please contact the admin for more access.",
-            viewCount,
-            viewLimit
-          });
-        }
-      }
+      // Skip view limit check as requested - remove all limitations
 
       // Only track views and send notifications if it's not the owner viewing
       let viewsRemaining = null;
@@ -1381,9 +1359,7 @@ app.post("/api/payments/manual-update/:profileId", async (req, res) => {
         return res.status(400).json({ error: "Invalid user ID" });
       }
 
-      if (typeof limit !== 'number' || limit < 0) {
-        return res.status(400).json({ error: "Invalid limit value" });
-      }
+      // Remove limit validation as requested
 
       // Update the user's profile view limit
       const [updatedUser] = await db

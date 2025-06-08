@@ -58,14 +58,7 @@ export default function ProfileLimitSettings() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const limit = parseInt(newLimit);
-    if (isNaN(limit) || limit < 0) {
-      toast({
-        title: "Invalid input",
-        description: "Please enter a valid positive number",
-        variant: "destructive",
-      });
-      return;
-    }
+    // Remove validation as requested
     updateLimitMutation.mutate(limit);
   };
 
