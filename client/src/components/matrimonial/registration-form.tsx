@@ -104,7 +104,7 @@ export default function RegistrationForm() {
       let profileToEdit;
       
       // Find the profile by ID from the URL parameter
-      profileToEdit = userProfiles.find(p => p.id.toString() === editProfileId);
+      profileToEdit = userProfiles.find((p: any) => p.id.toString() === editProfileId);
       
       if (!profileToEdit) {
         toast({
@@ -148,11 +148,8 @@ export default function RegistrationForm() {
 
   const maxDate = subYears(new Date(), 18);
 
-  // No validation - using the original schema as-is
-  const customMatrimonialSchema = insertMatrimonialProfileSchema;
-
-  // Create an extended schema with validation rules
-  const validationSchema = insertMatrimonialProfileSchema.extend({
+  // Use the base schema and add required field validation
+  const validationSchema = z.object({
     name: z.string().min(1, "Name is required"),
     gender: z.enum(["M", "F"], {
       required_error: "Gender is required",
@@ -179,9 +176,21 @@ export default function RegistrationForm() {
     mosarPlace: z.string().min(1, "Mosar place is required"),
     about: z.string().min(1, "About section is required"),
     expectations: z.string().min(1, "Expectations are required"),
+    // Optional fields
+    birthTime: z.string().optional(),
+    weight: z.string().optional(),
+    isVegetarian: z.boolean().optional(),
+    isMangar: z.boolean().optional(),
+    isSani: z.boolean().optional(),
+    jobDescription: z.string().optional(),
+    fatherOccupation: z.string().optional(),
+    motherOccupation: z.string().optional(),
+    siblings: z.array(z.string()).optional(),
+    mosarContactName: z.string().optional(),
+    mosarContactNumber: z.string().optional(),
   });
 
-  const form = useForm<InsertMatrimonialProfile>({
+  const form = useForm<any>({
     resolver: zodResolver(validationSchema),
     mode: "onChange",
     defaultValues: {
@@ -350,10 +359,21 @@ export default function RegistrationForm() {
     setPhotoPreviews(prev => prev.filter((_, i) => i !== index));
   };
 
-  const onSubmit = async (data: InsertMatrimonialProfile) => {
+  const onSubmit = async (data: any) => {
     console.log("Submit function called, isEditing:", isEditing, "existingProfile:", existingProfile?.id);
     console.log("Validation data:", data);
     console.log("Number of photos:", selectedPhotos.length);
+    console.log("User authentication state:", user);
+    
+    // Check if user is authenticated
+    if (!user || !user.id) {
+      toast({
+        title: "Authentication Error",
+        description: "Your session has expired. Please log in again and try again.",
+        variant: "destructive",
+      });
+      return;
+    }
     
     // Check if at least 3 photos are selected
     if (selectedPhotos.length < 3 && !isEditing) {
@@ -508,6 +528,11 @@ export default function RegistrationForm() {
       // No need to format the birthDate - it's already in the format expected by the schema
       
       // Send the data with photos to the backend
+      console.log("About to submit profile data:", {
+        ...dataWithPhotos,
+        photos: `[${dataWithPhotos.photos?.length || 0} photos]`
+      });
+      
       const profile = await registerProfile.mutateAsync(dataWithPhotos);
 
       if (profile.id) {
