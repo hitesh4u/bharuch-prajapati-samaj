@@ -346,19 +346,8 @@ export function registerRoutes(app: Express) {
           isActive: true
         };
         
-        // Validate using Zod schema
-        const result = insertDonorSchema.safeParse(donor);
-        
-        if (result.success) {
-          validDonors.push(result.data); // Use the validated data
-        } else {
-          // Store invalid rows with error messages for reporting
-          invalidRows.push({
-            rowNumber,
-            data: row,
-            errors: result.error.format()
-          });
-        }
+        // Accept all donor data without validation
+        validDonors.push(donor);
       }
       
       // If no valid donors found
@@ -583,11 +572,7 @@ export function registerRoutes(app: Express) {
   });
 
   app.post("/api/matrimonial/profiles/search", async (req, res) => {
-    const result = searchMatrimonialProfileSchema.safeParse(req.body);
-    if (!result.success) {
-      return res.status(400).json({ error: "Invalid search criteria" });
-    }
-    const profiles = await storage.searchMatrimonialProfiles(result.data);
+    const profiles = await storage.searchMatrimonialProfiles(req.body);
     res.json(profiles);
   });
   

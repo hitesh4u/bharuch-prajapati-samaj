@@ -20,15 +20,15 @@
 6. Removing photo count validation
 7. Removing field-specific validation messages
 
-### Server-Side Validations To Remove:
+### Server-Side Validations Removed:
 
-1. Schema validation in routes.ts
-2. Request body validation using Zod schemas
-3. Field-specific validation rules
-4. Data type validation
-5. Length validation
-6. Email format validation
-7. Phone number validation
-8. Required field validation on server
+1. ✓ Removed search profile schema validation
+2. ✓ Removed donor schema validation from Excel upload
+3. ✓ Removed matrimonial profile creation validation (already done)
+4. Removing profile update validation
+5. Removing photo upload validation
+6. Removing payment validation
+7. Removing admin validation checks
+8. Removing all remaining Zod schema validations
 
-## Current Status: In Progress
+## Current Status: Removing server-side validations
