@@ -1,0 +1,78 @@
+Login attempt for user: hitesh4u
+queryClient.ts:25 Making POST request to /api/login {username: 'hitesh4u', password: '[REDACTED]'}
+home-page.tsx:141 i18next::translator: missingKey gu common home.cta.search Find Matches
+home-page.tsx:147 i18next::translator: missingKey gu common home.cta.register Create Profile
+home-page.tsx:158 i18next::translator: missingKey gu common home.features.title Our Community Features
+home-page.tsx:165 i18next::translator: missingKey gu common home.features.matrimonial.title Smart Match Search
+home-page.tsx:168 i18next::translator: missingKey gu common home.features.matrimonial.description Find your perfect match with our advanced search features tailored for the Prajapati community.
+home-page.tsx:177 i18next::translator: missingKey gu common home.features.community.title Community Support
+home-page.tsx:180 i18next::translator: missingKey gu common home.features.community.description Connect with fellow community members and build lasting relationships.
+home-page.tsx:189 i18next::translator: missingKey gu common home.features.verified.title Verified Profiles
+home-page.tsx:192 i18next::translator: missingKey gu common home.features.verified.description Trust in our verified profiles system ensuring authentic connections.
+home-page.tsx:206 i18next::translator: missingKey gu common home.cta.title Ready to Find Your Perfect Match?
+home-page.tsx:209 i18next::translator: missingKey gu common home.cta.description Join our growing community of Prajapati families and start your journey today.
+home-page.tsx:214 i18next::translator: missingKey gu common home.cta.button Create Your Profile
+home-page.tsx:141 i18next::translator: missingKey gu common home.cta.search Find Matches
+home-page.tsx:147 i18next::translator: missingKey gu common home.cta.register Create Profile
+home-page.tsx:158 i18next::translator: missingKey gu common home.features.title Our Community Features
+home-page.tsx:165 i18next::translator: missingKey gu common home.features.matrimonial.title Smart Match Search
+home-page.tsx:168 i18next::translator: missingKey gu common home.features.matrimonial.description Find your perfect match with our advanced search features tailored for the Prajapati community.
+home-page.tsx:177 i18next::translator: missingKey gu common home.features.community.title Community Support
+home-page.tsx:180 i18next::translator: missingKey gu common home.features.community.description Connect with fellow community members and build lasting relationships.
+home-page.tsx:189 i18next::translator: missingKey gu common home.features.verified.title Verified Profiles
+home-page.tsx:192 i18next::translator: missingKey gu common home.features.verified.description Trust in our verified profiles system ensuring authentic connections.
+home-page.tsx:206 i18next::translator: missingKey gu common home.cta.title Ready to Find Your Perfect Match?
+home-page.tsx:209 i18next::translator: missingKey gu common home.cta.description Join our growing community of Prajapati families and start your journey today.
+home-page.tsx:214 i18next::translator: missingKey gu common home.cta.button Create Your Profile
+profile-list.tsx:133 i18next::translator: missingKey gu common matrimonial.loading Searching for perfect matches...
+queryClient.ts:49 Making query request to /api/matrimonial/profiles/user
+queryClient.ts:25 Making POST request to /api/matrimonial/profiles/search {password: undefined}
+profile-list.tsx:133 i18next::translator: missingKey gu common matrimonial.loading Searching for perfect matches...
+profile-list.tsx:133 i18next::translator: missingKey gu common matrimonial.loading Searching for perfect matches...
+use-analytics.tsx:57 📊 Event tracked: matrimonial / search_results / no label / value: 0
+profile-list.tsx:63 Fetched profiles: []
+profile-list.tsx:149 i18next::translator: missingKey gu common matrimonial.noProfiles No matching profiles found
+profile-list.tsx:152 i18next::translator: missingKey gu common matrimonial.tryAdjusting Try adjusting your search criteria to find more matches
+profile-list.tsx:149 i18next::translator: missingKey gu common matrimonial.noProfiles No matching profiles found
+profile-list.tsx:152 i18next::translator: missingKey gu common matrimonial.tryAdjusting Try adjusting your search criteria to find more matches
+react-dom.development.js:86  Warning: A component is changing an uncontrolled input to be controlled. This is likely caused by the value changing from undefined to a defined value, which should not happen. Decide between using a controlled or uncontrolled input element for the lifetime of the component. More info: https://reactjs.org/link/controlled-components
+    at input
+    at _c (https://3fd5e5f9-878c-40bd-be04-47f09433e285-00-1dbe99jjq8p6o.kirk.replit.dev:5000/src/components/ui/input.tsx:20:11)
+    at https://3fd5e5f9-878c-40bd-be04-47f09433e285-00-1dbe99jjq8p6o.kirk.replit.dev:5000/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-DKHUMOWT.js?v=a576a603:52:11
+    at https://3fd5e5f9-878c-40bd-be04-47f09433e285-00-1dbe99jjq8p6o.kirk.replit.dev:5000/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-DKHUMOWT.js?v=a576a603:33:11
+    at https://3fd5e5f9-878c-40bd-be04-47f09433e285-00-1dbe99jjq8p6o.kirk.replit.dev:5000/src/components/ui/form.tsx:127:9
+    at div
+    at https://3fd5e5f9-878c-40bd-be04-47f09433e285-00-1dbe99jjq8p6o.kirk.replit.dev:5000/src/components/ui/form.tsx:71:6
+    at Controller (https://3fd5e5f9-878c-40bd-be04-47f09433e285-00-1dbe99jjq8p6o.kirk.replit.dev:5000/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-YABUFNLM.js?v=a576a603:313:35)
+    at FormField (https://3fd5e5f9-878c-40bd-be04-47f09433e285-00-1dbe99jjq8p6o.kirk.replit.dev:5000/src/components/ui/form.tsx:32:6)
+    at div
+    at form
+    at FormProvider (https://3fd5e5f9-878c-40bd-be04-47f09433e285-00-1dbe99jjq8p6o.kirk.replit.dev:5000/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-YABUFNLM.js?v=a576a603:102:11)
+    at div
+    at _c (https://3fd5e5f9-878c-40bd-be04-47f09433e285-00-1dbe99jjq8p6o.kirk.replit.dev:5000/src/components/ui/card.tsx:20:11)
+    at div
+    at GujaratiRegistrationForm (https://3fd5e5f9-878c-40bd-be04-47f09433e285-00-1dbe99jjq8p6o.kirk.replit.dev:5000/src/components/matrimonial/gujarati-registration-form.tsx:65:21)
+    at UserProfilesOrRegistration (https://3fd5e5f9-878c-40bd-be04-47f09433e285-00-1dbe99jjq8p6o.kirk.replit.dev:5000/src/pages/matrimonial.tsx:32:17)
+    at div
+    at https://3fd5e5f9-878c-40bd-be04-47f09433e285-00-1dbe99jjq8p6o.kirk.replit.dev:5000/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-CPFL7ZFD.js?v=a576a603:41:13
+    at Presence (https://3fd5e5f9-878c-40bd-be04-47f09433e285-00-1dbe99jjq8p6o.kirk.replit.dev:5000/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-S7EWQZ7Q.js?v=a576a603:24:11)
+    at https://3fd5e5f9-878c-40bd-be04-47f09433e285-00-1dbe99jjq8p6o.kirk.replit.dev:5000/@fs/home/runner/workspace/node_modules/.vite/deps/@radix-ui_react-tabs.js?v=a576a603:175:13
+    at _c5 (https://3fd5e5f9-878c-40bd-be04-47f09433e285-00-1dbe99jjq8p6o.kirk.replit.dev:5000/src/components/ui/tabs.tsx:68:12)
+    at div
+    at https://3fd5e5f9-878c-40bd-be04-47f09433e285-00-1dbe99jjq8p6o.kirk.replit.dev:5000/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-CPFL7ZFD.js?v=a576a603:41:13
+    at Provider (https://3fd5e5f9-878c-40bd-be04-47f09433e285-00-1dbe99jjq8p6o.kirk.replit.dev:5000/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-JJS7DLG7.js?v=a576a603:38:15)
+    at https://3fd5e5f9-878c-40bd-be04-47f09433e285-00-1dbe99jjq8p6o.kirk.replit.dev:5000/@fs/home/runner/workspace/node_modules/.vite/deps/@radix-ui_react-tabs.js?v=a576a603:53:7
+    at div
+    at Matrimonial (https://3fd5e5f9-878c-40bd-be04-47f09433e285-00-1dbe99jjq8p6o.kirk.replit.dev:5000/src/pages/matrimonial.tsx:171:47)
+    at ProtectedRouteContent (https://3fd5e5f9-878c-40bd-be04-47f09433e285-00-1dbe99jjq8p6o.kirk.replit.dev:5000/src/components/auth/protected-route.tsx:45:3)
+    at Suspense
+    at ProtectedRoute
+    at Route (https://3fd5e5f9-878c-40bd-be04-47f09433e285-00-1dbe99jjq8p6o.kirk.replit.dev:5000/@fs/home/runner/workspace/node_modules/.vite/deps/wouter.js?v=a576a603:323:16)
+    at Switch (https://3fd5e5f9-878c-40bd-be04-47f09433e285-00-1dbe99jjq8p6o.kirk.replit.dev:5000/@fs/home/runner/workspace/node_modules/.vite/deps/wouter.js?v=a576a603:379:17)
+    at main
+    at div
+    at Router
+    at AuthProvider (https://3fd5e5f9-878c-40bd-be04-47f09433e285-00-1dbe99jjq8p6o.kirk.replit.dev:5000/src/hooks/use-auth.tsx:24:32)
+    at Suspense
+    at QueryClientProvider (https://3fd5e5f9-878c-40bd-be04-47f09433e285-00-1dbe99jjq8p6o.kirk.replit.dev:5000/@fs/home/runner/workspace/node_modules/.vite/deps/@tanstack_react-query.js?v=a576a603:2805:3)
+    at App

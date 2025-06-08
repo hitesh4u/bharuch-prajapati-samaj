@@ -167,7 +167,7 @@ export default function GujaratiRegistrationForm() {
     expectations: z.string().min(1, "અપેક્ષાઓ જરૂરી છે"),
   });
 
-  const form = useForm<InsertMatrimonialProfile>({
+  const form = useForm<any>({
     resolver: zodResolver(validationSchema),
     mode: "onSubmit", // Only validate on form submission
     defaultValues: {
@@ -335,13 +335,29 @@ export default function GujaratiRegistrationForm() {
     setPhotoPreviews(prev => prev.filter((_, i) => i !== index));
   };
 
-  const onSubmit = async (data: InsertMatrimonialProfile) => {
+  const onSubmit = async (data: any) => {
     console.log("Submit function called, isEditing:", isEditing, "existingProfile:", existingProfile?.id);
     console.log("Validation data:", data);
     console.log("Form data:", form.getValues());
     console.log("Form errors:", form.formState.errors);
+    console.log("Form is valid:", form.formState.isValid);
     console.log("Number of photos:", selectedPhotos.length);
     console.log("User in state:", user);
+    
+    // Check which required fields are missing
+    const requiredFields = ['name', 'gender', 'birthDate', 'birthPlace', 'height', 'education', 'occupation', 'income', 'location', 'maritalStatus', 'contact', 'email', 'bloodGroup', 'fatherName', 'motherName', 'nativePlace', 'mosarPlace', 'about', 'expectations'];
+    const missingFields = requiredFields.filter(field => {
+      const value = data[field];
+      if (field === 'birthDate') {
+        return !value || !(value instanceof Date);
+      }
+      return !value || value === '' || (typeof value === 'string' && value.trim() === '');
+    });
+    console.log("Missing required fields:", missingFields);
+    
+    // Debug specific field values
+    console.log("maritalStatus value:", data.maritalStatus, "type:", typeof data.maritalStatus);
+    console.log("birthDate value:", data.birthDate, "type:", typeof data.birthDate);
     
     // Check if user is authenticated
     if (!user || !user.id) {
@@ -356,10 +372,35 @@ export default function GujaratiRegistrationForm() {
     // Check if at least 3 photos are selected
     if (selectedPhotos.length < 3 && !isEditing) {
       toast({
-        title: "ભૂલ",
+        title: "ફોટા આવશ્યક",
         description: "ઓછામાં ઓછા 3 ફોટા જરૂરી છે",
         variant: "destructive",
       });
+      console.log("Form submission blocked - insufficient photos:", selectedPhotos.length);
+      setIsSubmitting(false);
+      return;
+    }
+    
+    // Check if any required fields are missing
+    if (missingFields.length > 0) {
+      toast({
+        title: "આવશ્યક ફીલ્ડ ખાલી",
+        description: `આ ફીલ્ડ ભરો: ${missingFields.join(', ')}`,
+        variant: "destructive",
+      });
+      console.log("Form submission blocked - missing fields:", missingFields);
+      setIsSubmitting(false);
+      return;
+    }
+    
+    // Check form validation state
+    if (!form.formState.isValid) {
+      toast({
+        title: "વેલિડેશન ભૂલ",
+        description: "કૃપા કરીને બધા આવશ્યક ફીલ્ડ યોગ્ય રીતે ભરો",
+        variant: "destructive",
+      });
+      console.log("Form submission blocked - validation failed");
       setIsSubmitting(false);
       return;
     }
@@ -696,7 +737,11 @@ export default function GujaratiRegistrationForm() {
                       <div className="flex-grow">
                         <DatePicker
                           selected={field.value}
-                          onChange={(date: Date) => field.onChange(date)}
+                          onChange={(date: Date | null) => {
+                            if (date) {
+                              field.onChange(date);
+                            }
+                          }}
                           dateFormat="yyyy-MM-dd"
                           showMonthDropdown
                           showYearDropdown
