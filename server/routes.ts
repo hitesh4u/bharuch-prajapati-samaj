@@ -594,10 +594,21 @@ export function registerRoutes(app: Express) {
   // Create a new matrimonial profile
   app.post("/api/matrimonial/profiles", async (req, res) => {
     console.log("Creating new matrimonial profile with data:", req.body);
+    console.log("Request session info:", {
+      sessionID: req.sessionID,
+      isAuthenticated: req.isAuthenticated(),
+      user: req.user,
+      session: req.session
+    });
     
     try {
       if (!req.isAuthenticated() || !req.user) {
-        console.log("Unauthorized attempt to create profile");
+        console.log("Unauthorized attempt to create profile - session details:", {
+          isAuthenticated: req.isAuthenticated(),
+          user: req.user,
+          sessionID: req.sessionID,
+          sessionData: req.session
+        });
         return res.status(401).json({ error: "You must be logged in to create a profile" });
       }
       
@@ -609,33 +620,8 @@ export function registerRoutes(app: Express) {
 
       const userId = req.user.id;
       
-      // Check if user already has a matrimonial profile
-      const existingProfiles = await storage.getMatrimonialProfilesByUserId(userId);
-      
-      // Admin users can create multiple profiles
-      if (req.user.role === "admin" && existingProfiles.length > 0) {
-        console.log(`Admin user ${userId} creating additional matrimonial profile (already has ${existingProfiles.length} profiles)`);
-      } else if (existingProfiles.length > 0) {
-        console.log(`User ${userId} already has a matrimonial profile (${existingProfiles.length} profiles found)`);
-        
-        // Different message based on user role
-        if (req.user.role === "user") {
-          return res.status(403).json({ 
-            error: "Profile limit reached",
-            message: "Users with 'user' role can only create one matrimonial profile. Please upgrade to 'matrimonial' role or contact admin for assistance."
-          });
-        } else if (req.user.role === "matrimonial") {
-          return res.status(403).json({ 
-            error: "Profile limit reached",
-            message: "Users with 'matrimonial' role can only create one matrimonial profile. Please update your existing profile instead."
-          });
-        } else {
-          return res.status(403).json({ 
-            error: "Profile limit reached",
-            message: "You can only create one matrimonial profile. Please update your existing profile instead."
-          });
-        }
-      }
+      // Allow users to create multiple profiles - restriction removed
+      console.log(`User ${userId} creating matrimonial profile`);
       
       // Use req.body directly without validation result
       const profileData = { ...req.body, userId };
