@@ -54,7 +54,40 @@ import TabbedEditForm from "./tabbed-edit-form";
 import { useAuth } from "@/hooks/use-auth";
 import { useLocation } from "wouter";
 
-// RequiredLabel component removed to eliminate visual cues for required fields
+// Validation schema for basic details only
+const basicDetailsValidation = z.object({
+  name: z.string().min(2, "નામ ઓછામાં ઓછા 2 અક્ષરો હોવા જોઈએ").max(50, "નામ 50 અક્ષરોથી ઓછા હોવા જોઈએ"),
+  gender: z.enum(["M", "F"], { required_error: "કૃપા કરીને લિંગ પસંદ કરો" }),
+  birthDate: z.date({ required_error: "જન્મ તારીખ જરૂરી છે" }),
+  height: z.string().min(1, "ઊંચાઈ જરૂરી છે"),
+  education: z.string().min(2, "શિક્ષણ જરૂરી છે"),
+  occupation: z.string().min(2, "વ્યવસાય જરૂરી છે"),
+  location: z.string().min(2, "સ્થાન જરૂરી છે"),
+  contact: z.string().min(10, "સંપર્ક નંબર ઓછામાં ઓછા 10 અંકો હોવા જોઈએ").max(15, "સંપર્ક નંબર 15 અંકોથી ઓછા હોવા જોઈએ"),
+  // Allow all other fields to be optional
+  birthTime: z.string().optional(),
+  birthPlace: z.string().optional(),
+  weight: z.string().optional(),
+  bloodGroup: z.string().optional(),
+  isVegetarian: z.boolean().optional(),
+  isMangar: z.boolean().optional(),
+  isSani: z.boolean().optional(),
+  jobDescription: z.string().optional(),
+  income: z.string().optional(),
+  maritalStatus: z.string().optional(),
+  about: z.string().optional(),
+  expectations: z.string().optional(),
+  email: z.string().optional(),
+  fatherName: z.string().optional(),
+  fatherOccupation: z.string().optional(),
+  motherName: z.string().optional(),
+  motherOccupation: z.string().optional(),
+  siblings: z.array(z.any()).optional(),
+  nativePlace: z.string().optional(),
+  mosarPlace: z.string().optional(),
+  mosarContactName: z.string().optional(),
+  mosarContactNumber: z.string().optional(),
+});
 
 export default function GujaratiRegistrationForm() {
   const { toast } = useToast();
@@ -141,6 +174,7 @@ export default function GujaratiRegistrationForm() {
   const maxDate = subYears(new Date(), 18);
 
   const form = useForm<any>({
+    resolver: zodResolver(basicDetailsValidation),
     defaultValues: {
       name: "",
       gender: "M",

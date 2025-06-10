@@ -1,4 +1,6 @@
 import { useForm, useFieldArray } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
 import { type InsertMatrimonialProfile } from "@shared/schema";
 import { Button } from "@/components/ui/button";
 import {
@@ -55,7 +57,40 @@ import { useLocation } from "wouter";
 
 const MARITAL_STATUS = ["single", "divorced", "widowed"];
 
-// RequiredLabel component removed to eliminate visual cues for required fields
+// Validation schema for basic details only
+const basicDetailsValidation = z.object({
+  name: z.string().min(2, "Name must be at least 2 characters").max(50, "Name must be less than 50 characters"),
+  gender: z.enum(["M", "F"], { required_error: "Please select gender" }),
+  birthDate: z.date({ required_error: "Birth date is required" }),
+  height: z.string().min(1, "Height is required"),
+  education: z.string().min(2, "Education is required"),
+  occupation: z.string().min(2, "Occupation is required"),
+  location: z.string().min(2, "Location is required"),
+  contact: z.string().min(10, "Contact number must be at least 10 digits").max(15, "Contact number must be less than 15 digits"),
+  // Allow all other fields to be optional
+  birthTime: z.string().optional(),
+  birthPlace: z.string().optional(),
+  weight: z.string().optional(),
+  bloodGroup: z.string().optional(),
+  isVegetarian: z.boolean().optional(),
+  isMangar: z.boolean().optional(),
+  isSani: z.boolean().optional(),
+  jobDescription: z.string().optional(),
+  income: z.string().optional(),
+  maritalStatus: z.string().optional(),
+  about: z.string().optional(),
+  expectations: z.string().optional(),
+  email: z.string().optional(),
+  fatherName: z.string().optional(),
+  fatherOccupation: z.string().optional(),
+  motherName: z.string().optional(),
+  motherOccupation: z.string().optional(),
+  siblings: z.array(z.any()).optional(),
+  nativePlace: z.string().optional(),
+  mosarPlace: z.string().optional(),
+  mosarContactName: z.string().optional(),
+  mosarContactNumber: z.string().optional(),
+});
 
 export default function RegistrationForm() {
   const { toast } = useToast();
@@ -147,6 +182,7 @@ export default function RegistrationForm() {
   const maxDate = subYears(new Date(), 18);
 
   const form = useForm<any>({
+    resolver: zodResolver(basicDetailsValidation),
     defaultValues: {
       name: "",
       gender: "M",
