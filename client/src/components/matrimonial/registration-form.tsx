@@ -57,16 +57,16 @@ import { useLocation } from "wouter";
 
 const MARITAL_STATUS = ["single", "divorced", "widowed"];
 
-// Validation schema for basic details only
+// Validation schema for basic details only - lenient validation that shows warnings but allows submission
 const basicDetailsValidation = z.object({
-  name: z.string().min(2, "Name must be at least 2 characters").max(50, "Name must be less than 50 characters"),
-  gender: z.enum(["M", "F"], { required_error: "Please select gender" }),
-  birthDate: z.date({ required_error: "Birth date is required" }),
-  height: z.string().min(1, "Height is required"),
-  education: z.string().min(2, "Education is required"),
-  occupation: z.string().min(2, "Occupation is required"),
-  location: z.string().min(2, "Location is required"),
-  contact: z.string().min(10, "Contact number must be at least 10 digits").max(15, "Contact number must be less than 15 digits"),
+  name: z.string().optional().refine(val => !val || val.length >= 2, "Name should be at least 2 characters"),
+  gender: z.enum(["M", "F"]).optional(),
+  birthDate: z.date().optional(),
+  height: z.string().optional().refine(val => !val || val.length >= 1, "Height should be provided"),
+  education: z.string().optional().refine(val => !val || val.length >= 2, "Education should be provided"),
+  occupation: z.string().optional().refine(val => !val || val.length >= 2, "Occupation should be provided"),
+  location: z.string().optional().refine(val => !val || val.length >= 2, "Location should be provided"),
+  contact: z.string().optional().refine(val => !val || (val.length >= 10 && val.length <= 15), "Contact should be 10-15 digits"),
   // Allow all other fields to be optional
   birthTime: z.string().optional(),
   birthPlace: z.string().optional(),

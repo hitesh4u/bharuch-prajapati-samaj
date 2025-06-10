@@ -54,16 +54,16 @@ import TabbedEditForm from "./tabbed-edit-form";
 import { useAuth } from "@/hooks/use-auth";
 import { useLocation } from "wouter";
 
-// Validation schema for basic details only
+// Validation schema for basic details only - lenient validation that shows warnings but allows submission
 const basicDetailsValidation = z.object({
-  name: z.string().min(2, "નામ ઓછામાં ઓછા 2 અક્ષરો હોવા જોઈએ").max(50, "નામ 50 અક્ષરોથી ઓછા હોવા જોઈએ"),
-  gender: z.enum(["M", "F"], { required_error: "કૃપા કરીને લિંગ પસંદ કરો" }),
-  birthDate: z.date({ required_error: "જન્મ તારીખ જરૂરી છે" }),
-  height: z.string().min(1, "ઊંચાઈ જરૂરી છે"),
-  education: z.string().min(2, "શિક્ષણ જરૂરી છે"),
-  occupation: z.string().min(2, "વ્યવસાય જરૂરી છે"),
-  location: z.string().min(2, "સ્થાન જરૂરી છે"),
-  contact: z.string().min(10, "સંપર્ક નંબર ઓછામાં ઓછા 10 અંકો હોવા જોઈએ").max(15, "સંપર્ક નંબર 15 અંકોથી ઓછા હોવા જોઈએ"),
+  name: z.string().optional().refine(val => !val || val.length >= 2, "નામ ઓછામાં ઓછા 2 અક્ષરો હોવા જોઈએ"),
+  gender: z.enum(["M", "F"]).optional(),
+  birthDate: z.date().optional(),
+  height: z.string().optional().refine(val => !val || val.length >= 1, "ઊંચાઈ આપવી જોઈએ"),
+  education: z.string().optional().refine(val => !val || val.length >= 2, "શિક્ષણ આપવું જોઈએ"),
+  occupation: z.string().optional().refine(val => !val || val.length >= 2, "વ્યવસાય આપવો જોઈએ"),
+  location: z.string().optional().refine(val => !val || val.length >= 2, "સ્થાન આપવું જોઈએ"),
+  contact: z.string().optional().refine(val => !val || (val.length >= 10 && val.length <= 15), "સંપર્ક નંબર 10-15 અંકો હોવા જોઈએ"),
   // Allow all other fields to be optional
   birthTime: z.string().optional(),
   birthPlace: z.string().optional(),
