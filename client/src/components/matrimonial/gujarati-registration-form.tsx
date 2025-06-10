@@ -174,7 +174,6 @@ export default function GujaratiRegistrationForm() {
   const maxDate = subYears(new Date(), 18);
 
   const form = useForm<any>({
-    resolver: zodResolver(basicDetailsValidation),
     defaultValues: {
       name: "",
       gender: "M",

@@ -182,7 +182,6 @@ export default function RegistrationForm() {
   const maxDate = subYears(new Date(), 18);
 
   const form = useForm<any>({
-    resolver: zodResolver(basicDetailsValidation),
     defaultValues: {
       name: "",
       gender: "M",
