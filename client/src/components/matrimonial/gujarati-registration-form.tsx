@@ -1,7 +1,5 @@
-import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, useFieldArray } from "react-hook-form";
-import { insertMatrimonialProfileSchema, type InsertMatrimonialProfile } from "@shared/schema";
-import { z } from "zod";
+import { type InsertMatrimonialProfile } from "@shared/schema";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -54,40 +52,7 @@ import TabbedEditForm from "./tabbed-edit-form";
 import { useAuth } from "@/hooks/use-auth";
 import { useLocation } from "wouter";
 
-// Validation schema for basic details only - lenient validation that shows warnings but allows submission
-const basicDetailsValidation = z.object({
-  name: z.string().optional().refine(val => !val || val.length >= 2, "નામ ઓછામાં ઓછા 2 અક્ષરો હોવા જોઈએ"),
-  gender: z.enum(["M", "F"]).optional(),
-  birthDate: z.date().optional(),
-  height: z.string().optional().refine(val => !val || val.length >= 1, "ઊંચાઈ આપવી જોઈએ"),
-  education: z.string().optional().refine(val => !val || val.length >= 2, "શિક્ષણ આપવું જોઈએ"),
-  occupation: z.string().optional().refine(val => !val || val.length >= 2, "વ્યવસાય આપવો જોઈએ"),
-  location: z.string().optional().refine(val => !val || val.length >= 2, "સ્થાન આપવું જોઈએ"),
-  contact: z.string().optional().refine(val => !val || (val.length >= 10 && val.length <= 15), "સંપર્ક નંબર 10-15 અંકો હોવા જોઈએ"),
-  // Allow all other fields to be optional
-  birthTime: z.string().optional(),
-  birthPlace: z.string().optional(),
-  weight: z.string().optional(),
-  bloodGroup: z.string().optional(),
-  isVegetarian: z.boolean().optional(),
-  isMangar: z.boolean().optional(),
-  isSani: z.boolean().optional(),
-  jobDescription: z.string().optional(),
-  income: z.string().optional(),
-  maritalStatus: z.string().optional(),
-  about: z.string().optional(),
-  expectations: z.string().optional(),
-  email: z.string().optional(),
-  fatherName: z.string().optional(),
-  fatherOccupation: z.string().optional(),
-  motherName: z.string().optional(),
-  motherOccupation: z.string().optional(),
-  siblings: z.array(z.any()).optional(),
-  nativePlace: z.string().optional(),
-  mosarPlace: z.string().optional(),
-  mosarContactName: z.string().optional(),
-  mosarContactNumber: z.string().optional(),
-});
+
 
 export default function GujaratiRegistrationForm() {
   const { toast } = useToast();

@@ -1,6 +1,4 @@
 import { useForm, useFieldArray } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
 import { type InsertMatrimonialProfile } from "@shared/schema";
 import { Button } from "@/components/ui/button";
 import {
@@ -57,40 +55,7 @@ import { useLocation } from "wouter";
 
 const MARITAL_STATUS = ["single", "divorced", "widowed"];
 
-// Validation schema for basic details only - lenient validation that shows warnings but allows submission
-const basicDetailsValidation = z.object({
-  name: z.string().optional().refine(val => !val || val.length >= 2, "Name should be at least 2 characters"),
-  gender: z.enum(["M", "F"]).optional(),
-  birthDate: z.date().optional(),
-  height: z.string().optional().refine(val => !val || val.length >= 1, "Height should be provided"),
-  education: z.string().optional().refine(val => !val || val.length >= 2, "Education should be provided"),
-  occupation: z.string().optional().refine(val => !val || val.length >= 2, "Occupation should be provided"),
-  location: z.string().optional().refine(val => !val || val.length >= 2, "Location should be provided"),
-  contact: z.string().optional().refine(val => !val || (val.length >= 10 && val.length <= 15), "Contact should be 10-15 digits"),
-  // Allow all other fields to be optional
-  birthTime: z.string().optional(),
-  birthPlace: z.string().optional(),
-  weight: z.string().optional(),
-  bloodGroup: z.string().optional(),
-  isVegetarian: z.boolean().optional(),
-  isMangar: z.boolean().optional(),
-  isSani: z.boolean().optional(),
-  jobDescription: z.string().optional(),
-  income: z.string().optional(),
-  maritalStatus: z.string().optional(),
-  about: z.string().optional(),
-  expectations: z.string().optional(),
-  email: z.string().optional(),
-  fatherName: z.string().optional(),
-  fatherOccupation: z.string().optional(),
-  motherName: z.string().optional(),
-  motherOccupation: z.string().optional(),
-  siblings: z.array(z.any()).optional(),
-  nativePlace: z.string().optional(),
-  mosarPlace: z.string().optional(),
-  mosarContactName: z.string().optional(),
-  mosarContactNumber: z.string().optional(),
-});
+
 
 export default function RegistrationForm() {
   const { toast } = useToast();
