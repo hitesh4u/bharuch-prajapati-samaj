@@ -306,23 +306,13 @@ export default function RegistrationForm() {
     console.log("Number of photos:", selectedPhotos.length);
     console.log("User authentication state:", user);
     
-    // JavaScript validation only for name field
-    if (!data.name || data.name.trim() === '') {
-      toast({
-        title: "Name Required",
-        description: "Please enter your name before submitting the form.",
-        variant: "destructive",
-      });
-      return;
-    }
-    
     // Debug: Check all form errors
     const formErrors = form.formState.errors;
     console.log("Form validation errors:", formErrors);
     console.log("Form is valid:", form.formState.isValid);
     console.log("Form dirty fields:", form.formState.dirtyFields);
     
-    // Skip field validation for all other fields as requested
+    // Skip field validation as requested
     
     // Check if user is authenticated
     if (!user || !user.id) {

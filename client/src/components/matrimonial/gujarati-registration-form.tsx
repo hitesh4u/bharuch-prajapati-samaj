@@ -319,16 +319,6 @@ export default function GujaratiRegistrationForm() {
     console.log("Number of photos:", selectedPhotos.length);
     console.log("User in state:", user);
     
-    // JavaScript validation only for name field
-    if (!data.name || data.name.trim() === '') {
-      toast({
-        title: "નામ આવશ્યક છે",
-        description: "કૃપા કરીને ફોર્મ સબમિટ કરતા પહેલા તમારું નામ દાખલ કરો.",
-        variant: "destructive",
-      });
-      return;
-    }
-    
     // Check if user is authenticated
     if (!user || !user.id) {
       toast({
