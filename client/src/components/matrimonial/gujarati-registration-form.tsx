@@ -52,7 +52,13 @@ import TabbedEditForm from "./tabbed-edit-form";
 import { useAuth } from "@/hooks/use-auth";
 import { useLocation } from "wouter";
 
-
+// Required field indicator component
+const RequiredField = ({ children }: { children: React.ReactNode }) => (
+  <span>
+    {children}
+    <span className="text-red-500 ml-1">*</span>
+  </span>
+);
 
 export default function GujaratiRegistrationForm() {
   const { toast } = useToast();
@@ -608,7 +614,7 @@ export default function GujaratiRegistrationForm() {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>
-                        પૂરું નામ
+                        <RequiredField>પૂરું નામ</RequiredField>
                       </FormLabel>
                       <FormControl>
                         <Input placeholder="તમારું પૂરું નામ દાખલ કરો" {...field} />
@@ -623,7 +629,7 @@ export default function GujaratiRegistrationForm() {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>
-                        જાતિ
+                        <RequiredField>જાતિ</RequiredField>
                       </FormLabel>
                       <Select value={field.value} onValueChange={field.onChange}>
                         <FormControl>
@@ -650,7 +656,7 @@ export default function GujaratiRegistrationForm() {
                   render={({ field }) => (
                     <FormItem className="flex flex-col">
                       <FormLabel>
-                        જન્મ તારીખ
+                        <RequiredField>જન્મ તારીખ</RequiredField>
                       </FormLabel>
                       <div className="flex-grow">
                         <DatePicker
@@ -1000,7 +1006,7 @@ export default function GujaratiRegistrationForm() {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>
-                    શિક્ષણ
+                    <RequiredField>શિક્ષણ</RequiredField>
                     </FormLabel>
                     <FormControl>
                     <Input placeholder="તમારી શૈક્ષણિક લાયકાત દાખલ કરો" {...field} />
@@ -1015,7 +1021,7 @@ export default function GujaratiRegistrationForm() {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>
-                    વ્યવસાય
+                    <RequiredField>વ્યવસાય</RequiredField>
                     </FormLabel>
                     <FormControl>
                     <Input placeholder="તમારો વ્યવસાય દાખલ કરો" {...field} />
@@ -1064,7 +1070,7 @@ export default function GujaratiRegistrationForm() {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>
-                    હાલનું સરનામું
+                    <RequiredField>હાલનું સરનામું</RequiredField>
                     </FormLabel>
                     <FormControl>
                     <Input placeholder="તમારું હાલનું સરનામું દાખલ કરો" {...field} />
@@ -1139,7 +1145,7 @@ export default function GujaratiRegistrationForm() {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>
-                    વૈવાહિક સ્થિતિ
+                    <RequiredField>વૈવાહિક સ્થિતિ</RequiredField>
                     </FormLabel>
                     <Select value={field.value} onValueChange={field.onChange}>
                       <FormControl>
@@ -1163,7 +1169,7 @@ export default function GujaratiRegistrationForm() {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>
-                    સંપર્ક નંબર
+                    <RequiredField>સંપર્ક નંબર</RequiredField>
                     </FormLabel>
                     <FormControl>
                     <Input placeholder="તમારો સંપર્ક નંબર દાખલ કરો" {...field} />
