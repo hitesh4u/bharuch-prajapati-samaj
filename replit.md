@@ -1,0 +1,131 @@
+# Bharuch Prajapati Samaj Web Application
+
+## Overview
+
+A comprehensive full-stack web application for the Bharuch Prajapati Samaj community, featuring matrimonial services, blood donor management, member administration, and community notifications. The application is built with a modern tech stack and deployed on Replit with PostgreSQL database.
+
+## System Architecture
+
+### Frontend Architecture
+- **Framework**: React 18 with TypeScript
+- **Routing**: Wouter for client-side routing
+- **State Management**: React Query (TanStack Query) for server state
+- **UI Framework**: shadcn/ui components with Radix UI primitives
+- **Styling**: Tailwind CSS with custom theme support
+- **Form Management**: React Hook Form with Zod validation
+- **Internationalization**: i18next for multilingual support (English/Gujarati)
+
+### Backend Architecture
+- **Runtime**: Node.js 20 with TypeScript
+- **Framework**: Express.js
+- **Database**: PostgreSQL 16 with Drizzle ORM
+- **Authentication**: Passport.js with local strategy
+- **Session Management**: Express sessions with memory store
+- **File Upload**: Multer for multipart form handling
+- **API Design**: RESTful endpoints with JSON responses
+
+### Data Storage Solutions
+- **Primary Database**: PostgreSQL with connection pooling
+- **ORM**: Drizzle ORM for type-safe database operations
+- **Migrations**: Custom migration scripts and Drizzle Kit
+- **File Storage**: Local file system with organized directory structure
+- **Backup Strategy**: Automated Excel exports with scheduled backups
+
+## Key Components
+
+### Authentication System
+- Mobile number-based registration (10-15 digits)
+- Role-based access control (admin, user, matrimonial)
+- User approval workflow with admin oversight
+- Session-based authentication with secure password hashing
+
+### Matrimonial Module
+- Profile creation with comprehensive details
+- Photo upload functionality (up to 5 images, 5MB limit)
+- Profile visibility controls and approval workflow
+- Search and filtering capabilities
+- Payment integration for premium features
+
+### Blood Donor Management
+- Donor registration with medical details
+- Search functionality by blood type and location
+- Excel import/export capabilities
+- Active status management
+
+### Member Management
+- Comprehensive member directory
+- Excel-based bulk import functionality
+- Search and filtering by location, education, occupation
+- Committee member designation
+
+### Notification System
+- WhatsApp integration via Twilio API
+- SMS fallback for message delivery
+- Scheduled broadcast functionality
+- Admin notification recipients management
+- Automated notifications for profile approvals
+
+### Administration Panel
+- User management and approval system
+- System settings configuration
+- Payment verification dashboard
+- Analytics and reporting features
+- Bulk operations for data management
+
+## Data Flow
+
+1. **User Registration**: Mobile number → Validation → Database → Admin approval queue
+2. **Profile Creation**: Form submission → Validation → File upload → Database → Admin review
+3. **Search Operations**: User input → Backend filtering → Database query → Results display
+4. **Notifications**: Trigger event → Message queue → Twilio API → Delivery confirmation
+5. **File Operations**: Upload → Validation → Storage → Database reference → URL generation
+
+## External Dependencies
+
+### Core Dependencies
+- **@neondatabase/serverless**: PostgreSQL connection pooling
+- **drizzle-orm**: Type-safe database operations
+- **passport**: Authentication middleware
+- **multer**: File upload handling
+- **twilio**: WhatsApp and SMS messaging
+- **xlsx**: Excel file processing
+
+### UI Libraries
+- **@radix-ui/***: Accessible UI primitives
+- **@tanstack/react-query**: Server state management
+- **react-hook-form**: Form state management
+- **zod**: Runtime type validation
+
+### Development Tools
+- **vite**: Build tool and development server
+- **typescript**: Type safety
+- **tailwindcss**: Utility-first CSS framework
+- **esbuild**: Production bundling
+
+## Deployment Strategy
+
+### Replit Configuration
+- **Runtime**: Node.js 20 with web server capabilities
+- **Database**: PostgreSQL 16 provisioned module
+- **Build Process**: Vite for frontend, esbuild for backend
+- **Port Configuration**: 
+  - Main server: 5000 (internal)
+  - External access: 80 (public)
+  - Development: 3333 (Vite dev server)
+
+### Production Deployment
+- **Platform**: Google Cloud Run (configured in .replit)
+- **Build Command**: `npm run build`
+- **Start Command**: `npm run start`
+- **Environment**: Production mode with optimized builds
+
+### Environment Configuration
+- Development: Relative API URLs, debug logging enabled
+- Production: Absolute URLs, performance optimizations, security hardening
+
+## Changelog
+- June 21, 2025. Initial setup
+
+## User Preferences
+
+Preferred communication style: Simple, everyday language.

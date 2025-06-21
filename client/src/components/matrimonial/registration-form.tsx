@@ -55,6 +55,14 @@ import { useLocation } from "wouter";
 
 const MARITAL_STATUS = ["single", "divorced", "widowed"];
 
+// Required field indicator component
+const RequiredField = ({ children }: { children: React.ReactNode }) => (
+  <span>
+    {children}
+    <span className="text-red-500 ml-1">*</span>
+  </span>
+);
+
 
 
 export default function RegistrationForm() {
@@ -727,7 +735,7 @@ export default function RegistrationForm() {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>
-                        {t("matrimonial.register.form.name")}
+                        <RequiredField>{t("matrimonial.register.form.name")}</RequiredField>
                       </FormLabel>
                       <FormControl>
                         <Input placeholder={t("matrimonial.register.form.namePlaceholder")} {...field} />
@@ -742,7 +750,7 @@ export default function RegistrationForm() {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>
-                        {t("matrimonial.register.form.gender")}
+                        <RequiredField>{t("matrimonial.register.form.gender")}</RequiredField>
                       </FormLabel>
                       <Select onValueChange={field.onChange} value={field.value}>
                         <FormControl>
@@ -765,7 +773,7 @@ export default function RegistrationForm() {
                   render={({ field }) => (
                     <FormItem className="flex flex-col">
                       <FormLabel>
-                        {t("matrimonial.register.form.birthDate")}
+                        <RequiredField>{t("matrimonial.register.form.birthDate")}</RequiredField>
                       </FormLabel>
                       <FormControl>
                         <DatePicker
@@ -1104,7 +1112,7 @@ export default function RegistrationForm() {
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>
-                    {t("matrimonial.register.form.education")}
+                    <RequiredField>{t("matrimonial.register.form.education")}</RequiredField>
                   </FormLabel>
                   <FormControl>
                     <Input placeholder={t("matrimonial.register.form.educationPlaceholder")} {...field} />
@@ -1119,7 +1127,7 @@ export default function RegistrationForm() {
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>
-                    {t("matrimonial.register.form.occupation")}
+                    <RequiredField>{t("matrimonial.register.form.occupation")}</RequiredField>
                   </FormLabel>
                   <FormControl>
                     <Input placeholder={t("matrimonial.register.form.occupationPlaceholder")} {...field} />
@@ -1168,7 +1176,7 @@ export default function RegistrationForm() {
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>
-                    {t("matrimonial.register.form.currentAddress")}
+                    <RequiredField>{t("matrimonial.register.form.currentAddress")}</RequiredField>
                   </FormLabel>
                   <FormControl>
                     <Input placeholder={t("matrimonial.register.form.currentAddressPlaceholder")} {...field} />
@@ -1243,7 +1251,7 @@ export default function RegistrationForm() {
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>
-                    {t("matrimonial.register.form.maritalStatus")}
+                    <RequiredField>{t("matrimonial.register.form.maritalStatus")}</RequiredField>
                   </FormLabel>
                   <Select onValueChange={field.onChange} value={field.value}>
                     <FormControl>
@@ -1269,7 +1277,7 @@ export default function RegistrationForm() {
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>
-                    {t("matrimonial.register.form.contact")}
+                    <RequiredField>{t("matrimonial.register.form.contact")}</RequiredField>
                   </FormLabel>
                   <FormControl>
                     <Input placeholder={t("matrimonial.register.form.contactPlaceholder")} {...field} />
