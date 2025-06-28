@@ -883,7 +883,7 @@ export default function GujaratiRegistrationForm() {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>
-                        માતાનું નામ
+                        <RequiredField>માતાનું નામ</RequiredField>
                       </FormLabel>
                       <FormControl>
                         <Input placeholder="તમારી માતાનું નામ દાખલ કરો" {...field} />
@@ -898,7 +898,7 @@ export default function GujaratiRegistrationForm() {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>
-                        માતાનો વ્યવસાય
+                        <RequiredField>માતાનો વ્યવસાય</RequiredField>
                       </FormLabel>
                       <FormControl>
                         <Input placeholder="તમારી માતાનો વ્યવસાય દાખલ કરો" {...field} />
@@ -941,7 +941,7 @@ export default function GujaratiRegistrationForm() {
                           render={({ field }) => (
                             <FormItem>
                               <FormLabel>
-                                ભાઈ-બહેનનું નામ
+                                <RequiredField>ભાઈ-બહેનનું નામ</RequiredField>
                               </FormLabel>
                               <FormControl>
                                 <Input placeholder="ભાઈ-બહેનનું નામ દાખલ કરો" {...field} />
@@ -956,7 +956,7 @@ export default function GujaratiRegistrationForm() {
                           render={({ field }) => (
                             <FormItem>
                               <FormLabel>
-                                ભાઈ-બહેનનો વ્યવસાય
+                                <RequiredField>ભાઈ-બહેનનો વ્યવસાય</RequiredField>
                               </FormLabel>
                               <FormControl>
                                 <Input placeholder="ભાઈ-બહેનનો વ્યવસાય દાખલ કરો" {...field} />
@@ -971,7 +971,7 @@ export default function GujaratiRegistrationForm() {
                           render={({ field }) => (
                             <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm">
                               <div className="space-y-0.5">
-                                <FormLabel className="text-base">ભાઈ-બહેનની લગ્ન સ્થિતિ</FormLabel>
+                                <FormLabel className="text-base"><RequiredField>ભાઈ-બહેનની લગ્ન સ્થિતિ</RequiredField></FormLabel>
                                 <FormDescription>
                                   પરિણીત છે?
                                 </FormDescription>
@@ -1042,7 +1042,7 @@ export default function GujaratiRegistrationForm() {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>
-                    નોકરી/ધંધાની વિગત
+                    <RequiredField>નોકરી/ધંધાની વિગત</RequiredField>
                     </FormLabel>
                     <FormControl>
                       <Textarea 
@@ -1061,7 +1061,7 @@ export default function GujaratiRegistrationForm() {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>
-                    વાર્ષિક આવક
+                    <RequiredField>વાર્ષિક આવક</RequiredField>
                     </FormLabel>
                     <FormControl>
                     <Input placeholder="તમારી વાર્ષિક આવક દાખલ કરો" {...field} />
@@ -1091,7 +1091,7 @@ export default function GujaratiRegistrationForm() {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>
-                    મૂળ સ્થળ
+                    <RequiredField>મૂળ સ્થળ</RequiredField>
                     </FormLabel>
                     <FormControl>
                     <Input placeholder="તમારું મૂળ સ્થળ દાખલ કરો" {...field} />
@@ -1106,7 +1106,7 @@ export default function GujaratiRegistrationForm() {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>
-                    મોસાળ
+                    <RequiredField>મોસાળ</RequiredField>
                     </FormLabel>
                     <FormControl>
                     <Input placeholder="તમારા મોસાળનું નામ દાખલ કરો" {...field} />
@@ -1121,7 +1121,7 @@ export default function GujaratiRegistrationForm() {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>
-                    મોસાળના સંપર્ક વ્યક્તિનું નામ
+                    <RequiredField>મોસાળના સંપર્ક વ્યક્તિનું નામ</RequiredField>
                     </FormLabel>
                     <FormControl>
                     <Input placeholder="મોસાળના સંપર્ક વ્યક્તિનું નામ દાખલ કરો" {...field} />
@@ -1136,7 +1136,7 @@ export default function GujaratiRegistrationForm() {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>
-                    મોસાળના સંપર્ક વ્યક્તિનો નંબર
+                    <RequiredField>મોસાળના સંપર્ક વ્યક્તિનો નંબર</RequiredField>
                     </FormLabel>
                     <FormControl>
                     <Input placeholder="મોસાળના સંપર્ક વ્યક્તિનો નંબર દાખલ કરો" {...field} />
@@ -1190,7 +1190,7 @@ export default function GujaratiRegistrationForm() {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>
-                    ઈમેલ એડ્રેસ
+                    <RequiredField>ઈમેલ એડ્રેસ</RequiredField>
                     </FormLabel>
                     <FormControl>
                     <Input placeholder="તમારું ઈમેલ એડ્રેસ દાખલ કરો" {...field} />
@@ -1208,7 +1208,7 @@ export default function GujaratiRegistrationForm() {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>
-                      તમારા વિશે
+                      <RequiredField>તમારા વિશે</RequiredField>
                       </FormLabel>
                       <FormControl>
                         <Textarea 
@@ -1227,7 +1227,7 @@ export default function GujaratiRegistrationForm() {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>
-                      જીવનસાથી માટેની અપેક્ષાઓ
+                      <RequiredField>જીવનસાથી માટેની અપેક્ષાઓ</RequiredField>
                       </FormLabel>
                       <FormControl>
                         <Textarea 
@@ -1250,7 +1250,7 @@ export default function GujaratiRegistrationForm() {
                   render={() => (
                     <FormItem>
                       <FormLabel>
-                      પ્રોફાઇલ ફોટો
+                      <RequiredField>પ્રોફાઇલ ફોટો</RequiredField>
                       </FormLabel>
                       <div className="mt-1">
                         <div className="bg-gray-50 border-2 border-dashed border-gray-300 rounded-md p-6">
