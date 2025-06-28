@@ -306,6 +306,12 @@ export default function RegistrationForm() {
     console.log("Number of photos:", selectedPhotos.length);
     console.log("User authentication state:", user);
     
+    // Show confirmation dialog before submitting
+    const confirmSubmit = window.confirm("Please fill all details and check all details before submitting. Are you sure you want to continue?");
+    if (!confirmSubmit) {
+      return; // User cancelled, don't submit
+    }
+    
     // Debug: Check all form errors
     const formErrors = form.formState.errors;
     console.log("Form validation errors:", formErrors);
@@ -1059,7 +1065,7 @@ export default function RegistrationForm() {
                           render={({ field }) => (
                             <FormItem>
                               <FormLabel>
-                                {t("matrimonial.register.form.siblingOccupation")}
+                                <RequiredField>{t("matrimonial.register.form.siblingOccupation")}</RequiredField>
                               </FormLabel>
                               <FormControl>
                                 <Input placeholder={t("matrimonial.register.form.siblingOccupationPlaceholder")} {...field} />
@@ -1074,7 +1080,7 @@ export default function RegistrationForm() {
                           render={({ field }) => (
                             <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
                               <div className="space-y-0.5">
-                                <FormLabel className="text-base">{t("matrimonial.register.form.siblingMaritalStatus")}</FormLabel>
+                                <FormLabel className="text-base"><RequiredField>{t("matrimonial.register.form.siblingMaritalStatus")}</RequiredField></FormLabel>
                                 <FormDescription>
                                   {t("matrimonial.register.form.isSiblingMarried")}
                                 </FormDescription>
@@ -1142,7 +1148,7 @@ export default function RegistrationForm() {
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>
-                    {t("matrimonial.register.form.jobDescription")}
+                    <RequiredField>{t("matrimonial.register.form.jobDescription")}</RequiredField>
                   </FormLabel>
                   <FormControl>
                     <Textarea
@@ -1161,7 +1167,7 @@ export default function RegistrationForm() {
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>
-                    {t("matrimonial.register.form.income")}
+                    <RequiredField>{t("matrimonial.register.form.income")}</RequiredField>
                   </FormLabel>
                   <FormControl>
                     <Input placeholder={t("matrimonial.register.form.incomePlaceholder")} {...field} />
@@ -1191,7 +1197,7 @@ export default function RegistrationForm() {
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>
-                    {t("matrimonial.register.form.nativePlace")}
+                    <RequiredField>{t("matrimonial.register.form.nativePlace")}</RequiredField>
                   </FormLabel>
                   <FormControl>
                     <Input placeholder={t("matrimonial.register.form.nativePlacePlaceholder")} {...field} />
@@ -1206,7 +1212,7 @@ export default function RegistrationForm() {
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>
-                    {t("matrimonial.register.form.mosarPlace")}
+                    <RequiredField>{t("matrimonial.register.form.mosarPlace")}</RequiredField>
                   </FormLabel>
                   <FormControl>
                     <Input placeholder={t("matrimonial.register.form.mosarPlacePlaceholder")} {...field} />
@@ -1221,7 +1227,7 @@ export default function RegistrationForm() {
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>
-                    {t("matrimonial.register.form.mosarContactName")}
+                    <RequiredField>{t("matrimonial.register.form.mosarContactName")}</RequiredField>
                   </FormLabel>
                   <FormControl>
                     <Input placeholder={t("matrimonial.register.form.mosarContactNamePlaceholder")} {...field} />
@@ -1236,7 +1242,7 @@ export default function RegistrationForm() {
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>
-                    {t("matrimonial.register.form.mosarContactNumber")}
+                    <RequiredField>{t("matrimonial.register.form.mosarContactNumber")}</RequiredField>
                   </FormLabel>
                   <FormControl>
                     <Input placeholder={t("matrimonial.register.form.mosarContactNumberPlaceholder")} {...field} />
@@ -1292,7 +1298,7 @@ export default function RegistrationForm() {
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>
-                    {t("matrimonial.register.form.email")}
+                    <RequiredField>{t("matrimonial.register.form.email")}</RequiredField>
                   </FormLabel>
                   <FormControl>
                     <Input placeholder={t("matrimonial.register.form.emailPlaceholder")} {...field} />
@@ -1308,7 +1314,7 @@ export default function RegistrationForm() {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>
-                      {t("matrimonial.register.form.about")}
+                      <RequiredField>{t("matrimonial.register.form.about")}</RequiredField>
                     </FormLabel>
                     <FormControl>
                       <Textarea
@@ -1327,7 +1333,7 @@ export default function RegistrationForm() {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>
-                      {t("matrimonial.register.form.expectations")}
+                      <RequiredField>{t("matrimonial.register.form.expectations")}</RequiredField>
                     </FormLabel>
                     <FormControl>
                       <Textarea
