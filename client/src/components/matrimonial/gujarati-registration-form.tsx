@@ -319,6 +319,12 @@ export default function GujaratiRegistrationForm() {
     console.log("Number of photos:", selectedPhotos.length);
     console.log("User in state:", user);
     
+    // Show confirmation dialog before submitting
+    const confirmSubmit = window.confirm("કૃપા કરીને તમામ વિગતો ભરો અને તમામ વિગતો તપાસો. શું તમે આગળ વધવા માંગો છો?");
+    if (!confirmSubmit) {
+      return; // User cancelled, don't submit
+    }
+    
     // Check if user is authenticated
     if (!user || !user.id) {
       toast({
@@ -685,7 +691,7 @@ export default function GujaratiRegistrationForm() {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>
-                        જન્મ સમય
+                        <RequiredField>જન્મ સમય</RequiredField>
                       </FormLabel>
                       <div className="mt-1">
                         <Input 
@@ -704,7 +710,7 @@ export default function GujaratiRegistrationForm() {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>
-                        જન્મ સ્થળ
+                        <RequiredField>જન્મ સ્થળ</RequiredField>
                       </FormLabel>
                       <FormControl>
                         <Input placeholder="તમારું જન્મ સ્થળ દાખલ કરો" {...field} />
@@ -719,7 +725,7 @@ export default function GujaratiRegistrationForm() {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>
-                        ઊંચાઈ
+                        <RequiredField>ઊંચાઈ</RequiredField>
                       </FormLabel>
                       <FormControl>
                         <Input placeholder="તમારી ઊંચાઈ સેમીમાં દાખલ કરો" {...field} />
@@ -734,7 +740,7 @@ export default function GujaratiRegistrationForm() {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>
-                        વજન
+                        <RequiredField>વજન</RequiredField>
                       </FormLabel>
                       <FormControl>
                         <Input placeholder="તમારું વજન કિલોગ્રામમાં દાખલ કરો" {...field} />
@@ -749,7 +755,7 @@ export default function GujaratiRegistrationForm() {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>
-                        રક્તજૂથ
+                        <RequiredField>રક્તજૂથ</RequiredField>
                       </FormLabel>
                       <Select value={field.value} onValueChange={field.onChange}>
                         <FormControl>
@@ -775,7 +781,7 @@ export default function GujaratiRegistrationForm() {
                   render={({ field }) => (
                     <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm">
                       <div className="space-y-0.5">
-                        <FormLabel className="text-base">શાકાહારી</FormLabel>
+                        <FormLabel className="text-base"><RequiredField>શાકાહારી</RequiredField></FormLabel>
                         <FormDescription>
                           ખોરાકની પસંદગી
                         </FormDescription>
@@ -795,7 +801,7 @@ export default function GujaratiRegistrationForm() {
                   render={({ field }) => (
                     <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm">
                       <div className="space-y-0.5">
-                        <FormLabel className="text-base">મંગળ</FormLabel>
+                        <FormLabel className="text-base"><RequiredField>મંગળ</RequiredField></FormLabel>
                         <FormDescription>
                           શું તમારી જન્મકુંડળીમાં મંગળ છે?
                         </FormDescription>
@@ -815,7 +821,7 @@ export default function GujaratiRegistrationForm() {
                   render={({ field }) => (
                     <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm">
                       <div className="space-y-0.5">
-                        <FormLabel className="text-base">શનિ</FormLabel>
+                        <FormLabel className="text-base"><RequiredField>શનિ</RequiredField></FormLabel>
                         <FormDescription>
                           શું તમારી જન્મકુંડળીમાં શનિ છે?
                         </FormDescription>
@@ -847,7 +853,7 @@ export default function GujaratiRegistrationForm() {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>
-                        પિતાનું નામ
+                        <RequiredField>પિતાનું નામ</RequiredField>
                       </FormLabel>
                       <FormControl>
                         <Input placeholder="તમારા પિતાનું નામ દાખલ કરો" {...field} />
@@ -862,7 +868,7 @@ export default function GujaratiRegistrationForm() {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>
-                        પિતાનો વ્યવસાય
+                        <RequiredField>પિતાનો વ્યવસાય</RequiredField>
                       </FormLabel>
                       <FormControl>
                         <Input placeholder="તમારા પિતાનો વ્યવસાય દાખલ કરો" {...field} />
