@@ -4,6 +4,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Input } from "@/components/ui/input";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import {
   Select,
   SelectContent,
@@ -90,13 +91,20 @@ export default function AllProfiles() {
       });
       return { previousProfiles };
     },
-    onError: (err, variables, context) => {
+    onError: (err: any, variables, context) => {
       if (context?.previousProfiles) {
         queryClient.setQueryData(["/api/matrimonial/profiles/admin/all"], context.previousProfiles);
       }
+      
+      // Handle specific validation error from backend
+      let errorMessage = "Failed to update profile visibility";
+      if (err.message && err.message.includes("Cannot hide approved profiles")) {
+        errorMessage = "Cannot hide approved profiles with verified payments";
+      }
+      
       toast({
         title: "Error",
-        description: "Failed to update profile visibility",
+        description: errorMessage,
         variant: "destructive",
       });
     },
@@ -289,14 +297,39 @@ export default function AllProfiles() {
                     <div className="text-sm text-muted-foreground">
                       {profile.isVisible ? 'Visible' : 'Hidden'}
                     </div>
-                    <Switch
-                      checked={Boolean(profile.isVisible)}
-                      onCheckedChange={(checked: boolean) =>
-                        visibilityMutation.mutate({ id: profile.id, isVisible: checked })
-                      }
-                      disabled={visibilityMutation.isPending}
-                      className="scale-80"
-                    />
+                    <TooltipProvider>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <div>
+                            <Switch
+                              checked={Boolean(profile.isVisible)}
+                              onCheckedChange={(checked: boolean) => {
+                                // Check if trying to hide an approved paid profile
+                                if (!checked && 
+                                    profile.status === 'approved' && 
+                                    (profile.paymentStatus === 'paid' || profile.paymentStatus === 'verified')) {
+                                  toast({
+                                    title: "Cannot Hide Profile",
+                                    description: "This profile has been paid for and approved. Cannot hide approved profiles with verified payments.",
+                                    variant: "destructive",
+                                  });
+                                  return;
+                                }
+                                visibilityMutation.mutate({ id: profile.id, isVisible: checked });
+                              }}
+                              disabled={visibilityMutation.isPending}
+                              className="scale-80"
+                            />
+                          </div>
+                        </TooltipTrigger>
+                        {profile.status === 'approved' && 
+                         (profile.paymentStatus === 'paid' || profile.paymentStatus === 'verified') && (
+                          <TooltipContent>
+                            <p>Cannot hide approved profiles with verified payments</p>
+                          </TooltipContent>
+                        )}
+                      </Tooltip>
+                    </TooltipProvider>
                   </div>
                 </div>
                 

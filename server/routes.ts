@@ -1534,6 +1534,21 @@ app.post("/api/payments/manual-update/:profileId", async (req, res) => {
     }
 
     try {
+      // First get the current profile to check its status
+      const currentProfile = await storage.getMatrimonialProfile(profileId);
+      if (!currentProfile) {
+        return res.status(404).json({ error: "Profile not found" });
+      }
+
+      // Prevent hiding approved profiles that have been paid
+      if (!result.data.isVisible && 
+          currentProfile.status === 'approved' && 
+          (currentProfile.paymentStatus === 'paid' || currentProfile.paymentStatus === 'verified')) {
+        return res.status(400).json({ 
+          error: "Cannot hide approved profiles with verified payments. This profile has been paid for and approved." 
+        });
+      }
+
       const profile = await storage.updateProfileVisibility(profileId, result.data);
       if (!profile) {
         return res.status(404).json({ error: "Profile not found" });
