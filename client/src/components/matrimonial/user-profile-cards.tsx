@@ -117,7 +117,7 @@ export function UserProfileCards() {
   return (
     <div className="space-y-6 pb-8">
       {/* Status notification for pending profiles */}
-      {userProfiles.some((profile: MatrimonialProfile) => profile.status === 'pending' || profile.paymentStatus !== 'paid') && (
+      {userProfiles.some((profile: MatrimonialProfile) => profile.status === 'pending' || (profile.paymentStatus !== 'paid' && profile.paymentStatus !== 'verified')) && (
         <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 mb-6">
           <div className="flex items-start">
             <div className="flex-shrink-0">
