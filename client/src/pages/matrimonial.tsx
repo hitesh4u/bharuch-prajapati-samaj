@@ -111,12 +111,36 @@ export default function Matrimonial() {
   const { t } = useTranslation('matrimonial');
   const [location] = useLocation();
   const [activeTab, setActiveTab] = useState<string>("search");
-  const { isMatrimonialUser, isAdmin, isRegularUser } = useAuth();
+  const { isMatrimonialUser, isAdmin, isRegularUser, user } = useAuth();
+  const [hasApprovedProfile, setHasApprovedProfile] = useState(false);
 
-  // User with just "user" role can only access the registration tab
-  // Admin and Matrimonial users can access both search and register tabs
-  const hasSearchAccess = isMatrimonialUser() || isAdmin();
-  const registerOnly = isRegularUser() && !isMatrimonialUser() && !isAdmin();
+  // Check if user has approved matrimonial profiles
+  useEffect(() => {
+    const checkApprovedProfile = async () => {
+      if (!user?.id) return;
+      
+      try {
+        const response = await fetch('/api/matrimonial/profiles/user');
+        if (response.ok) {
+          const profiles = await response.json();
+          const hasApproved = profiles.some((profile: any) => 
+            profile.status === 'approved' && 
+            (profile.paymentStatus === 'paid' || profile.paymentStatus === 'verified')
+          );
+          setHasApprovedProfile(hasApproved);
+        }
+      } catch (error) {
+        console.error('Failed to check approved profiles:', error);
+      }
+    };
+
+    checkApprovedProfile();
+  }, [user]);
+
+  // User with approved profile, matrimonial role, or admin can access search
+  // Regular users without approved profiles can only access registration
+  const hasSearchAccess = isMatrimonialUser() || isAdmin() || hasApprovedProfile;
+  const registerOnly = isRegularUser() && !isMatrimonialUser() && !isAdmin() && !hasApprovedProfile;
 
   useEffect(() => {
     // If user only has access to register tab, set it active automatically
@@ -136,7 +160,10 @@ export default function Matrimonial() {
       {registerOnly && (
         <Alert className="mb-6">
           <AlertDescription>
-            તમે હાલમાં ફક્ત રજીસ્ટર અને એક પ્રોફાઇલ જોઈ શકો છો. શોધ માટે પેમેન્ટ પૂર્ણ કરો.
+            {hasApprovedProfile 
+              ? "તમારી પ્રોફાઇલ એપ્રુવ છે. હવે તમે બીજી પ્રોફાઇલ શોધી શકો છો."
+              : "તમે હાલમાં ફક્ત રજીસ્ટર અને એક પ્રોફાઇલ જોઈ શકો છો. શોધ માટે પેમેન્ટ પૂર્ણ કરો."
+            }
           </AlertDescription>
         </Alert>
       )}
