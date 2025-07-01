@@ -591,17 +591,17 @@ export default function TabbedEditForm({
                 )}
                 
                 {/* Location */}
-                {profile?.location && (
-                  <div className="flex items-center gap-2">
-                    <div className="flex-shrink-0 w-8 h-8 flex items-center justify-center rounded-full bg-emerald-100">
-                      <MapPin className="h-4 w-4 text-emerald-700" />
-                    </div>
-                    <div>
-                      <p className="text-xs text-gray-500">{t('matrimonial.location', 'Location')}</p>
-                      <p className="text-sm font-medium truncate max-w-[120px]">{profile.location}</p>
-                    </div>
+                <div className="flex items-center gap-2">
+                  <div className="flex-shrink-0 w-8 h-8 flex items-center justify-center rounded-full bg-emerald-100">
+                    <MapPin className="h-4 w-4 text-emerald-700" />
                   </div>
-                )}
+                  <div>
+                    <p className="text-xs text-gray-500">{t('matrimonial.location', 'Location')}</p>
+                    <p className="text-sm font-medium truncate max-w-[120px]">
+                      {profile?.location || t("common.notProvided", "Not Provided")}
+                    </p>
+                  </div>
+                </div>
                 
                 {/* Marital Status */}
                 {profile?.maritalStatus && (

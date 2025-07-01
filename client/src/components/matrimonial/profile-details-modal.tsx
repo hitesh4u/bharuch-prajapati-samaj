@@ -412,7 +412,7 @@ export default function ProfileDetailsModal({
                   </div>
                   <div>
                     <div className="text-xs text-green-700/70 font-medium">{t("matrimonial.register.form.location", "Current Location")}</div>
-                    <div className="font-medium">{profile.location}</div>
+                    <div className="font-medium">{profile.location || t("common.notProvided", "Not Provided")}</div>
                   </div>
                 </div>
                 

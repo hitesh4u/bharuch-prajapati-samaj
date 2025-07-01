@@ -339,7 +339,9 @@ export function UserProfileCards() {
               </div>
               <div className="bg-gray-50 p-2 sm:p-3 rounded-md col-span-2">
                 <div className="text-xs text-gray-500 mb-0.5">{t("matrimonial:location", "Location")}</div>
-                <div className="font-medium text-sm sm:text-base line-clamp-1">{profile.location}</div>
+                <div className="font-medium text-sm sm:text-base line-clamp-1">
+                  {profile.location || t("common.notProvided", "Not Provided")}
+                </div>
               </div>
             </div>
           </div>
