@@ -50,11 +50,22 @@ function calculateAge(birthDate: Date): number {
 }
 
 export default function AllProfiles() {
-  const { data: profiles, isLoading } = useQuery<MatrimonialProfile[]>({
+  const { data: profiles, isLoading, error } = useQuery<MatrimonialProfile[]>({
     queryKey: ["/api/matrimonial/profiles/admin/all"],
     queryFn: async () => {
+      console.log("Fetching admin profiles...");
       const res = await apiRequest("GET", "/api/matrimonial/profiles/admin/all");
-      return res.json();
+      
+      if (!res.ok) {
+        console.error("Admin profiles API error:", res.status, res.statusText);
+        const errorData = await res.json().catch(() => ({ error: "Unknown error" }));
+        console.error("Error details:", errorData);
+        throw new Error(`Failed to fetch profiles: ${errorData.error || res.statusText}`);
+      }
+      
+      const data = await res.json();
+      console.log("Admin profiles received:", data?.length || 0, "profiles");
+      return data;
     },
   });
 
@@ -179,6 +190,25 @@ export default function AllProfiles() {
             </div>
           </Card>
         ))}
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="text-center py-12 bg-red-50 rounded-lg border border-red-200">
+        <User className="mx-auto h-12 w-12 text-red-400 mb-4" />
+        <h3 className="text-lg font-medium text-red-900 mb-2">Error Loading Profiles</h3>
+        <p className="text-red-600 mb-4">
+          {error.message || "Failed to load matrimonial profiles"}
+        </p>
+        <Button 
+          onClick={() => queryClient.invalidateQueries({ queryKey: ["/api/matrimonial/profiles/admin/all"] })}
+          variant="outline"
+          className="border-red-300 text-red-700 hover:bg-red-100"
+        >
+          Try Again
+        </Button>
       </div>
     );
   }
