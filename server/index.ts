@@ -18,11 +18,26 @@ const app = express();
 app.use(express.json({ limit: '10mb' })); // Increased limit for large profile images
 app.use(express.urlencoded({ extended: false, limit: '10mb' }));
 
-// Set proper headers for all responses
+// Set proper headers for all responses including CORS for deployment
 app.use((req, res, next) => {
+  // Enable CORS for deployed environments
+  if (process.env.NODE_ENV === 'production') {
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+    res.setHeader('Access-Control-Allow-Credentials', 'true');
+  }
+  
   if (req.path.startsWith('/api')) {
     res.setHeader('Content-Type', 'application/json');
   }
+  
+  // Handle preflight requests
+  if (req.method === 'OPTIONS') {
+    res.status(200).end();
+    return;
+  }
+  
   next();
 });
 
@@ -112,9 +127,10 @@ app.use((req, res, next) => {
       });
     }
 
-    const PORT = parseInt(process.env.PORT || "3333");
+    const PORT = parseInt(process.env.PORT || "5000");
     server.listen(PORT, "0.0.0.0", () => {
       log(`Server started and serving on 0.0.0.0:${PORT}`);
+      log(`Environment: ${app.get("env") || 'development'}`);
       log(`Repl URL: ${process.env.REPL_SLUG ? `https://${process.env.REPL_SLUG}.${process.env.REPL_OWNER}.repl.co` : 'localhost'}`);
 
       // Start the WhatsApp broadcast scheduler
