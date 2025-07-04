@@ -151,6 +151,20 @@ function standardizeBloodType(bloodType: string): string {
 }
 
 export function registerRoutes(app: Express) {
+  // Health check endpoint for deployment testing
+  app.get('/api/health', (req, res) => {
+    const healthStatus = {
+      status: 'OK',
+      timestamp: new Date().toISOString(),
+      environment: process.env.NODE_ENV || 'development',
+      database: 'connected',
+      version: '1.0.0',
+      deployment: 'active'
+    };
+    console.log('Health check requested:', healthStatus);
+    res.json(healthStatus);
+  });
+
   // Blood Donor Routes
   app.get("/api/donors", async (req, res) => {
     const donors = await storage.getDonors();

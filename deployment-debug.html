@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deployment Debug Tool</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test { margin: 10px 0; padding: 10px; border: 1px solid #ccc; }
+        .success { background-color: #d4edda; }
+        .error { background-color: #f8d7da; }
+        .info { background-color: #d1ecf1; }
+        pre { background: #f8f9fa; padding: 10px; overflow-x: auto; }
+        button { padding: 8px 16px; margin: 5px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <h1>🔧 Deployment Debug Tool</h1>
+    <p>Use this tool to test API connectivity on your deployed site.</p>
+    
+    <div id="results"></div>
+    
+    <h2>Test API Endpoints</h2>
+    
+    <button onclick="testHealth()">Test Health Check</button>
+    <button onclick="testMatrimonialSettings()">Test Matrimonial Settings</button>
+    <button onclick="testMatrimonialProfiles()">Test Matrimonial Profiles</button>
+    <button onclick="testAdminProfiles()">Test Admin Profiles</button>
+    
+    <h2>Environment Info</h2>
+    <div class="test info">
+        <strong>Current URL:</strong> <span id="currentUrl"></span><br>
+        <strong>User Agent:</strong> <span id="userAgent"></span><br>
+        <strong>Timestamp:</strong> <span id="timestamp"></span>
+    </div>
+
+    <script>
+        // Set environment info
+        document.getElementById('currentUrl').textContent = window.location.origin;
+        document.getElementById('userAgent').textContent = navigator.userAgent;
+        document.getElementById('timestamp').textContent = new Date().toISOString();
+        
+        function addResult(title, status, data) {
+            const results = document.getElementById('results');
+            const div = document.createElement('div');
+            div.className = `test ${status}`;
+            div.innerHTML = `
+                <h3>${title}</h3>
+                <pre>${JSON.stringify(data, null, 2)}</pre>
+            `;
+            results.appendChild(div);
+        }
+        
+        async function testHealth() {
+            try {
+                console.log('🧪 Testing Health Endpoint...');
+                const response = await fetch('/api/health', {
+                    method: 'GET',
+                    headers: {
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                const responseData = {
+                    status: response.status,
+                    statusText: response.statusText,
+                    url: response.url,
+                    headers: Object.fromEntries(response.headers.entries()),
+                    contentType: response.headers.get('content-type')
+                };
+                
+                console.log('Health response data:', responseData);
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    addResult('✅ Health Check', 'success', { response: responseData, data });
+                } else {
+                    const text = await response.text();
+                    addResult('❌ Health Check Failed', 'error', { response: responseData, body: text });
+                }
+            } catch (error) {
+                console.error('Health check error:', error);
+                addResult('💥 Health Check Error', 'error', { error: error.message });
+            }
+        }
+        
+        async function testMatrimonialSettings() {
+            try {
+                console.log('🧪 Testing Matrimonial Settings...');
+                const response = await fetch('/api/settings/matrimonial-visibility', {
+                    method: 'GET',
+                    headers: {
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                const responseData = {
+                    status: response.status,
+                    statusText: response.statusText,
+                    url: response.url,
+                    contentType: response.headers.get('content-type')
+                };
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    addResult('✅ Matrimonial Settings', 'success', { response: responseData, data });
+                } else {
+                    const text = await response.text();
+                    addResult('❌ Matrimonial Settings Failed', 'error', { response: responseData, body: text.substring(0, 500) });
+                }
+            } catch (error) {
+                addResult('💥 Matrimonial Settings Error', 'error', { error: error.message });
+            }
+        }
+        
+        async function testMatrimonialProfiles() {
+            try {
+                console.log('🧪 Testing Matrimonial Profiles...');
+                const response = await fetch('/api/matrimonial/profiles', {
+                    method: 'GET',
+                    headers: {
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                const responseData = {
+                    status: response.status,
+                    statusText: response.statusText,
+                    url: response.url,
+                    contentType: response.headers.get('content-type')
+                };
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    addResult('✅ Matrimonial Profiles', 'success', { 
+                        response: responseData, 
+                        profileCount: Array.isArray(data) ? data.length : 'Not an array',
+                        sampleData: Array.isArray(data) ? data.slice(0, 2) : data 
+                    });
+                } else {
+                    const text = await response.text();
+                    addResult('❌ Matrimonial Profiles Failed', 'error', { response: responseData, body: text.substring(0, 500) });
+                }
+            } catch (error) {
+                addResult('💥 Matrimonial Profiles Error', 'error', { error: error.message });
+            }
+        }
+        
+        async function testAdminProfiles() {
+            try {
+                console.log('🧪 Testing Admin Profiles...');
+                const response = await fetch('/api/matrimonial/profiles/admin/all', {
+                    method: 'GET',
+                    headers: {
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json'
+                    },
+                    credentials: 'include'
+                });
+                
+                const responseData = {
+                    status: response.status,
+                    statusText: response.statusText,
+                    url: response.url,
+                    contentType: response.headers.get('content-type')
+                };
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    addResult('✅ Admin Profiles', 'success', { 
+                        response: responseData, 
+                        profileCount: Array.isArray(data) ? data.length : 'Not an array',
+                        sampleData: Array.isArray(data) ? data.slice(0, 2) : data 
+                    });
+                } else {
+                    const text = await response.text();
+                    addResult('❌ Admin Profiles Failed', 'error', { response: responseData, body: text.substring(0, 500) });
+                }
+            } catch (error) {
+                addResult('💥 Admin Profiles Error', 'error', { error: error.message });
+            }
+        }
+        
+        // Auto-run basic tests
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                testHealth();
+                setTimeout(() => testMatrimonialSettings(), 1000);
+            }, 500);
+        });
+    </script>
+</body>
+</html>

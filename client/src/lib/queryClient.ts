@@ -60,7 +60,7 @@ export async function apiRequest(
   const baseUrl = getApiBaseUrl();
   const fullUrl = baseUrl + url;
   
-  console.log(`Making ${method} request to ${fullUrl}`, 
+  console.log(`🔄 Making ${method} request to ${fullUrl}`, 
     data ? { ...data, password: data.hasOwnProperty('password') ? '[REDACTED]' : undefined } : 'No data'
   );
 
@@ -68,11 +68,24 @@ export async function apiRequest(
     method,
     headers: {
       'Content-Type': 'application/json',
-      'Accept': 'application/json'
+      'Accept': 'application/json',
+      'Cache-Control': 'no-cache'
     },
     body: data ? JSON.stringify(data) : undefined,
     credentials: "include",
   });
+
+  console.log(`📡 Response Status: ${res.status} ${res.statusText}`);
+  console.log(`📡 Response URL: ${res.url}`);
+  console.log(`📡 Response Headers:`, Object.fromEntries(res.headers.entries()));
+  
+  // Check for HTML response (indicates frontend serving instead of API)
+  const contentType = res.headers.get('content-type');
+  if (contentType && contentType.includes('text/html')) {
+    console.error('🚨 DEPLOYMENT ISSUE: Received HTML instead of JSON!');
+    console.error('🚨 This means the request is hitting the frontend instead of API routes');
+    console.error('🚨 Check deployment configuration and API routing');
+  }
 
   await throwIfResNotOk(res);
   return res;
