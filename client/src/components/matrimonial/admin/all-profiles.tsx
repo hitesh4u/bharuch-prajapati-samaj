@@ -60,7 +60,7 @@ export default function AllProfiles() {
         console.error("Admin profiles API error:", res.status, res.statusText);
         const errorData = await res.json().catch(() => ({ error: "Unknown error" }));
         console.error("Error details:", errorData);
-        throw new Error(`Failed to fetch profiles: ${errorData.error || res.statusText}`);
+        throw new Error(`${errorData.message || errorData.error || res.statusText}`);
       }
       
       const data = await res.json();

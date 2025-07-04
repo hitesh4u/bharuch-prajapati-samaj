@@ -1,6 +1,6 @@
 import { matrimonialProfiles, type MatrimonialProfile, type InsertMatrimonialProfile, type SearchMatrimonialProfile, type UpdateProfileVisibility, donors, type Donor, type SearchDonor, type InsertDonor, profileViews, type ProfileView, users, type User, systemSettings, type SystemSetting, members, type Member, type InsertMember, type SearchMember, whatsappBroadcasts, type WhatsappBroadcast, type InsertWhatsappBroadcast, notifications, type Notification, type InsertNotification, paymentTransactions, type PaymentTransaction, type InsertPaymentTransaction, type UpdatePaymentStatus, type UpdateProfileStatus, committeeMembers, type CommitteeMember, type InsertCommitteeMember } from "@shared/schema";
 import { db } from "./db";
-import { and, ilike, eq, between, or, sql, desc, count, lte, gte, type SQL } from "drizzle-orm";
+import { and, ilike, eq, between, or, sql, desc, count, lte, gte, asc, type SQL } from "drizzle-orm";
 import { sendBroadcast, isTwilioConfigured } from './utils/twilio';
 import { sendNotification, sendProfileCreationNotification, sendProfileApprovalNotification, sendProfileRejectionNotification, sendPaymentReceivedNotification, sendNewUserRegisteredNotification, sendNewMatrimonialProfileNotification } from './utils/notifications';
 
@@ -15,7 +15,8 @@ export interface IStorage {
   updateMatrimonialProfile(id: number, profile: Partial<MatrimonialProfile>): Promise<MatrimonialProfile>;
   updateProfileVisibility(id: number, status: UpdateProfileVisibility): Promise<MatrimonialProfile>;
   updateProfileStatus(id: number, status: UpdateProfileStatus): Promise<MatrimonialProfile>;
-  getAllProfiles(): Promise<MatrimonialProfile[]>;
+  getAllProfiles(limit?: number, offset?: number): Promise<MatrimonialProfile[]>;
+  getProfilesCount(): Promise<number>;
   
   // Payment related methods
   updateProfilePaymentStatus(id: number, status: UpdatePaymentStatus): Promise<MatrimonialProfile>;
@@ -540,11 +541,26 @@ export class DatabaseStorage implements IStorage {
     }
   }
 
-  async getAllProfiles(): Promise<MatrimonialProfile[]> {
-    return await db
+  async getAllProfiles(limit?: number, offset?: number): Promise<MatrimonialProfile[]> {
+    const baseQuery = db
       .select()
       .from(matrimonialProfiles)
       .orderBy(desc(matrimonialProfiles.createdAt));
+    
+    if (limit && offset) {
+      return await baseQuery.limit(limit).offset(offset);
+    } else if (limit) {
+      return await baseQuery.limit(limit);
+    }
+    
+    return await baseQuery;
+  }
+
+  async getProfilesCount(): Promise<number> {
+    const result = await db
+      .select({ count: count() })
+      .from(matrimonialProfiles);
+    return result[0].count;
   }
 
   // Adding blood donor methods

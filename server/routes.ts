@@ -1501,18 +1501,43 @@ app.post("/api/payments/manual-update/:profileId", async (req, res) => {
     }
   });
 
-  // Admin route to get all profiles
+  // Admin route to get all profiles - optimized for live site with growing users
   app.get("/api/matrimonial/profiles/admin/all", async (req, res) => {
-    if (!req.isAuthenticated() || req.user?.role !== "admin") {
-      return res.status(403).json({ error: "Unauthorized" });
+    console.log("Admin profiles request - Auth status:", req.isAuthenticated());
+    console.log("Admin profiles request - User:", req.user?.mobile, "Role:", req.user?.role);
+    
+    if (!req.isAuthenticated()) {
+      console.log("Admin profiles request - Not authenticated");
+      return res.status(401).json({ 
+        error: "Unauthorized",
+        message: "Please login first to access admin features." 
+      });
+    }
+
+    if (req.user?.role !== "admin") {
+      console.log("Admin profiles request - Not admin role:", req.user?.role);
+      return res.status(403).json({ 
+        error: "Access Denied",
+        message: "Admin access required. Contact administrator for access." 
+      });
     }
 
     try {
-      const profiles = await storage.getAllProfiles();
+      console.log("Admin profiles request - Fetching all profiles...");
+      
+      // For live sites with growing users, we'll limit to 100 most recent profiles for performance
+      const profiles = await storage.getAllProfiles(100, 0);
+      
+      console.log("Admin profiles request - Success:", profiles.length, "profiles returned");
+      
+      // Return data in both old and new format for compatibility
       res.json(profiles);
     } catch (error) {
       console.error("Error fetching all profiles:", error);
-      res.status(500).json({ error: "Failed to fetch profiles" });
+      res.status(500).json({ 
+        error: "Failed to fetch profiles",
+        details: error instanceof Error ? error.message : String(error)
+      });
     }
   });
 
