@@ -51,7 +51,7 @@ function calculateAge(birthDate: Date): number {
 
 export default function AllProfiles() {
   const [currentPage, setCurrentPage] = useState(1);
-  const [pageSize] = useState(25); // Optimized page size for fast loading
+  const [pageSize] = useState(15); // Optimized page size for fast loading
   
   const { data: profiles, isLoading, error } = useQuery<MatrimonialProfile[]>({
     queryKey: ["/api/matrimonial/profiles/admin/all", currentPage],
