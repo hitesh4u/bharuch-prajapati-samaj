@@ -1541,7 +1541,7 @@ app.post("/api/payments/manual-update/:profileId", async (req, res) => {
       
       // Add pagination parameters for better performance
       const page = parseInt(req.query.page as string) || 1;
-      const limit = parseInt(req.query.limit as string) || 15; // Reduced for faster loading
+      const limit = parseInt(req.query.limit as string) || 10; // Reduced for faster loading
       const offset = (page - 1) * limit;
       
       console.log(`Admin profiles request - Page: ${page}, Limit: ${limit}, Offset: ${offset}`);
