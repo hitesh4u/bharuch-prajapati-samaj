@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useState, useEffect, useCallback } from "react";
+import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import type { MatrimonialProfile, SearchMatrimonialProfile } from "@shared/schema";
 import { Card } from "@/components/ui/card";
 import { apiRequest, queryClient } from "@/lib/queryClient";
@@ -38,32 +38,66 @@ export default function MatrimonialProfileList({ searchCriteria }: ProfileListPr
     enabled: !!user, // Only run this query if user is logged in
   });
 
-  // Fetch profiles
-  const { data: profiles, isLoading: profilesLoading } = useQuery<MatrimonialProfile[]>({
+  // Fetch profiles with infinite scroll
+  const {
+    data: profilesData,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+    isLoading: profilesLoading,
+    error
+  } = useInfiniteQuery({
     queryKey: ["/api/matrimonial/profiles/search", searchCriteria],
-    queryFn: async () => {
-      const res = await apiRequest("POST", "/api/matrimonial/profiles/search", searchCriteria);
+    queryFn: async ({ pageParam = 1 }) => {
+      const res = await apiRequest("POST", `/api/matrimonial/profiles/search?page=${pageParam}&limit=10`, searchCriteria);
       if (!res.ok) {
         throw new Error("Failed to fetch profiles");
       }
       const data = await res.json();
       
-      // Track search results in analytics
-      const criteriaString = Object.entries(searchCriteria)
-        .filter(([_, value]) => value) // Filter out empty values
-        .map(([key, _]) => key)
-        .join(',');
-      trackEvent({
-        category: 'matrimonial',
-        action: 'search_results',
-        label: criteriaString,
-        value: data.length
-      });
+      // Track search results in analytics for first page only
+      if (pageParam === 1) {
+        const criteriaString = Object.entries(searchCriteria)
+          .filter(([_, value]) => value) // Filter out empty values
+          .map(([key, _]) => key)
+          .join(',');
+        trackEvent({
+          category: 'matrimonial',
+          action: 'search_results',
+          label: criteriaString,
+          value: data.length
+        });
+      }
       
-      console.log("Fetched profiles:", data);
+      console.log(`Fetched profiles for page ${pageParam}:`, data);
       return data;
     },
+    getNextPageParam: (lastPage, allPages) => {
+      // If we got fewer than 10 profiles, we've reached the end
+      if (lastPage.length < 10) return undefined;
+      return allPages.length + 1;
+    },
+    initialPageParam: 1,
   });
+
+  // Flatten the pages into a single array
+  const profiles = profilesData?.pages.flat() || [];
+
+  // Infinite scroll handler
+  const handleScroll = useCallback(() => {
+    if (window.innerHeight + document.documentElement.scrollTop >= document.documentElement.offsetHeight - 1000) {
+      if (hasNextPage && !isFetchingNextPage) {
+        console.log("Loading next page...");
+        fetchNextPage();
+      }
+    }
+  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
+
+  // Add scroll event listener
+  useEffect(() => {
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, [handleScroll]);
 
   // Check if the current user owns the profile
   const isUserOwnProfile = (profile: MatrimonialProfile) => {
@@ -318,6 +352,25 @@ export default function MatrimonialProfileList({ searchCriteria }: ProfileListPr
           );
         })}
       </div>
+
+      {/* Loading indicator for infinite scroll */}
+      {isFetchingNextPage && (
+        <div className="flex justify-center items-center py-8">
+          <div className="flex items-center gap-3">
+            <Loader2 className="h-6 w-6 animate-spin text-primary" />
+            <span className="text-muted-foreground">{t("common.loading", "Loading more profiles...")}</span>
+          </div>
+        </div>
+      )}
+
+      {/* End of results indicator */}
+      {!hasNextPage && profiles.length > 0 && (
+        <div className="flex justify-center items-center py-8">
+          <span className="text-muted-foreground text-sm">
+            {t("matrimonial.endOfResults", "You've seen all available profiles")}
+          </span>
+        </div>
+      )}
 
       {selectedProfile && (
         <ProfileDetailsModal

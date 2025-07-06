@@ -332,7 +332,7 @@ export class DatabaseStorage implements IStorage {
     }
   }
 
-  async searchMatrimonialProfiles(criteria: SearchMatrimonialProfile): Promise<MatrimonialProfile[]> {
+  async searchMatrimonialProfiles(criteria: SearchMatrimonialProfile, limit?: number, offset?: number): Promise<MatrimonialProfile[]> {
     console.log("Search matrimonial profiles with criteria:", JSON.stringify(criteria));
     
     // Include all visible and active profiles - most are in pending status
@@ -400,11 +400,23 @@ export class DatabaseStorage implements IStorage {
       }
     }
 
-    return await db
+    console.log(`Executing search query with limit: ${limit}, offset: ${offset}`);
+    
+    let query = db
       .select()
       .from(matrimonialProfiles)
       .where(and(...conditions))
       .orderBy(desc(matrimonialProfiles.createdAt));
+    
+    // Add pagination if provided
+    if (limit !== undefined) {
+      query = query.limit(limit);
+    }
+    if (offset !== undefined) {
+      query = query.offset(offset);
+    }
+    
+    return await query;
   }
 
   async updateProfilePhoto(id: number, photoUrl: string, isProfilePhoto: boolean = false): Promise<MatrimonialProfile> {

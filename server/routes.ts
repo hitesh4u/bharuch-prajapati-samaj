@@ -564,7 +564,16 @@ export function registerRoutes(app: Express) {
   });
 
   app.post("/api/matrimonial/profiles/search", async (req, res) => {
-    const profiles = await storage.searchMatrimonialProfiles(req.body);
+    console.log("Search matrimonial profiles with criteria:", req.body);
+    
+    // Extract pagination parameters
+    const page = parseInt(req.query.page as string) || 1;
+    const limit = parseInt(req.query.limit as string) || 10; // 10 profiles per page for scroll pagination
+    const offset = (page - 1) * limit;
+    
+    console.log(`Search request - Page: ${page}, Limit: ${limit}, Offset: ${offset}`);
+    
+    const profiles = await storage.searchMatrimonialProfiles(req.body, limit, offset);
     res.json(profiles);
   });
   
