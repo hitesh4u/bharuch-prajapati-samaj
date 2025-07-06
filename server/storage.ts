@@ -12,6 +12,7 @@ export interface IStorage {
   createMatrimonialProfile(profile: InsertMatrimonialProfile): Promise<MatrimonialProfile>;
   searchMatrimonialProfiles(criteria: SearchMatrimonialProfile): Promise<MatrimonialProfile[]>;
   updateProfilePhoto(id: number, photoUrl: string, isProfilePhoto?: boolean): Promise<MatrimonialProfile>;
+  removeProfilePhoto(id: number): Promise<MatrimonialProfile>;
   updateMatrimonialProfile(id: number, profile: Partial<MatrimonialProfile>): Promise<MatrimonialProfile>;
   updateProfileVisibility(id: number, status: UpdateProfileVisibility): Promise<MatrimonialProfile>;
   updateProfileStatus(id: number, status: UpdateProfileStatus): Promise<MatrimonialProfile>;
@@ -427,6 +428,18 @@ export class DatabaseStorage implements IStorage {
           ? { profilePhoto: photoUrl }
           : { photos: sql`array_append(${matrimonialProfiles.photos}, ${photoUrl})` }
       )
+      .where(eq(matrimonialProfiles.id, id))
+      .returning();
+    return updated;
+  }
+
+  async removeProfilePhoto(id: number): Promise<MatrimonialProfile> {
+    const [updated] = await db
+      .update(matrimonialProfiles)
+      .set({
+        profilePhoto: null,
+        updatedAt: new Date()
+      })
       .where(eq(matrimonialProfiles.id, id))
       .returning();
     return updated;

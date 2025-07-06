@@ -1616,6 +1616,67 @@ app.post("/api/payments/manual-update/:profileId", async (req, res) => {
     }
   });
 
+  // Set profile picture from gallery photos
+  app.post("/api/matrimonial/profiles/:id/set-profile-picture", async (req, res) => {
+    if (!req.isAuthenticated() || req.user?.role !== "admin") {
+      return res.status(403).json({ error: "Unauthorized. Only admins can set profile pictures." });
+    }
+
+    const { id } = req.params;
+    const profileId = parseInt(id);
+
+    if (isNaN(profileId)) {
+      return res.status(400).json({ error: "Invalid profile ID" });
+    }
+
+    const { photoUrl } = req.body;
+    if (!photoUrl || typeof photoUrl !== 'string') {
+      return res.status(400).json({ error: "Valid photo URL is required" });
+    }
+
+    try {
+      const profile = await storage.updateProfilePhoto(profileId, photoUrl, true);
+      res.json({ 
+        success: true, 
+        message: "Profile picture set successfully",
+        profile 
+      });
+    } catch (error: any) {
+      console.error("Set profile picture error:", error);
+      res.status(500).json({
+        error: error.message || "Failed to set profile picture"
+      });
+    }
+  });
+
+  // Remove profile picture
+  app.delete("/api/matrimonial/profiles/:id/profile-picture", async (req, res) => {
+    if (!req.isAuthenticated() || req.user?.role !== "admin") {
+      return res.status(403).json({ error: "Unauthorized. Only admins can remove profile pictures." });
+    }
+
+    const { id } = req.params;
+    const profileId = parseInt(id);
+
+    if (isNaN(profileId)) {
+      return res.status(400).json({ error: "Invalid profile ID" });
+    }
+
+    try {
+      const profile = await storage.removeProfilePhoto(profileId);
+      res.json({ 
+        success: true, 
+        message: "Profile picture removed successfully",
+        profile 
+      });
+    } catch (error: any) {
+      console.error("Remove profile picture error:", error);
+      res.status(500).json({
+        error: error.message || "Failed to remove profile picture"
+      });
+    }
+  });
+
   // Career Guidance Routes
   app.post("/api/career-guidance/register", async (req, res) => {
     try {

@@ -21,6 +21,7 @@ import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import ProfileDetailsModal from "../profile-details-modal";
 import EditProfileForm from "./edit-profile-form";
+import SetProfilePicture from "./set-profile-picture";
 import AnimatedCountBadge from "@/components/ui/animated-count-badge";
 import {
   AlertDialog,
@@ -417,6 +418,7 @@ export default function AllProfiles() {
               </div>
               
               <div className="mt-3 border-t pt-3 flex justify-end gap-2">
+                <SetProfilePicture profile={profile} />
                 <Button
                   variant="outline"
                   size="sm"
