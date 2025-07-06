@@ -1539,8 +1539,14 @@ app.post("/api/payments/manual-update/:profileId", async (req, res) => {
     try {
       console.log("Admin profiles request - Fetching all profiles...");
       
-      // For live sites with growing users, we'll limit to 100 most recent profiles for performance
-      const profiles = await storage.getAllProfiles(100, 0);
+      // Add pagination parameters for better performance
+      const page = parseInt(req.query.page as string) || 1;
+      const limit = parseInt(req.query.limit as string) || 25; // Reduced for faster loading
+      const offset = (page - 1) * limit;
+      
+      console.log(`Admin profiles request - Page: ${page}, Limit: ${limit}, Offset: ${offset}`);
+      
+      const profiles = await storage.getAllProfiles(limit, offset);
       
       console.log("Admin profiles request - Success:", profiles.length, "profiles returned");
       

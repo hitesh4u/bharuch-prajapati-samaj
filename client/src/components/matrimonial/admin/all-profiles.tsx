@@ -50,11 +50,14 @@ function calculateAge(birthDate: Date): number {
 }
 
 export default function AllProfiles() {
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize] = useState(25); // Optimized page size for fast loading
+  
   const { data: profiles, isLoading, error } = useQuery<MatrimonialProfile[]>({
-    queryKey: ["/api/matrimonial/profiles/admin/all"],
+    queryKey: ["/api/matrimonial/profiles/admin/all", currentPage],
     queryFn: async () => {
-      console.log("Fetching admin profiles...");
-      const res = await apiRequest("GET", "/api/matrimonial/profiles/admin/all");
+      console.log(`Fetching admin profiles - Page ${currentPage}, Size ${pageSize}...`);
+      const res = await apiRequest("GET", `/api/matrimonial/profiles/admin/all?page=${currentPage}&limit=${pageSize}`);
       
       if (!res.ok) {
         console.error("Admin profiles API error:", res.status, res.statusText);
@@ -64,7 +67,7 @@ export default function AllProfiles() {
       }
       
       const data = await res.json();
-      console.log("Admin profiles received:", data?.length || 0, "profiles");
+      console.log("Admin profiles received:", data?.length || 0, "profiles for page", currentPage);
       return data;
     },
   });
@@ -463,6 +466,29 @@ export default function AllProfiles() {
           onOpenChange={(open) => !open && setSelectedProfile(null)}
           showFullContactInfo={true}
         />
+      )}
+      
+      {/* Pagination Controls */}
+      {profiles && profiles.length > 0 && (
+        <div className="flex justify-center items-center gap-4 mt-6 pt-4 border-t">
+          <Button
+            variant="outline"
+            onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
+            disabled={currentPage === 1 || isLoading}
+          >
+            Previous
+          </Button>
+          <span className="text-sm text-gray-600">
+            Page {currentPage} • Showing {profiles.length} profiles
+          </span>
+          <Button
+            variant="outline"
+            onClick={() => setCurrentPage(currentPage + 1)}
+            disabled={profiles.length < pageSize || isLoading}
+          >
+            Next
+          </Button>
+        </div>
       )}
 
       {profileToEdit && (

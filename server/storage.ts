@@ -542,16 +542,18 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getAllProfiles(limit?: number, offset?: number): Promise<MatrimonialProfile[]> {
+    // For performance with growing user base, default to limited results
+    const defaultLimit = limit || 50;
+    const defaultOffset = offset || 0;
+    
+    console.log(`Fetching profiles with limit: ${defaultLimit}, offset: ${defaultOffset}`);
+    
     const baseQuery = db
       .select()
       .from(matrimonialProfiles)
-      .orderBy(desc(matrimonialProfiles.createdAt));
-    
-    if (limit && offset) {
-      return await baseQuery.limit(limit).offset(offset);
-    } else if (limit) {
-      return await baseQuery.limit(limit);
-    }
+      .orderBy(desc(matrimonialProfiles.createdAt))
+      .limit(defaultLimit)
+      .offset(defaultOffset);
     
     return await baseQuery;
   }
