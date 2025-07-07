@@ -27,12 +27,14 @@ import Nav from "@/components/layout/nav";
 import "./lib/i18n";
 import { AuthProvider } from "@/hooks/use-auth";
 import { ProtectedRoute } from "@/components/auth/protected-route";
+import ScreenshotProtection from "@/components/ui/screenshot-protection";
 import { Suspense } from "react";
 
 
 function Router() {
   return (
     <div className="min-h-screen bg-background">
+      <ScreenshotProtection enabled={true} />
       <Nav />
       <main>
         <Switch>

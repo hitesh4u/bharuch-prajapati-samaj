@@ -3,12 +3,15 @@ import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { ChevronLeft, ChevronRight, Expand, X, Lock, User } from "lucide-react";
 import { cn } from "@/lib/utils";
+import ProtectedImage from "@/components/ui/protected-image";
 
 interface ProfilePhotoGalleryProps {
   photos: string[];
   profilePhoto?: string | null;
   showFullGallery?: boolean;
   gender?: 'M' | 'F';
+  uniqueId?: string;
+  profileName?: string;
 }
 
 // Default professional headshots based on gender
@@ -28,7 +31,9 @@ export default function ProfilePhotoGallery({
   photos,
   profilePhoto,
   showFullGallery = false,
-  gender = 'M'
+  gender = 'M',
+  uniqueId = 'BPS',
+  profileName = 'Profile'
 }: ProfilePhotoGalleryProps) {
   const [selectedPhotoIndex, setSelectedPhotoIndex] = useState<number | null>(null);
 
@@ -104,10 +109,12 @@ export default function ProfilePhotoGallery({
 
             <div className="flex items-center justify-center min-h-[300px] md:min-h-[500px]">
               {selectedPhotoIndex !== null && displayPhotos[selectedPhotoIndex] && (
-                <img
+                <ProtectedImage
                   src={displayPhotos[selectedPhotoIndex]}
                   alt={`Photo ${selectedPhotoIndex + 1}`}
                   className="max-h-[80vh] object-contain"
+                  watermarkText={`${uniqueId} • BPS`}
+                  showWarning={true}
                 />
               )}
             </div>

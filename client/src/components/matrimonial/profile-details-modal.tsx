@@ -1,5 +1,6 @@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogClose } from "@/components/ui/dialog";
 import { Avatar } from "@/components/ui/avatar";
+import ProtectedImage from "@/components/ui/protected-image";
 import { 
   User, MapPin, GraduationCap, Briefcase, Mail, Phone, Calendar, Clock, X, 
   AlertCircle, Heart, Home, Droplets, Utensils, Star, Users, UserCircle, 
@@ -87,11 +88,12 @@ export default function ProfileDetailsModal({
                 className="w-full h-full touch-manipulation" 
                 onClick={(e) => e.stopPropagation()}
               >
-                <img 
-                  src={allPhotos[activePhotoIndex]} 
+                <ProtectedImage
+                  src={allPhotos[activePhotoIndex]}
                   alt={`Photo ${activePhotoIndex + 1}`}
                   className="object-contain w-full h-full max-h-[75vh] sm:max-h-[80vh] mx-auto"
-                  onClick={(e) => e.stopPropagation()}
+                  watermarkText={`${profile.uniqueId} • BPS`}
+                  showWarning={true}
                 />
               </div>
               
@@ -165,17 +167,13 @@ export default function ProfileDetailsModal({
             className="relative bg-accent/20 aspect-[16/9] overflow-hidden cursor-pointer"
             onClick={() => profile.profilePhoto && setActivePhotoIndex(0)}
           >
-            {profile.profilePhoto ? (
-              <img 
-                src={profile.profilePhoto} 
-                alt={profile.name} 
-                className="w-full h-full object-cover"
-              />
-            ) : (
-              <div className="flex items-center justify-center w-full h-full bg-muted">
-                <User className="h-20 w-20 text-muted-foreground/50" />
-              </div>
-            )}
+            <ProtectedImage
+              src={profile.profilePhoto}
+              alt={profile.name}
+              className="w-full h-full object-cover"
+              watermarkText={`${profile.uniqueId} • BPS`}
+              showWarning={true}
+            />
             
             <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent p-4">
               <h2 className="text-xl sm:text-2xl font-bold text-white">{profile.name}</h2>
@@ -198,10 +196,12 @@ export default function ProfileDetailsModal({
                   className="flex-shrink-0 w-16 h-16 sm:w-20 sm:h-20 rounded overflow-hidden ring-2 ring-primary cursor-pointer"
                   onClick={() => setActivePhotoIndex(0)}
                 >
-                  <img 
+                  <ProtectedImage
                     src={profile.profilePhoto}
                     alt="Profile"
                     className="w-full h-full object-cover"
+                    watermarkText={`${profile.uniqueId}`}
+                    showWarning={false}
                   />
                 </div>
               )}
@@ -213,10 +213,12 @@ export default function ProfileDetailsModal({
                   className="flex-shrink-0 w-16 h-16 sm:w-20 sm:h-20 rounded overflow-hidden border hover:ring-2 hover:ring-primary cursor-pointer"
                   onClick={() => setActivePhotoIndex(profile.profilePhoto ? index + 1 : index)}
                 >
-                  <img 
+                  <ProtectedImage
                     src={photo}
                     alt={`Photo ${index+1}`}
                     className="w-full h-full object-cover"
+                    watermarkText={`${profile.uniqueId}`}
+                    showWarning={false}
                   />
                 </div>
               ))}

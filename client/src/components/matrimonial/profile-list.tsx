@@ -7,6 +7,7 @@ import { User, MapPin, GraduationCap, Briefcase, Heart, Search, Eye, Loader2, Ed
 import { motion } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import { Avatar } from "@/components/ui/avatar";
+import ProtectedImage from "@/components/ui/protected-image";
 import ProfileDetailsModal from "./profile-details-modal";
 import ProfileEditModal from "./profile-edit-modal";
 import AnimatedCountBadge from "@/components/ui/animated-count-badge";
@@ -243,13 +244,13 @@ export default function MatrimonialProfileList({ searchCriteria }: ProfileListPr
                       <div className={`absolute inset-0 rounded-full bg-gradient-to-br ${colorSet.from} ${colorSet.to} opacity-20 
                         group-hover:opacity-40 transition-opacity duration-300 blur-md scale-110`}></div>
                       <Avatar className="h-16 w-16 sm:h-20 sm:w-20 ring-2 ring-white">
-                        {profile.profilePhoto ? (
-                          <img src={profile.profilePhoto} alt={profile.name} className="rounded-full" />
-                        ) : (
-                          <div className="flex items-center justify-center w-full h-full bg-gray-100 text-gray-400">
-                            <User className="h-8 w-8 sm:h-10 sm:w-10" />
-                          </div>
-                        )}
+                        <ProtectedImage
+                          src={profile.profilePhoto}
+                          alt={profile.name}
+                          className="h-full w-full rounded-full"
+                          watermarkText={`${profile.uniqueId} • BPS`}
+                          showWarning={true}
+                        />
                       </Avatar>
                     </div>
                     
