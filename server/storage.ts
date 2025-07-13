@@ -641,27 +641,9 @@ export class DatabaseStorage implements IStorage {
     
     const total = totalResult[0].count;
     
-    // Get paginated results with filters - optimized for performance
+    // Get paginated results with filters - use full select for now
     const profilesQuery = db
-      .select({
-        id: matrimonialProfiles.id,
-        name: matrimonialProfiles.name,
-        gender: matrimonialProfiles.gender,
-        location: matrimonialProfiles.location,
-        maritalStatus: matrimonialProfiles.maritalStatus,
-        isVisible: matrimonialProfiles.isVisible,
-        paymentStatus: matrimonialProfiles.paymentStatus,
-        status: matrimonialProfiles.status,
-        profilePhoto: matrimonialProfiles.profilePhoto,
-        birthDate: matrimonialProfiles.birthDate,
-        education: matrimonialProfiles.education,
-        occupation: matrimonialProfiles.occupation,
-        contact: matrimonialProfiles.contact,
-        createdAt: matrimonialProfiles.createdAt,
-        isApproved: matrimonialProfiles.isApproved,
-        isRejected: matrimonialProfiles.isRejected,
-        isPending: matrimonialProfiles.isPending
-      })
+      .select()
       .from(matrimonialProfiles)
       .where(whereClause)
       .orderBy(desc(matrimonialProfiles.id)) // Use ID for faster sorting
