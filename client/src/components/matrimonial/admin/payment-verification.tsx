@@ -270,93 +270,94 @@ const PaymentVerification: React.FC = () => {
                 {/* Profiles grid */}
                 <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
                   {profiles.map((profile: MatrimonialProfile) => (
-                  <Card key={profile.id} className="overflow-hidden">
-                    <CardHeader className="pb-2">
-                      <div className="flex justify-between items-start">
-                        <div>
-                          <CardTitle className="text-lg">{profile.name}</CardTitle>
-                          <CardDescription>{profile.uniqueId}</CardDescription>
-                        </div>
-                        <Badge 
-                          variant={
-                            profile.paymentStatus === 'verified' ? 'default' : 
-                            profile.paymentStatus === 'rejected' ? 'destructive' : 
-                            'outline'
-                          }
-                        >
-                          {profile.paymentStatus}
-                        </Badge>
-                      </div>
-                    </CardHeader>
-                    <CardContent className="pb-2">
-                      <div className="space-y-2 text-sm">
-                        <div className="grid grid-cols-3 gap-1">
-                          <span className="text-muted-foreground">{t('profile.email', 'Email')}:</span>
-                          <span className="col-span-2 font-medium">{profile.email}</span>
-                        </div>
-                        <div className="grid grid-cols-3 gap-1">
-                          <span className="text-muted-foreground">{t('profile.contact', 'Contact')}:</span>
-                          <span className="col-span-2 font-medium">{profile.contact}</span>
-                        </div>
-                        <div className="grid grid-cols-3 gap-1">
-                          <span className="text-muted-foreground">{t('profile.amount', 'Amount')}:</span>
-                          <span className="col-span-2 font-medium">₹{profile.paymentAmount || 'N/A'}</span>
-                        </div>
-                        <div className="grid grid-cols-3 gap-1">
-                          <span className="text-muted-foreground">{t('profile.reference', 'Reference')}:</span>
-                          <span className="col-span-2 font-medium">{profile.paymentReference || 'N/A'}</span>
-                        </div>
-                        <div className="grid grid-cols-3 gap-1">
-                          <span className="text-muted-foreground">{t('profile.date', 'Date')}:</span>
-                          <span className="col-span-2 font-medium">{formatDate(profile.paymentDate) || 'N/A'}</span>
-                        </div>
-                        <div className="grid grid-cols-3 gap-1">
-                          <span className="text-muted-foreground">{t('profile.created', 'Created')}:</span>
-                          <span className="col-span-2 font-medium">{formatDate(profile.createdAt)}</span>
-                        </div>
-                        
-                        {profile.paymentProof && (
-                          <div className="mt-3">
-                            <Button 
-                              variant="outline" 
-                              size="sm" 
-                              className="w-full"
-                              onClick={() => profile.paymentProof && window.open(profile.paymentProof, '_blank')}
-                            >
-                              <ExternalLinkIcon className="h-4 w-4 mr-2" />
-                              {t('paymentVerification.viewProof', 'View Payment Proof')}
-                            </Button>
+                    <Card key={profile.id} className="overflow-hidden">
+                      <CardHeader className="pb-2">
+                        <div className="flex justify-between items-start">
+                          <div>
+                            <CardTitle className="text-lg">{profile.name}</CardTitle>
+                            <CardDescription>{profile.uniqueId}</CardDescription>
                           </div>
-                        )}
-                      </div>
-                    </CardContent>
-                    
-                    {status === 'pending' && (
-                      <CardFooter className="flex gap-2 pt-2">
-                        <Button 
-                          variant="default" 
-                          size="sm" 
-                          className="flex-1"
-                          onClick={() => handleVerify(profile.id)}
-                          disabled={isUpdating}
-                        >
-                          <CheckIcon className="h-4 w-4 mr-1" />
-                          {t('paymentVerification.verify', 'Verify')}
-                        </Button>
-                        <Button 
-                          variant="outline" 
-                          size="sm" 
-                          className="flex-1"
-                          onClick={() => handleReject(profile.id)}
-                          disabled={isUpdating}
-                        >
-                          <XIcon className="h-4 w-4 mr-1" />
-                          {t('paymentVerification.reject', 'Reject')}
-                        </Button>
-                      </CardFooter>
-                    )}
-                  </Card>
-                ))}
+                          <Badge 
+                            variant={
+                              profile.paymentStatus === 'verified' ? 'default' : 
+                              profile.paymentStatus === 'rejected' ? 'destructive' : 
+                              'outline'
+                            }
+                          >
+                            {profile.paymentStatus}
+                          </Badge>
+                        </div>
+                      </CardHeader>
+                      <CardContent className="pb-2">
+                        <div className="space-y-2 text-sm">
+                          <div className="grid grid-cols-3 gap-1">
+                            <span className="text-muted-foreground">{t('profile.email', 'Email')}:</span>
+                            <span className="col-span-2 font-medium">{profile.email}</span>
+                          </div>
+                          <div className="grid grid-cols-3 gap-1">
+                            <span className="text-muted-foreground">{t('profile.contact', 'Contact')}:</span>
+                            <span className="col-span-2 font-medium">{profile.contact}</span>
+                          </div>
+                          <div className="grid grid-cols-3 gap-1">
+                            <span className="text-muted-foreground">{t('profile.amount', 'Amount')}:</span>
+                            <span className="col-span-2 font-medium">₹{profile.paymentAmount || 'N/A'}</span>
+                          </div>
+                          <div className="grid grid-cols-3 gap-1">
+                            <span className="text-muted-foreground">{t('profile.reference', 'Reference')}:</span>
+                            <span className="col-span-2 font-medium">{profile.paymentReference || 'N/A'}</span>
+                          </div>
+                          <div className="grid grid-cols-3 gap-1">
+                            <span className="text-muted-foreground">{t('profile.date', 'Date')}:</span>
+                            <span className="col-span-2 font-medium">{formatDate(profile.paymentDate) || 'N/A'}</span>
+                          </div>
+                          <div className="grid grid-cols-3 gap-1">
+                            <span className="text-muted-foreground">{t('profile.created', 'Created')}:</span>
+                            <span className="col-span-2 font-medium">{formatDate(profile.createdAt)}</span>
+                          </div>
+                          
+                          {profile.paymentProof && (
+                            <div className="mt-3">
+                              <Button 
+                                variant="outline" 
+                                size="sm" 
+                                className="w-full"
+                                onClick={() => profile.paymentProof && window.open(profile.paymentProof, '_blank')}
+                              >
+                                <ExternalLinkIcon className="h-4 w-4 mr-2" />
+                                {t('paymentVerification.viewProof', 'View Payment Proof')}
+                              </Button>
+                            </div>
+                          )}
+                        </div>
+                      </CardContent>
+                      
+                      {status === 'pending' && (
+                        <CardFooter className="flex gap-2 pt-2">
+                          <Button 
+                            variant="default" 
+                            size="sm" 
+                            className="flex-1"
+                            onClick={() => handleVerify(profile.id)}
+                            disabled={isUpdating}
+                          >
+                            <CheckIcon className="h-4 w-4 mr-1" />
+                            {t('paymentVerification.verify', 'Verify')}
+                          </Button>
+                          <Button 
+                            variant="outline" 
+                            size="sm" 
+                            className="flex-1"
+                            onClick={() => handleReject(profile.id)}
+                            disabled={isUpdating}
+                          >
+                            <XIcon className="h-4 w-4 mr-1" />
+                            {t('paymentVerification.reject', 'Reject')}
+                          </Button>
+                        </CardFooter>
+                      )}
+                    </Card>
+                  ))}
+                </div>
                 
                 {/* Pagination controls */}
                 {totalPages > 1 && (
