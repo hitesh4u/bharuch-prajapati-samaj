@@ -1550,7 +1550,7 @@ app.post("/api/payments/manual-update/:profileId", async (req, res) => {
       
       // Add pagination parameters for better performance
       const page = parseInt(req.query.page as string) || 1;
-      const limit = parseInt(req.query.limit as string) || 10; // Reduced for faster loading
+      const limit = parseInt(req.query.limit as string) || 5; // Reduced to 5 for faster loading
       const offset = (page - 1) * limit;
       
       // Extract filter parameters for server-side filtering

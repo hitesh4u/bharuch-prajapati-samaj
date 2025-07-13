@@ -584,7 +584,7 @@ export class DatabaseStorage implements IStorage {
     approvalStatus?: string;
   }): Promise<{ profiles: MatrimonialProfile[], total: number }> {
     // For performance with growing user base, default to limited results
-    const defaultLimit = limit || 10;
+    const defaultLimit = limit || 5;
     const defaultOffset = offset || 0;
     
     console.log(`Fetching profiles with limit: ${defaultLimit}, offset: ${defaultOffset}, filters:`, filters);
@@ -641,12 +641,30 @@ export class DatabaseStorage implements IStorage {
     
     const total = totalResult[0].count;
     
-    // Get paginated results with filters
+    // Get paginated results with filters - optimized for performance
     const profilesQuery = db
-      .select()
+      .select({
+        id: matrimonialProfiles.id,
+        name: matrimonialProfiles.name,
+        gender: matrimonialProfiles.gender,
+        location: matrimonialProfiles.location,
+        maritalStatus: matrimonialProfiles.maritalStatus,
+        isVisible: matrimonialProfiles.isVisible,
+        paymentStatus: matrimonialProfiles.paymentStatus,
+        status: matrimonialProfiles.status,
+        profilePhoto: matrimonialProfiles.profilePhoto,
+        birthDate: matrimonialProfiles.birthDate,
+        education: matrimonialProfiles.education,
+        occupation: matrimonialProfiles.occupation,
+        contact: matrimonialProfiles.contact,
+        createdAt: matrimonialProfiles.createdAt,
+        isApproved: matrimonialProfiles.isApproved,
+        isRejected: matrimonialProfiles.isRejected,
+        isPending: matrimonialProfiles.isPending
+      })
       .from(matrimonialProfiles)
       .where(whereClause)
-      .orderBy(desc(matrimonialProfiles.createdAt))
+      .orderBy(desc(matrimonialProfiles.id)) // Use ID for faster sorting
       .limit(defaultLimit)
       .offset(defaultOffset);
     

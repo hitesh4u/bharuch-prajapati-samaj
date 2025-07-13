@@ -62,7 +62,7 @@ interface PaginatedResponse {
 
 export default function AllProfiles() {
   const [currentPage, setCurrentPage] = useState(1);
-  const [pageSize] = useState(10); // Optimized page size for fast loading
+  const [pageSize] = useState(5); // Reduced page size for faster loading
   const [filters, setFilters] = useState({
     name: "",
     gender: "all",
