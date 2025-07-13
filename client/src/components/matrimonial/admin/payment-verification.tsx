@@ -3,7 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter }
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { CheckIcon, XIcon, AlertCircle, CreditCard, ExternalLinkIcon, Loader2 } from 'lucide-react';
+import { CheckIcon, XIcon, AlertCircle, CreditCard, ExternalLinkIcon, Loader2, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useTranslation } from 'react-i18next';
 
@@ -38,7 +38,15 @@ const PaymentVerification: React.FC = () => {
   const [error, setError] = useState<Error | null>(null);
   const [isUpdating, setIsUpdating] = useState<boolean>(false);
   
-  // Fetch profiles when active tab changes
+  // Pagination state
+  const [currentPage, setCurrentPage] = useState<number>(1);
+  const [totalPages, setTotalPages] = useState<number>(1);
+  const [totalRecords, setTotalRecords] = useState<number>(0);
+  const [hasNext, setHasNext] = useState<boolean>(false);
+  const [hasPrevious, setHasPrevious] = useState<boolean>(false);
+  const recordsPerPage = 5;
+  
+  // Fetch profiles when active tab or page changes
   useEffect(() => {
     let isMounted = true;
     
@@ -53,8 +61,8 @@ const PaymentVerification: React.FC = () => {
         const validStatuses = ['pending', 'verified', 'rejected'];
         const status = validStatuses.includes(activeTab) ? activeTab : 'pending';
         
-        console.log(`Fetching profiles with payment status: ${status}`);
-        const response = await fetch(`/api/matrimonial/profiles/by-payment-status?status=${status}`);
+        console.log(`Fetching profiles with payment status: ${status}, page: ${currentPage}`);
+        const response = await fetch(`/api/matrimonial/profiles/by-payment-status?status=${status}&page=${currentPage}&limit=${recordsPerPage}`);
         
         if (!response.ok) {
           const errorData = await response.json().catch(() => ({ error: 'Unknown error' }));
@@ -64,13 +72,17 @@ const PaymentVerification: React.FC = () => {
         }
         
         const data = await response.json();
-        console.log(`Fetched ${data?.length || 0} profiles with status ${status}`);
+        console.log(`Fetched ${data?.profiles?.length || 0} profiles with status ${status}, total: ${data?.total || 0}`);
         
         if (!isMounted) return;
         
         // Use startTransition to avoid blocking the UI during state update
         startTransition(() => {
-          setProfiles(Array.isArray(data) ? data : []);
+          setProfiles(Array.isArray(data.profiles) ? data.profiles : []);
+          setTotalRecords(data.total || 0);
+          setTotalPages(data.totalPages || 1);
+          setHasNext(data.hasNext || false);
+          setHasPrevious(data.hasPrevious || false);
         });
       } catch (err) {
         console.error("Error fetching payment profiles:", err);
@@ -89,13 +101,31 @@ const PaymentVerification: React.FC = () => {
     return () => {
       isMounted = false;
     };
-  }, [activeTab]);
+  }, [activeTab, currentPage]);
 
   // Safe tab change handler that uses startTransition
   const handleTabChange = (value: string) => {
     startTransition(() => {
       setActiveTab(value);
+      setCurrentPage(1); // Reset to first page when changing tabs
     });
+  };
+  
+  // Pagination handlers
+  const handleNextPage = () => {
+    if (hasNext) {
+      setCurrentPage(prev => prev + 1);
+    }
+  };
+  
+  const handlePreviousPage = () => {
+    if (hasPrevious) {
+      setCurrentPage(prev => prev - 1);
+    }
+  };
+  
+  const handlePageChange = (page: number) => {
+    setCurrentPage(page);
   };
 
   // Update payment status
@@ -119,12 +149,16 @@ const PaymentVerification: React.FC = () => {
         throw new Error(errorData.error || 'Failed to update payment status');
       }
       
-      // Refetch the profiles with the current status
-      const updatedResponse = await fetch(`/api/matrimonial/profiles/by-payment-status?status=${activeTab}`);
+      // Refetch the profiles with the current status and page
+      const updatedResponse = await fetch(`/api/matrimonial/profiles/by-payment-status?status=${activeTab}&page=${currentPage}&limit=${recordsPerPage}`);
       if (updatedResponse.ok) {
         const updatedData = await updatedResponse.json();
         startTransition(() => {
-          setProfiles(Array.isArray(updatedData) ? updatedData : []);
+          setProfiles(Array.isArray(updatedData.profiles) ? updatedData.profiles : []);
+          setTotalRecords(updatedData.total || 0);
+          setTotalPages(updatedData.totalPages || 1);
+          setHasNext(updatedData.hasNext || false);
+          setHasPrevious(updatedData.hasPrevious || false);
         });
       }
       
@@ -222,8 +256,20 @@ const PaymentVerification: React.FC = () => {
                 </CardContent>
               </Card>
             ) : (
-              <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-                {profiles.map((profile: MatrimonialProfile) => (
+              <div className="space-y-6">
+                {/* Pagination info */}
+                <div className="flex justify-between items-center">
+                  <div className="text-sm text-muted-foreground">
+                    Showing {profiles.length} of {totalRecords} profiles
+                  </div>
+                  <div className="text-sm text-muted-foreground">
+                    Page {currentPage} of {totalPages}
+                  </div>
+                </div>
+                
+                {/* Profiles grid */}
+                <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                  {profiles.map((profile: MatrimonialProfile) => (
                   <Card key={profile.id} className="overflow-hidden">
                     <CardHeader className="pb-2">
                       <div className="flex justify-between items-start">
@@ -311,6 +357,51 @@ const PaymentVerification: React.FC = () => {
                     )}
                   </Card>
                 ))}
+                
+                {/* Pagination controls */}
+                {totalPages > 1 && (
+                  <div className="flex justify-center items-center space-x-2 mt-6">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={handlePreviousPage}
+                      disabled={!hasPrevious}
+                      className="flex items-center gap-2"
+                    >
+                      <ChevronLeft className="h-4 w-4" />
+                      Previous
+                    </Button>
+                    
+                    {/* Page numbers */}
+                    <div className="flex space-x-1">
+                      {[...Array(totalPages)].map((_, index) => {
+                        const pageNumber = index + 1;
+                        return (
+                          <Button
+                            key={pageNumber}
+                            variant={currentPage === pageNumber ? "default" : "outline"}
+                            size="sm"
+                            onClick={() => handlePageChange(pageNumber)}
+                            className="min-w-[32px]"
+                          >
+                            {pageNumber}
+                          </Button>
+                        );
+                      })}
+                    </div>
+                    
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={handleNextPage}
+                      disabled={!hasNext}
+                      className="flex items-center gap-2"
+                    >
+                      Next
+                      <ChevronRight className="h-4 w-4" />
+                    </Button>
+                  </div>
+                )}
               </div>
             )}
           </TabsContent>

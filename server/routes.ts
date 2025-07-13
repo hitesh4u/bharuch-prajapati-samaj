@@ -467,11 +467,27 @@ export function registerRoutes(app: Express) {
     console.log(`Fetching matrimonial profiles with payment status: ${status}`);
     
     try {
-      // Get all profiles with specified payment status
-      const profiles = await storage.getMatrimonialProfilesByPaymentStatus(status);
-      console.log(`Found ${profiles.length} profiles with status "${status}"`);
+      // Add pagination parameters
+      const page = parseInt(req.query.page as string) || 1;
+      const limit = parseInt(req.query.limit as string) || 5; // Default to 5 records
+      const offset = (page - 1) * limit;
       
-      return res.json(profiles);
+      console.log(`Payment verification request - Page: ${page}, Limit: ${limit}, Offset: ${offset}`);
+      
+      // Get paginated profiles with specified payment status
+      const { profiles, total } = await storage.getMatrimonialProfilesByPaymentStatus(status, limit, offset);
+      console.log(`Found ${profiles.length} profiles with status "${status}", total: ${total}`);
+      
+      // Return paginated data with metadata
+      return res.json({
+        profiles,
+        total,
+        page,
+        limit,
+        totalPages: Math.ceil(total / limit),
+        hasNext: offset + limit < total,
+        hasPrevious: page > 1
+      });
     } catch (error) {
       console.error(`Error fetching profiles with payment status ${status}:`, error);
       return res.status(500).json({ 

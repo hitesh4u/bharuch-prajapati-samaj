@@ -9,6 +9,7 @@ export interface IStorage {
   getMatrimonialProfiles(): Promise<MatrimonialProfile[]>;
   getMatrimonialProfile(id: number): Promise<MatrimonialProfile | undefined>;
   getMatrimonialProfilesByUserId(userId: number): Promise<MatrimonialProfile[]>;
+  getMatrimonialProfilesByPaymentStatus(paymentStatus: string, limit?: number, offset?: number): Promise<{ profiles: MatrimonialProfile[], total: number }>;
   createMatrimonialProfile(profile: InsertMatrimonialProfile): Promise<MatrimonialProfile>;
   searchMatrimonialProfiles(criteria: SearchMatrimonialProfile): Promise<MatrimonialProfile[]>;
   updateProfilePhoto(id: number, photoUrl: string, isProfilePhoto?: boolean): Promise<MatrimonialProfile>;
@@ -283,15 +284,31 @@ export class DatabaseStorage implements IStorage {
     return profile;
   }
   
-  async getMatrimonialProfilesByPaymentStatus(paymentStatus: string): Promise<MatrimonialProfile[]> {
+  async getMatrimonialProfilesByPaymentStatus(paymentStatus: string, limit?: number, offset?: number): Promise<{ profiles: MatrimonialProfile[], total: number }> {
     try {
+      const defaultLimit = limit || 5;
+      const defaultOffset = offset || 0;
+      
+      console.log(`Fetching profiles with payment status: ${paymentStatus}, limit: ${defaultLimit}, offset: ${defaultOffset}`);
+      
+      // Get total count
+      const totalResult = await db
+        .select({ count: count() })
+        .from(matrimonialProfiles)
+        .where(eq(matrimonialProfiles.paymentStatus, paymentStatus));
+      
+      const total = totalResult[0].count;
+      
+      // Get paginated profiles
       const profiles = await db
         .select()
         .from(matrimonialProfiles)
         .where(eq(matrimonialProfiles.paymentStatus, paymentStatus))
-        .orderBy(desc(matrimonialProfiles.createdAt));
+        .orderBy(desc(matrimonialProfiles.id)) // Use ID for faster sorting
+        .limit(defaultLimit)
+        .offset(defaultOffset);
       
-      return profiles;
+      return { profiles, total };
     } catch (error) {
       console.error(`Error getting matrimonial profiles by payment status ${paymentStatus}:`, error);
       throw error;
