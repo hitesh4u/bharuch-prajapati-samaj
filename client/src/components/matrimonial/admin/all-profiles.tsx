@@ -13,11 +13,11 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import { User, MapPin, GraduationCap, Briefcase, Eye, Search, Trash2, Edit } from "lucide-react";
+import { User, MapPin, GraduationCap, Briefcase, Eye, Search, Trash2, Edit, ChevronLeft, ChevronRight } from "lucide-react";
 import { motion } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import { Avatar } from "@/components/ui/avatar";
-import { useState } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useToast } from "@/hooks/use-toast";
 import ProfileDetailsModal from "../profile-details-modal";
 import EditProfileForm from "./edit-profile-form";
@@ -50,15 +50,62 @@ function calculateAge(birthDate: Date): number {
   return age;
 }
 
+interface PaginatedResponse {
+  profiles: MatrimonialProfile[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+  hasNext: boolean;
+  hasPrevious: boolean;
+}
+
 export default function AllProfiles() {
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize] = useState(10); // Optimized page size for fast loading
+  const [filters, setFilters] = useState({
+    name: "",
+    gender: "all",
+    location: "",
+    maritalStatus: "all",
+    visibilityStatus: "all",
+    paymentStatus: "all",
+    approvalStatus: "all",
+  });
   
-  const { data: profiles, isLoading, error } = useQuery<MatrimonialProfile[]>({
-    queryKey: ["/api/matrimonial/profiles/admin/all", currentPage],
+  // Debounced search to avoid too many API calls
+  const [debouncedFilters, setDebouncedFilters] = useState(filters);
+  
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedFilters(filters);
+      setCurrentPage(1); // Reset to first page when filters change
+    }, 500);
+    
+    return () => clearTimeout(timer);
+  }, [filters]);
+  
+  const { data: response, isLoading, error } = useQuery<PaginatedResponse>({
+    queryKey: ["/api/matrimonial/profiles/admin/all", currentPage, debouncedFilters],
     queryFn: async () => {
       console.log(`Fetching admin profiles - Page ${currentPage}, Size ${pageSize}...`);
-      const res = await apiRequest("GET", `/api/matrimonial/profiles/admin/all?page=${currentPage}&limit=${pageSize}`);
+      
+      // Build query parameters
+      const params = new URLSearchParams({
+        page: currentPage.toString(),
+        limit: pageSize.toString(),
+      });
+      
+      // Add filters only if they're not "all" or empty
+      if (debouncedFilters.name) params.append('name', debouncedFilters.name);
+      if (debouncedFilters.gender !== 'all') params.append('gender', debouncedFilters.gender);
+      if (debouncedFilters.location) params.append('location', debouncedFilters.location);
+      if (debouncedFilters.maritalStatus !== 'all') params.append('maritalStatus', debouncedFilters.maritalStatus);
+      if (debouncedFilters.visibilityStatus !== 'all') params.append('visibilityStatus', debouncedFilters.visibilityStatus);
+      if (debouncedFilters.paymentStatus !== 'all') params.append('paymentStatus', debouncedFilters.paymentStatus);
+      if (debouncedFilters.approvalStatus !== 'all') params.append('approvalStatus', debouncedFilters.approvalStatus);
+      
+      const res = await apiRequest("GET", `/api/matrimonial/profiles/admin/all?${params.toString()}`);
       
       if (!res.ok) {
         console.error("Admin profiles API error:", res.status, res.statusText);
@@ -68,22 +115,22 @@ export default function AllProfiles() {
       }
       
       const data = await res.json();
-      console.log("Admin profiles received:", data?.length || 0, "profiles for page", currentPage);
+      console.log("Admin profiles received:", data?.profiles?.length || 0, "profiles for page", currentPage, "total:", data?.total);
       return data;
     },
+    keepPreviousData: true, // Keep previous data while loading new page
   });
 
   const { t } = useTranslation();
   const { toast } = useToast();
   const [selectedProfile, setSelectedProfile] = useState<MatrimonialProfile | null>(null);
   const [profileToEdit, setProfileToEdit] = useState<MatrimonialProfile | null>(null);
-  const [filters, setFilters] = useState({
-    name: "",
-    gender: "all",
-    location: "",
-    maritalStatus: "all",
-    visibilityStatus: "all",
-  });
+  
+  const profiles = response?.profiles || [];
+  const total = response?.total || 0;
+  const totalPages = response?.totalPages || 1;
+  const hasNext = response?.hasNext || false;
+  const hasPrevious = response?.hasPrevious || false;
 
   const visibilityMutation = useMutation({
     mutationFn: async ({ id, isVisible }: { id: number; isVisible: boolean }) => {
@@ -158,27 +205,7 @@ export default function AllProfiles() {
     },
   });
 
-  const filteredProfiles = profiles?.filter(profile => {
-    if (filters.name && !profile.name.toLowerCase().includes(filters.name.toLowerCase())) {
-      return false;
-    }
-    if (filters.gender !== "all" && profile.gender !== filters.gender) {
-      return false;
-    }
-    if (filters.location && !profile.location.toLowerCase().includes(filters.location.toLowerCase())) {
-      return false;
-    }
-    if (filters.maritalStatus !== "all" && profile.maritalStatus !== filters.maritalStatus) {
-      return false;
-    }
-    if (filters.visibilityStatus === "visible" && !profile.isVisible) {
-      return false;
-    }
-    if (filters.visibilityStatus === "hidden" && profile.isVisible) {
-      return false;
-    }
-    return true;
-  });
+  // Server-side filtering is now handled in the API, no need for client-side filtering
 
   if (isLoading) {
     return (
@@ -232,7 +259,7 @@ export default function AllProfiles() {
   return (
     <div>
       <Card className="p-4 mb-6">
-        <div className="grid gap-4 md:grid-cols-3">
+        <div className="grid gap-4 md:grid-cols-3 lg:grid-cols-4">
           <div>
             <Input
               placeholder="Search by name..."
@@ -294,6 +321,36 @@ export default function AllProfiles() {
               </SelectContent>
             </Select>
           </div>
+          <div>
+            <Select
+              value={filters.paymentStatus}
+              onValueChange={(value) => setFilters(prev => ({ ...prev, paymentStatus: value }))}>
+              <SelectTrigger>
+                <SelectValue placeholder="Payment Status" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Payments</SelectItem>
+                <SelectItem value="verified">Verified</SelectItem>
+                <SelectItem value="pending">Pending</SelectItem>
+                <SelectItem value="rejected">Rejected</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div>
+            <Select
+              value={filters.approvalStatus}
+              onValueChange={(value) => setFilters(prev => ({ ...prev, approvalStatus: value }))}>
+              <SelectTrigger>
+                <SelectValue placeholder="Approval Status" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Approvals</SelectItem>
+                <SelectItem value="approved">Approved</SelectItem>
+                <SelectItem value="pending">Pending</SelectItem>
+                <SelectItem value="rejected">Rejected</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
         </div>
       </Card>
 
@@ -304,12 +361,15 @@ export default function AllProfiles() {
         </div>
         <div className="flex items-center gap-2">
           <span className="text-sm text-muted-foreground mr-2">Total Profiles:</span>
-          <AnimatedCountBadge count={filteredProfiles?.length || 0} maxCount={100} />
+          <AnimatedCountBadge count={total} maxCount={100} />
+          <span className="text-sm text-muted-foreground ml-2">
+            (Page {currentPage} of {totalPages})
+          </span>
         </div>
       </div>
 
       <div className="grid gap-4 md:grid-cols-2">
-        {filteredProfiles?.map((profile, index) => (
+        {profiles?.map((profile, index) => (
           <motion.div
             key={profile.id}
             initial={{ opacity: 0, y: 20 }}
@@ -470,26 +530,47 @@ export default function AllProfiles() {
         />
       )}
       
-      {/* Pagination Controls */}
-      {profiles && profiles.length > 0 && (
-        <div className="flex justify-center items-center gap-4 mt-6 pt-4 border-t">
+      {/* Enhanced Pagination Controls */}
+      {total > 0 && (
+        <div className="flex justify-center items-center gap-4 mt-8 pt-6 border-t">
           <Button
             variant="outline"
+            size="sm"
             onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
-            disabled={currentPage === 1 || isLoading}
+            disabled={!hasPrevious || isLoading}
+            className="flex items-center gap-2"
           >
+            <ChevronLeft className="h-4 w-4" />
             Previous
           </Button>
-          <span className="text-sm text-gray-600">
-            Page {currentPage} • Showing {profiles.length} profiles
-          </span>
+          
+          <div className="flex items-center gap-2">
+            <span className="text-sm text-gray-600">
+              Page {currentPage} of {totalPages}
+            </span>
+            <span className="text-sm text-gray-500">
+              • Showing {profiles.length} of {total} profiles
+            </span>
+          </div>
+          
           <Button
             variant="outline"
+            size="sm"
             onClick={() => setCurrentPage(currentPage + 1)}
-            disabled={profiles.length < pageSize || isLoading}
+            disabled={!hasNext || isLoading}
+            className="flex items-center gap-2"
           >
             Next
+            <ChevronRight className="h-4 w-4" />
           </Button>
+        </div>
+      )}
+      
+      {/* Performance indicator */}
+      {isLoading && (
+        <div className="flex justify-center items-center mt-4">
+          <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-orange-500"></div>
+          <span className="ml-2 text-sm text-gray-600">Loading profiles...</span>
         </div>
       )}
 

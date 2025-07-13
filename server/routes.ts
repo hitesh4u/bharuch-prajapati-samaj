@@ -1553,14 +1553,33 @@ app.post("/api/payments/manual-update/:profileId", async (req, res) => {
       const limit = parseInt(req.query.limit as string) || 10; // Reduced for faster loading
       const offset = (page - 1) * limit;
       
-      console.log(`Admin profiles request - Page: ${page}, Limit: ${limit}, Offset: ${offset}`);
+      // Extract filter parameters for server-side filtering
+      const filters = {
+        name: req.query.name as string || undefined,
+        gender: req.query.gender as string || undefined,
+        location: req.query.location as string || undefined,
+        maritalStatus: req.query.maritalStatus as string || undefined,
+        visibilityStatus: req.query.visibilityStatus as string || undefined,
+        paymentStatus: req.query.paymentStatus as string || undefined,
+        approvalStatus: req.query.approvalStatus as string || undefined,
+      };
       
-      const profiles = await storage.getAllProfiles(limit, offset);
+      console.log(`Admin profiles request - Page: ${page}, Limit: ${limit}, Offset: ${offset}, Filters:`, filters);
       
-      console.log("Admin profiles request - Success:", profiles.length, "profiles returned");
+      const { profiles, total } = await storage.getAllProfiles(limit, offset, filters);
       
-      // Return data in both old and new format for compatibility
-      res.json(profiles);
+      console.log("Admin profiles request - Success:", profiles.length, "profiles returned, total:", total);
+      
+      // Return paginated data with metadata
+      res.json({
+        profiles,
+        total,
+        page,
+        limit,
+        totalPages: Math.ceil(total / limit),
+        hasNext: offset + limit < total,
+        hasPrevious: page > 1
+      });
     } catch (error) {
       console.error("Error fetching all profiles:", error);
       res.status(500).json({ 

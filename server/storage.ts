@@ -16,7 +16,15 @@ export interface IStorage {
   updateMatrimonialProfile(id: number, profile: Partial<MatrimonialProfile>): Promise<MatrimonialProfile>;
   updateProfileVisibility(id: number, status: UpdateProfileVisibility): Promise<MatrimonialProfile>;
   updateProfileStatus(id: number, status: UpdateProfileStatus): Promise<MatrimonialProfile>;
-  getAllProfiles(limit?: number, offset?: number): Promise<MatrimonialProfile[]>;
+  getAllProfiles(limit?: number, offset?: number, filters?: {
+    name?: string;
+    gender?: string;
+    location?: string;
+    maritalStatus?: string;
+    visibilityStatus?: string;
+    paymentStatus?: string;
+    approvalStatus?: string;
+  }): Promise<{ profiles: MatrimonialProfile[], total: number }>;
   getProfilesCount(): Promise<number>;
   
   // Payment related methods
@@ -566,21 +574,85 @@ export class DatabaseStorage implements IStorage {
     }
   }
 
-  async getAllProfiles(limit?: number, offset?: number): Promise<MatrimonialProfile[]> {
+  async getAllProfiles(limit?: number, offset?: number, filters?: {
+    name?: string;
+    gender?: string;
+    location?: string;
+    maritalStatus?: string;
+    visibilityStatus?: string;
+    paymentStatus?: string;
+    approvalStatus?: string;
+  }): Promise<{ profiles: MatrimonialProfile[], total: number }> {
     // For performance with growing user base, default to limited results
-    const defaultLimit = limit || 50;
+    const defaultLimit = limit || 10;
     const defaultOffset = offset || 0;
     
-    console.log(`Fetching profiles with limit: ${defaultLimit}, offset: ${defaultOffset}`);
+    console.log(`Fetching profiles with limit: ${defaultLimit}, offset: ${defaultOffset}, filters:`, filters);
     
-    const baseQuery = db
+    // Build dynamic WHERE conditions for server-side filtering
+    const conditions: SQL[] = [];
+    
+    if (filters?.name) {
+      conditions.push(ilike(matrimonialProfiles.name, `%${filters.name}%`));
+    }
+    
+    if (filters?.gender && filters.gender !== 'all') {
+      conditions.push(eq(matrimonialProfiles.gender, filters.gender));
+    }
+    
+    if (filters?.location) {
+      conditions.push(ilike(matrimonialProfiles.location, `%${filters.location}%`));
+    }
+    
+    if (filters?.maritalStatus && filters.maritalStatus !== 'all') {
+      conditions.push(eq(matrimonialProfiles.maritalStatus, filters.maritalStatus));
+    }
+    
+    if (filters?.visibilityStatus && filters.visibilityStatus !== 'all') {
+      if (filters.visibilityStatus === 'visible') {
+        conditions.push(eq(matrimonialProfiles.isVisible, true));
+      } else if (filters.visibilityStatus === 'hidden') {
+        conditions.push(eq(matrimonialProfiles.isVisible, false));
+      }
+    }
+    
+    if (filters?.paymentStatus && filters.paymentStatus !== 'all') {
+      conditions.push(eq(matrimonialProfiles.paymentStatus, filters.paymentStatus));
+    }
+    
+    if (filters?.approvalStatus && filters.approvalStatus !== 'all') {
+      if (filters.approvalStatus === 'approved') {
+        conditions.push(eq(matrimonialProfiles.isApproved, true));
+      } else if (filters.approvalStatus === 'rejected') {
+        conditions.push(eq(matrimonialProfiles.isRejected, true));
+      } else if (filters.approvalStatus === 'pending') {
+        conditions.push(eq(matrimonialProfiles.isPending, true));
+      }
+    }
+    
+    // Build the WHERE clause
+    const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
+    
+    // Get total count with filters
+    const totalResult = await db
+      .select({ count: count() })
+      .from(matrimonialProfiles)
+      .where(whereClause);
+    
+    const total = totalResult[0].count;
+    
+    // Get paginated results with filters
+    const profilesQuery = db
       .select()
       .from(matrimonialProfiles)
+      .where(whereClause)
       .orderBy(desc(matrimonialProfiles.createdAt))
       .limit(defaultLimit)
       .offset(defaultOffset);
     
-    return await baseQuery;
+    const profiles = await profilesQuery;
+    
+    return { profiles, total };
   }
 
   async getProfilesCount(): Promise<number> {
