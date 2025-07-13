@@ -255,14 +255,19 @@ export default function MatrimonialProfileList({ searchCriteria }: ProfileListPr
                     </div>
                     
                     <div className="flex-1 min-w-0">
-                      <button
-                        className={`font-semibold text-base sm:text-lg bg-clip-text text-transparent bg-gradient-to-r ${colorSet.from} ${colorSet.to}
-                          group-hover:underline transition-all duration-300 line-clamp-1`}
-                        onClick={() => handleProfileSelect(profile)}
-                        aria-label={`View ${profile.name}'s profile`}
-                      >
-                        {profile.name}
-                      </button>
+                      <div className="flex items-center gap-2 mb-1">
+                        <button
+                          className={`font-semibold text-base sm:text-lg bg-clip-text text-transparent bg-gradient-to-r ${colorSet.from} ${colorSet.to}
+                            group-hover:underline transition-all duration-300 line-clamp-1`}
+                          onClick={() => handleProfileSelect(profile)}
+                          aria-label={`View ${profile.name}'s profile`}
+                        >
+                          {profile.name}
+                        </button>
+                        <span className="text-xs px-2 py-0.5 bg-gray-100 text-gray-700 rounded-full font-mono font-medium border">
+                          {profile.uniqueId}
+                        </span>
+                      </div>
                       <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 mt-1">
                         <span className={`text-xs sm:text-sm px-2 py-0.5 rounded-full ${colorSet.bg} ${colorSet.text} font-medium`}>
                           {calculateAge(new Date(profile.birthDate))} {t("matrimonial.years", "years")}
