@@ -126,6 +126,7 @@ A comprehensive full-stack web application for the Bharuch Prajapati Samaj commu
 ## Changelog
 - June 21, 2025. Initial setup
 - July 7, 2025. Implemented comprehensive screenshot protection system with ProtectedImage component, watermarking, and global keyboard/right-click restrictions
+- July 14, 2025. Improved matrimonial search performance by reducing pagination from 10 to 6 records per page
 
 ## User Preferences
 

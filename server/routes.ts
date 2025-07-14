@@ -584,7 +584,7 @@ export function registerRoutes(app: Express) {
     
     // Extract pagination parameters
     const page = parseInt(req.query.page as string) || 1;
-    const limit = parseInt(req.query.limit as string) || 10; // 10 profiles per page for scroll pagination
+    const limit = parseInt(req.query.limit as string) || 6; // 6 profiles per page for better performance
     const offset = (page - 1) * limit;
     
     console.log(`Search request - Page: ${page}, Limit: ${limit}, Offset: ${offset}`);

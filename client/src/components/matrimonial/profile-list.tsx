@@ -50,7 +50,7 @@ export default function MatrimonialProfileList({ searchCriteria }: ProfileListPr
   } = useInfiniteQuery({
     queryKey: ["/api/matrimonial/profiles/search", searchCriteria],
     queryFn: async ({ pageParam = 1 }) => {
-      const res = await apiRequest("POST", `/api/matrimonial/profiles/search?page=${pageParam}&limit=10`, searchCriteria);
+      const res = await apiRequest("POST", `/api/matrimonial/profiles/search?page=${pageParam}&limit=6`, searchCriteria);
       if (!res.ok) {
         throw new Error("Failed to fetch profiles");
       }
