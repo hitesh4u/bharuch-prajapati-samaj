@@ -429,7 +429,45 @@ export class DatabaseStorage implements IStorage {
     console.log(`Executing search query with limit: ${limit}, offset: ${offset}`);
     
     let query = db
-      .select()
+      .select({
+        id: matrimonialProfiles.id,
+        uniqueId: matrimonialProfiles.uniqueId,
+        name: matrimonialProfiles.name,
+        birthDate: matrimonialProfiles.birthDate,
+        gender: matrimonialProfiles.gender,
+        maritalStatus: matrimonialProfiles.maritalStatus,
+        location: matrimonialProfiles.location,
+        education: matrimonialProfiles.education,
+        occupation: matrimonialProfiles.occupation,
+        about: matrimonialProfiles.about,
+        contact: matrimonialProfiles.contact,
+        email: matrimonialProfiles.email,
+        profilePhoto: matrimonialProfiles.profilePhoto,
+        photos: sql<string[]>`ARRAY[]::text[]`, // Return empty array instead of loading photos
+        height: matrimonialProfiles.height,
+        weight: matrimonialProfiles.weight,
+        income: matrimonialProfiles.income,
+        familyDetails: matrimonialProfiles.familyDetails,
+        expectations: matrimonialProfiles.expectations,
+        hobbies: matrimonialProfiles.hobbies,
+        nativePlace: matrimonialProfiles.nativePlace,
+        mosarPlace: matrimonialProfiles.mosarPlace,
+        fatherName: matrimonialProfiles.fatherName,
+        motherName: matrimonialProfiles.motherName,
+        fatherOccupation: matrimonialProfiles.fatherOccupation,
+        motherOccupation: matrimonialProfiles.motherOccupation,
+        siblings: matrimonialProfiles.siblings,
+        familyType: matrimonialProfiles.familyType,
+        familyValues: matrimonialProfiles.familyValues,
+        familyStatus: matrimonialProfiles.familyStatus,
+        userId: matrimonialProfiles.userId,
+        status: matrimonialProfiles.status,
+        paymentStatus: matrimonialProfiles.paymentStatus,
+        isVisible: matrimonialProfiles.isVisible,
+        isActive: matrimonialProfiles.isActive,
+        createdAt: matrimonialProfiles.createdAt,
+        updatedAt: matrimonialProfiles.updatedAt
+      })
       .from(matrimonialProfiles)
       .where(and(...conditions))
       .orderBy(desc(matrimonialProfiles.createdAt));
