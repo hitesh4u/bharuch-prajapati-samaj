@@ -74,8 +74,8 @@ export default function MatrimonialProfileList({ searchCriteria }: ProfileListPr
       return data;
     },
     getNextPageParam: (lastPage, allPages) => {
-      // If we got fewer than 10 profiles, we've reached the end
-      if (lastPage.length < 10) return undefined;
+      // If we got fewer than 6 profiles, we've reached the end
+      if (lastPage.length < 6) return undefined;
       return allPages.length + 1;
     },
     initialPageParam: 1,
