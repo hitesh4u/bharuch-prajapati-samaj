@@ -428,8 +428,11 @@ export class DatabaseStorage implements IStorage {
 
     console.log(`Executing search query with limit: ${limit}, offset: ${offset}`);
     
+    // Optimized query: Only select fields needed for profile cards
+    // This improves performance and privacy by not exposing sensitive data like contact, email, family details
     let query = db
       .select({
+        // Basic profile information for cards
         id: matrimonialProfiles.id,
         uniqueId: matrimonialProfiles.uniqueId,
         name: matrimonialProfiles.name,
@@ -440,21 +443,7 @@ export class DatabaseStorage implements IStorage {
         education: matrimonialProfiles.education,
         occupation: matrimonialProfiles.occupation,
         about: matrimonialProfiles.about,
-        contact: matrimonialProfiles.contact,
-        email: matrimonialProfiles.email,
         profilePhoto: matrimonialProfiles.profilePhoto,
-        photos: matrimonialProfiles.photos, // Include photos field
-        height: matrimonialProfiles.height,
-        weight: matrimonialProfiles.weight,
-        income: matrimonialProfiles.income,
-        expectations: matrimonialProfiles.expectations,
-        nativePlace: matrimonialProfiles.nativePlace,
-        mosarPlace: matrimonialProfiles.mosarPlace,
-        fatherName: matrimonialProfiles.fatherName,
-        motherName: matrimonialProfiles.motherName,
-        fatherOccupation: matrimonialProfiles.fatherOccupation,
-        motherOccupation: matrimonialProfiles.motherOccupation,
-        siblings: matrimonialProfiles.siblings,
         userId: matrimonialProfiles.userId,
         status: matrimonialProfiles.status,
         paymentStatus: matrimonialProfiles.paymentStatus,
