@@ -17,6 +17,7 @@ import AdminMembers from "@/pages/admin/members";
 import WhatsappBroadcast from "@/pages/admin/whatsapp-broadcast";
 import PaymentVerificationPage from "@/pages/admin/payment-verification";
 import AdminNotebookRegistrations from "@/pages/admin/notebook-registrations";
+import BackupPage from "@/pages/admin/backup";
 import Profile from "@/pages/profile";
 import AuthPage from "@/pages/auth-page";
 import CareerGuidance from "@/pages/career-guidance";
@@ -117,6 +118,11 @@ function Router() {
             </ProtectedRoute>
           </Route>
 
+          <Route path="/admin/backup">
+            <ProtectedRoute adminOnly>
+              <BackupPage />
+            </ProtectedRoute>
+          </Route>
 
           <Route path="/profile">
             <ProtectedRoute>

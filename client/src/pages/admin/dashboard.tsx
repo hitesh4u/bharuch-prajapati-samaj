@@ -2,7 +2,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
-import { Users, Heart, Settings, ChevronRight, GraduationCap, MessageCircle, CreditCard, BookOpen } from "lucide-react";
+import { Users, Heart, Settings, ChevronRight, GraduationCap, MessageCircle, CreditCard, BookOpen, Database } from "lucide-react";
 
 export default function AdminDashboard() {
   const { user } = useAuth();
@@ -43,6 +43,12 @@ export default function AdminDashboard() {
       description: "Send and manage broadcast messages to members",
       icon: MessageCircle,
       href: "/admin/whatsapp-broadcast",
+    },
+    {
+      title: "Database Backup",
+      description: "Create, manage, and download database backups",
+      icon: Database,
+      href: "/admin/backup",
     },
     {
       title: "Settings",

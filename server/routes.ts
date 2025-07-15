@@ -44,6 +44,7 @@ import { z } from "zod";
 import fs from "fs";
 import path from "path";
 import passport from 'passport'; // Assuming passport is used for authentication
+import { DatabaseBackup } from "./backup";
 
 const upload = multer({
   storage: multer.memoryStorage(),
@@ -2015,6 +2016,111 @@ app.post("/api/payments/manual-update/:profileId", async (req, res) => {
     } catch (error) {
       console.error("Error exporting career guidance registrations:", error);
       res.status(500).json({ error: "Failed to export registrations" });
+    }
+  });
+
+  // Database Backup Routes
+  const backupService = new DatabaseBackup();
+
+  // Create full database backup
+  app.post("/api/admin/backup/create", async (req, res) => {
+    if (!req.isAuthenticated() || req.user?.role !== "admin") {
+      return res.status(403).json({ error: "Unauthorized. Only admins can create backups." });
+    }
+
+    try {
+      const fileName = await backupService.createFullBackup();
+      res.json({ 
+        success: true, 
+        fileName,
+        message: "Full database backup created successfully"
+      });
+    } catch (error) {
+      console.error("Error creating backup:", error);
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  // Create matrimonial-specific backup
+  app.post("/api/admin/backup/create/matrimonial", async (req, res) => {
+    if (!req.isAuthenticated() || req.user?.role !== "admin") {
+      return res.status(403).json({ error: "Unauthorized. Only admins can create backups." });
+    }
+
+    try {
+      const fileName = await backupService.createMatrimonialBackup();
+      res.json({ 
+        success: true, 
+        fileName,
+        message: "Matrimonial backup created successfully"
+      });
+    } catch (error) {
+      console.error("Error creating matrimonial backup:", error);
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  // Get list of available backups
+  app.get("/api/admin/backup/list", async (req, res) => {
+    if (!req.isAuthenticated() || req.user?.role !== "admin") {
+      return res.status(403).json({ error: "Unauthorized. Only admins can view backups." });
+    }
+
+    try {
+      const backups = await backupService.getBackupList();
+      res.json(backups);
+    } catch (error) {
+      console.error("Error fetching backup list:", error);
+      res.status(500).json({ error: "Failed to fetch backup list" });
+    }
+  });
+
+  // Download backup file
+  app.get("/api/admin/backup/download/:fileName", async (req, res) => {
+    if (!req.isAuthenticated() || req.user?.role !== "admin") {
+      return res.status(403).json({ error: "Unauthorized. Only admins can download backups." });
+    }
+
+    const { fileName } = req.params;
+    
+    try {
+      const filePath = backupService.getBackupPath(fileName);
+      
+      if (!fs.existsSync(filePath)) {
+        return res.status(404).json({ error: "Backup file not found" });
+      }
+
+      // Set headers for file download
+      res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+      res.setHeader('Content-Disposition', `attachment; filename="${fileName}"`);
+      
+      // Stream the file to the response
+      const fileStream = fs.createReadStream(filePath);
+      fileStream.pipe(res);
+      
+    } catch (error) {
+      console.error("Error downloading backup:", error);
+      res.status(500).json({ error: "Failed to download backup file" });
+    }
+  });
+
+  // Delete backup file
+  app.delete("/api/admin/backup/:fileName", async (req, res) => {
+    if (!req.isAuthenticated() || req.user?.role !== "admin") {
+      return res.status(403).json({ error: "Unauthorized. Only admins can delete backups." });
+    }
+
+    const { fileName } = req.params;
+    
+    try {
+      await backupService.deleteBackup(fileName);
+      res.json({ 
+        success: true, 
+        message: "Backup deleted successfully"
+      });
+    } catch (error) {
+      console.error("Error deleting backup:", error);
+      res.status(500).json({ error: error.message });
     }
   });
 
