@@ -6,7 +6,7 @@ import {
   AlertCircle, Heart, Home, Droplets, Utensils, Star, Users, UserCircle, 
   ScrollText, Building, SquareUser, Info, Cake, Scale, Ruler, ChefHat, 
   Activity, BookOpen, Landmark, HelpCircle, CaseSensitive, Coins, Award,
-  ImageIcon, ChevronLeft, ChevronRight, User2
+  ImageIcon, ChevronLeft, ChevronRight, User2, Loader2
 } from "lucide-react";
 import type { MatrimonialProfile, Sibling } from "@shared/schema";
 import { useTranslation } from "react-i18next";
@@ -25,6 +25,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { useQuery } from "@tanstack/react-query";
 
 interface ProfileDetailsModalProps {
   profile: MatrimonialProfile;
@@ -42,9 +43,27 @@ export default function ProfileDetailsModal({
   const { t } = useTranslation(['matrimonial', 'common']);
   const [activeTab, setActiveTab] = useState<string>("profile");
   
+  // Fetch complete profile data when modal opens
+  const { data: completeProfile, isLoading: isLoadingProfile } = useQuery({
+    queryKey: [`/api/matrimonial/profiles/${profile.id}`],
+    queryFn: async () => {
+      const response = await fetch(`/api/matrimonial/profiles/${profile.id}`);
+      if (!response.ok) {
+        throw new Error('Failed to fetch complete profile data');
+      }
+      const data = await response.json();
+      return data.profile || data; // Handle both response formats
+    },
+    enabled: open && !!profile.id, // Only fetch when modal is open
+    staleTime: 1000 * 60 * 5, // Keep data fresh for 5 minutes
+  });
+  
+  // Use complete profile data if available, otherwise fall back to search data
+  const displayProfile = completeProfile || profile;
+  
   // For regular users, show profile photo and 2 additional photos (blurred)
-  const displayPhotos = profile.photos || [];
-  const displayProfilePhoto = profile.profilePhoto || null;
+  const displayPhotos = displayProfile.photos || [];
+  const displayProfilePhoto = displayProfile.profilePhoto || null;
   
   // State for image viewer
   const [activePhotoIndex, setActivePhotoIndex] = useState<number>(-1);
@@ -60,6 +79,16 @@ export default function ProfileDetailsModal({
             </Button>
           </DialogClose>
         </div>
+        
+        {/* Loading state for complete profile data */}
+        {isLoadingProfile && (
+          <div className="flex items-center justify-center p-8">
+            <div className="flex items-center gap-3">
+              <Loader2 className="h-6 w-6 animate-spin text-primary" />
+              <span className="text-muted-foreground">Loading complete displayProfile...</span>
+            </div>
+          </div>
+        )}
         
         {/* Photo Lightbox - Mobile Optimized */}
         {activePhotoIndex >= 0 && (
@@ -92,7 +121,7 @@ export default function ProfileDetailsModal({
                   src={allPhotos[activePhotoIndex]}
                   alt={`Photo ${activePhotoIndex + 1}`}
                   className="object-contain w-full h-full max-h-[75vh] sm:max-h-[80vh] mx-auto"
-                  watermarkText={`${profile.uniqueId} • BPS`}
+                  watermarkText={`${displayProfile.uniqueId} • BPS`}
                   showWarning={true}
                 />
               </div>
@@ -165,24 +194,24 @@ export default function ProfileDetailsModal({
         <div className="mb-6 overflow-hidden rounded-lg border shadow">
           <div 
             className="relative bg-accent/20 aspect-[16/9] overflow-hidden cursor-pointer"
-            onClick={() => profile.profilePhoto && setActivePhotoIndex(0)}
+            onClick={() => displayProfile.profilePhoto && setActivePhotoIndex(0)}
           >
             <ProtectedImage
-              src={profile.profilePhoto}
-              alt={profile.name}
+              src={displayProfile.profilePhoto}
+              alt={displayProfile.name}
               className="w-full h-full object-cover"
-              watermarkText={`${profile.uniqueId} • BPS`}
+              watermarkText={`${displayProfile.uniqueId} • BPS`}
               showWarning={true}
             />
             
             <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent p-4">
-              <h2 className="text-xl sm:text-2xl font-bold text-white">{profile.name}</h2>
+              <h2 className="text-xl sm:text-2xl font-bold text-white">{displayProfile.name}</h2>
               <div className="flex flex-wrap gap-2 mt-1 text-white/80">
                 <span className="text-sm">
-                  {calculateAge(new Date(profile.birthDate))} years | {profile.maritalStatus}
+                  {calculateAge(new Date(displayProfile.birthDate))} years | {displayProfile.maritalStatus}
                 </span>
                 <span className="text-sm">•</span>
-                <span className="text-sm">{profile.location}</span>
+                <span className="text-sm">{displayProfile.location}</span>
               </div>
             </div>
           </div>
@@ -191,16 +220,16 @@ export default function ProfileDetailsModal({
           {displayPhotos && displayPhotos.length > 0 && (
             <div className="flex overflow-x-auto scrollbar-hide bg-card p-2 gap-2">
               {/* Profile photo thumbnail */}
-              {profile.profilePhoto && (
+              {displayProfile.profilePhoto && (
                 <div 
                   className="flex-shrink-0 w-16 h-16 sm:w-20 sm:h-20 rounded overflow-hidden ring-2 ring-primary cursor-pointer"
                   onClick={() => setActivePhotoIndex(0)}
                 >
                   <ProtectedImage
-                    src={profile.profilePhoto}
+                    src={displayProfile.profilePhoto}
                     alt="Profile"
                     className="w-full h-full object-cover"
-                    watermarkText={`${profile.uniqueId}`}
+                    watermarkText={`${displayProfile.uniqueId}`}
                     showWarning={false}
                   />
                 </div>
@@ -211,13 +240,13 @@ export default function ProfileDetailsModal({
                 <div 
                   key={index}
                   className="flex-shrink-0 w-16 h-16 sm:w-20 sm:h-20 rounded overflow-hidden border hover:ring-2 hover:ring-primary cursor-pointer"
-                  onClick={() => setActivePhotoIndex(profile.profilePhoto ? index + 1 : index)}
+                  onClick={() => setActivePhotoIndex(displayProfile.profilePhoto ? index + 1 : index)}
                 >
                   <ProtectedImage
                     src={photo}
                     alt={`Photo ${index+1}`}
                     className="w-full h-full object-cover"
-                    watermarkText={`${profile.uniqueId}`}
+                    watermarkText={`${displayProfile.uniqueId}`}
                     showWarning={false}
                   />
                 </div>
@@ -227,7 +256,7 @@ export default function ProfileDetailsModal({
         </div>
         
         <div className="flex flex-wrap items-center gap-2 mb-4">
-          {profile.isMangar && (
+          {displayProfile.isMangar && (
             <TooltipProvider>
               <Tooltip>
                 <TooltipTrigger asChild>
@@ -241,7 +270,7 @@ export default function ProfileDetailsModal({
               </Tooltip>
             </TooltipProvider>
           )}
-          {profile.isSani && (
+          {displayProfile.isSani && (
             <TooltipProvider>
               <Tooltip>
                 <TooltipTrigger asChild>
@@ -255,10 +284,10 @@ export default function ProfileDetailsModal({
               </Tooltip>
             </TooltipProvider>
           )}
-          {profile.isVegetarian !== undefined && (
-            <Badge variant="outline" className={profile.isVegetarian ? "bg-green-100 text-green-800" : "bg-orange-100 text-orange-800"}>
+          {displayProfile.isVegetarian !== undefined && (
+            <Badge variant="outline" className={displayProfile.isVegetarian ? "bg-green-100 text-green-800" : "bg-orange-100 text-orange-800"}>
               <Utensils className="mr-1 h-3 w-3" />
-              {profile.isVegetarian ? "Vegetarian" : "Non-Vegetarian"}
+              {displayProfile.isVegetarian ? "Vegetarian" : "Non-Vegetarian"}
             </Badge>
           )}
         </div>
@@ -268,45 +297,45 @@ export default function ProfileDetailsModal({
             <TabsTrigger 
               value="profile" 
               className="flex gap-1.5 items-center justify-center relative overflow-hidden transition-all duration-300 hover:shadow-md data-[state=active]:bg-gradient-to-br data-[state=active]:from-blue-500 data-[state=active]:to-indigo-600 data-[state=active]:text-white data-[state=active]:shadow-lg py-2.5"
-              aria-label={t("matrimonial.profile.tabs.profile", "Profile")}
+              aria-label={t("matrimonial.displayProfile.tabs.profile", "Profile")}
             >
               <User className="h-4 w-4 sm:h-4.5 sm:w-4.5 transition-transform duration-300 group-hover:scale-110" />
-              <span className="hidden sm:inline text-sm sm:text-base font-medium ml-1">{t("matrimonial.profile.tabs.profile", "Profile")}</span>
+              <span className="hidden sm:inline text-sm sm:text-base font-medium ml-1">{t("matrimonial.displayProfile.tabs.profile", "Profile")}</span>
               <span className="block sm:hidden text-[10px] absolute -bottom-1 left-0 right-0 text-center text-[8px] sm:text-xs opacity-80">
-                {t("matrimonial.profile.tabs.profile", "Profile")}
+                {t("matrimonial.displayProfile.tabs.profile", "Profile")}
               </span>
             </TabsTrigger>
             <TabsTrigger 
               value="career" 
               className="flex gap-1.5 items-center justify-center relative overflow-hidden transition-all duration-300 hover:shadow-md data-[state=active]:bg-gradient-to-br data-[state=active]:from-indigo-500 data-[state=active]:to-purple-600 data-[state=active]:text-white data-[state=active]:shadow-lg py-2.5"
-              aria-label={t("matrimonial.profile.tabs.career", "Career")}
+              aria-label={t("matrimonial.displayProfile.tabs.career", "Career")}
             >
               <Briefcase className="h-4 w-4 sm:h-4.5 sm:w-4.5 transition-transform duration-300 group-hover:scale-110" />
-              <span className="hidden sm:inline text-sm sm:text-base font-medium ml-1">{t("matrimonial.profile.tabs.career", "Career")}</span>
+              <span className="hidden sm:inline text-sm sm:text-base font-medium ml-1">{t("matrimonial.displayProfile.tabs.career", "Career")}</span>
               <span className="block sm:hidden text-[10px] absolute -bottom-1 left-0 right-0 text-center text-[8px] sm:text-xs opacity-80">
-                {t("matrimonial.profile.tabs.career", "Career")}
+                {t("matrimonial.displayProfile.tabs.career", "Career")}
               </span>
             </TabsTrigger>
             <TabsTrigger 
               value="family" 
               className="flex gap-1.5 items-center justify-center relative overflow-hidden transition-all duration-300 hover:shadow-md data-[state=active]:bg-gradient-to-br data-[state=active]:from-purple-500 data-[state=active]:to-pink-600 data-[state=active]:text-white data-[state=active]:shadow-lg py-2.5"
-              aria-label={t("matrimonial.profile.tabs.family", "Family")}
+              aria-label={t("matrimonial.displayProfile.tabs.family", "Family")}
             >
               <Users className="h-4 w-4 sm:h-4.5 sm:w-4.5 transition-transform duration-300 group-hover:scale-110" />
-              <span className="hidden sm:inline text-sm sm:text-base font-medium ml-1">{t("matrimonial.profile.tabs.family", "Family")}</span>
+              <span className="hidden sm:inline text-sm sm:text-base font-medium ml-1">{t("matrimonial.displayProfile.tabs.family", "Family")}</span>
               <span className="block sm:hidden text-[10px] absolute -bottom-1 left-0 right-0 text-center text-[8px] sm:text-xs opacity-80">
-                {t("matrimonial.profile.tabs.family", "Family")}
+                {t("matrimonial.displayProfile.tabs.family", "Family")}
               </span>
             </TabsTrigger>
             <TabsTrigger 
               value="contact" 
               className="flex gap-1.5 items-center justify-center relative overflow-hidden transition-all duration-300 hover:shadow-md data-[state=active]:bg-gradient-to-br data-[state=active]:from-pink-500 data-[state=active]:to-rose-600 data-[state=active]:text-white data-[state=active]:shadow-lg py-2.5"
-              aria-label={t("matrimonial.profile.tabs.contact", "Contact")}
+              aria-label={t("matrimonial.displayProfile.tabs.contact", "Contact")}
             >
               <Phone className="h-4 w-4 sm:h-4.5 sm:w-4.5 transition-transform duration-300 group-hover:scale-110" />
-              <span className="hidden sm:inline text-sm sm:text-base font-medium ml-1">{t("matrimonial.profile.tabs.contact", "Contact")}</span>
+              <span className="hidden sm:inline text-sm sm:text-base font-medium ml-1">{t("matrimonial.displayProfile.tabs.contact", "Contact")}</span>
               <span className="block sm:hidden text-[10px] absolute -bottom-1 left-0 right-0 text-center text-[8px] sm:text-xs opacity-80">
-                {t("matrimonial.profile.tabs.contact", "Contact")}
+                {t("matrimonial.displayProfile.tabs.contact", "Contact")}
               </span>
             </TabsTrigger>
           </TabsList>
@@ -331,30 +360,30 @@ export default function ProfileDetailsModal({
                   </div>
                   <div>
                     <div className="text-xs text-blue-700/70 font-medium">{t("matrimonial.register.form.birthDate", "Birth Date")}</div>
-                    <div className="font-medium">{format(new Date(profile.birthDate), 'MMMM d, yyyy')}</div>
+                    <div className="font-medium">{format(new Date(displayProfile.birthDate), 'MMMM d, yyyy')}</div>
                   </div>
                 </div>
                 
-                {profile.birthTime && (
+                {displayProfile.birthTime && (
                   <div className="flex items-center gap-3 p-3 rounded-lg bg-blue-50/40 hover:bg-blue-50/80 transition-all duration-300 border border-blue-100">
                     <div className="p-2 rounded-full bg-blue-100 text-blue-600">
                       <Clock className="h-5 w-5" />
                     </div>
                     <div>
                       <div className="text-xs text-blue-700/70 font-medium">{t("matrimonial.register.form.birthTime", "Birth Time")}</div>
-                      <div className="font-medium">{profile.birthTime}</div>
+                      <div className="font-medium">{displayProfile.birthTime}</div>
                     </div>
                   </div>
                 )}
                 
-                {profile.birthPlace && (
+                {displayProfile.birthPlace && (
                   <div className="flex items-center gap-3 p-3 rounded-lg bg-blue-50/40 hover:bg-blue-50/80 transition-all duration-300 border border-blue-100">
                     <div className="p-2 rounded-full bg-blue-100 text-blue-600">
                       <MapPin className="h-5 w-5" />
                     </div>
                     <div>
                       <div className="text-xs text-blue-700/70 font-medium">{t("matrimonial.register.form.birthPlace", "Birth Place")}</div>
-                      <div className="font-medium">{profile.birthPlace}</div>
+                      <div className="font-medium">{displayProfile.birthPlace}</div>
                     </div>
                   </div>
                 )}
@@ -365,30 +394,30 @@ export default function ProfileDetailsModal({
                   </div>
                   <div>
                     <div className="text-xs text-blue-700/70 font-medium">{t("matrimonial.register.form.height", "Height")}</div>
-                    <div className="font-medium">{profile.height}</div>
+                    <div className="font-medium">{displayProfile.height}</div>
                   </div>
                 </div>
                 
-                {profile.weight && (
+                {displayProfile.weight && (
                   <div className="flex items-center gap-3 p-3 rounded-lg bg-blue-50/40 hover:bg-blue-50/80 transition-all duration-300 border border-blue-100">
                     <div className="p-2 rounded-full bg-blue-100 text-blue-600">
                       <Scale className="h-5 w-5" />
                     </div>
                     <div>
                       <div className="text-xs text-blue-700/70 font-medium">{t("matrimonial.register.form.weight", "Weight")}</div>
-                      <div className="font-medium">{profile.weight}</div>
+                      <div className="font-medium">{displayProfile.weight}</div>
                     </div>
                   </div>
                 )}
                 
-                {profile.bloodGroup && (
+                {displayProfile.bloodGroup && (
                   <div className="flex items-center gap-3 p-3 rounded-lg bg-blue-50/40 hover:bg-blue-50/80 transition-all duration-300 border border-blue-100">
                     <div className="p-2 rounded-full bg-blue-100 text-blue-600">
                       <Droplets className="h-5 w-5" />
                     </div>
                     <div>
                       <div className="text-xs text-blue-700/70 font-medium">{t("matrimonial.register.form.bloodGroup", "Blood Group")}</div>
-                      <div className="font-medium">{profile.bloodGroup}</div>
+                      <div className="font-medium">{displayProfile.bloodGroup}</div>
                     </div>
                   </div>
                 )}
@@ -414,54 +443,54 @@ export default function ProfileDetailsModal({
                   </div>
                   <div>
                     <div className="text-xs text-green-700/70 font-medium">{t("matrimonial.register.form.location", "Current Location")}</div>
-                    <div className="font-medium">{profile.location || t("common.notProvided", "Not Provided")}</div>
+                    <div className="font-medium">{displayProfile.location || t("common.notProvided", "Not Provided")}</div>
                   </div>
                 </div>
                 
-                {profile.nativePlace && (
+                {displayProfile.nativePlace && (
                   <div className="flex items-start gap-3 p-3 rounded-lg bg-green-50/40 hover:bg-green-50/80 transition-all duration-300 border border-green-100">
                     <div className="p-2 rounded-full bg-green-100 text-green-600 mt-0.5">
                       <Building className="h-5 w-5" />
                     </div>
                     <div>
                       <div className="text-xs text-green-700/70 font-medium">{t("matrimonial.register.form.nativePlace", "Native Place")}</div>
-                      <div className="font-medium">{profile.nativePlace}</div>
+                      <div className="font-medium">{displayProfile.nativePlace}</div>
                     </div>
                   </div>
                 )}
                 
-                {profile.mosarPlace && (
+                {displayProfile.mosarPlace && (
                   <div className="flex items-start gap-3 p-3 rounded-lg bg-green-50/40 hover:bg-green-50/80 transition-all duration-300 border border-green-100">
                     <div className="p-2 rounded-full bg-green-100 text-green-600 mt-0.5">
                       <Landmark className="h-5 w-5" />
                     </div>
                     <div>
                       <div className="text-xs text-green-700/70 font-medium">{t("matrimonial.register.form.mosarPlace", "Mosar Place")}</div>
-                      <div className="font-medium">{profile.mosarPlace}</div>
+                      <div className="font-medium">{displayProfile.mosarPlace}</div>
                     </div>
                   </div>
                 )}
 
-                {profile.mosarContactName && (
+                {displayProfile.mosarContactName && (
                   <div className="flex items-start gap-3 p-3 rounded-lg bg-green-50/40 hover:bg-green-50/80 transition-all duration-300 border border-green-100">
                     <div className="p-2 rounded-full bg-green-100 text-green-600 mt-0.5">
                       <User2 className="h-5 w-5" />
                     </div>
                     <div>
                       <div className="text-xs text-green-700/70 font-medium">{t("matrimonial.register.form.mosarContactName", "Mosar Contact Name")}</div>
-                      <div className="font-medium">{profile.mosarContactName}</div>
+                      <div className="font-medium">{displayProfile.mosarContactName}</div>
                     </div>
                   </div>
                 )}
 
-                {profile.mosarContactNumber && (
+                {displayProfile.mosarContactNumber && (
                   <div className="flex items-start gap-3 p-3 rounded-lg bg-green-50/40 hover:bg-green-50/80 transition-all duration-300 border border-green-100">
                     <div className="p-2 rounded-full bg-green-100 text-green-600 mt-0.5">
                       <Phone className="h-5 w-5" />
                     </div>
                     <div>
                       <div className="text-xs text-green-700/70 font-medium">{t("matrimonial.register.form.mosarContactNumber", "Mosar Contact Number")}</div>
-                      <div className="font-medium">{profile.mosarContactNumber}</div>
+                      <div className="font-medium">{displayProfile.mosarContactNumber}</div>
                     </div>
                   </div>
                 )}
@@ -481,12 +510,12 @@ export default function ProfileDetailsModal({
               </div>
               
               <div className="p-3 sm:p-4 bg-purple-50/50 rounded-lg border border-purple-100">
-                <p className="text-sm sm:text-base leading-relaxed text-gray-700">{profile.about}</p>
+                <p className="text-sm sm:text-base leading-relaxed text-gray-700">{displayProfile.about}</p>
               </div>
             </div>
             
             {/* Partner Expectations */}
-            {profile.expectations && (
+            {displayProfile.expectations && (
               <div className="bg-white p-6 rounded-xl border shadow-md overflow-hidden relative">
                 <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-amber-500 to-orange-600"></div>
                 <div className="flex items-center gap-3 mb-5">
@@ -499,7 +528,7 @@ export default function ProfileDetailsModal({
                 </div>
                 
                 <div className="p-4 bg-amber-50/50 rounded-lg border border-amber-100">
-                  <p className="leading-relaxed text-gray-700">{profile.expectations}</p>
+                  <p className="leading-relaxed text-gray-700">{displayProfile.expectations}</p>
                 </div>
               </div>
             )}
@@ -526,7 +555,7 @@ export default function ProfileDetailsModal({
                 </div>
                 <div>
                   <div className="text-sm font-medium text-sky-700">{t("matrimonial.register.form.education", "Educational Background")}</div>
-                  <div className="text-gray-700 mt-1">{profile.education}</div>
+                  <div className="text-gray-700 mt-1">{displayProfile.education}</div>
                 </div>
               </div>
             </div>
@@ -539,7 +568,7 @@ export default function ProfileDetailsModal({
                   <Briefcase className="h-5 w-5" />
                 </div>
                 <h3 className="text-lg font-semibold bg-clip-text text-transparent bg-gradient-to-r from-indigo-600 to-violet-700">
-                  {t("matrimonial.profile.tabs.career", "Career")}
+                  {t("matrimonial.displayProfile.tabs.career", "Career")}
                 </h3>
               </div>
               
@@ -550,18 +579,18 @@ export default function ProfileDetailsModal({
                   </div>
                   <div>
                     <div className="text-sm font-medium text-indigo-700">{t("matrimonial.register.form.occupation", "Occupation")}</div>
-                    <div className="text-gray-700 mt-1">{profile.occupation}</div>
+                    <div className="text-gray-700 mt-1">{displayProfile.occupation}</div>
                   </div>
                 </div>
                 
-                {profile.jobDescription && (
+                {displayProfile.jobDescription && (
                   <div className="flex items-start gap-3 p-4 rounded-lg bg-indigo-50/50 border border-indigo-100 hover:bg-indigo-50/80 transition-all duration-300">
                     <div className="p-2 rounded-full bg-indigo-100 text-indigo-600 mt-0.5">
                       <ScrollText className="h-5 w-5" />
                     </div>
                     <div>
                       <div className="text-sm font-medium text-indigo-700">{t("matrimonial.register.form.jobDescription", "Job Description")}</div>
-                      <div className="text-gray-700 mt-1">{profile.jobDescription}</div>
+                      <div className="text-gray-700 mt-1">{displayProfile.jobDescription}</div>
                     </div>
                   </div>
                 )}
@@ -572,7 +601,7 @@ export default function ProfileDetailsModal({
                   </div>
                   <div>
                     <div className="text-sm font-medium text-indigo-700">{t("matrimonial.register.form.income", "Annual Income")}</div>
-                    <div className="text-gray-700 mt-1">{profile.income}</div>
+                    <div className="text-gray-700 mt-1">{displayProfile.income}</div>
                   </div>
                 </div>
               </div>
@@ -593,34 +622,34 @@ export default function ProfileDetailsModal({
               </div>
               
               <div className="grid gap-5 sm:grid-cols-2">
-                {profile.fatherName && (
+                {displayProfile.fatherName && (
                   <div className="flex items-start gap-3 p-4 rounded-lg bg-pink-50/50 border border-pink-100 hover:bg-pink-50/80 transition-all duration-300">
                     <div className="p-2 rounded-full bg-pink-100 text-pink-600 mt-0.5">
                       <UserCircle className="h-5 w-5" />
                     </div>
                     <div>
                       <div className="text-sm font-medium text-pink-700">{t("matrimonial.register.form.fatherName", "Father")}</div>
-                      <div className="text-gray-700">{profile.fatherName}</div>
-                      {profile.fatherOccupation && (
+                      <div className="text-gray-700">{displayProfile.fatherName}</div>
+                      {displayProfile.fatherOccupation && (
                         <div className="text-xs text-gray-500 mt-1">
-                          {t("matrimonial.profile.occupation", "Occupation")}: {profile.fatherOccupation}
+                          {t("matrimonial.displayProfile.occupation", "Occupation")}: {displayProfile.fatherOccupation}
                         </div>
                       )}
                     </div>
                   </div>
                 )}
                 
-                {profile.motherName && (
+                {displayProfile.motherName && (
                   <div className="flex items-start gap-3 p-4 rounded-lg bg-pink-50/50 border border-pink-100 hover:bg-pink-50/80 transition-all duration-300">
                     <div className="p-2 rounded-full bg-pink-100 text-pink-600 mt-0.5">
                       <UserCircle className="h-5 w-5" />
                     </div>
                     <div>
                       <div className="text-sm font-medium text-pink-700">{t("matrimonial.register.form.motherName", "Mother")}</div>
-                      <div className="text-gray-700">{profile.motherName}</div>
-                      {profile.motherOccupation && (
+                      <div className="text-gray-700">{displayProfile.motherName}</div>
+                      {displayProfile.motherOccupation && (
                         <div className="text-xs text-gray-500 mt-1">
-                          {t("matrimonial.profile.occupation", "Occupation")}: {profile.motherOccupation}
+                          {t("matrimonial.displayProfile.occupation", "Occupation")}: {displayProfile.motherOccupation}
                         </div>
                       )}
                     </div>
@@ -630,7 +659,7 @@ export default function ProfileDetailsModal({
             </div>
             
             {/* Siblings */}
-            {profile.siblings && Array.isArray(profile.siblings) && profile.siblings.length > 0 && (
+            {displayProfile.siblings && Array.isArray(displayProfile.siblings) && displayProfile.siblings.length > 0 && (
               <div className="bg-white p-6 rounded-xl border shadow-md overflow-hidden relative">
                 <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-rose-500 to-pink-600"></div>
                 <div className="flex items-center gap-3 mb-5">
@@ -638,12 +667,12 @@ export default function ProfileDetailsModal({
                     <Users className="h-5 w-5" />
                   </div>
                   <h3 className="text-lg font-semibold bg-clip-text text-transparent bg-gradient-to-r from-rose-600 to-pink-700">
-                    {t("matrimonial.register.form.siblings", "Siblings")} ({profile.siblings.length})
+                    {t("matrimonial.register.form.siblings", "Siblings")} ({displayProfile.siblings.length})
                   </h3>
                 </div>
                 
                 <div className="space-y-4">
-                  {(profile.siblings as Sibling[]).map((sibling, index) => (
+                  {(displayProfile.siblings as Sibling[]).map((sibling, index) => (
                     <div key={index} className="flex items-start gap-3 p-4 rounded-lg bg-rose-50/50 border border-rose-100 hover:bg-rose-50/80 transition-all duration-300">
                       <div className="p-2 rounded-full bg-rose-100 text-rose-600 mt-0.5">
                         <SquareUser className="h-5 w-5" />
@@ -653,13 +682,13 @@ export default function ProfileDetailsModal({
                           {sibling.name}
                         </div>
                         <div className="text-sm text-gray-700">
-                          {t("matrimonial.profile.maritalStatus", "Marital Status")}: {sibling.isMarried ? 
-                            t("matrimonial.profile.married", "Married") : 
-                            t("matrimonial.profile.unmarried", "Unmarried")}
+                          {t("matrimonial.displayProfile.maritalStatus", "Marital Status")}: {sibling.isMarried ? 
+                            t("matrimonial.displayProfile.married", "Married") : 
+                            t("matrimonial.displayProfile.unmarried", "Unmarried")}
                         </div>
                         {sibling.occupation && (
                           <div className="text-xs text-gray-500 mt-1">
-                            {t("matrimonial.profile.occupation", "Occupation")}: {sibling.occupation}
+                            {t("matrimonial.displayProfile.occupation", "Occupation")}: {sibling.occupation}
                           </div>
                         )}
                       </div>
@@ -689,7 +718,7 @@ export default function ProfileDetailsModal({
                   </div>
                   <div>
                     <div className="text-sm font-medium text-emerald-700">{t("matrimonial.register.form.contact", "Phone Number")}</div>
-                    <div className="font-mono text-gray-700">{profile.contact}</div>
+                    <div className="font-mono text-gray-700">{displayProfile.contact}</div>
                   </div>
                 </div>
                 
@@ -699,18 +728,18 @@ export default function ProfileDetailsModal({
                   </div>
                   <div>
                     <div className="text-sm font-medium text-emerald-700">{t("matrimonial.register.form.email", "Email Address")}</div>
-                    <div className="font-mono text-gray-700">{profile.email}</div>
+                    <div className="font-mono text-gray-700">{displayProfile.email}</div>
                   </div>
                 </div>
                 
                 <div className="mt-5 sm:mt-6 flex flex-col sm:flex-row gap-3 sm:justify-center">
                   <Button className="w-full sm:w-auto bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white border-0 gap-2 px-4 py-2.5 sm:px-5 sm:py-6 rounded-lg shadow-md hover:shadow-lg transition-all duration-300 active:scale-95 touch-manipulation">
                     <Phone className="h-4 w-4 sm:h-5 sm:w-5" />
-                    <span className="font-medium text-sm sm:text-base">{t("matrimonial.profile.contactViaPhone", "Contact via Phone")}</span>
+                    <span className="font-medium text-sm sm:text-base">{t("matrimonial.displayProfile.contactViaPhone", "Contact via Phone")}</span>
                   </Button>
                   <Button className="w-full sm:w-auto bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white border-0 gap-2 px-4 py-2.5 sm:px-5 sm:py-6 rounded-lg shadow-md hover:shadow-lg transition-all duration-300 active:scale-95 touch-manipulation">
                     <Mail className="h-4 w-4 sm:h-5 sm:w-5" />
-                    <span className="font-medium text-sm sm:text-base">{t("matrimonial.profile.contactViaEmail", "Contact via Email")}</span>
+                    <span className="font-medium text-sm sm:text-base">{t("matrimonial.displayProfile.contactViaEmail", "Contact via Email")}</span>
                   </Button>
                 </div>
               </div>
