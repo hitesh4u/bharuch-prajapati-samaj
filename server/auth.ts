@@ -19,7 +19,19 @@ async function hashPassword(password: string) {
 }
 
 async function comparePasswords(supplied: string, stored: string) {
-  const [hashed, salt] = stored.split(".");
+  // Check if password is in old bcrypt format (needs migration)
+  if (stored.startsWith('$2b$') || stored.startsWith('$2a$')) {
+    console.log("Warning: User has old bcrypt password format, needs password reset by admin");
+    return false; // Force login failure for bcrypt passwords
+  }
+  
+  const parts = stored.split(".");
+  if (parts.length !== 2) {
+    console.log("Warning: Invalid password format in database");
+    return false;
+  }
+  
+  const [hashed, salt] = parts;
   const hashedBuf = Buffer.from(hashed, "hex");
   const suppliedBuf = (await scryptAsync(supplied, salt, 64)) as Buffer;
   return timingSafeEqual(hashedBuf, suppliedBuf);
