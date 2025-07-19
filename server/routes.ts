@@ -46,6 +46,7 @@ import { z } from "zod";
 import fs from "fs";
 import path from "path";
 import passport from 'passport'; // Assuming passport is used for authentication
+import bcrypt from 'bcrypt';
 import { DatabaseBackup } from "./backup";
 
 const upload = multer({
@@ -1276,7 +1277,6 @@ app.post("/api/payments/manual-update/:profileId", async (req, res) => {
       }
 
       // Hash the new password (using the same method as registration)
-      const bcrypt = require('bcrypt');
       const hashedPassword = await bcrypt.hash(newPassword, 10);
 
       // Update the user's password in the database
