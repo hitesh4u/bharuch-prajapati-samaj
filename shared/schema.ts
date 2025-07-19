@@ -42,6 +42,13 @@ export const updateUserStatusSchema = z.object({
   role: z.string().optional(),
 });
 
+// Schema for admin password reset
+export const resetUserPasswordSchema = z.object({
+  newPassword: z.string()
+    .min(6, "Password must be at least 6 characters")
+    .max(100, "Password cannot exceed 100 characters"),
+});
+
 // Define valid user roles for the system
 export const UserRoles = {
   ADMIN: "admin",
@@ -55,6 +62,7 @@ export type UserRole = typeof UserRoles[keyof typeof UserRoles];
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
 export type UpdateUserStatus = z.infer<typeof updateUserStatusSchema>;
+export type ResetUserPassword = z.infer<typeof resetUserPasswordSchema>;
 
 export const donors = pgTable("donors", {
   id: serial("id").primaryKey(),

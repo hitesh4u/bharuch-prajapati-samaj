@@ -22,7 +22,8 @@ import {
   Trash2,
   Search,
   X,
-  Filter
+  Filter,
+  Key
 } from "lucide-react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -48,6 +49,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Input } from "@/components/ui/input";
 import { useState, useEffect } from "react";
+import PasswordResetDialog from "@/components/admin/password-reset-dialog";
 
 export default function AdminUsers() {
   const { toast } = useToast();
@@ -55,6 +57,15 @@ export default function AdminUsers() {
   const [roleFilter, setRoleFilter] = useState<string[]>([]);
   const [statusFilter, setStatusFilter] = useState<string[]>([]);
   const [filteredUsers, setFilteredUsers] = useState<User[]>([]);
+  const [passwordResetDialog, setPasswordResetDialog] = useState<{
+    isOpen: boolean;
+    userId: number;
+    username: string;
+  }>({
+    isOpen: false,
+    userId: 0,
+    username: "",
+  });
 
   const { data: users, isLoading } = useQuery<User[]>({
     queryKey: ["/api/admin/users"],
@@ -450,6 +461,21 @@ export default function AdminUsers() {
                         </DropdownMenu>
                       )}
                       
+                      {/* Password reset button */}
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => setPasswordResetDialog({
+                          isOpen: true,
+                          userId: user.id,
+                          username: user.username || user.email,
+                        })}
+                        className="bg-orange-50 border-orange-200 text-orange-600 hover:bg-orange-100 hover:text-orange-700"
+                      >
+                        <Key className="h-4 w-4 mr-1" />
+                        Reset Password
+                      </Button>
+                      
                       {/* Delete user button */}
                       <AlertDialog>
                         <AlertDialogTrigger asChild>
@@ -514,6 +540,14 @@ export default function AdminUsers() {
           </TableBody>
         </Table>
       </Card>
+
+      {/* Password Reset Dialog */}
+      <PasswordResetDialog
+        isOpen={passwordResetDialog.isOpen}
+        onOpenChange={(open) => setPasswordResetDialog(prev => ({ ...prev, isOpen: open }))}
+        userId={passwordResetDialog.userId}
+        username={passwordResetDialog.username}
+      />
     </div>
   );
 }
