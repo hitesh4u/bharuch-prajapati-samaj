@@ -131,7 +131,7 @@ A comprehensive full-stack web application for the Bharuch Prajapati Samaj commu
 - July 14, 2025. Improved matrimonial search performance by reducing pagination from 10 to 6 records per page
 - July 15, 2025. Fixed profile details modal to fetch complete profile data on-demand, resolving blank profile issue when clicking cards. Search now only fetches essential fields for performance, while detail modal loads complete data including contact info and family details
 - July 15, 2025. Implemented comprehensive database backup system with Excel export functionality. Admin can create full database backups or matrimonial-specific backups, manage backup files, and download them with proper security restrictions
-- July 19, 2025. Added password reset functionality for admin users. Administrators can now reset passwords for any user with proper validation, secure password hashing, and confirmation dialogs
+- July 19, 2025. Added password reset functionality for admin users. Administrators can now reset passwords for any user with proper validation, secure password hashing, and confirmation dialogs. Fixed password hashing consistency issue between admin reset and login system. Added helpful password reset contact information on login page for users experiencing login difficulties
 
 ## User Preferences
 

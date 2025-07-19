@@ -8,7 +8,8 @@ import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
 import { Form, FormField, FormItem, FormLabel, FormControl, FormMessage } from "@/components/ui/form";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Loader2 } from "lucide-react";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Loader2, Key, Phone } from "lucide-react";
 import { Redirect } from "wouter";
 
 type LoginData = {
@@ -110,6 +111,34 @@ export default function AuthPage() {
                   </Button>
                 </form>
               </Form>
+
+              {/* Password Reset Help */}
+              <Alert className="mt-4 bg-blue-50 border-blue-200">
+                <Key className="h-4 w-4" />
+                <AlertDescription>
+                  <div className="space-y-2">
+                    <p className="font-semibold text-blue-900">Forgot your password or having trouble logging in?</p>
+                    <p className="text-blue-800">Contact our admin team for password reset:</p>
+                    <div className="space-y-1">
+                      <p className="flex items-center gap-2">
+                        <Phone className="h-3 w-3" />
+                        <span className="font-medium">Hitesh Bhai:</span>{" "}
+                        <a href="tel:9429427319" className="text-blue-600 hover:underline font-medium">9429427319</a>
+                      </p>
+                      <p className="flex items-center gap-2">
+                        <Phone className="h-3 w-3" />
+                        <span className="font-medium">Manish Bhai:</span>{" "}
+                        <a href="tel:9998946476" className="text-blue-600 hover:underline font-medium">9998946476</a>
+                      </p>
+                      <p className="flex items-center gap-2">
+                        <Phone className="h-3 w-3" />
+                        <span className="font-medium">Manu Bhai:</span>{" "}
+                        <a href="tel:9662054493" className="text-blue-600 hover:underline font-medium">9662054493</a>
+                      </p>
+                    </div>
+                  </div>
+                </AlertDescription>
+              </Alert>
             </TabsContent>
 
             <TabsContent value="register">
