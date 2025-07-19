@@ -46,8 +46,8 @@ import { z } from "zod";
 import fs from "fs";
 import path from "path";
 import passport from 'passport'; // Assuming passport is used for authentication
-import bcrypt from 'bcrypt';
 import { DatabaseBackup } from "./backup";
+import { updateUserPassword } from "./auth";
 
 const upload = multer({
   storage: multer.memoryStorage(),
@@ -1276,33 +1276,29 @@ app.post("/api/payments/manual-update/:profileId", async (req, res) => {
         return res.status(404).json({ error: "User not found" });
       }
 
-      // Hash the new password (using the same method as registration)
-      const hashedPassword = await bcrypt.hash(newPassword, 10);
-
-      // Update the user's password in the database
-      const [updatedUser] = await db
-        .update(users)
-        .set({ password: hashedPassword })
-        .where(eq(users.id, userId))
-        .returning({
-          id: users.id,
-          username: users.username,
-          email: users.email,
-          role: users.role,
-          isApproved: users.isApproved,
-          isBlocked: users.isBlocked
-        });
+      // Use the same password hashing method as the auth system
+      const updatedUser = await updateUserPassword(userId, newPassword);
 
       if (!updatedUser) {
         return res.status(500).json({ error: "Failed to update password" });
       }
+
+      // Return user data without password
+      const userResponse = {
+        id: updatedUser.id,
+        username: updatedUser.username,
+        email: updatedUser.email,
+        role: updatedUser.role,
+        isApproved: updatedUser.isApproved,
+        isBlocked: updatedUser.isBlocked
+      };
 
       console.log(`Admin ${req.user.id} reset password for user ${userId} (${targetUser.username})`);
 
       res.json({ 
         success: true, 
         message: "Password reset successfully",
-        user: updatedUser 
+        user: userResponse 
       });
     } catch (error) {
       console.error(`Error resetting password for user ${userId}:`, error);
