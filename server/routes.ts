@@ -1765,6 +1765,65 @@ app.post("/api/payments/manual-update/:profileId", async (req, res) => {
     }
   });
 
+  // Delete matrimonial profile completely
+  app.delete("/api/matrimonial/profiles/:id", async (req, res) => {
+    if (!req.isAuthenticated() || req.user?.role !== "admin") {
+      return res.status(403).json({ error: "Unauthorized. Only admins can delete profiles." });
+    }
+
+    const { id } = req.params;
+    const profileId = parseInt(id);
+
+    if (isNaN(profileId)) {
+      return res.status(400).json({ error: "Invalid profile ID" });
+    }
+
+    try {
+      console.log(`Admin ${req.user.id} attempting to delete profile ${profileId}`);
+      
+      // First check if profile exists
+      const profile = await storage.getMatrimonialProfile(profileId);
+      if (!profile) {
+        return res.status(404).json({ error: "Profile not found" });
+      }
+      
+      // Delete related records first to handle foreign key constraints
+      console.log(`Deleting profile views for profile ${profileId}...`);
+      await db.delete(profileViews).where(eq(profileViews.profileId, profileId));
+      
+      console.log(`Deleting payment transactions for profile ${profileId}...`);
+      await db.delete(paymentTransactions).where(eq(paymentTransactions.profileId, profileId));
+      
+      // Finally delete the profile
+      console.log(`Deleting matrimonial profile ${profileId}...`);
+      const [deletedProfile] = await db
+        .delete(matrimonialProfiles)
+        .where(eq(matrimonialProfiles.id, profileId))
+        .returning();
+      
+      if (!deletedProfile) {
+        return res.status(404).json({ error: "Profile not found" });
+      }
+      
+      console.log(`Profile ${profileId} (${profile.name}) deleted successfully by admin ${req.user.id}`);
+      
+      res.json({ 
+        success: true, 
+        message: "Profile deleted successfully",
+        deletedProfile: {
+          id: deletedProfile.id,
+          name: deletedProfile.name,
+          uniqueId: deletedProfile.uniqueId
+        }
+      });
+    } catch (error: any) {
+      console.error("Delete profile error:", error);
+      res.status(500).json({
+        error: error.message || "Failed to delete profile"
+      });
+    }
+  });
+
   // Remove profile picture
   app.delete("/api/matrimonial/profiles/:id/profile-picture", async (req, res) => {
     if (!req.isAuthenticated() || req.user?.role !== "admin") {

@@ -180,26 +180,28 @@ export default function AllProfiles() {
     },
   });
 
-  const archiveMutation = useMutation({
+  const deleteMutation = useMutation({
     mutationFn: async (id: number) => {
-      const res = await apiRequest("POST", `/api/matrimonial/profiles/${id}/archive`);
+      const res = await apiRequest("DELETE", `/api/matrimonial/profiles/${id}`);
       if (!res.ok) {
-        throw new Error("Failed to archive profile");
+        const errorData = await res.json().catch(() => ({ error: "Failed to delete profile" }));
+        throw new Error(errorData.error || "Failed to delete profile");
       }
+      return res.json();
     },
-    onSuccess: () => {
+    onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ["/api/matrimonial/profiles/admin/all"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/matrimonial/profiles/archived"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/matrimonial/profiles/search"] });
       toast({
         title: "Success",
-        description: "Profile archived successfully",
+        description: `Profile "${data?.deletedProfile?.name}" deleted successfully`,
       });
     },
     onError: (error: Error) => {
-      console.error("Archive error:", error);
+      console.error("Delete error:", error);
       toast({
         title: "Error",
-        description: error.message,
+        description: error.message || "Failed to delete profile",
         variant: "destructive",
       });
     },
@@ -499,18 +501,19 @@ export default function AllProfiles() {
                   </AlertDialogTrigger>
                   <AlertDialogContent>
                     <AlertDialogHeader>
-                      <AlertDialogTitle>Archive Profile</AlertDialogTitle>
+                      <AlertDialogTitle>Delete Profile</AlertDialogTitle>
                       <AlertDialogDescription>
-                        Are you sure you want to archive {profile.name}'s profile? This will hide it from all searches.
+                        Are you sure you want to permanently delete {profile.name}'s profile? This action cannot be undone and will remove all associated data including profile views and payment records.
                       </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
                       <AlertDialogCancel>Cancel</AlertDialogCancel>
                       <AlertDialogAction
                         className="bg-red-600 hover:bg-red-700"
-                        onClick={() => archiveMutation.mutate(profile.id)}
+                        onClick={() => deleteMutation.mutate(profile.id)}
+                        disabled={deleteMutation.isPending}
                       >
-                        Archive Profile
+                        {deleteMutation.isPending ? "Deleting..." : "Delete Profile"}
                       </AlertDialogAction>
                     </AlertDialogFooter>
                   </AlertDialogContent>
