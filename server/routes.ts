@@ -1228,6 +1228,81 @@ app.post("/api/payments/manual-update/:profileId", async (req, res) => {
     }
   });
 
+  // Password reset endpoint for admin (must be before the general action endpoint)
+  app.post("/api/admin/users/:id/reset-password", async (req, res) => {
+    if (!req.isAuthenticated || !req.user?.role) {
+      return res.status(403).json({ error: "Unauthorized" });
+    }
+    
+    // Check if user has admin role
+    if (req.user.role !== "admin") {
+      return res.status(403).json({ error: "Unauthorized" });
+    }
+
+    const userId = parseInt(req.params.id);
+
+    if (isNaN(userId)) {
+      return res.status(400).json({ error: "Invalid user ID" });
+    }
+
+    try {
+      // Validate request body
+      const validationResult = resetUserPasswordSchema.safeParse(req.body);
+      if (!validationResult.success) {
+        console.log("Password reset validation failed:", validationResult.error.errors);
+        return res.status(400).json({ 
+          error: "Invalid input", 
+          details: validationResult.error.errors 
+        });
+      }
+
+      const { newPassword } = validationResult.data;
+
+      // First, get the current user to verify they exist
+      const [targetUser] = await db
+        .select()
+        .from(users)
+        .where(eq(users.id, userId));
+
+      if (!targetUser) {
+        return res.status(404).json({ error: "User not found" });
+      }
+
+      // Hash the new password (using the same method as registration)
+      const bcrypt = require('bcrypt');
+      const hashedPassword = await bcrypt.hash(newPassword, 10);
+
+      // Update the user's password in the database
+      const [updatedUser] = await db
+        .update(users)
+        .set({ password: hashedPassword })
+        .where(eq(users.id, userId))
+        .returning({
+          id: users.id,
+          username: users.username,
+          email: users.email,
+          role: users.role,
+          isApproved: users.isApproved,
+          isBlocked: users.isBlocked
+        });
+
+      if (!updatedUser) {
+        return res.status(500).json({ error: "Failed to update password" });
+      }
+
+      console.log(`Admin ${req.user.id} reset password for user ${userId} (${targetUser.username})`);
+
+      res.json({ 
+        success: true, 
+        message: "Password reset successfully",
+        user: updatedUser 
+      });
+    } catch (error) {
+      console.error(`Error resetting password for user ${userId}:`, error);
+      res.status(500).json({ error: "Failed to reset password" });
+    }
+  });
+
   app.post("/api/admin/users/:id/:action", async (req, res) => {
     if (!req.isAuthenticated || !req.user?.role) {
       return res.status(403).json({ error: "Unauthorized" });
@@ -1378,80 +1453,6 @@ app.post("/api/payments/manual-update/:profileId", async (req, res) => {
     } catch (error) {
       console.error(`Error managing user role:`, error);
       res.status(500).json({ error: "Failed to update user role" });
-    }
-  });
-
-  // Password reset endpoint for admin
-  app.post("/api/admin/users/:id/reset-password", async (req, res) => {
-    if (!req.isAuthenticated || !req.user?.role) {
-      return res.status(403).json({ error: "Unauthorized" });
-    }
-    
-    // Check if user has admin role
-    if (req.user.role !== "admin") {
-      return res.status(403).json({ error: "Unauthorized" });
-    }
-
-    const userId = parseInt(req.params.id);
-
-    if (isNaN(userId)) {
-      return res.status(400).json({ error: "Invalid user ID" });
-    }
-
-    try {
-      // Validate request body
-      const validationResult = resetUserPasswordSchema.safeParse(req.body);
-      if (!validationResult.success) {
-        return res.status(400).json({ 
-          error: "Invalid input", 
-          details: validationResult.error.errors 
-        });
-      }
-
-      const { newPassword } = validationResult.data;
-
-      // First, get the current user to verify they exist
-      const [targetUser] = await db
-        .select()
-        .from(users)
-        .where(eq(users.id, userId));
-
-      if (!targetUser) {
-        return res.status(404).json({ error: "User not found" });
-      }
-
-      // Hash the new password (using the same method as registration)
-      const bcrypt = require('bcrypt');
-      const hashedPassword = await bcrypt.hash(newPassword, 10);
-
-      // Update the user's password in the database
-      const [updatedUser] = await db
-        .update(users)
-        .set({ password: hashedPassword })
-        .where(eq(users.id, userId))
-        .returning({
-          id: users.id,
-          username: users.username,
-          email: users.email,
-          role: users.role,
-          isApproved: users.isApproved,
-          isBlocked: users.isBlocked
-        });
-
-      if (!updatedUser) {
-        return res.status(500).json({ error: "Failed to update password" });
-      }
-
-      console.log(`Admin ${req.user.id} reset password for user ${userId}`);
-
-      res.json({ 
-        success: true, 
-        message: "Password reset successfully",
-        user: updatedUser 
-      });
-    } catch (error) {
-      console.error(`Error resetting password for user ${userId}:`, error);
-      res.status(500).json({ error: "Failed to reset password" });
     }
   });
 
