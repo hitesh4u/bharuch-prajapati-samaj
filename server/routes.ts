@@ -1246,6 +1246,13 @@ app.post("/api/payments/manual-update/:profileId", async (req, res) => {
     }
 
     try {
+      // Log the request details for debugging
+      console.log(`Password reset request for user ${userId}:`, {
+        body: req.body,
+        user: req.user?.id,
+        role: req.user?.role
+      });
+
       // Validate request body
       const validationResult = resetUserPasswordSchema.safeParse(req.body);
       if (!validationResult.success) {
