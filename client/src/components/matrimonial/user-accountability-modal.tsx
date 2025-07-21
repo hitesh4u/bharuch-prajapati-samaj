@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { AlertTriangle, Shield, FileText, Users, Ban } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 interface UserAccountabilityModalProps {
   open: boolean;
@@ -23,6 +24,7 @@ export default function UserAccountabilityModal({
   onOpenChange, 
   onAccept 
 }: UserAccountabilityModalProps) {
+  const { t } = useTranslation('common');
   const [hasReadTerms, setHasReadTerms] = useState(false);
   const [hasUnderstoodConsequences, setHasUnderstoodConsequences] = useState(false);
 
@@ -39,10 +41,10 @@ export default function UserAccountabilityModal({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-red-600">
             <AlertTriangle className="h-5 w-5" />
-            Important: Profile Information Accuracy
+            {t('accountability.title')}
           </DialogTitle>
           <DialogDescription>
-            Please read this carefully before proceeding with matrimonial services.
+            {t('accountability.description')}
           </DialogDescription>
         </DialogHeader>
 
@@ -50,7 +52,7 @@ export default function UserAccountabilityModal({
           <Alert className="border-red-200 bg-red-50">
             <Shield className="h-4 w-4" />
             <AlertDescription className="text-red-800">
-              <strong>Critical Notice:</strong> We have observed that some users provide incorrect or false information in their matrimonial profiles after verification. This undermines trust in our community.
+              <strong>{t('accountability.criticalNotice')}</strong> {t('accountability.criticalNoticeText')}
             </AlertDescription>
           </Alert>
 
@@ -110,7 +112,7 @@ export default function UserAccountabilityModal({
                 onCheckedChange={(checked) => setHasReadTerms(checked === true)}
               />
               <label htmlFor="terms" className="text-sm font-medium">
-                I have read and understood the information accuracy requirements
+                {t('accountability.checkboxes.readTerms')}
               </label>
             </div>
 
@@ -121,7 +123,7 @@ export default function UserAccountabilityModal({
                 onCheckedChange={(checked) => setHasUnderstoodConsequences(checked === true)}
               />
               <label htmlFor="consequences" className="text-sm font-medium">
-                I understand the consequences of providing false information and agree to provide only truthful, accurate details
+                {t('accountability.checkboxes.understoodConsequences')}
               </label>
             </div>
           </div>
@@ -133,7 +135,10 @@ export default function UserAccountabilityModal({
             disabled={!hasReadTerms || !hasUnderstoodConsequences}
             className="bg-red-600 hover:bg-red-700"
           >
-            I Agree - Proceed with Accurate Information
+            {(!hasReadTerms || !hasUnderstoodConsequences) 
+              ? t('accountability.buttons.acceptDisabled')
+              : t('accountability.buttons.accept')
+            }
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -677,5 +677,73 @@
       "invalidAddress": "Address must be at least 5 characters"
     },
     "nav": "Notebook Registration"
+  },
+  "accountability": {
+    "title": "Important: Profile Information Accuracy",
+    "description": "Please read this carefully before proceeding with matrimonial services.",
+    "criticalNotice": "Critical Notice:",
+    "criticalNoticeText": "We have observed that some users provide incorrect or false information in their matrimonial profiles after verification. This undermines trust in our community.",
+    "requirements": {
+      "title": "Information Accuracy Requirements:",
+      "1": "All personal information in your profile must be completely accurate",
+      "2": "Photographs must be genuine and recent (within the last 2 years)",
+      "3": "Family details, education, and occupation must be accurate",
+      "4": "Never provide fictitious information under any circumstances"
+    },
+    "consequences": {
+      "title": "Consequences for False Information:",
+      "warning1": "1st Warning: 7-day suspension + re-verification required",
+      "warning2": "2nd Warning: 30-day suspension + payment forfeiture",
+      "warning3": "3rd Warning: Permanent ban + community blacklist",
+      "severe": "Severe cases: Immediate permanent ban"
+    },
+    "community": {
+      "title": "Community Reporting System:",
+      "description": "Community members can report suspicious profiles. Every report is investigated and appropriate action is taken."
+    },
+    "verification": {
+      "title": "Verification Process:",
+      "description": "In reported cases, we will require documentary proof and additional verification."
+    },
+    "checkboxes": {
+      "readTerms": "I have read and understood the information accuracy requirements",
+      "understoodConsequences": "I understand the consequences of providing false information and agree to provide only truthful, accurate details"
+    },
+    "buttons": {
+      "accept": "Accept and Proceed",
+      "acceptDisabled": "Please check both boxes"
+    }
+  },
+  "profileReport": {
+    "button": "Report Issue",
+    "title": "Report Profile Issue",
+    "description": "Help us maintain community trust by reporting any false or misleading information in this profile.",
+    "typeLabel": "Type of Issue",
+    "typePlaceholder": "Select the type of issue",
+    "types": {
+      "false_info": "False Personal Information",
+      "fake_photos": "Fake/Misleading Photos",
+      "wrong_details": "Incorrect Family/Education Details",
+      "suspicious": "Suspicious Activity",
+      "other": "Other Issues"
+    },
+    "descriptionLabel": "Description",
+    "descriptionPlaceholder": "Please provide specific details about the issue you're reporting. Include what information appears to be false or misleading.",
+    "buttons": {
+      "cancel": "Cancel",
+      "submit": "Submit Report",
+      "submitting": "Submitting..."
+    },
+    "validation": {
+      "typeRequired": "Please select a report type and provide a description"
+    },
+    "success": {
+      "title": "Report Submitted",
+      "description": "Thank you for your report. Our admin team will investigate this matter."
+    },
+    "error": {
+      "title": "Error",
+      "description": "Failed to submit report"
+    }
   }
 }
