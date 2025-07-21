@@ -3,7 +3,7 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import { insertUserSchema, type User, type InsertUser, UserRoles } from "@shared/schema";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import UserAccountabilityModal from "@/components/matrimonial/user-accountability-modal";
+
 
 type LoginData = {
   username: string;
@@ -27,7 +27,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [safeUser, setSafeUser] = useState<User | null>(null);
   const [safeIsLoading, setSafeIsLoading] = useState(true);
   const [safeError, setSafeError] = useState<Error | null>(null);
-  const [showAccountabilityModal, setShowAccountabilityModal] = useState(false);
+
 
   const { data: user, error, isLoading, refetch } = useQuery<User>({
     queryKey: ["/api/user"],
@@ -67,15 +67,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     },
     onSuccess: (data) => {
       queryClient.setQueryData(["/api/user"], data);
-      // Check if user needs to acknowledge accountability terms
-      if (!data.accountabilityAcknowledged) {
-        setShowAccountabilityModal(true);
-      } else {
-        toast({
-          title: "Success",
-          description: "Successfully logged in",
-        });
-      }
+      // Always show login success message
+      toast({
+        title: "Success", 
+        description: "Successfully logged in",
+      });
     },
     onError: (error: Error) => {
       toast({
@@ -134,22 +130,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  const handleAccountabilityAccept = async () => {
-    try {
-      const res = await apiRequest("POST", "/api/user/acknowledge-accountability");
-      if (res.ok) {
-        const updatedUser = await res.json();
-        queryClient.setQueryData(["/api/user"], updatedUser);
-        setShowAccountabilityModal(false);
-        toast({
-          title: "Success",
-          description: "Successfully logged in",
-        });
-      }
-    } catch (error) {
-      console.error("Failed to acknowledge accountability:", error);
-    }
-  };
+
 
   return (
     <AuthContext.Provider
@@ -164,11 +145,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }}
     >
       {children}
-      <UserAccountabilityModal
-        open={showAccountabilityModal}
-        onOpenChange={setShowAccountabilityModal}
-        onAccept={handleAccountabilityAccept}
-      />
     </AuthContext.Provider>
   );
 }

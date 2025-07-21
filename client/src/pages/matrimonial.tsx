@@ -15,6 +15,9 @@ import { PaymentQRCode } from "@/components/matrimonial/payment-qr-code";
 import { useAuth } from "@/hooks/use-auth";
 import { Search, UserPlus } from "lucide-react";
 import { queryClient } from "@/lib/queryClient";
+import UserAccountabilityModal from "@/components/matrimonial/user-accountability-modal";
+import { useMutation } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
 
 // This component will check if the user has profiles and render the appropriate content
 function UserProfilesOrRegistration() {
@@ -113,6 +116,7 @@ export default function Matrimonial() {
   const [activeTab, setActiveTab] = useState<string>("search");
   const { isMatrimonialUser, isAdmin, isRegularUser, user } = useAuth();
   const [hasApprovedProfile, setHasApprovedProfile] = useState(false);
+  const [showAccountabilityModal, setShowAccountabilityModal] = useState(false);
 
   // Check if user has approved matrimonial profiles
   useEffect(() => {
@@ -136,6 +140,32 @@ export default function Matrimonial() {
 
     checkApprovedProfile();
   }, [user]);
+
+  // Check if user needs to acknowledge accountability when accessing matrimonial features
+  useEffect(() => {
+    if (user && !user.accountabilityAcknowledged) {
+      setShowAccountabilityModal(true);
+    }
+  }, [user]);
+
+  // Handle accountability acceptance
+  const accountabilityMutation = useMutation({
+    mutationFn: async () => {
+      const res = await apiRequest("POST", "/api/user/acknowledge-accountability");
+      if (!res.ok) {
+        throw new Error("Failed to acknowledge accountability");
+      }
+      return res.json();
+    },
+    onSuccess: (updatedUser) => {
+      queryClient.setQueryData(["/api/user"], updatedUser);
+      setShowAccountabilityModal(false);
+    },
+  });
+
+  const handleAccountabilityAccept = () => {
+    accountabilityMutation.mutate();
+  };
 
   // User with approved profile, matrimonial role, or admin can access search
   // Regular users without approved profiles can only access registration
@@ -202,6 +232,12 @@ export default function Matrimonial() {
           <UserProfilesOrRegistration />
         </TabsContent>
       </Tabs>
+      
+      <UserAccountabilityModal
+        open={showAccountabilityModal}
+        onOpenChange={setShowAccountabilityModal}
+        onAccept={handleAccountabilityAccept}
+      />
     </div>
   );
 }

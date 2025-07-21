@@ -59,28 +59,27 @@ export default function UserAccountabilityModal({
           <div className="space-y-3">
             <h4 className="font-semibold text-gray-900 flex items-center gap-2">
               <FileText className="h-4 w-4" />
-              Information Accuracy Requirements
+              {t('accountability.requirements.title')}
             </h4>
             <ul className="space-y-2 text-sm text-gray-700 ml-6">
-              <li>• All personal details (age, education, occupation, income) must be 100% accurate</li>
-              <li>• Family information must be truthful and verifiable</li>
-              <li>• Photos must be recent and unedited representations</li>
-              <li>• Contact information must be current and accessible</li>
-              <li>• Marital status and personal history must be honest</li>
+              <li>• {t('accountability.requirements.1')}</li>
+              <li>• {t('accountability.requirements.2')}</li>
+              <li>• {t('accountability.requirements.3')}</li>
+              <li>• {t('accountability.requirements.4')}</li>
             </ul>
           </div>
 
           <div className="space-y-3">
             <h4 className="font-semibold text-red-600 flex items-center gap-2">
               <Ban className="h-4 w-4" />
-              Consequences for False Information
+              {t('accountability.consequences.title')}
             </h4>
             <div className="bg-red-50 p-4 rounded-lg border border-red-200">
               <ul className="space-y-2 text-sm text-red-800">
-                <li><strong>First Warning:</strong> Profile suspension for 7 days + mandatory re-verification</li>
-                <li><strong>Second Warning:</strong> Profile suspension for 30 days + payment forfeiture</li>
-                <li><strong>Third Warning:</strong> Permanent account termination + community blacklist</li>
-                <li><strong>Severe Cases:</strong> Immediate permanent ban without refund</li>
+                <li>{t('accountability.consequences.warning1')}</li>
+                <li>{t('accountability.consequences.warning2')}</li>
+                <li>{t('accountability.consequences.warning3')}</li>
+                <li>{t('accountability.consequences.severe')}</li>
               </ul>
             </div>
           </div>
@@ -88,19 +87,19 @@ export default function UserAccountabilityModal({
           <div className="space-y-3">
             <h4 className="font-semibold text-green-600 flex items-center gap-2">
               <Users className="h-4 w-4" />
-              Community Reporting System
+              {t('accountability.community.title')}
             </h4>
             <div className="bg-green-50 p-4 rounded-lg border border-green-200">
               <p className="text-sm text-green-800">
-                Other community members can report suspicious or false information. All reports are investigated thoroughly, and verified false information will result in immediate action.
+                {t('accountability.community.description')}
               </p>
             </div>
           </div>
 
           <div className="space-y-3">
-            <h4 className="font-semibold text-blue-600">Verification Process</h4>
+            <h4 className="font-semibold text-blue-600">{t('accountability.verification.title')}</h4>
             <p className="text-sm text-gray-600">
-              We randomly verify profile information through phone calls, document checks, and reference validation. Discrepancies found during verification will trigger disciplinary action.
+              {t('accountability.verification.description')}
             </p>
           </div>
 
