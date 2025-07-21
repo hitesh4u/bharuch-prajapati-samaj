@@ -15,6 +15,11 @@ export const users = pgTable("users", {
   createdAt: timestamp("created_at").defaultNow(),
   adminComment: text("admin_comment"),
   profileViewLimit: integer("profile_view_limit"),
+  // User accountability tracking
+  warningCount: integer("warning_count").default(0),
+  lastWarningDate: timestamp("last_warning_date"),
+  accountabilityAcknowledged: boolean("accountability_acknowledged").default(false),
+  suspendedUntil: timestamp("suspended_until"),
 });
 
 export const insertUserSchema = createInsertSchema(users)
@@ -63,6 +68,61 @@ export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
 export type UpdateUserStatus = z.infer<typeof updateUserStatusSchema>;
 export type ResetUserPassword = z.infer<typeof resetUserPasswordSchema>;
+
+// User Warning System
+export const userWarnings = pgTable("user_warnings", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull(),
+  profileId: integer("profile_id"), // Optional, if warning is about a specific profile
+  warningType: text("warning_type").notNull(), // 'false_info', 'suspicious_activity', 'community_report'
+  severity: text("severity").notNull(), // 'low', 'medium', 'high', 'critical'
+  description: text("description").notNull(),
+  reportedBy: integer("reported_by"), // User ID who reported (if applicable)
+  adminId: integer("admin_id"), // Admin who issued the warning
+  actionTaken: text("action_taken"), // 'warning', 'suspension', 'termination'
+  suspensionDays: integer("suspension_days"),
+  isResolved: boolean("is_resolved").default(false),
+  createdAt: timestamp("created_at").defaultNow(),
+  resolvedAt: timestamp("resolved_at"),
+});
+
+export const insertUserWarningSchema = createInsertSchema(userWarnings).omit({
+  id: true,
+  createdAt: true,
+  resolvedAt: true,
+});
+
+export type InsertUserWarning = z.infer<typeof insertUserWarningSchema>;
+export type UserWarning = typeof userWarnings.$inferSelect;
+
+// Profile Verification Reports
+export const profileReports = pgTable("profile_reports", {
+  id: serial("id").primaryKey(),
+  profileId: integer("profile_id").notNull(),
+  reporterUserId: integer("reporter_user_id").notNull(),
+  reportType: text("report_type").notNull(), // 'false_info', 'fake_photos', 'wrong_details', 'suspicious'
+  description: text("description").notNull(),
+  evidence: jsonb("evidence"), // Optional: photos, screenshots, etc.
+  status: text("status").default('pending'), // 'pending', 'investigating', 'resolved', 'dismissed'
+  adminId: integer("admin_id"), // Admin handling the case
+  adminNotes: text("admin_notes"),
+  actionTaken: text("action_taken"),
+  createdAt: timestamp("created_at").defaultNow(),
+  resolvedAt: timestamp("resolved_at"),
+});
+
+export const insertProfileReportSchema = createInsertSchema(profileReports).omit({
+  id: true,
+  status: true,
+  adminId: true,
+  adminNotes: true,
+  actionTaken: true,
+  createdAt: true,
+  resolvedAt: true,
+});
+
+export type InsertProfileReport = z.infer<typeof insertProfileReportSchema>;
+export type ProfileReport = typeof profileReports.$inferSelect;
 
 export const donors = pgTable("donors", {
   id: serial("id").primaryKey(),

@@ -1407,6 +1407,206 @@ app.post("/api/payments/manual-update/:profileId", async (req, res) => {
     }
   });
 
+  // User accountability endpoints
+  app.post("/api/user/acknowledge-accountability", async (req, res) => {
+    if (!req.isAuthenticated() || !req.user) {
+      return res.status(401).json({ error: "You must be logged in" });
+    }
+
+    try {
+      const [updatedUser] = await db
+        .update(users)
+        .set({ 
+          accountabilityAcknowledged: true 
+        })
+        .where(eq(users.id, req.user.id))
+        .returning();
+
+      if (!updatedUser) {
+        return res.status(404).json({ error: "User not found" });
+      }
+
+      res.json(updatedUser);
+    } catch (error) {
+      console.error("Error updating accountability acknowledgment:", error);
+      res.status(500).json({ error: "Failed to update accountability acknowledgment" });
+    }
+  });
+
+  // Issue warning to user
+  app.post("/api/admin/users/:id/warn", async (req, res) => {
+    if (!req.isAuthenticated() || req.user?.role !== "admin") {
+      return res.status(403).json({ error: "Unauthorized. Only admins can issue warnings." });
+    }
+
+    const userId = parseInt(req.params.id);
+    if (isNaN(userId)) {
+      return res.status(400).json({ error: "Invalid user ID" });
+    }
+
+    try {
+      const { warningType, severity, description, profileId, suspensionDays } = req.body;
+
+      // Validate required fields
+      if (!warningType || !severity || !description) {
+        return res.status(400).json({ error: "Warning type, severity, and description are required" });
+      }
+
+      // Get current user info
+      const [targetUser] = await db
+        .select()
+        .from(users)
+        .where(eq(users.id, userId));
+
+      if (!targetUser) {
+        return res.status(404).json({ error: "User not found" });
+      }
+
+      // Create warning record
+      const [warning] = await db
+        .insert(userWarnings)
+        .values({
+          userId,
+          profileId: profileId || null,
+          warningType,
+          severity,
+          description,
+          adminId: req.user.id,
+          actionTaken: suspensionDays > 0 ? 'suspension' : 'warning',
+          suspensionDays: suspensionDays || null,
+        })
+        .returning();
+
+      // Update user's warning count and suspension if applicable
+      const updateData: any = {
+        warningCount: (targetUser.warningCount || 0) + 1,
+        lastWarningDate: new Date(),
+      };
+
+      if (suspensionDays > 0) {
+        const suspensionEndDate = new Date();
+        suspensionEndDate.setDate(suspensionEndDate.getDate() + suspensionDays);
+        updateData.suspendedUntil = suspensionEndDate;
+      }
+
+      const [updatedUser] = await db
+        .update(users)
+        .set(updateData)
+        .where(eq(users.id, userId))
+        .returning();
+
+      res.json({ 
+        success: true, 
+        warning, 
+        user: updatedUser,
+        message: `Warning issued successfully. User now has ${updatedUser.warningCount} warning(s).`
+      });
+    } catch (error) {
+      console.error("Error issuing warning:", error);
+      res.status(500).json({ error: "Failed to issue warning" });
+    }
+  });
+
+  // Get user warnings
+  app.get("/api/admin/users/:id/warnings", async (req, res) => {
+    if (!req.isAuthenticated() || req.user?.role !== "admin") {
+      return res.status(403).json({ error: "Unauthorized. Only admins can view warnings." });
+    }
+
+    const userId = parseInt(req.params.id);
+    if (isNaN(userId)) {
+      return res.status(400).json({ error: "Invalid user ID" });
+    }
+
+    try {
+      const warnings = await db
+        .select()
+        .from(userWarnings)
+        .where(eq(userWarnings.userId, userId))
+        .orderBy(userWarnings.createdAt);
+
+      res.json({ warnings });
+    } catch (error) {
+      console.error("Error fetching warnings:", error);
+      res.status(500).json({ error: "Failed to fetch warnings" });
+    }
+  });
+
+  // Report profile for false information
+  app.post("/api/matrimonial/profiles/:id/report", async (req, res) => {
+    if (!req.isAuthenticated() || !req.user) {
+      return res.status(401).json({ error: "You must be logged in to report profiles" });
+    }
+
+    const profileId = parseInt(req.params.id);
+    if (isNaN(profileId)) {
+      return res.status(400).json({ error: "Invalid profile ID" });
+    }
+
+    try {
+      const { reportType, description, evidence } = req.body;
+
+      if (!reportType || !description) {
+        return res.status(400).json({ error: "Report type and description are required" });
+      }
+
+      // Check if profile exists
+      const profile = await storage.getMatrimonialProfile(profileId);
+      if (!profile) {
+        return res.status(404).json({ error: "Profile not found" });
+      }
+
+      // Create report
+      const [report] = await db
+        .insert(profileReports)
+        .values({
+          profileId,
+          reporterUserId: req.user.id,
+          reportType,
+          description,
+          evidence: evidence || null,
+        })
+        .returning();
+
+      res.json({ 
+        success: true, 
+        report,
+        message: "Report submitted successfully. Our admin team will investigate this matter." 
+      });
+    } catch (error) {
+      console.error("Error creating profile report:", error);
+      res.status(500).json({ error: "Failed to submit report" });
+    }
+  });
+
+  // Get profile reports for admin
+  app.get("/api/admin/profile-reports", async (req, res) => {
+    if (!req.isAuthenticated() || req.user?.role !== "admin") {
+      return res.status(403).json({ error: "Unauthorized. Only admins can view reports." });
+    }
+
+    try {
+      const reports = await db
+        .select({
+          id: profileReports.id,
+          profileId: profileReports.profileId,
+          reportType: profileReports.reportType,
+          description: profileReports.description,
+          status: profileReports.status,
+          createdAt: profileReports.createdAt,
+          reporterUsername: users.username,
+        })
+        .from(profileReports)
+        .leftJoin(users, eq(profileReports.reporterUserId, users.id))
+        .orderBy(profileReports.createdAt);
+
+      res.json({ reports });
+    } catch (error) {
+      console.error("Error fetching profile reports:", error);
+      res.status(500).json({ error: "Failed to fetch reports" });
+    }
+  });
+
   // Role management endpoints
   app.post("/api/admin/users/:id/role/:action", async (req, res) => {
     if (!req.isAuthenticated || !req.user?.role) {
