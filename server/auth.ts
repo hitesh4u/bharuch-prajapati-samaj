@@ -86,7 +86,7 @@ export function setupAuth(app: Express) {
           return done(null, false, { message: "Invalid credentials" });
         }
         const { password: _, ...userWithoutPassword } = user;
-        console.log("Login successful for user:", username);
+        console.log("Login successful for user:", username, "accountability:", user.accountabilityAcknowledged);
         return done(null, userWithoutPassword);
       } catch (err) {
         console.error("Login error:", err);
@@ -107,6 +107,7 @@ export function setupAuth(app: Express) {
         return done(null, false);
       }
       const { password: _, ...userWithoutPassword } = user;
+      console.log("Deserializing user with accountability status:", { id: user.id, username: user.username, accountabilityAcknowledged: user.accountabilityAcknowledged });
       done(null, userWithoutPassword);
     } catch (err) {
       console.error("Deserialize error:", err);

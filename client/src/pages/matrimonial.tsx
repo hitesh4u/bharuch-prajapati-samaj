@@ -143,10 +143,19 @@ export default function Matrimonial() {
 
   // Check if user needs to acknowledge accountability when accessing matrimonial features
   useEffect(() => {
-    if (user && !user.accountabilityAcknowledged) {
+    console.log("Matrimonial Page: Checking accountability for user:", user);
+    console.log("Matrimonial Page: user.accountabilityAcknowledged:", user?.accountabilityAcknowledged);
+    console.log("Matrimonial Page: typeof user.accountabilityAcknowledged:", typeof user?.accountabilityAcknowledged);
+    
+    // Only show modal for users who haven't acknowledged AND are not already showing it
+    if (user && user.accountabilityAcknowledged === false && !showAccountabilityModal) {
+      console.log("Matrimonial Page: Showing accountability modal for user:", user.username);
       setShowAccountabilityModal(true);
+    } else if (user && user.accountabilityAcknowledged === true) {
+      console.log("Matrimonial Page: User already acknowledged, not showing modal");
+      setShowAccountabilityModal(false);
     }
-  }, [user]);
+  }, [user, showAccountabilityModal]);
 
   // Handle accountability acceptance
   const accountabilityMutation = useMutation({
@@ -158,7 +167,9 @@ export default function Matrimonial() {
       return res.json();
     },
     onSuccess: (updatedUser) => {
+      console.log("Accountability acknowledged successfully:", updatedUser);
       queryClient.setQueryData(["/api/user"], updatedUser);
+      queryClient.invalidateQueries({ queryKey: ["/api/user"] });
       setShowAccountabilityModal(false);
     },
   });

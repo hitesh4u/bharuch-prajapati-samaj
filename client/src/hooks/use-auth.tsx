@@ -36,6 +36,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const res = await fetch("/api/user");
         if (res.status === 401) return null;
         const data = await res.json();
+        console.log("useAuth API fetch: User data received:", data);
+        console.log("useAuth API fetch: accountabilityAcknowledged:", data?.accountabilityAcknowledged);
         return data;
       } catch (error) {
         return null;
