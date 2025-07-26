@@ -502,11 +502,25 @@ export class DatabaseStorage implements IStorage {
   }
 
   async updateMatrimonialProfile(id: number, profile: Partial<MatrimonialProfile>): Promise<MatrimonialProfile> {
-    // Handle birthDate if it's a Date object
+    // Handle birthDate with robust date conversion
     const formattedProfile = {...profile};
     
-    if (profile.birthDate && Object.prototype.toString.call(profile.birthDate) === '[object Date]') {
-      formattedProfile.birthDate = (profile.birthDate as Date).toISOString().split('T')[0];
+    if (profile.birthDate) {
+      // Handle different types of date inputs
+      if (Object.prototype.toString.call(profile.birthDate) === '[object Date]') {
+        // Already a Date object
+        formattedProfile.birthDate = (profile.birthDate as Date).toISOString().split('T')[0];
+      } else if (typeof profile.birthDate === 'string') {
+        // String input - convert to Date first, then format
+        const dateObj = new Date(profile.birthDate);
+        if (!isNaN(dateObj.getTime())) {
+          formattedProfile.birthDate = dateObj.toISOString().split('T')[0];
+        } else {
+          // Invalid date string - keep as is or handle differently
+          console.warn(`Invalid date string received: ${profile.birthDate}`);
+          delete formattedProfile.birthDate; // Remove invalid date
+        }
+      }
     }
     
     const [updated] = await db

@@ -326,8 +326,13 @@ export default function TabbedEditForm({
     console.log("Form submission started with data:", data);
     setIsSubmitting(true);
     try {
-      // Create a clean version of the data without large images to prevent "entity too large" errors
+      // Create a clean version of the data and format dates properly
       const cleanData = { ...data };
+      
+      // Ensure birthDate is properly formatted as ISO string if it's a Date object
+      if (cleanData.birthDate && cleanData.birthDate instanceof Date) {
+        cleanData.birthDate = cleanData.birthDate.toISOString().split('T')[0];
+      }
       
       // Remove existing profile photo data if it's a data URL string (they can be very large)
       if ('profilePhoto' in cleanData && cleanData.profilePhoto && typeof cleanData.profilePhoto === 'string' && 
