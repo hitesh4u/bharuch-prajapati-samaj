@@ -141,19 +141,16 @@ export default function Matrimonial() {
     checkApprovedProfile();
   }, [user]);
 
-  // Check if user needs to acknowledge accountability when accessing matrimonial features
+  // Show accountability modal for ALL users when accessing matrimonial features
   useEffect(() => {
     console.log("Matrimonial Page: Checking accountability for user:", user);
     console.log("Matrimonial Page: user.accountabilityAcknowledged:", user?.accountabilityAcknowledged);
     console.log("Matrimonial Page: typeof user.accountabilityAcknowledged:", typeof user?.accountabilityAcknowledged);
     
-    // Only show modal for users who haven't acknowledged AND are not already showing it
-    if (user && user.accountabilityAcknowledged === false && !showAccountabilityModal) {
+    // Show modal for ALL users when they access matrimonial section
+    if (user && !showAccountabilityModal) {
       console.log("Matrimonial Page: Showing accountability modal for user:", user.username);
       setShowAccountabilityModal(true);
-    } else if (user && user.accountabilityAcknowledged === true) {
-      console.log("Matrimonial Page: User already acknowledged, not showing modal");
-      setShowAccountabilityModal(false);
     }
   }, [user, showAccountabilityModal]);
 

@@ -133,6 +133,7 @@ A comprehensive full-stack web application for the Bharuch Prajapati Samaj commu
 - July 15, 2025. Implemented comprehensive database backup system with Excel export functionality. Admin can create full database backups or matrimonial-specific backups, manage backup files, and download them with proper security restrictions
 - July 19, 2025. Added password reset functionality for admin users. Administrators can now reset passwords for any user with proper validation, secure password hashing, and confirmation dialogs. Fixed password hashing consistency issue between admin reset and login system. Added helpful password reset contact information on login page for users experiencing login difficulties
 - July 21, 2025. Completed bilingual User Accountability System implementation with comprehensive Gujarati translations. Fixed modal display logic to show only when users first access matrimonial features, not on every login. All existing users marked as acknowledged to prevent repetitive prompts. System now provides culturally appropriate experience for Gujarati-speaking users while maintaining full functionality for profile reporting and accountability enforcement
+- July 26, 2025. Modified User Accountability System to display popup for ALL users every time they access the matrimonial section, regardless of previous acknowledgment status. This ensures consistent awareness of platform terms and responsible usage requirements across all users
 
 ## User Preferences
 
