@@ -103,6 +103,18 @@ export default function MatrimonialProfileList({ searchCriteria }: ProfileListPr
 
   // Flatten the pages into a single array
   const profiles = profilesData?.pages.flat() || [];
+  
+  // Debug logging for profile data
+  useEffect(() => {
+    console.log('Profile List Debug:', {
+      profilesLoading,
+      isError,
+      error: error?.message,
+      profilesData: profilesData?.pages?.length || 0,
+      profilesCount: profiles.length,
+      searchCriteria
+    });
+  }, [profilesLoading, isError, error, profilesData, profiles.length, searchCriteria]);
 
   // Infinite scroll handler
   const handleScroll = useCallback(() => {
