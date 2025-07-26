@@ -781,6 +781,9 @@ export function registerRoutes(app: Express) {
         existingProfile.paymentStatus === 'pending' && 
         req.body.paymentStatus === 'paid';
         
+      // Log the data being sent to help debug the date issue
+      console.log("Profile update data:", JSON.stringify(req.body, null, 2));
+      
       // Update the profile with raw data, skipping validation
       const profile = await storage.updateMatrimonialProfile(profileId, req.body);
       

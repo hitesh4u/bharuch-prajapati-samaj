@@ -505,23 +505,47 @@ export class DatabaseStorage implements IStorage {
     // Handle birthDate with robust date conversion
     const formattedProfile = {...profile};
     
+    console.log("updateMatrimonialProfile called with data:", JSON.stringify(profile, null, 2));
+    
     if (profile.birthDate) {
+      console.log("Processing birthDate:", profile.birthDate, "Type:", typeof profile.birthDate);
+      
       // Handle different types of date inputs
       if (Object.prototype.toString.call(profile.birthDate) === '[object Date]') {
         // Already a Date object
+        console.log("birthDate is a Date object");
         formattedProfile.birthDate = (profile.birthDate as Date).toISOString().split('T')[0];
       } else if (typeof profile.birthDate === 'string') {
         // String input - convert to Date first, then format
+        console.log("birthDate is a string, attempting conversion");
         const dateObj = new Date(profile.birthDate);
         if (!isNaN(dateObj.getTime())) {
+          console.log("Successfully converted string to date");
           formattedProfile.birthDate = dateObj.toISOString().split('T')[0];
         } else {
           // Invalid date string - keep as is or handle differently
           console.warn(`Invalid date string received: ${profile.birthDate}`);
           delete formattedProfile.birthDate; // Remove invalid date
         }
+      } else {
+        // Some other format - try to handle it
+        console.log("birthDate is neither Date nor string, attempting conversion from:", profile.birthDate);
+        try {
+          const dateObj = new Date(profile.birthDate as any);
+          if (!isNaN(dateObj.getTime())) {
+            formattedProfile.birthDate = dateObj.toISOString().split('T')[0];
+          } else {
+            console.warn("Failed to convert birthDate, removing from update");
+            delete formattedProfile.birthDate;
+          }
+        } catch (error) {
+          console.error("Error converting birthDate:", error);
+          delete formattedProfile.birthDate;
+        }
       }
     }
+    
+    console.log("Final formatted profile for DB update:", JSON.stringify(formattedProfile, null, 2));
     
     const [updated] = await db
       .update(matrimonialProfiles)
