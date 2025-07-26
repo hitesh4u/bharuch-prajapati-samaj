@@ -55,17 +55,19 @@ export default function Nav() {
           {t("nav.donors")}
         </span>
       </Link>
-      <Link href="/career-guidance">
+      <Link href="/career-guidance" style={{ display: 'none' }}>
         <span className={`cursor-pointer ${location === "/career-guidance" ? "text-red-600" : ""}`}>
           {t("careerGuidance.title")}
         </span>
       </Link>
-      <Link href="/members">
-        <span className={`cursor-pointer ${location === "/members" ? "text-red-600" : ""}`}>
-          {t("nav.members")}
-        </span>
-      </Link>
-      <Link href="/notebook-registration">
+      {user && (
+        <Link href="/members">
+          <span className={`cursor-pointer ${location === "/members" ? "text-red-600" : ""}`}>
+            {t("nav.members")}
+          </span>
+        </Link>
+      )}
+      <Link href="/notebook-registration" style={{ display: 'none' }}>
         <span className={`cursor-pointer ${location === "/notebook-registration" ? "text-red-600" : ""}`}>
           {t("notebook.nav")}
         </span>
@@ -107,7 +109,7 @@ export default function Nav() {
           {t("nav.donors")}
         </Button>
       </Link>
-      <Link href="/career-guidance">
+      <Link href="/career-guidance" style={{ display: 'none' }}>
         <Button 
           variant="ghost" 
           size="sm" 
@@ -116,16 +118,18 @@ export default function Nav() {
           {t("careerGuidance.title")}
         </Button>
       </Link>
-      <Link href="/members">
-        <Button 
-          variant="ghost" 
-          size="sm" 
-          className={`justify-start w-full px-2 ${location === "/members" ? "text-red-600 font-medium" : ""}`}
-        >
-          {t("nav.members")}
-        </Button>
-      </Link>
-      <Link href="/notebook-registration">
+      {user && (
+        <Link href="/members">
+          <Button 
+            variant="ghost" 
+            size="sm" 
+            className={`justify-start w-full px-2 ${location === "/members" ? "text-red-600 font-medium" : ""}`}
+          >
+            {t("nav.members")}
+          </Button>
+        </Link>
+      )}
+      <Link href="/notebook-registration" style={{ display: 'none' }}>
         <Button 
           variant="ghost" 
           size="sm" 
