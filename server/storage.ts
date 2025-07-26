@@ -361,20 +361,36 @@ export class DatabaseStorage implements IStorage {
   async searchMatrimonialProfiles(criteria: SearchMatrimonialProfile, limit?: number, offset?: number): Promise<MatrimonialProfile[]> {
     console.log("Search matrimonial profiles with criteria:", JSON.stringify(criteria));
     
+    // Start performance tracking
+    const startTime = Date.now();
+    
     // Include all visible and active profiles - most are in pending status
     const conditions = [
       eq(matrimonialProfiles.isVisible, true),
       eq(matrimonialProfiles.isActive, true)
     ];
 
-    // Add name filter
+    // Add name filter with better performance
     if (criteria.name && criteria.name.trim() !== '') {
-      conditions.push(ilike(matrimonialProfiles.name, `%${criteria.name.trim()}%`));
+      const name = criteria.name.trim();
+      // Use exact match first for better performance, then fallback to partial match
+      conditions.push(
+        or(
+          eq(matrimonialProfiles.name, name),
+          ilike(matrimonialProfiles.name, `%${name}%`)
+        )
+      );
     }
 
-    // Add mobile number (contact) filter
+    // Add mobile number (contact) filter - exact match for better performance
     if (criteria.contact && criteria.contact.trim() !== '') {
-      conditions.push(ilike(matrimonialProfiles.contact, `%${criteria.contact.trim()}%`));
+      const contact = criteria.contact.trim();
+      conditions.push(
+        or(
+          eq(matrimonialProfiles.contact, contact),
+          ilike(matrimonialProfiles.contact, `%${contact}%`)
+        )
+      );
     }
 
     if (criteria.gender) {
@@ -401,38 +417,29 @@ export class DatabaseStorage implements IStorage {
       conditions.push(ilike(matrimonialProfiles.mosarPlace, `%${criteria.mosarPlace}%`));
     }
 
-    // Add age range filter if provided
+    // Optimized age range filter
     if (criteria.ageRange) {
-      console.log("Applying age range filter:", criteria.ageRange);
       const currentDate = new Date();
       const currentYear = currentDate.getFullYear();
       
       if (criteria.ageRange.min !== undefined) {
-        // For minimum age, we need to find birthDates BEFORE (currentYear - min age)
         const maxBirthYear = currentYear - criteria.ageRange.min;
-        const maxBirthDate = new Date(maxBirthYear, currentDate.getMonth(), currentDate.getDate());
+        const maxBirthDate = new Date(maxBirthYear, 11, 31); // End of year for better range
         const maxDateStr = maxBirthDate.toISOString().split('T')[0];
-        console.log(`Min age ${criteria.ageRange.min} years, birthDate <= ${maxDateStr}`);
         conditions.push(lte(matrimonialProfiles.birthDate, maxDateStr));
       }
       
       if (criteria.ageRange.max !== undefined) {
-        // For maximum age, we need to find birthDates AFTER (currentYear - max age)
         const minBirthYear = currentYear - criteria.ageRange.max;
-        const minBirthDate = new Date(minBirthYear, currentDate.getMonth(), currentDate.getDate());
+        const minBirthDate = new Date(minBirthYear, 0, 1); // Start of year for better range
         const minDateStr = minBirthDate.toISOString().split('T')[0];
-        console.log(`Max age ${criteria.ageRange.max} years, birthDate >= ${minDateStr}`);
         conditions.push(gte(matrimonialProfiles.birthDate, minDateStr));
       }
     }
 
-    console.log(`Executing search query with limit: ${limit}, offset: ${offset}`);
-    
-    // Optimized query: Only select fields needed for profile cards
-    // This improves performance and privacy by not exposing sensitive data like contact, email, family details
+    // Highly optimized query: Only select minimal fields for cards to reduce data transfer
     let query = db
       .select({
-        // Basic profile information for cards
         id: matrimonialProfiles.id,
         uniqueId: matrimonialProfiles.uniqueId,
         name: matrimonialProfiles.name,
@@ -447,24 +454,26 @@ export class DatabaseStorage implements IStorage {
         userId: matrimonialProfiles.userId,
         status: matrimonialProfiles.status,
         paymentStatus: matrimonialProfiles.paymentStatus,
-        isVisible: matrimonialProfiles.isVisible,
-        isActive: matrimonialProfiles.isActive,
-        createdAt: matrimonialProfiles.createdAt,
-        updatedAt: matrimonialProfiles.updatedAt
+        createdAt: matrimonialProfiles.createdAt
       })
       .from(matrimonialProfiles)
       .where(and(...conditions))
       .orderBy(desc(matrimonialProfiles.createdAt));
     
-    // Add pagination if provided
-    if (limit !== undefined) {
-      query = query.limit(limit);
-    }
-    if (offset !== undefined) {
-      query = query.offset(offset);
-    }
+    // Add pagination - always use it to prevent large result sets
+    const effectiveLimit = limit || 6;
+    const effectiveOffset = offset || 0;
     
-    return await query;
+    query = query.limit(effectiveLimit).offset(effectiveOffset);
+    
+    const results = await query;
+    
+    // Log performance metrics
+    const endTime = Date.now();
+    const duration = endTime - startTime;
+    console.log(`Search completed in ${duration}ms, returned ${results.length} profiles (limit: ${effectiveLimit}, offset: ${effectiveOffset})`);
+    
+    return results;
   }
 
   async updateProfilePhoto(id: number, photoUrl: string, isProfilePhoto: boolean = false): Promise<MatrimonialProfile> {

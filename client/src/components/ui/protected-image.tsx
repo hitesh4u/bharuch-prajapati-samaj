@@ -7,6 +7,7 @@ interface ProtectedImageProps {
   className?: string;
   watermarkText?: string;
   showWarning?: boolean;
+  loading?: 'lazy' | 'eager';
 }
 
 export default function ProtectedImage({ 
@@ -14,7 +15,8 @@ export default function ProtectedImage({
   alt, 
   className = "", 
   watermarkText = "Bharuch Prajapati Samaj",
-  showWarning = true 
+  showWarning = true,
+  loading = 'lazy'
 }: ProtectedImageProps) {
   const [showWarningMessage, setShowWarningMessage] = useState(false);
   const { toast } = useToast();
@@ -77,10 +79,12 @@ export default function ProtectedImage({
       onMouseEnter={handleMouseEnter}
       style={{ userSelect: 'none', WebkitUserSelect: 'none' }}
     >
-      {/* Main Image */}
+      {/* Main Image with Performance Optimization */}
       <img
         src={src}
         alt={alt}
+        loading={loading}
+        decoding="async"
         className="w-full h-full object-cover"
         onDragStart={handleDragStart}
         onContextMenu={handleContextMenu}

@@ -33,13 +33,14 @@ export default function MatrimonialProfileList({ searchCriteria }: ProfileListPr
   // Show full contact info to all users as per client requirement
   const canViewFullContactInfo = true;
   
-  // Fetch the user's own profiles to check ownership
+  // Optimized user profiles query - only fetch when needed
   const { data: userProfiles } = useQuery<MatrimonialProfile[]>({
     queryKey: ["/api/matrimonial/profiles/user"],
-    enabled: !!user, // Only run this query if user is logged in
+    enabled: !!user && (isAdmin || isMatrimonialUser), // Only for users who can edit
+    staleTime: 5 * 60 * 1000, // Cache for 5 minutes
   });
 
-  // Fetch profiles with infinite scroll
+  // Optimized profiles fetch with better performance
   const {
     data: profilesData,
     fetchNextPage,
@@ -50,11 +51,16 @@ export default function MatrimonialProfileList({ searchCriteria }: ProfileListPr
   } = useInfiniteQuery({
     queryKey: ["/api/matrimonial/profiles/search", searchCriteria],
     queryFn: async ({ pageParam = 1 }) => {
+      const startTime = Date.now();
+      
       const res = await apiRequest("POST", `/api/matrimonial/profiles/search?page=${pageParam}&limit=6`, searchCriteria);
       if (!res.ok) {
         throw new Error("Failed to fetch profiles");
       }
       const data = await res.json();
+      
+      const endTime = Date.now();
+      console.log(`Frontend: Fetched ${data.length} profiles for page ${pageParam} in ${endTime - startTime}ms`);
       
       // Track search results in analytics for first page only
       if (pageParam === 1) {
@@ -70,7 +76,6 @@ export default function MatrimonialProfileList({ searchCriteria }: ProfileListPr
         });
       }
       
-      console.log(`Fetched profiles for page ${pageParam}:`, data);
       return data;
     },
     getNextPageParam: (lastPage, allPages) => {
@@ -79,6 +84,8 @@ export default function MatrimonialProfileList({ searchCriteria }: ProfileListPr
       return allPages.length + 1;
     },
     initialPageParam: 1,
+    staleTime: 2 * 60 * 1000, // Cache for 2 minutes
+    refetchOnWindowFocus: false, // Prevent unnecessary refetches
   });
 
   // Flatten the pages into a single array
