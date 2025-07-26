@@ -334,6 +334,10 @@ export default function TabbedEditForm({
         cleanData.birthDate = cleanData.birthDate.toISOString().split('T')[0];
       }
       
+      // Remove any timestamp fields that shouldn't be sent to the API
+      const {createdAt, updatedAt, ...dataWithoutTimestamps} = cleanData as any;
+      Object.assign(cleanData, dataWithoutTimestamps);
+      
       // Remove existing profile photo data if it's a data URL string (they can be very large)
       if ('profilePhoto' in cleanData && cleanData.profilePhoto && typeof cleanData.profilePhoto === 'string' && 
           cleanData.profilePhoto.startsWith('data:')) {

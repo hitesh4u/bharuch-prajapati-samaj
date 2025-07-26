@@ -547,10 +547,13 @@ export class DatabaseStorage implements IStorage {
     
     console.log("Final formatted profile for DB update:", JSON.stringify(formattedProfile, null, 2));
     
+    // Remove any timestamp fields that shouldn't be manually set
+    const {createdAt, updatedAt, ...cleanProfile} = formattedProfile as any;
+    
     const [updated] = await db
       .update(matrimonialProfiles)
       .set({
-        ...formattedProfile,
+        ...cleanProfile,
         updatedAt: new Date()
       })
       .where(eq(matrimonialProfiles.id, id))
