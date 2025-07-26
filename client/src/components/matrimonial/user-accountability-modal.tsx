@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   Dialog,
   DialogContent,
@@ -28,10 +28,18 @@ export default function UserAccountabilityModal({
   const [hasReadTerms, setHasReadTerms] = useState(false);
   const [hasUnderstoodConsequences, setHasUnderstoodConsequences] = useState(false);
 
+  // Reset checkboxes when modal opens
+  useEffect(() => {
+    if (open) {
+      setHasReadTerms(false);
+      setHasUnderstoodConsequences(false);
+    }
+  }, [open]);
+
   const handleAccept = () => {
     if (hasReadTerms && hasUnderstoodConsequences) {
       onAccept();
-      onOpenChange(false);
+      // The parent component will handle closing the modal
     }
   };
 

@@ -117,6 +117,7 @@ export default function Matrimonial() {
   const { isMatrimonialUser, isAdmin, isRegularUser, user } = useAuth();
   const [hasApprovedProfile, setHasApprovedProfile] = useState(false);
   const [showAccountabilityModal, setShowAccountabilityModal] = useState(false);
+  const [hasAcknowledgedThisSession, setHasAcknowledgedThisSession] = useState(false);
 
   // Check if user has approved matrimonial profiles
   useEffect(() => {
@@ -144,15 +145,19 @@ export default function Matrimonial() {
   // Show accountability modal for ALL users when accessing matrimonial features
   useEffect(() => {
     console.log("Matrimonial Page: Checking accountability for user:", user);
-    console.log("Matrimonial Page: user.accountabilityAcknowledged:", user?.accountabilityAcknowledged);
-    console.log("Matrimonial Page: typeof user.accountabilityAcknowledged:", typeof user?.accountabilityAcknowledged);
+    console.log("Matrimonial Page: hasAcknowledgedThisSession:", hasAcknowledgedThisSession);
     
-    // Show modal for ALL users when they access matrimonial section
-    if (user && !showAccountabilityModal) {
+    // Reset acknowledgment when user changes (new login)
+    if (user && hasAcknowledgedThisSession) {
+      setHasAcknowledgedThisSession(false);
+    }
+    
+    // Show modal for ALL users when they access matrimonial section, but only once per session
+    if (user && !showAccountabilityModal && !hasAcknowledgedThisSession) {
       console.log("Matrimonial Page: Showing accountability modal for user:", user.username);
       setShowAccountabilityModal(true);
     }
-  }, [user, showAccountabilityModal]);
+  }, [user, showAccountabilityModal, hasAcknowledgedThisSession]);
 
   // Handle accountability acceptance
   const accountabilityMutation = useMutation({
@@ -172,7 +177,10 @@ export default function Matrimonial() {
   });
 
   const handleAccountabilityAccept = () => {
-    accountabilityMutation.mutate();
+    console.log("Handling accountability accept - setting session flag and closing modal");
+    setHasAcknowledgedThisSession(true);
+    setShowAccountabilityModal(false);
+    // We don't need to call the mutation since we want to show it every time
   };
 
   // User with approved profile, matrimonial role, or admin can access search
