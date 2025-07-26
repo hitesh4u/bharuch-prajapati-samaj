@@ -13,7 +13,7 @@ import TabbedEditForm from "@/components/matrimonial/tabbed-edit-form";
 import { PaymentInstructions } from "@/components/matrimonial/payment-instructions";
 import { PaymentQRCode } from "@/components/matrimonial/payment-qr-code";
 import { useAuth } from "@/hooks/use-auth";
-import { Search, UserPlus } from "lucide-react";
+import { Search, UserPlus, Edit } from "lucide-react";
 import { queryClient } from "@/lib/queryClient";
 import UserAccountabilityModal from "@/components/matrimonial/user-accountability-modal";
 import { useMutation } from "@tanstack/react-query";
@@ -118,6 +118,7 @@ export default function Matrimonial() {
   const [hasApprovedProfile, setHasApprovedProfile] = useState(false);
   const [showAccountabilityModal, setShowAccountabilityModal] = useState(false);
   const [hasAcknowledgedThisSession, setHasAcknowledgedThisSession] = useState(false);
+  const [userHasProfiles, setUserHasProfiles] = useState(false);
 
   // Check if user has approved matrimonial profiles
   useEffect(() => {
@@ -133,6 +134,7 @@ export default function Matrimonial() {
             (profile.paymentStatus === 'paid' || profile.paymentStatus === 'verified')
           );
           setHasApprovedProfile(hasApproved);
+          setUserHasProfiles(profiles && profiles.length > 0);
         }
       } catch (error) {
         console.error('Failed to check approved profiles:', error);
@@ -189,8 +191,14 @@ export default function Matrimonial() {
     // If user only has access to register tab, set it active automatically
     if (registerOnly) {
       setActiveTab("register");
+    } else if (userHasProfiles && hasSearchAccess) {
+      // If user has profiles and search access, default to search tab
+      setActiveTab("search");
+    } else if (userHasProfiles) {
+      // If user has profiles but no search access, default to myprofile tab
+      setActiveTab("myprofile");
     }
-  }, [registerOnly]);
+  }, [registerOnly, userHasProfiles, hasSearchAccess]);
 
   const handleSearch = (criteria: SearchMatrimonialProfile) => {
     setSearchCriteria(criteria);
@@ -212,7 +220,11 @@ export default function Matrimonial() {
       )}
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-        <TabsList className={`grid w-full ${hasSearchAccess ? 'grid-cols-2' : 'grid-cols-1'} mb-4 p-1 bg-gradient-to-r from-blue-50 via-purple-50 to-pink-50 rounded-lg shadow-sm`}>
+        <TabsList className={`grid w-full ${
+          hasSearchAccess && userHasProfiles ? 'grid-cols-3' : 
+          hasSearchAccess ? 'grid-cols-2' : 
+          'grid-cols-1'
+        } mb-4 p-1 bg-gradient-to-r from-blue-50 via-purple-50 to-pink-50 rounded-lg shadow-sm`}>
           {hasSearchAccess && (
             <TabsTrigger 
               value="search"
@@ -222,8 +234,18 @@ export default function Matrimonial() {
               શોધ
             </TabsTrigger>
           )}
-          {/* Only show register tab for non-matrimonial users */}
-          {!isMatrimonialUser() && (
+          {/* Show My Profile tab for users who have existing profiles */}
+          {userHasProfiles && (
+            <TabsTrigger 
+              value="myprofile"
+              className="flex gap-1.5 items-center justify-center relative overflow-hidden transition-all duration-300 hover:shadow-md data-[state=active]:bg-gradient-to-br data-[state=active]:from-green-500 data-[state=active]:to-emerald-600 data-[state=active]:text-white data-[state=active]:shadow-lg"
+            >
+              <Edit className="h-4 w-4 transition-transform duration-300 group-hover:scale-110 mr-1.5" />
+              મારી પ્રોફાઇલ
+            </TabsTrigger>
+          )}
+          {/* Only show register tab for non-matrimonial users or users without profiles */}
+          {(!isMatrimonialUser() || !userHasProfiles) && (
             <TabsTrigger 
               value="register"
               className="flex gap-1.5 items-center justify-center relative overflow-hidden transition-all duration-300 hover:shadow-md data-[state=active]:bg-gradient-to-br data-[state=active]:from-indigo-500 data-[state=active]:to-purple-600 data-[state=active]:text-white data-[state=active]:shadow-lg"
@@ -238,6 +260,12 @@ export default function Matrimonial() {
           <TabsContent value="search" className="space-y-6">
             <MatrimonialSearchForm onSearch={handleSearch} />
             <MatrimonialProfileList searchCriteria={searchCriteria} />
+          </TabsContent>
+        )}
+
+        {userHasProfiles && (
+          <TabsContent value="myprofile" className="space-y-6">
+            <UserProfileCards />
           </TabsContent>
         )}
 
