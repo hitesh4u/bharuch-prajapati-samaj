@@ -172,11 +172,26 @@ export default function TabbedEditForm({
     siblings: [],
   };
   
+  // Handle date conversion same way as admin forms
+  const formatBirthDate = (birthDate: any) => {
+    if (!birthDate) return new Date();
+    if (typeof birthDate === 'string') {
+      return new Date(birthDate);
+    }
+    if (birthDate instanceof Date) {
+      return birthDate;
+    }
+    return new Date(birthDate);
+  };
+
   // Initialize form with proper validation
   const form = useForm<InsertMatrimonialProfile>({
     resolver: zodResolver(insertMatrimonialProfileSchema),
     mode: "onChange",
-    defaultValues
+    defaultValues: {
+      ...defaultValues,
+      birthDate: formatBirthDate(profile?.birthDate),
+    }
   });
 
   // Update form values when profile data is loaded
@@ -193,8 +208,8 @@ export default function TabbedEditForm({
       
       form.reset({
         ...profile,
-        // Convert string date to Date object for the form
-        birthDate: profile.birthDate ? new Date(profile.birthDate) : new Date(),
+        // Convert string date to Date object for the form, using same approach as admin
+        birthDate: formatBirthDate(profile.birthDate),
         // Ensure boolean fields have proper boolean values
         isVegetarian: typeof profile.isVegetarian === 'string' 
           ? profile.isVegetarian === 'true' 
@@ -336,27 +351,30 @@ export default function TabbedEditForm({
       
       // Remove any timestamp fields that shouldn't be sent to the API
       const {createdAt, updatedAt, ...dataWithoutTimestamps} = cleanData as any;
-      Object.assign(cleanData, dataWithoutTimestamps);
+      
+      // Use only the clean data without timestamps
+      const finalData = dataWithoutTimestamps;
       
       // Remove existing profile photo data if it's a data URL string (they can be very large)
-      if ('profilePhoto' in cleanData && cleanData.profilePhoto && typeof cleanData.profilePhoto === 'string' && 
-          cleanData.profilePhoto.startsWith('data:')) {
+      if ('profilePhoto' in finalData && finalData.profilePhoto && typeof finalData.profilePhoto === 'string' && 
+          finalData.profilePhoto.startsWith('data:')) {
         console.log("Removing large profile photo data from payload");
-        delete (cleanData as any).profilePhoto;
+        delete (finalData as any).profilePhoto;
       }
       
       // Remove any photos array to avoid sending large payloads
-      if ('photos' in cleanData && cleanData.photos && Array.isArray(cleanData.photos)) {
+      if ('photos' in finalData && finalData.photos && Array.isArray(finalData.photos)) {
         console.log("Removing photos array from payload");
-        delete (cleanData as any).photos;
+        delete (finalData as any).photos;
       }
       
       // First update the profile data
       console.log("Making PATCH request to update profile:", profileId);
+      console.log("Final data being sent:", JSON.stringify(finalData, null, 2));
       
       try {
         // Try to update the profile with our clean data
-        const updatedProfile = await updateProfile.mutateAsync(cleanData);
+        const updatedProfile = await updateProfile.mutateAsync(finalData);
         
         if (updatedProfile.id) {
           // Upload new photos
