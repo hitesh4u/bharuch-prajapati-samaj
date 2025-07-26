@@ -147,17 +147,12 @@ export default function Matrimonial() {
     console.log("Matrimonial Page: Checking accountability for user:", user);
     console.log("Matrimonial Page: hasAcknowledgedThisSession:", hasAcknowledgedThisSession);
     
-    // Reset acknowledgment when user changes (new login)
-    if (user && hasAcknowledgedThisSession) {
-      setHasAcknowledgedThisSession(false);
-    }
-    
     // Show modal for ALL users when they access matrimonial section, but only once per session
     if (user && !showAccountabilityModal && !hasAcknowledgedThisSession) {
       console.log("Matrimonial Page: Showing accountability modal for user:", user.username);
       setShowAccountabilityModal(true);
     }
-  }, [user, showAccountabilityModal, hasAcknowledgedThisSession]);
+  }, [user]);
 
   // Handle accountability acceptance
   const accountabilityMutation = useMutation({
