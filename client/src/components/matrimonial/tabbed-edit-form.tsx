@@ -172,9 +172,9 @@ export default function TabbedEditForm({
     siblings: [],
   };
   
-  // Initialize form with empty values or profile data - no validation
+  // Initialize form with proper validation
   const form = useForm<InsertMatrimonialProfile>({
-    // Removed Zod resolver to disable validation
+    resolver: zodResolver(insertMatrimonialProfileSchema),
     mode: "onChange",
     defaultValues
   });
@@ -330,16 +330,16 @@ export default function TabbedEditForm({
       const cleanData = { ...data };
       
       // Remove existing profile photo data if it's a data URL string (they can be very large)
-      if (cleanData.profilePhoto && typeof cleanData.profilePhoto === 'string' && 
+      if ('profilePhoto' in cleanData && cleanData.profilePhoto && typeof cleanData.profilePhoto === 'string' && 
           cleanData.profilePhoto.startsWith('data:')) {
         console.log("Removing large profile photo data from payload");
-        delete cleanData.profilePhoto;
+        delete (cleanData as any).profilePhoto;
       }
       
       // Remove any photos array to avoid sending large payloads
-      if (cleanData.photos && Array.isArray(cleanData.photos)) {
+      if ('photos' in cleanData && cleanData.photos && Array.isArray(cleanData.photos)) {
         console.log("Removing photos array from payload");
-        delete cleanData.photos;
+        delete (cleanData as any).photos;
       }
       
       // First update the profile data
@@ -383,9 +383,8 @@ export default function TabbedEditForm({
         if (error.message && error.message.includes('413')) {
           console.error('Payload too large error. Attempting with minimal data:', error);
           
-          // Create ultra minimal data set (just the essential fields)
-          const minimalData = {
-            id: data.id,
+          // Create ultra minimal data set (just the essential fields that exist in the schema)
+          const minimalData: Partial<InsertMatrimonialProfile> = {
             name: data.name,
             gender: data.gender,
             birthDate: data.birthDate,

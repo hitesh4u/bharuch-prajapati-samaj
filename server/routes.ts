@@ -756,17 +756,17 @@ export function registerRoutes(app: Express) {
         });
       }
       
-      // For non-admin users with 'user' role, allow editing if the profile is approved
-      // For users with 'matrimonial' role, allow them to update their own profiles
-      if (!isAdmin && req.user.role === 'user') {
-        // Check if the profile is approved or not
-        if (existingProfile.status === 'approved' || existingProfile.status === 'visible') {
-          // Allow editing if profile is approved or visible
-          console.log(`User ${req.user.id} with 'user' role is editing their approved profile ${profileId}`);
+      // Allow matrimonial users and profile owners to edit their profiles
+      // Remove restriction that blocks editing until approved - users should be able to edit their own profiles
+      if (!isAdmin) {
+        // Users with 'matrimonial' role can always edit their profiles
+        // Users with 'user' role can edit their own profiles regardless of approval status  
+        if (req.user.role === 'matrimonial' || req.user.role === 'user') {
+          console.log(`User ${req.user.id} with '${req.user.role}' role is editing their profile ${profileId}`);
         } else {
           return res.status(403).json({
             error: "Unauthorized",
-            message: "You cannot modify this profile until it's approved by an admin."
+            message: "You do not have permission to edit matrimonial profiles."
           });
         }
       }
