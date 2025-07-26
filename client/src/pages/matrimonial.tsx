@@ -183,20 +183,7 @@ export default function Matrimonial() {
   const hasSearchAccess = isMatrimonialUser() || isAdmin() || hasApprovedProfile;
   const registerOnly = isRegularUser() && !isMatrimonialUser() && !isAdmin() && !hasApprovedProfile;
   
-  // Debug logging for access control
-  useEffect(() => {
-    console.log('Matrimonial Access Debug:', {
-      user: user?.username,
-      role: user?.role,
-      isMatrimonialUser: isMatrimonialUser(),
-      isAdmin: isAdmin(),
-      isRegularUser: isRegularUser(),
-      hasApprovedProfile,
-      hasSearchAccess,
-      registerOnly,
-      activeTab
-    });
-  }, [user, hasApprovedProfile, hasSearchAccess, registerOnly, activeTab]);
+
 
   useEffect(() => {
     // If user only has access to register tab, set it active automatically
