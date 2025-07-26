@@ -40,43 +40,54 @@ export default function MatrimonialProfileList({ searchCriteria }: ProfileListPr
     staleTime: 5 * 60 * 1000, // Cache for 5 minutes
   });
 
-  // Optimized profiles fetch with better performance
+  // Optimized profiles fetch with better performance and error handling
   const {
     data: profilesData,
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
     isLoading: profilesLoading,
-    error
+    error,
+    isError
   } = useInfiniteQuery({
     queryKey: ["/api/matrimonial/profiles/search", searchCriteria],
     queryFn: async ({ pageParam = 1 }) => {
       const startTime = Date.now();
+      console.log(`Starting search request for page ${pageParam} with criteria:`, searchCriteria);
       
-      const res = await apiRequest("POST", `/api/matrimonial/profiles/search?page=${pageParam}&limit=6`, searchCriteria);
-      if (!res.ok) {
-        throw new Error("Failed to fetch profiles");
+      try {
+        const res = await apiRequest("POST", `/api/matrimonial/profiles/search?page=${pageParam}&limit=6`, searchCriteria);
+        
+        if (!res.ok) {
+          const errorText = await res.text();
+          console.error(`Search failed with status ${res.status}:`, errorText);
+          throw new Error(`Failed to fetch profiles: ${res.status} ${errorText}`);
+        }
+        
+        const data = await res.json();
+        
+        const endTime = Date.now();
+        console.log(`Frontend: Fetched ${data.length} profiles for page ${pageParam} in ${endTime - startTime}ms`);
+        
+        // Track search results in analytics for first page only
+        if (pageParam === 1) {
+          const criteriaString = Object.entries(searchCriteria)
+            .filter(([_, value]) => value) // Filter out empty values
+            .map(([key, _]) => key)
+            .join(',');
+          trackEvent({
+            category: 'matrimonial',
+            action: 'search_results',
+            label: criteriaString,
+            value: data.length
+          });
+        }
+        
+        return data;
+      } catch (err) {
+        console.error(`Error in search query:`, err);
+        throw err;
       }
-      const data = await res.json();
-      
-      const endTime = Date.now();
-      console.log(`Frontend: Fetched ${data.length} profiles for page ${pageParam} in ${endTime - startTime}ms`);
-      
-      // Track search results in analytics for first page only
-      if (pageParam === 1) {
-        const criteriaString = Object.entries(searchCriteria)
-          .filter(([_, value]) => value) // Filter out empty values
-          .map(([key, _]) => key)
-          .join(',');
-        trackEvent({
-          category: 'matrimonial',
-          action: 'search_results',
-          label: criteriaString,
-          value: data.length
-        });
-      }
-      
-      return data;
     },
     getNextPageParam: (lastPage, allPages) => {
       // If we got fewer than 6 profiles, we've reached the end
@@ -86,6 +97,8 @@ export default function MatrimonialProfileList({ searchCriteria }: ProfileListPr
     initialPageParam: 1,
     staleTime: 2 * 60 * 1000, // Cache for 2 minutes
     refetchOnWindowFocus: false, // Prevent unnecessary refetches
+    retry: 3, // Retry failed requests 3 times
+    retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 30000), // Exponential backoff
   });
 
   // Flatten the pages into a single array
@@ -161,6 +174,30 @@ export default function MatrimonialProfileList({ searchCriteria }: ProfileListPr
     
     setSelectedProfile(profile);
   };
+
+  // Show error state if there's an error
+  if (isError) {
+    console.error("Profile loading error:", error);
+    return (
+      <div className="flex flex-col items-center justify-center min-h-[300px] bg-white rounded-xl border shadow-md p-8">
+        <div className="p-4 rounded-full bg-red-100">
+          <Search className="h-8 w-8 text-red-600" />
+        </div>
+        <h3 className="mt-4 text-lg font-medium text-red-700">
+          Error Loading Profiles
+        </h3>
+        <p className="text-gray-500 text-center mt-2 max-w-md">
+          {error?.message || "Failed to load matrimonial profiles. Please try again."}
+        </p>
+        <button 
+          onClick={() => window.location.reload()} 
+          className="mt-4 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700"
+        >
+          Retry
+        </button>
+      </div>
+    );
+  }
 
   if (profilesLoading) {
     return (
