@@ -1,4 +1,4 @@
-import { matrimonialProfiles, type MatrimonialProfile, type InsertMatrimonialProfile, type SearchMatrimonialProfile, type UpdateProfileVisibility, donors, type Donor, type SearchDonor, type InsertDonor, profileViews, type ProfileView, users, type User, systemSettings, type SystemSetting, members, type Member, type InsertMember, type SearchMember, whatsappBroadcasts, type WhatsappBroadcast, type InsertWhatsappBroadcast, notifications, type Notification, type InsertNotification, paymentTransactions, type PaymentTransaction, type InsertPaymentTransaction, type UpdatePaymentStatus, type UpdateProfileStatus, committeeMembers, type CommitteeMember, type InsertCommitteeMember } from "@shared/schema";
+import { matrimonialProfiles, type MatrimonialProfile, type InsertMatrimonialProfile, type SearchMatrimonialProfile, type UpdateProfileVisibility, donors, type Donor, type SearchDonor, type InsertDonor, profileViews, type ProfileView, users, type User, systemSettings, type SystemSetting, members, type Member, type InsertMember, type SearchMember, whatsappBroadcasts, type WhatsappBroadcast, type InsertWhatsappBroadcast, notifications, type Notification, type InsertNotification, paymentTransactions, type PaymentTransaction, type InsertPaymentTransaction, type UpdatePaymentStatus, type UpdateProfileStatus, committeeMembers, type CommitteeMember, type InsertCommitteeMember, familyMembers, type FamilyMember, type InsertFamilyMember } from "@shared/schema";
 import { db } from "./db";
 import { and, ilike, eq, between, or, sql, desc, count, lte, gte, asc, type SQL } from "drizzle-orm";
 import { sendBroadcast, isTwilioConfigured } from './utils/twilio';
@@ -84,6 +84,12 @@ export interface IStorage {
   createManyCommitteeMembers(members: InsertCommitteeMember[]): Promise<{ count: number }>;
   updateCommitteeMember(id: number, member: Partial<CommitteeMember>): Promise<CommitteeMember>;
   deleteCommitteeMember(id: number): Promise<void>;
+
+  // Family Tree methods
+  getFamilyTreeByUserId(userId: number): Promise<FamilyMember[]>;
+  createFamilyMember(member: InsertFamilyMember): Promise<FamilyMember>;
+  updateFamilyMember(id: number, member: Partial<FamilyMember>): Promise<FamilyMember>;
+  deleteFamilyMember(id: number): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -1470,6 +1476,70 @@ export class DatabaseStorage implements IStorage {
         .where(eq(committeeMembers.id, id));
     } catch (error) {
       console.error(`Error deleting committee member with ID ${id}:`, error);
+      throw error;
+    }
+  }
+
+  // Family Tree implementation
+  async getFamilyTreeByUserId(userId: number): Promise<FamilyMember[]> {
+    try {
+      return await db
+        .select()
+        .from(familyMembers)
+        .where(eq(familyMembers.userId, userId))
+        .orderBy(asc(familyMembers.createdAt));
+    } catch (error) {
+      console.error(`Error getting family tree for user ${userId}:`, error);
+      throw error;
+    }
+  }
+
+  async createFamilyMember(member: InsertFamilyMember): Promise<FamilyMember> {
+    try {
+      const [created] = await db
+        .insert(familyMembers)
+        .values({
+          ...member,
+          createdAt: new Date(),
+          updatedAt: new Date()
+        })
+        .returning();
+      return created;
+    } catch (error) {
+      console.error('Error creating family member:', error);
+      throw error;
+    }
+  }
+
+  async updateFamilyMember(id: number, member: Partial<FamilyMember>): Promise<FamilyMember> {
+    try {
+      const [updated] = await db
+        .update(familyMembers)
+        .set({
+          ...member,
+          updatedAt: new Date()
+        })
+        .where(eq(familyMembers.id, id))
+        .returning();
+      
+      if (!updated) {
+        throw new Error(`Family member with ID ${id} not found`);
+      }
+      
+      return updated;
+    } catch (error) {
+      console.error(`Error updating family member with ID ${id}:`, error);
+      throw error;
+    }
+  }
+
+  async deleteFamilyMember(id: number): Promise<void> {
+    try {
+      await db
+        .delete(familyMembers)
+        .where(eq(familyMembers.id, id));
+    } catch (error) {
+      console.error(`Error deleting family member with ID ${id}:`, error);
       throw error;
     }
   }

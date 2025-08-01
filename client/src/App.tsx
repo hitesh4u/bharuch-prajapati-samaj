@@ -24,6 +24,7 @@ import CareerGuidance from "@/pages/career-guidance";
 import NotificationsPage from "@/pages/notifications";
 import NotebookRegistration from "@/pages/notebook-registration";
 import NotificationRecipients from "@/pages/admin/notification-recipients";
+import FamilyTree from "@/pages/family-tree";
 import Nav from "@/components/layout/nav";
 import "./lib/i18n";
 import { AuthProvider } from "@/hooks/use-auth";
@@ -52,8 +53,19 @@ function Router() {
             </ProtectedRoute>
           </Route>
 
-          {/* Members routes - public access */}
-          <Route path="/members" component={Members} />
+          {/* Members routes - protected access */}
+          <Route path="/members">
+            <ProtectedRoute>
+              <Members />
+            </ProtectedRoute>
+          </Route>
+
+          {/* Family Tree - protected access */}
+          <Route path="/family-tree">
+            <ProtectedRoute>
+              <FamilyTree />
+            </ProtectedRoute>
+          </Route>
 
           {/* Admin routes - protected with adminOnly */}
           <Route path="/admin">

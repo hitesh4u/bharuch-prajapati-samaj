@@ -79,6 +79,13 @@ export default function Nav() {
           </span>
         </Link>
       )}
+      {user && (
+        <Link href="/family-tree">
+          <span className={`cursor-pointer ${location === "/family-tree" ? "text-red-600" : ""}`}>
+            કુટુંબ વૃક્ષ
+          </span>
+        </Link>
+      )}
       {isAdmin() && (
         <Link href="/admin">
           <span className={`cursor-pointer ${location.startsWith("/admin") ? "text-red-600" : ""}`}>
@@ -146,6 +153,17 @@ export default function Nav() {
             className={`justify-start w-full px-2 ${location === "/matrimonial" ? "text-red-600 font-medium" : ""}`}
           >
             {t("nav.matrimonial")}
+          </Button>
+        </Link>
+      )}
+      {user && (
+        <Link href="/family-tree">
+          <Button 
+            variant="ghost" 
+            size="sm" 
+            className={`justify-start w-full px-2 ${location === "/family-tree" ? "text-red-600 font-medium" : ""}`}
+          >
+            કુટુંબ વૃક્ષ
           </Button>
         </Link>
       )}

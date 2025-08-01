@@ -35,7 +35,11 @@ import {
   type NotificationRecipient,
   type InsertNotificationRecipient,
   resetUserPasswordSchema,
-  type ResetUserPassword
+  type ResetUserPassword,
+  familyMembers,
+  insertFamilyMemberSchema,
+  type FamilyMember,
+  type InsertFamilyMember
 } from "@shared/schema";
 import { storage } from "./storage";
 import { db } from "./db";
@@ -3063,6 +3067,136 @@ app.post("/api/payments/manual-update/:profileId", async (req, res) => {
     } catch (error) {
       console.error("Error updating notebook registration:", error);
       res.status(500).json({ error: "Failed to update registration" });
+    }
+  });
+
+  // Family Tree API Routes
+  
+  // Get family tree for a user
+  app.get("/api/family-tree/:userId", async (req, res) => {
+    if (!req.isAuthenticated()) {
+      return res.status(401).json({ error: "Unauthorized" });
+    }
+
+    const userId = parseInt(req.params.userId);
+    if (isNaN(userId)) {
+      return res.status(400).json({ error: "Invalid user ID" });
+    }
+
+    // Check if user can access this family tree (own tree only, unless admin)
+    if (req.user?.id !== userId && req.user?.role !== "admin") {
+      return res.status(403).json({ error: "You can only access your own family tree" });
+    }
+
+    try {
+      const familyTree = await storage.getFamilyTreeByUserId(userId);
+      res.json(familyTree);
+    } catch (error) {
+      console.error("Error fetching family tree:", error);
+      res.status(500).json({ error: "Failed to fetch family tree" });
+    }
+  });
+
+  // Create new family member
+  app.post("/api/family-tree", async (req, res) => {
+    if (!req.isAuthenticated()) {
+      return res.status(401).json({ error: "Unauthorized" });
+    }
+
+    try {
+      // Validate request body
+      const result = insertFamilyMemberSchema.safeParse(req.body);
+      if (!result.success) {
+        return res.status(400).json({ 
+          error: "Invalid family member data", 
+          details: result.error.format() 
+        });
+      }
+
+      // Ensure user can only add to their own family tree
+      if (result.data.userId !== req.user?.id) {
+        return res.status(403).json({ error: "You can only add members to your own family tree" });
+      }
+
+      const familyMember = await storage.createFamilyMember(result.data);
+      res.status(201).json(familyMember);
+    } catch (error) {
+      console.error("Error creating family member:", error);
+      res.status(500).json({ 
+        error: "Failed to create family member",
+        message: error instanceof Error ? error.message : String(error)
+      });
+    }
+  });
+
+  // Update family member
+  app.put("/api/family-tree/:id", async (req, res) => {
+    if (!req.isAuthenticated()) {
+      return res.status(401).json({ error: "Unauthorized" });
+    }
+
+    const memberId = parseInt(req.params.id);
+    if (isNaN(memberId)) {
+      return res.status(400).json({ error: "Invalid member ID" });
+    }
+
+    try {
+      // Validate request body
+      const result = insertFamilyMemberSchema.partial().safeParse(req.body);
+      if (!result.success) {
+        return res.status(400).json({ 
+          error: "Invalid family member data", 
+          details: result.error.format() 
+        });
+      }
+
+      // Check if member exists and belongs to the user
+      const existingMembers = await storage.getFamilyTreeByUserId(req.user!.id);
+      const memberExists = existingMembers.some(m => m.id === memberId);
+      
+      if (!memberExists && req.user?.role !== "admin") {
+        return res.status(403).json({ error: "You can only update your own family members" });
+      }
+
+      const familyMember = await storage.updateFamilyMember(memberId, result.data);
+      res.json(familyMember);
+    } catch (error) {
+      console.error("Error updating family member:", error);
+      res.status(500).json({ 
+        error: "Failed to update family member",
+        message: error instanceof Error ? error.message : String(error)
+      });
+    }
+  });
+
+  // Delete family member
+  app.delete("/api/family-tree/:id", async (req, res) => {
+    if (!req.isAuthenticated()) {
+      return res.status(401).json({ error: "Unauthorized" });
+    }
+
+    const memberId = parseInt(req.params.id);
+    if (isNaN(memberId)) {
+      return res.status(400).json({ error: "Invalid member ID" });
+    }
+
+    try {
+      // Check if member exists and belongs to the user
+      const existingMembers = await storage.getFamilyTreeByUserId(req.user!.id);
+      const memberExists = existingMembers.some(m => m.id === memberId);
+      
+      if (!memberExists && req.user?.role !== "admin") {
+        return res.status(403).json({ error: "You can only delete your own family members" });
+      }
+
+      await storage.deleteFamilyMember(memberId);
+      res.json({ success: true, message: "Family member deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting family member:", error);
+      res.status(500).json({ 
+        error: "Failed to delete family member",
+        message: error instanceof Error ? error.message : String(error)
+      });
     }
   });
 

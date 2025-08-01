@@ -302,11 +302,6 @@ export const insertMatrimonialProfileSchema = createInsertSchema(matrimonialProf
   })
   .omit({
     id: true,
-    isActive: true,
-    isApproved: true,
-    isRejected: true,
-    isPending: true,
-    isVisible: true,
     adminComment: true,
     status: true,
     createdAt: true,
@@ -797,4 +792,68 @@ export const insertNotificationRecipientSchema = createInsertSchema(notification
 
 export type NotificationRecipient = typeof notificationRecipients.$inferSelect;
 export type InsertNotificationRecipient = z.infer<typeof insertNotificationRecipientSchema>;
+
+// Family Tree Schema
+export const familyMembers = pgTable("family_members", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull(), // Owner of the family tree
+  name: varchar("name", { length: 100 }).notNull(),
+  villageLocation: varchar("village_location", { length: 100 }),
+  relationshipType: varchar("relationship_type", { length: 50 }).notNull(),
+  birthYear: integer("birth_year"),
+  status: varchar("status", { length: 20 }).default("living"), // living, deceased
+  parentMemberId: integer("parent_member_id"), // Self-referencing for tree structure
+  profilePhoto: text("profile_photo"), // Optional photo URL
+  notes: text("notes"), // Optional personal notes
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Relationship type enum for validation
+export const RelationshipTypes = {
+  FATHER: "father",
+  MOTHER: "mother",
+  PATERNAL_GRANDFATHER: "paternal_grandfather",
+  PATERNAL_GRANDMOTHER: "paternal_grandmother", 
+  MATERNAL_GRANDFATHER: "maternal_grandfather",
+  MATERNAL_GRANDMOTHER: "maternal_grandmother",
+  ELDER_BROTHER: "elder_brother",
+  YOUNGER_BROTHER: "younger_brother",
+  ELDER_SISTER: "elder_sister",
+  YOUNGER_SISTER: "younger_sister",
+  HUSBAND: "husband",
+  WIFE: "wife",
+  SON: "son",
+  DAUGHTER: "daughter",
+  PATERNAL_UNCLE: "paternal_uncle",
+  PATERNAL_AUNT: "paternal_aunt",
+  MATERNAL_UNCLE: "maternal_uncle",
+  MATERNAL_AUNT: "maternal_aunt",
+  NEPHEW: "nephew",
+  NIECE: "niece",
+} as const;
+
+export const insertFamilyMemberSchema = createInsertSchema(familyMembers)
+  .extend({
+    name: z.string().min(1, "Name is required").max(100, "Name too long"),
+    villageLocation: z.string().max(100, "Location too long").optional(),
+    relationshipType: z.enum([
+      "father", "mother", "paternal_grandfather", "paternal_grandmother",
+      "maternal_grandfather", "maternal_grandmother", "elder_brother", 
+      "younger_brother", "elder_sister", "younger_sister", "husband", 
+      "wife", "son", "daughter", "paternal_uncle", "paternal_aunt",
+      "maternal_uncle", "maternal_aunt", "nephew", "niece"
+    ]),
+    birthYear: z.number().min(1800).max(new Date().getFullYear()).optional(),
+    status: z.enum(["living", "deceased"]).optional(),
+    notes: z.string().max(500, "Notes too long").optional(),
+  })
+  .omit({
+    id: true,
+    createdAt: true,
+    updatedAt: true,
+  });
+
+export type InsertFamilyMember = z.infer<typeof insertFamilyMemberSchema>;
+export type FamilyMember = typeof familyMembers.$inferSelect;
 
