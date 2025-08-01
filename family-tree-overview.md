@@ -92,6 +92,12 @@ Header: "મારું કુટુંબ વૃક્ષ" (My Family Tree)
 - **ગામ ઇતિહાસ (Village History)**: Contribute to collective village heritage
 - **ફોટો શેરિંગ (Photo Sharing)**: Add family photos to tree nodes
 
+### 4. Interactive Visual Features
+- **કુટુંબ વૃક્ષ ડાઉનલોડ (Family Tree Download)**: Generate beautiful family tree images
+- **સોશિયલ મીડિયા શેરિંગ (Social Media Sharing)**: Share tree designs on WhatsApp, Facebook, Instagram
+- **કસ્ટમ ડિઝાઇન થીમ્સ (Custom Design Themes)**: Multiple visual styles (Traditional, Modern, Artistic)
+- **ઇન્ટરેક્ટિવ એક્સપોર્ટ (Interactive Export)**: Generate PDFs, high-resolution images, printable formats
+
 ## Implementation Phases
 
 ### Phase 1: Basic Tree Builder (2-3 weeks)
@@ -108,7 +114,12 @@ Header: "મારું કુટુંબ વૃક્ષ" (My Family Tree)
 - Photo integration
 - Story sharing
 - Historical timeline view
-- Export/print family tree
+- **Interactive tree export and sharing system**
+- **Multiple design themes and templates**
+- **Social media integration with branded watermarks**
+- **High-resolution image generation (PNG/JPEG)**
+- **PDF export with family details**
+- **Printable family tree layouts**
 
 ## Sample User Journey
 
