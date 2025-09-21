@@ -25,6 +25,7 @@ import NotificationsPage from "@/pages/notifications";
 import NotebookRegistration from "@/pages/notebook-registration";
 import NotificationRecipients from "@/pages/admin/notification-recipients";
 import FamilyTree from "@/pages/family-tree";
+import CricketTournament from "@/pages/cricket-tournament";
 import Nav from "@/components/layout/nav";
 import "./lib/i18n";
 import { AuthProvider } from "@/hooks/use-auth";
@@ -64,6 +65,13 @@ function Router() {
           <Route path="/family-tree">
             <ProtectedRoute>
               <FamilyTree />
+            </ProtectedRoute>
+          </Route>
+
+          {/* Cricket Tournament - protected access */}
+          <Route path="/cricket-tournament">
+            <ProtectedRoute>
+              <CricketTournament />
             </ProtectedRoute>
           </Route>
 
