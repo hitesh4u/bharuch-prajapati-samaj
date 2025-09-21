@@ -80,7 +80,7 @@ export default function Nav() {
         </Link>
       )}
       {user && (
-        <Link href="/family-tree">
+        <Link href="/family-tree" style={{ display: 'none' }}>
           <span className={`cursor-pointer ${location === "/family-tree" ? "text-red-600" : ""}`}>
             કુટુંબ વૃક્ષ
           </span>
@@ -164,7 +164,7 @@ export default function Nav() {
         </Link>
       )}
       {user && (
-        <Link href="/family-tree">
+        <Link href="/family-tree" style={{ display: 'none' }}>
           <Button 
             variant="ghost" 
             size="sm" 
