@@ -39,7 +39,19 @@ import {
   familyMembers,
   insertFamilyMemberSchema,
   type FamilyMember,
-  type InsertFamilyMember
+  type InsertFamilyMember,
+  cricketTournaments,
+  cricketTeams,
+  cricketPlayers,
+  insertCricketTournamentSchema,
+  insertCricketTeamSchema,
+  insertCricketPlayerSchema,
+  type CricketTournament,
+  type InsertCricketTournament,
+  type CricketTeam,
+  type InsertCricketTeam,
+  type CricketPlayer,
+  type InsertCricketPlayer
 } from "@shared/schema";
 import { storage } from "./storage";
 import { db } from "./db";
@@ -3197,6 +3209,322 @@ app.post("/api/payments/manual-update/:profileId", async (req, res) => {
         error: "Failed to delete family member",
         message: error instanceof Error ? error.message : String(error)
       });
+    }
+  });
+
+  // Cricket Tournament Routes
+
+  // Get all active tournaments
+  app.get("/api/cricket/tournaments", async (req, res) => {
+    try {
+      const tournaments = await db.select().from(cricketTournaments)
+        .where(eq(cricketTournaments.isActive, true))
+        .orderBy(desc(cricketTournaments.year), desc(cricketTournaments.createdAt));
+      
+      res.json(tournaments);
+    } catch (error) {
+      console.error("Error fetching tournaments:", error);
+      res.status(500).json({ error: "Failed to fetch tournaments" });
+    }
+  });
+
+  // Get tournament by ID with teams
+  app.get("/api/cricket/tournaments/:id", async (req, res) => {
+    const tournamentId = parseInt(req.params.id);
+    if (isNaN(tournamentId)) {
+      return res.status(400).json({ error: "Invalid tournament ID" });
+    }
+
+    try {
+      const tournament = await db.select().from(cricketTournaments)
+        .where(eq(cricketTournaments.id, tournamentId))
+        .limit(1);
+
+      if (tournament.length === 0) {
+        return res.status(404).json({ error: "Tournament not found" });
+      }
+
+      const teams = await db.select().from(cricketTeams)
+        .where(eq(cricketTeams.tournamentId, tournamentId))
+        .orderBy(cricketTeams.teamName);
+
+      res.json({
+        tournament: tournament[0],
+        teams
+      });
+    } catch (error) {
+      console.error("Error fetching tournament:", error);
+      res.status(500).json({ error: "Failed to fetch tournament" });
+    }
+  });
+
+  // Create new tournament (admin only)
+  app.post("/api/cricket/tournaments", async (req, res) => {
+    if (!req.isAuthenticated()) {
+      return res.status(401).json({ error: "Unauthorized" });
+    }
+
+    if (req.user?.role !== "admin") {
+      return res.status(403).json({ error: "Admin access required" });
+    }
+
+    try {
+      const validatedData = insertCricketTournamentSchema.parse(req.body);
+      
+      const newTournament = await db.insert(cricketTournaments)
+        .values(validatedData)
+        .returning();
+
+      res.status(201).json(newTournament[0]);
+    } catch (error) {
+      console.error("Error creating tournament:", error);
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ 
+          error: "Validation failed", 
+          details: error.errors 
+        });
+      }
+      res.status(500).json({ error: "Failed to create tournament" });
+    }
+  });
+
+  // Register team for tournament
+  app.post("/api/cricket/tournaments/:id/teams", async (req, res) => {
+    if (!req.isAuthenticated()) {
+      return res.status(401).json({ error: "Unauthorized" });
+    }
+
+    const tournamentId = parseInt(req.params.id);
+    if (isNaN(tournamentId)) {
+      return res.status(400).json({ error: "Invalid tournament ID" });
+    }
+
+    try {
+      // Validate tournament exists and is active
+      const tournament = await db.select().from(cricketTournaments)
+        .where(eq(cricketTournaments.id, tournamentId))
+        .limit(1);
+
+      if (tournament.length === 0) {
+        return res.status(404).json({ error: "Tournament not found" });
+      }
+
+      if (!tournament[0].isActive) {
+        return res.status(400).json({ error: "Tournament registration is closed" });
+      }
+
+      // Check if registration is still open
+      const now = new Date();
+      if (tournament[0].registrationEndDate && new Date(tournament[0].registrationEndDate) < now) {
+        return res.status(400).json({ error: "Registration deadline has passed" });
+      }
+
+      // Check team limit
+      const existingTeamsCount = await db.select().from(cricketTeams)
+        .where(eq(cricketTeams.tournamentId, tournamentId));
+
+      if (existingTeamsCount.length >= tournament[0].maxTeams) {
+        return res.status(400).json({ error: "Tournament is full" });
+      }
+
+      const { players, ...teamData } = req.body;
+      const validatedTeamData = insertCricketTeamSchema.parse({
+        ...teamData,
+        tournamentId,
+        createdBy: req.user!.id
+      });
+
+      // Validate players
+      if (!players || !Array.isArray(players) || players.length === 0) {
+        return res.status(400).json({ error: "At least one player is required" });
+      }
+
+      if (players.length > 12) {
+        return res.status(400).json({ error: "Maximum 12 players allowed" });
+      }
+
+      // Validate each player
+      const validatedPlayers = players.map((player: any, index: number) => {
+        return insertCricketPlayerSchema.parse({
+          ...player,
+          playerNumber: player.playerNumber || index + 1
+        });
+      });
+
+      // Create team
+      const newTeam = await db.insert(cricketTeams)
+        .values({
+          ...validatedTeamData,
+          totalPlayers: validatedPlayers.length
+        })
+        .returning();
+
+      // Create players
+      const playersToInsert = validatedPlayers.map(player => ({
+        ...player,
+        teamId: newTeam[0].id
+      }));
+
+      await db.insert(cricketPlayers).values(playersToInsert);
+
+      res.status(201).json({
+        team: newTeam[0],
+        message: "Team registered successfully"
+      });
+    } catch (error) {
+      console.error("Error registering team:", error);
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ 
+          error: "Validation failed", 
+          details: error.errors 
+        });
+      }
+      res.status(500).json({ error: "Failed to register team" });
+    }
+  });
+
+  // Get team details with players
+  app.get("/api/cricket/teams/:id", async (req, res) => {
+    if (!req.isAuthenticated()) {
+      return res.status(401).json({ error: "Unauthorized" });
+    }
+
+    const teamId = parseInt(req.params.id);
+    if (isNaN(teamId)) {
+      return res.status(400).json({ error: "Invalid team ID" });
+    }
+
+    try {
+      const team = await db.select().from(cricketTeams)
+        .where(eq(cricketTeams.id, teamId))
+        .limit(1);
+
+      if (team.length === 0) {
+        return res.status(404).json({ error: "Team not found" });
+      }
+
+      // Check permission - team owner or admin
+      if (team[0].createdBy !== req.user!.id && req.user?.role !== "admin") {
+        return res.status(403).json({ error: "Access denied" });
+      }
+
+      const players = await db.select().from(cricketPlayers)
+        .where(eq(cricketPlayers.teamId, teamId))
+        .orderBy(cricketPlayers.playerNumber);
+
+      res.json({
+        team: team[0],
+        players
+      });
+    } catch (error) {
+      console.error("Error fetching team:", error);
+      res.status(500).json({ error: "Failed to fetch team details" });
+    }
+  });
+
+  // Update team registration status (admin only)
+  app.patch("/api/cricket/teams/:id/status", async (req, res) => {
+    if (!req.isAuthenticated()) {
+      return res.status(401).json({ error: "Unauthorized" });
+    }
+
+    if (req.user?.role !== "admin") {
+      return res.status(403).json({ error: "Admin access required" });
+    }
+
+    const teamId = parseInt(req.params.id);
+    if (isNaN(teamId)) {
+      return res.status(400).json({ error: "Invalid team ID" });
+    }
+
+    try {
+      const { registrationStatus, paymentStatus, adminComment } = req.body;
+
+      const updateData: any = {};
+      if (registrationStatus) updateData.registrationStatus = registrationStatus;
+      if (paymentStatus) updateData.paymentStatus = paymentStatus;
+      if (adminComment !== undefined) updateData.adminComment = adminComment;
+      updateData.updatedAt = new Date();
+
+      const updatedTeam = await db.update(cricketTeams)
+        .set(updateData)
+        .where(eq(cricketTeams.id, teamId))
+        .returning();
+
+      if (updatedTeam.length === 0) {
+        return res.status(404).json({ error: "Team not found" });
+      }
+
+      res.json(updatedTeam[0]);
+    } catch (error) {
+      console.error("Error updating team status:", error);
+      res.status(500).json({ error: "Failed to update team status" });
+    }
+  });
+
+  // Get all teams for admin panel
+  app.get("/api/cricket/admin/teams", async (req, res) => {
+    if (!req.isAuthenticated()) {
+      return res.status(401).json({ error: "Unauthorized" });
+    }
+
+    if (req.user?.role !== "admin") {
+      return res.status(403).json({ error: "Admin access required" });
+    }
+
+    try {
+      const teams = await db.select({
+        id: cricketTeams.id,
+        teamName: cricketTeams.teamName,
+        captainName: cricketTeams.captainName,
+        captainMobile: cricketTeams.captainMobile,
+        totalPlayers: cricketTeams.totalPlayers,
+        registrationStatus: cricketTeams.registrationStatus,
+        paymentStatus: cricketTeams.paymentStatus,
+        paymentAmount: cricketTeams.paymentAmount,
+        createdAt: cricketTeams.createdAt,
+        tournamentName: cricketTournaments.name,
+        tournamentSeason: cricketTournaments.season
+      })
+      .from(cricketTeams)
+      .leftJoin(cricketTournaments, eq(cricketTeams.tournamentId, cricketTournaments.id))
+      .orderBy(desc(cricketTeams.createdAt));
+
+      res.json(teams);
+    } catch (error) {
+      console.error("Error fetching teams for admin:", error);
+      res.status(500).json({ error: "Failed to fetch teams" });
+    }
+  });
+
+  // Get user's registered teams
+  app.get("/api/cricket/my-teams", async (req, res) => {
+    if (!req.isAuthenticated()) {
+      return res.status(401).json({ error: "Unauthorized" });
+    }
+
+    try {
+      const teams = await db.select({
+        id: cricketTeams.id,
+        teamName: cricketTeams.teamName,
+        captainName: cricketTeams.captainName,
+        totalPlayers: cricketTeams.totalPlayers,
+        registrationStatus: cricketTeams.registrationStatus,
+        paymentStatus: cricketTeams.paymentStatus,
+        createdAt: cricketTeams.createdAt,
+        tournamentName: cricketTournaments.name,
+        tournamentSeason: cricketTournaments.season,
+        tournamentYear: cricketTournaments.year
+      })
+      .from(cricketTeams)
+      .leftJoin(cricketTournaments, eq(cricketTeams.tournamentId, cricketTournaments.id))
+      .where(eq(cricketTeams.createdBy, req.user!.id))
+      .orderBy(desc(cricketTeams.createdAt));
+
+      res.json(teams);
+    } catch (error) {
+      console.error("Error fetching user teams:", error);
+      res.status(500).json({ error: "Failed to fetch your teams" });
     }
   });
 
