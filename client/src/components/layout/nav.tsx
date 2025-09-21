@@ -86,6 +86,13 @@ export default function Nav() {
           </span>
         </Link>
       )}
+      {user && (
+        <Link href="/cricket-tournament">
+          <span className={`cursor-pointer ${location === "/cricket-tournament" ? "text-red-600" : ""}`}>
+            ક્રિકેટ ટુર્નામેન્ટ
+          </span>
+        </Link>
+      )}
       {isAdmin() && (
         <Link href="/admin">
           <span className={`cursor-pointer ${location.startsWith("/admin") ? "text-red-600" : ""}`}>
@@ -164,6 +171,17 @@ export default function Nav() {
             className={`justify-start w-full px-2 ${location === "/family-tree" ? "text-red-600 font-medium" : ""}`}
           >
             કુટુંબ વૃક્ષ
+          </Button>
+        </Link>
+      )}
+      {user && (
+        <Link href="/cricket-tournament">
+          <Button 
+            variant="ghost" 
+            size="sm" 
+            className={`justify-start w-full px-2 ${location === "/cricket-tournament" ? "text-red-600 font-medium" : ""}`}
+          >
+            ક્રિકેટ ટુર્નામેન્ટ
           </Button>
         </Link>
       )}
