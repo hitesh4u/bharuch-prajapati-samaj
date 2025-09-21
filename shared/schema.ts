@@ -857,3 +857,147 @@ export const insertFamilyMemberSchema = createInsertSchema(familyMembers)
 export type InsertFamilyMember = z.infer<typeof insertFamilyMemberSchema>;
 export type FamilyMember = typeof familyMembers.$inferSelect;
 
+// Cricket Tournament Schema
+export const cricketTournaments = pgTable("cricket_tournaments", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(), // પ્રજાપતિ પ્રીમિયમ લીગ-2025
+  season: text("season").notNull(), // હિકેટ ટુર્નામેન્ટ સિઝન-5
+  year: integer("year").notNull(),
+  startDate: date("start_date"),
+  endDate: date("end_date"),
+  registrationStartDate: date("registration_start_date"),
+  registrationEndDate: date("registration_end_date"),
+  maxTeams: integer("max_teams").default(16),
+  registrationFee: text("registration_fee").default("500"),
+  status: text("status").default("upcoming").notNull(), // upcoming, ongoing, completed
+  description: text("description"),
+  rules: text("rules"),
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const cricketTeams = pgTable("cricket_teams", {
+  id: serial("id").primaryKey(),
+  tournamentId: integer("tournament_id").notNull().references(() => cricketTournaments.id),
+  teamName: text("team_name").notNull(),
+  captainName: text("captain_name").notNull(),
+  captainMobile: varchar("captain_mobile", { length: 15 }).notNull(),
+  viceCaptainName: text("vice_captain_name"),
+  captainPanCard: varchar("captain_pan_card", { length: 10 }),
+  totalPlayers: integer("total_players").default(0),
+  registrationStatus: text("registration_status").default("pending").notNull(), // pending, approved, rejected
+  paymentStatus: text("payment_status").default("pending").notNull(), // pending, paid, failed
+  paymentReference: text("payment_reference"),
+  paymentAmount: text("payment_amount").default("500"),
+  adminComment: text("admin_comment"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+  createdBy: integer("created_by").references(() => users.id),
+});
+
+export const cricketPlayers = pgTable("cricket_players", {
+  id: serial("id").primaryKey(),
+  teamId: integer("team_id").notNull().references(() => cricketTeams.id),
+  playerNumber: integer("player_number").notNull(), // 1-12
+  playerName: text("player_name").notNull(),
+  mobileNumber: varchar("mobile_number", { length: 15 }),
+  tshirtSize: varchar("tshirt_size", { length: 5 }).notNull(), // S, M, L, XL, XXL, XXXL
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// T-shirt sizes enum for validation
+export const TshirtSizes = {
+  S: "S",
+  M: "M", 
+  L: "L",
+  XL: "XL",
+  XXL: "XXL",
+  XXXL: "XXXL"
+} as const;
+
+export const insertCricketTournamentSchema = createInsertSchema(cricketTournaments)
+  .extend({
+    name: z.string().min(3, "Tournament name must be at least 3 characters").max(100, "Name too long"),
+    season: z.string().min(3, "Season must be at least 3 characters").max(50, "Season too long"),
+    year: z.number().min(2020).max(2050),
+    startDate: z.union([z.string(), z.date()]).transform((val) => {
+      if (val instanceof Date) return val;
+      return new Date(val);
+    }).optional(),
+    endDate: z.union([z.string(), z.date()]).transform((val) => {
+      if (val instanceof Date) return val;
+      return new Date(val);
+    }).optional(),
+    registrationStartDate: z.union([z.string(), z.date()]).transform((val) => {
+      if (val instanceof Date) return val;
+      return new Date(val);
+    }).optional(),
+    registrationEndDate: z.union([z.string(), z.date()]).transform((val) => {
+      if (val instanceof Date) return val;
+      return new Date(val);
+    }).optional(),
+    maxTeams: z.number().min(4).max(64).optional(),
+    registrationFee: z.string().regex(/^\d+(\.\d{1,2})?$/, "Invalid fee amount").optional(),
+    description: z.string().max(500, "Description too long").optional(),
+    rules: z.string().max(1000, "Rules too long").optional(),
+  })
+  .omit({
+    id: true,
+    status: true,
+    isActive: true,
+    createdAt: true,
+    updatedAt: true,
+  });
+
+export const insertCricketTeamSchema = createInsertSchema(cricketTeams)
+  .extend({
+    teamName: z.string().min(3, "Team name must be at least 3 characters").max(50, "Team name too long"),
+    captainName: z.string().min(2, "Captain name must be at least 2 characters").max(100, "Name too long"),
+    captainMobile: z.string()
+      .min(10, "Mobile number must be at least 10 digits")
+      .max(15, "Mobile number cannot exceed 15 digits")
+      .regex(/^[0-9+\-\s]+$/, "Invalid mobile number format"),
+    viceCaptainName: z.string().min(2, "Vice captain name must be at least 2 characters").max(100, "Name too long").optional(),
+    captainPanCard: z.string()
+      .length(10, "PAN card must be exactly 10 characters")
+      .regex(/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/, "Invalid PAN card format")
+      .optional(),
+    paymentAmount: z.string().regex(/^\d+(\.\d{1,2})?$/, "Invalid amount").optional(),
+  })
+  .omit({
+    id: true,
+    totalPlayers: true,
+    registrationStatus: true,
+    paymentStatus: true,
+    paymentReference: true,
+    adminComment: true,
+    createdAt: true,
+    updatedAt: true,
+  });
+
+export const insertCricketPlayerSchema = createInsertSchema(cricketPlayers)
+  .extend({
+    playerNumber: z.number().min(1).max(12),
+    playerName: z.string().min(2, "Player name must be at least 2 characters").max(100, "Name too long"),
+    mobileNumber: z.string()
+      .min(10, "Mobile number must be at least 10 digits")
+      .max(15, "Mobile number cannot exceed 15 digits")
+      .regex(/^[0-9+\-\s]+$/, "Invalid mobile number format")
+      .optional(),
+    tshirtSize: z.enum(["S", "M", "L", "XL", "XXL", "XXXL"]),
+  })
+  .omit({
+    id: true,
+    createdAt: true,
+    updatedAt: true,
+  });
+
+export type InsertCricketTournament = z.infer<typeof insertCricketTournamentSchema>;
+export type CricketTournament = typeof cricketTournaments.$inferSelect;
+export type InsertCricketTeam = z.infer<typeof insertCricketTeamSchema>;
+export type CricketTeam = typeof cricketTeams.$inferSelect;
+export type InsertCricketPlayer = z.infer<typeof insertCricketPlayerSchema>;
+export type CricketPlayer = typeof cricketPlayers.$inferSelect;
+
