@@ -26,11 +26,11 @@ interface CricketTournament {
 export default function CricketTournament() {
   const [selectedTournament, setSelectedTournament] = useState<number | null>(null);
 
-  const { data: tournaments, isLoading } = useQuery({
+  const { data: tournaments, isLoading } = useQuery<CricketTournament[]>({
     queryKey: ["/api/cricket/tournaments"],
   });
 
-  const activeTournament = tournaments?.find((t: CricketTournament) => t.isActive);
+  const activeTournament = tournaments?.find((t) => t.isActive);
 
   return (
     <div className="max-w-6xl mx-auto px-4 py-8">

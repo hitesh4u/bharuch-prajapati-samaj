@@ -3290,7 +3290,15 @@ app.post("/api/payments/manual-update/:profileId", async (req, res) => {
 
   // Register team for tournament
   app.post("/api/cricket/tournaments/:id/teams", async (req, res) => {
+    console.log("🏏 Cricket team registration request received:", {
+      isAuthenticated: req.isAuthenticated(),
+      user: req.user,
+      sessionID: req.sessionID,
+      session: req.session
+    });
+    
     if (!req.isAuthenticated()) {
+      console.log("❌ Unauthorized cricket team registration attempt");
       return res.status(401).json({ error: "Unauthorized" });
     }
 

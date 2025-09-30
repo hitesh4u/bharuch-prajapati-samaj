@@ -91,14 +91,23 @@ export default function CricketRegistrationForm({ tournament, onSuccess }: Crick
 
   const { mutate, isPending } = useMutation({
     mutationFn: async (data: RegistrationData) => {
-      const res = await apiRequest("POST", `/api/cricket/tournaments/${tournament.id}/teams`, data);
+      console.log('🏏 Submitting team registration:', data);
       
-      if (!res.ok) {
-        const errorData = await res.json().catch(() => ({ error: "રજીસ્ટ્રેશન નિષ્ફળ" }));
-        throw new Error(errorData.error || "રજીસ્ટ્રેશન નિષ્ફળ");
+      try {
+        const res = await apiRequest("POST", `/api/cricket/tournaments/${tournament.id}/teams`, data);
+        
+        if (!res.ok) {
+          const errorData = await res.json().catch(() => ({ error: "રજીસ્ટ્રેશન નિષ્ફળ" }));
+          console.error('❌ Registration failed:', errorData);
+          throw new Error(errorData.error || "રજીસ્ટ્રેશન નિષ્ફળ");
+        }
+        
+        console.log('✅ Registration successful');
+        return res.json();
+      } catch (error) {
+        console.error('❌ Registration error:', error);
+        throw error;
       }
-      
-      return res.json();
     },
     onSuccess: () => {
       toast({
@@ -110,11 +119,28 @@ export default function CricketRegistrationForm({ tournament, onSuccess }: Crick
       onSuccess?.();
     },
     onError: (error) => {
-      toast({
-        title: "ભૂલ!",
-        description: error.message || "રજીસ્ટ્રેશન કરવામાં ભૂલ",
-        variant: "destructive",
-      });
+      console.error('🔴 Registration mutation error:', error);
+      
+      // Check if it's an authentication error
+      const errorMessage = error.message || "રજીસ્ટ્રેશન કરવામાં ભૂલ";
+      
+      if (errorMessage.includes("Unauthorized") || errorMessage.includes("401")) {
+        toast({
+          title: "ભૂલ!",
+          description: "તમારું સત્ર સમાપ્ત થઈ ગયું છે. કૃપા કરીને ફરીથી લોગિન કરો.",
+          variant: "destructive",
+        });
+        // Optionally redirect to login after a delay
+        setTimeout(() => {
+          window.location.href = '/login';
+        }, 2000);
+      } else {
+        toast({
+          title: "ભૂલ!",
+          description: errorMessage,
+          variant: "destructive",
+        });
+      }
     },
   });
 
