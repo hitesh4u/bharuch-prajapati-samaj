@@ -53,10 +53,8 @@ export default function MyTeams() {
 
   const updateTeamMutation = useMutation({
     mutationFn: async ({ teamId, data }: { teamId: number; data: any }) => {
-      return apiRequest(`/api/cricket/teams/${teamId}`, {
-        method: "PATCH",
-        body: JSON.stringify(data),
-      });
+      const response = await apiRequest("PATCH", `/api/cricket/teams/${teamId}`, data);
+      return response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/cricket/my-teams"] });
