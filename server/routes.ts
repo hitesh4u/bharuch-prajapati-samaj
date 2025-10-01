@@ -3351,9 +3351,9 @@ app.post("/api/payments/manual-update/:profileId", async (req, res) => {
         return res.status(400).json({ error: "Maximum 15 players allowed" });
       }
 
-      // Validate each player
+      // Validate each player (without teamId since team doesn't exist yet)
       const validatedPlayers = players.map((player: any, index: number) => {
-        return insertCricketPlayerSchema.parse({
+        return insertCricketPlayerSchema.omit({ teamId: true }).parse({
           ...player,
           playerNumber: player.playerNumber || index + 1
         });
