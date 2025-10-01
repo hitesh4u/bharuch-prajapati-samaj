@@ -60,12 +60,13 @@ A comprehensive full-stack web application for the Bharuch Prajapati Samaj commu
 
 ### Cricket Tournament System
 - Tournament creation and management
-- Team registration with player details
+- Team registration with player details (up to 15 players per team)
 - Comprehensive form with Gujarati interface
 - Payment status tracking and admin approval workflow
 - T-shirt size management for players
 - Team captain and vice-captain designation
 - PAN card validation for team captains
+- Registration fee: ₹6000
 
 ### Notification System
 - WhatsApp integration via Twilio API
@@ -147,8 +148,9 @@ A comprehensive full-stack web application for the Bharuch Prajapati Samaj commu
 - July 26, 2025. Fixed critical matrimonial profile visibility bug where profiles with null isVisible field were being filtered out. Changed visibility filter from profile.isVisible to profile.isVisible !== false, treating null/undefined as visible by default. This resolved the issue where all profiles were loading from backend but not displaying in frontend
 - July 26, 2025. CRITICAL FIX: Resolved matrimonial profile editing failures that users were experiencing. Fixed three major issues: (1) Backend permissions were too restrictive preventing users from editing their own profiles until approved, (2) Form validation was completely disabled causing TypeScript errors, (3) Date handling bug where birthDate conversion failed with "toISOString is not a function" error. Updated backend to allow users to edit their own profiles regardless of approval status, restored proper Zod validation in frontend form, and implemented robust date handling for both Date objects and string inputs in the database layer
 - July 26, 2025. Updated navigation visibility controls: (1) Made /members route only visible to logged-in users for privacy, (2) Hidden /notebook-registration and /career-guidance from menu using display:none while keeping routes available for future use. Both desktop and mobile navigation updated with proper conditional rendering
-- September 21, 2025. Implemented comprehensive Cricket Tournament Management System with complete database schema, backend API routes, and frontend Gujarati interface. Features include tournament creation, team registration with up to 12 players, captain/vice-captain designation, PAN card validation, T-shirt size management, payment tracking, and admin approval workflow. Created dedicated cricket tables (cricket_tournaments, cricket_teams, cricket_players) with proper relationships and validation
+- September 21, 2025. Implemented comprehensive Cricket Tournament Management System with complete database schema, backend API routes, and frontend Gujarati interface. Features include tournament creation, team registration with up to 15 players, captain/vice-captain designation, PAN card validation, T-shirt size management, payment tracking, and admin approval workflow. Created dedicated cricket tables (cricket_tournaments, cricket_teams, cricket_players) with proper relationships and validation
 - September 21, 2025. Hidden family tree menu from navigation while keeping route accessible. Updated both desktop and mobile navigation using display:none style to match pattern of other hidden menu items
+- October 1, 2025. Updated cricket tournament registration fee to ₹6000 and added comprehensive Gujarati rules (23 rules covering all tournament regulations). Enhanced error handling for authentication issues with auto-redirect to login on session expiry. Increased player limit from 12 to 15 players per team across frontend validation, backend validation, and tournament rules
 
 ## User Preferences
 
