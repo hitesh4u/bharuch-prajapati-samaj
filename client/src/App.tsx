@@ -18,6 +18,7 @@ import WhatsappBroadcast from "@/pages/admin/whatsapp-broadcast";
 import PaymentVerificationPage from "@/pages/admin/payment-verification";
 import AdminNotebookRegistrations from "@/pages/admin/notebook-registrations";
 import BackupPage from "@/pages/admin/backup";
+import CricketAdmin from "@/pages/admin/cricket";
 import Profile from "@/pages/profile";
 import AuthPage from "@/pages/auth-page";
 import CareerGuidance from "@/pages/career-guidance";
@@ -141,6 +142,11 @@ function Router() {
           <Route path="/admin/backup">
             <ProtectedRoute adminOnly>
               <BackupPage />
+            </ProtectedRoute>
+          </Route>
+          <Route path="/admin/cricket">
+            <ProtectedRoute requiredRoles={["admin", "cricketadmin"]}>
+              <CricketAdmin />
             </ProtectedRoute>
           </Route>
 

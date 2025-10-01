@@ -35,7 +35,7 @@ A comprehensive full-stack web application for the Bharuch Prajapati Samaj commu
 
 ### Authentication System
 - Mobile number-based registration (10-15 digits)
-- Role-based access control (admin, user, matrimonial)
+- Role-based access control (admin, user, matrimonial, cricketadmin)
 - User approval workflow with admin oversight
 - Session-based authentication with secure password hashing
 
@@ -151,6 +151,7 @@ A comprehensive full-stack web application for the Bharuch Prajapati Samaj commu
 - September 21, 2025. Implemented comprehensive Cricket Tournament Management System with complete database schema, backend API routes, and frontend Gujarati interface. Features include tournament creation, team registration with up to 15 players, captain/vice-captain designation, PAN card validation, T-shirt size management, payment tracking, and admin approval workflow. Created dedicated cricket tables (cricket_tournaments, cricket_teams, cricket_players) with proper relationships and validation
 - September 21, 2025. Hidden family tree menu from navigation while keeping route accessible. Updated both desktop and mobile navigation using display:none style to match pattern of other hidden menu items
 - October 1, 2025. Updated cricket tournament registration fee to ₹6000 and added comprehensive Gujarati rules (23 rules covering all tournament regulations). Enhanced error handling for authentication issues with auto-redirect to login on session expiry. Increased player limit from 12 to 15 players per team across frontend validation, backend validation, and tournament rules. Updated maximum teams from 16 to 25. Fixed critical validation bug where player schema required teamId before team creation, causing registration failures. Implemented complete team detail view and edit functionality: users can now view full team details including all 15 players with captain info, PAN card details, and payment status; added edit dialog with inline form allowing team owners to modify team name, captain details, and all player information while registration is pending. Created PATCH endpoint with ownership validation and security checks. All features verified with automated end-to-end testing
+- October 1, 2025. Implemented Cricket Admin Role system for specialized cricket tournament management. Added "cricketadmin" role to user schema with dedicated Cricket Admin Panel accessible at /admin/cricket. Main admin retains full access to all features including cricket management, while cricketadmin users only have access to cricket tournament management (team approvals, payment verification). Updated role-based access control: backend routes accept both admin and cricketadmin roles for cricket endpoints, frontend uses ProtectedRoute with requiredRoles prop. Added Cricket Admin navigation link (ક્રિકેટ વહીવટ) visible to both admin and cricketadmin users. Main admin can assign cricketadmin role via user management page with Trophy icon indicator and orange badge styling. Role filter in admin users page includes cricketadmin option for easy user filtering
 
 ## User Preferences
 

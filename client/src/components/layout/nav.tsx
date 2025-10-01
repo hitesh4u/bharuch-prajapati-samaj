@@ -95,8 +95,15 @@ export default function Nav() {
       )}
       {isAdmin() && (
         <Link href="/admin">
-          <span className={`cursor-pointer ${location.startsWith("/admin") ? "text-red-600" : ""}`}>
+          <span className={`cursor-pointer ${location.startsWith("/admin") && !location.startsWith("/admin/cricket") ? "text-red-600" : ""}`}>
             Admin Panel
+          </span>
+        </Link>
+      )}
+      {(user?.role === "admin" || user?.role === "cricketadmin") && (
+        <Link href="/admin/cricket">
+          <span className={`cursor-pointer ${location === "/admin/cricket" ? "text-red-600" : ""}`}>
+            ક્રિકેટ વહીવટ
           </span>
         </Link>
       )}
@@ -190,9 +197,20 @@ export default function Nav() {
           <Button 
             variant="ghost" 
             size="sm" 
-            className={`justify-start w-full px-2 ${location.startsWith("/admin") ? "text-red-600 font-medium" : ""}`}
+            className={`justify-start w-full px-2 ${location.startsWith("/admin") && !location.startsWith("/admin/cricket") ? "text-red-600 font-medium" : ""}`}
           >
             Admin Panel
+          </Button>
+        </Link>
+      )}
+      {(user?.role === "admin" || user?.role === "cricketadmin") && (
+        <Link href="/admin/cricket">
+          <Button 
+            variant="ghost" 
+            size="sm" 
+            className={`justify-start w-full px-2 ${location === "/admin/cricket" ? "text-red-600 font-medium" : ""}`}
+          >
+            ક્રિકેટ વહીવટ
           </Button>
         </Link>
       )}

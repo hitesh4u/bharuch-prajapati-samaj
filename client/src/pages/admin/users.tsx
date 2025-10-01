@@ -23,7 +23,8 @@ import {
   Search,
   X,
   Filter,
-  Key
+  Key,
+  Trophy
 } from "lucide-react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -269,6 +270,12 @@ export default function AdminUsers() {
                 Matrimonial
               </DropdownMenuCheckboxItem>
               <DropdownMenuCheckboxItem
+                checked={roleFilter.includes(UserRoles.CRICKET_ADMIN)}
+                onCheckedChange={() => toggleRoleFilter(UserRoles.CRICKET_ADMIN)}
+              >
+                Cricket Admin
+              </DropdownMenuCheckboxItem>
+              <DropdownMenuCheckboxItem
                 checked={roleFilter.includes(UserRoles.USER)}
                 onCheckedChange={() => toggleRoleFilter(UserRoles.USER)}
               >
@@ -333,9 +340,15 @@ export default function AdminUsers() {
                   <TableCell>
                     <div className="flex flex-wrap gap-1">
                       <Badge 
-                        variant={user.role === UserRoles.ADMIN ? "default" : user.role === UserRoles.MATRIMONIAL ? "outline" : "secondary"}
+                        variant={
+                          user.role === UserRoles.ADMIN ? "default" : 
+                          user.role === UserRoles.MATRIMONIAL ? "outline" : 
+                          user.role === UserRoles.CRICKET_ADMIN ? "outline" :
+                          "secondary"
+                        }
+                        className={user.role === UserRoles.CRICKET_ADMIN ? "border-orange-500 text-orange-600" : ""}
                       >
-                        {user.role}
+                        {user.role === UserRoles.CRICKET_ADMIN ? "cricketadmin" : user.role}
                       </Badge>
                     </div>
                   </TableCell>
@@ -443,6 +456,19 @@ export default function AdminUsers() {
                             >
                               <Heart className={`h-4 w-4 mr-2 ${user.role === UserRoles.MATRIMONIAL ? 'text-primary' : 'text-muted-foreground'}`} />
                               Matrimonial Role
+                            </DropdownMenuItem>
+                            
+                            {/* Cricket Admin role toggle */}
+                            <DropdownMenuItem 
+                              onClick={() => {
+                                updateUserRole.mutate({ 
+                                  userId: user.id, 
+                                  role: UserRoles.CRICKET_ADMIN
+                                });
+                              }}
+                            >
+                              <Trophy className={`h-4 w-4 mr-2 ${user.role === UserRoles.CRICKET_ADMIN ? 'text-primary' : 'text-muted-foreground'}`} />
+                              Cricket Admin Role
                             </DropdownMenuItem>
                             
                             {/* User role toggle */}
