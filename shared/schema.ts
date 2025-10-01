@@ -979,7 +979,7 @@ export const insertCricketTeamSchema = createInsertSchema(cricketTeams)
 
 export const insertCricketPlayerSchema = createInsertSchema(cricketPlayers)
   .extend({
-    playerNumber: z.number().min(1).max(12),
+    playerNumber: z.number().min(1).max(15),
     playerName: z.string().min(2, "Player name must be at least 2 characters").max(100, "Name too long"),
     mobileNumber: z.string()
       .min(10, "Mobile number must be at least 10 digits")
