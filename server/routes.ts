@@ -3430,6 +3430,99 @@ app.post("/api/payments/manual-update/:profileId", async (req, res) => {
     }
   });
 
+  // Update team (user edit)
+  app.patch("/api/cricket/teams/:id", async (req, res) => {
+    if (!req.isAuthenticated()) {
+      return res.status(401).json({ error: "Unauthorized" });
+    }
+
+    const teamId = parseInt(req.params.id);
+    if (isNaN(teamId)) {
+      return res.status(400).json({ error: "Invalid team ID" });
+    }
+
+    try {
+      // Check ownership
+      const existingTeam = await db.select().from(cricketTeams)
+        .where(eq(cricketTeams.id, teamId))
+        .limit(1);
+
+      if (existingTeam.length === 0) {
+        return res.status(404).json({ error: "Team not found" });
+      }
+
+      if (existingTeam[0].createdBy !== req.user!.id) {
+        return res.status(403).json({ error: "You can only edit your own teams" });
+      }
+
+      // Only allow editing if registration is pending
+      if (existingTeam[0].registrationStatus !== 'pending') {
+        return res.status(400).json({ 
+          error: "Cannot edit team after registration is approved or rejected" 
+        });
+      }
+
+      const { teamName, captainName, captainMobile, viceCaptainName, captainPanCard, players } = req.body;
+
+      // Validate players
+      if (!players || !Array.isArray(players)) {
+        return res.status(400).json({ error: "Players array is required" });
+      }
+
+      if (players.length < 1 || players.length > 15) {
+        return res.status(400).json({ error: "Team must have 1-15 players" });
+      }
+
+      // Validate each player
+      const validatedPlayers = players.map((player: any, index: number) => {
+        return insertCricketPlayerSchema.omit({ teamId: true }).parse({
+          ...player,
+          playerNumber: player.playerNumber || index + 1
+        });
+      });
+
+      // Update team
+      const teamUpdate: any = {
+        updatedAt: new Date(),
+        totalPlayers: validatedPlayers.length
+      };
+      if (teamName) teamUpdate.teamName = teamName;
+      if (captainName) teamUpdate.captainName = captainName;
+      if (captainMobile) teamUpdate.captainMobile = captainMobile;
+      if (viceCaptainName) teamUpdate.viceCaptainName = viceCaptainName;
+      if (captainPanCard) teamUpdate.captainPanCard = captainPanCard;
+
+      const updatedTeam = await db.update(cricketTeams)
+        .set(teamUpdate)
+        .where(eq(cricketTeams.id, teamId))
+        .returning();
+
+      // Delete existing players and add new ones
+      await db.delete(cricketPlayers).where(eq(cricketPlayers.teamId, teamId));
+      
+      const playersToInsert = validatedPlayers.map(player => ({
+        ...player,
+        teamId: teamId
+      }));
+
+      await db.insert(cricketPlayers).values(playersToInsert);
+
+      res.json({
+        team: updatedTeam[0],
+        message: "Team updated successfully"
+      });
+    } catch (error) {
+      console.error("Error updating team:", error);
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ 
+          error: "Validation failed", 
+          details: error.errors 
+        });
+      }
+      res.status(500).json({ error: "Failed to update team" });
+    }
+  });
+
   // Update team registration status (admin only)
   app.patch("/api/cricket/teams/:id/status", async (req, res) => {
     if (!req.isAuthenticated()) {
