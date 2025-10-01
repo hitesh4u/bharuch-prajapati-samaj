@@ -3523,14 +3523,15 @@ app.post("/api/payments/manual-update/:profileId", async (req, res) => {
     }
   });
 
-  // Update team registration status (admin only)
+  // Update team registration status (admin or cricketadmin)
   app.patch("/api/cricket/teams/:id/status", async (req, res) => {
     if (!req.isAuthenticated()) {
       return res.status(401).json({ error: "Unauthorized" });
     }
 
-    if (req.user?.role !== "admin") {
-      return res.status(403).json({ error: "Admin access required" });
+    // Allow both admin and cricketadmin roles
+    if (req.user?.role !== "admin" && req.user?.role !== "cricketadmin") {
+      return res.status(403).json({ error: "Cricket admin access required" });
     }
 
     const teamId = parseInt(req.params.id);
@@ -3569,8 +3570,9 @@ app.post("/api/payments/manual-update/:profileId", async (req, res) => {
       return res.status(401).json({ error: "Unauthorized" });
     }
 
-    if (req.user?.role !== "admin") {
-      return res.status(403).json({ error: "Admin access required" });
+    // Allow both admin and cricketadmin roles
+    if (req.user?.role !== "admin" && req.user?.role !== "cricketadmin") {
+      return res.status(403).json({ error: "Cricket admin access required" });
     }
 
     try {

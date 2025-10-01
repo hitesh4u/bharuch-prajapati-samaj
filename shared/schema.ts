@@ -58,7 +58,8 @@ export const resetUserPasswordSchema = z.object({
 export const UserRoles = {
   ADMIN: "admin",
   USER: "user", 
-  MATRIMONIAL: "matrimonial"
+  MATRIMONIAL: "matrimonial",
+  CRICKET_ADMIN: "cricketadmin"
 } as const;
 
 // Type for user roles
