@@ -36,8 +36,8 @@ export default function MyTeams() {
     queryKey: ["/api/cricket/my-teams"],
   });
 
-  const { data: teamDetails } = useQuery({
-    queryKey: ["/api/cricket/teams", selectedTeam],
+  const { data: teamDetails } = useQuery<TeamDetails>({
+    queryKey: [`/api/cricket/teams/${selectedTeam}`],
     enabled: !!selectedTeam,
   });
 
