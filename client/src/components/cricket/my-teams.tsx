@@ -394,38 +394,66 @@ function EditTeamForm({ teamDetails, onSubmit, onCancel, isPending }: {
         </div>
 
         <h3 className="font-semibold mt-4">ખેલાડીઓ (કુલ: {players.length}/15)</h3>
-        <div className="space-y-2 max-h-60 overflow-y-auto">
+        <div className="space-y-3 max-h-96 overflow-y-auto">
           {players.map((player, index) => (
-            <div key={player.id} className="flex gap-2 items-center p-2 bg-gray-50 rounded">
-              <span className="w-8 text-center font-medium">{player.playerNumber}</span>
-              <input
-                type="text"
-                value={player.playerName}
-                onChange={(e) => {
-                  const newPlayers = [...players];
-                  newPlayers[index].playerName = e.target.value;
-                  setPlayers(newPlayers);
-                }}
-                className="flex-1 p-2 border rounded-md"
-                placeholder="ખેલાડીનું નામ"
-                required
-              />
-              <select
-                value={player.tshirtSize}
-                onChange={(e) => {
-                  const newPlayers = [...players];
-                  newPlayers[index].tshirtSize = e.target.value;
-                  setPlayers(newPlayers);
-                }}
-                className="p-2 border rounded-md"
-                data-testid={`select-edit-player-${player.playerNumber}-size`}
-              >
-                <option value="S">S</option>
-                <option value="M">M</option>
-                <option value="L">L</option>
-                <option value="XL">XL</option>
-                <option value="XXL">XXL</option>
-              </select>
+            <div key={player.id} className="p-3 bg-gray-50 rounded-lg border">
+              <div className="flex items-center gap-2 mb-2">
+                <div className="w-8 h-8 bg-primary text-white rounded-full flex items-center justify-center text-sm font-medium">
+                  {player.playerNumber}
+                </div>
+                <span className="font-medium text-sm text-gray-600">ખેલાડી {player.playerNumber}</span>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
+                <div>
+                  <label className="block text-xs text-gray-600 mb-1">નામ</label>
+                  <input
+                    type="text"
+                    value={player.playerName}
+                    onChange={(e) => {
+                      const newPlayers = [...players];
+                      newPlayers[index].playerName = e.target.value;
+                      setPlayers(newPlayers);
+                    }}
+                    className="w-full p-2 border rounded-md text-sm"
+                    placeholder="ખેલાડીનું નામ"
+                    required
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs text-gray-600 mb-1">મોબાઇલ નંબર</label>
+                  <input
+                    type="tel"
+                    value={player.mobileNumber || ''}
+                    onChange={(e) => {
+                      const newPlayers = [...players];
+                      newPlayers[index].mobileNumber = e.target.value;
+                      setPlayers(newPlayers);
+                    }}
+                    className="w-full p-2 border rounded-md text-sm"
+                    placeholder="મોબાઇલ નંબર"
+                    data-testid={`input-edit-player-${player.playerNumber}-mobile`}
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs text-gray-600 mb-1">ટી-શર્ટ સાઇઝ</label>
+                  <select
+                    value={player.tshirtSize}
+                    onChange={(e) => {
+                      const newPlayers = [...players];
+                      newPlayers[index].tshirtSize = e.target.value;
+                      setPlayers(newPlayers);
+                    }}
+                    className="w-full p-2 border rounded-md text-sm"
+                    data-testid={`select-edit-player-${player.playerNumber}-size`}
+                  >
+                    <option value="S">S</option>
+                    <option value="M">M</option>
+                    <option value="L">L</option>
+                    <option value="XL">XL</option>
+                    <option value="XXL">XXL</option>
+                  </select>
+                </div>
+              </div>
             </div>
           ))}
         </div>
