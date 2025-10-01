@@ -3347,8 +3347,8 @@ app.post("/api/payments/manual-update/:profileId", async (req, res) => {
         return res.status(400).json({ error: "At least one player is required" });
       }
 
-      if (players.length > 12) {
-        return res.status(400).json({ error: "Maximum 12 players allowed" });
+      if (players.length > 15) {
+        return res.status(400).json({ error: "Maximum 15 players allowed" });
       }
 
       // Validate each player

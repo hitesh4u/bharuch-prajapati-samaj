@@ -51,7 +51,7 @@ const registrationSchema = z.object({
       .regex(/^[0-9+\-\s]+$/, "અયોગ્ય મોબાઇલ નંબર ફોર્મેટ")
       .optional(),
     tshirtSize: z.enum(["S", "M", "L", "XL", "XXL", "XXXL"], { errorMap: () => ({ message: "ટી-શર્ટ સાઇઝ પસંદ કરો" }) }),
-  })).min(1, "ઓછામાં ઓછા 1 ખેલાડી જરૂરી છે").max(12, "મહત્તમ 12 ખેલાડીઓ જ"),
+  })).min(1, "ઓછામાં ઓછા 1 ખેલાડી જરૂરી છે").max(15, "મહત્તમ 15 ખેલાડીઓ જ"),
 });
 
 type RegistrationData = z.infer<typeof registrationSchema>;
@@ -149,7 +149,7 @@ export default function CricketRegistrationForm({ tournament, onSuccess }: Crick
   };
 
   const addPlayer = () => {
-    if (fields.length < 12) {
+    if (fields.length < 15) {
       append({ playerName: "", mobileNumber: "", tshirtSize: "M" });
     }
   };
@@ -254,13 +254,13 @@ export default function CricketRegistrationForm({ tournament, onSuccess }: Crick
             {/* Players Section */}
             <div className="space-y-4">
               <div className="flex justify-between items-center">
-                <h3 className="text-lg font-semibold">ખેલાડીઓની વિગતો ({fields.length}/12)</h3>
+                <h3 className="text-lg font-semibold">ખેલાડીઓની વિગતો ({fields.length}/15)</h3>
                 <Button
                   type="button"
                   variant="outline"
                   size="sm"
                   onClick={addPlayer}
-                  disabled={fields.length >= 12}
+                  disabled={fields.length >= 15}
                   data-testid="button-add-player"
                 >
                   <Plus className="h-4 w-4 mr-2" />
