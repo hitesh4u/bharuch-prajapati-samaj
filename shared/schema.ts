@@ -862,7 +862,7 @@ export type FamilyMember = typeof familyMembers.$inferSelect;
 export const cricketTournaments = pgTable("cricket_tournaments", {
   id: serial("id").primaryKey(),
   name: text("name").notNull(), // પ્રજાપતિ પ્રીમિયમ લીગ-2025
-  season: text("season").notNull(), // હિકેટ ટુર્નામેન્ટ સિઝન-5
+  season: text("season").notNull(), // ક્રિકેટ ટુર્નામેન્ટ સિઝન-5
   year: integer("year").notNull(),
   startDate: date("start_date"),
   endDate: date("end_date"),
