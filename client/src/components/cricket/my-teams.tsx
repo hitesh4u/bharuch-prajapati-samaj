@@ -6,6 +6,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Users, Trophy, Calendar, Phone, CheckCircle, Clock, XCircle } from "lucide-react";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/hooks/use-auth";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 
 interface Team {
@@ -36,6 +37,7 @@ export default function MyTeams() {
   const [selectedTeam, setSelectedTeam] = useState<number | null>(null);
   const [editingTeam, setEditingTeam] = useState<number | null>(null);
   const { toast } = useToast();
+  const { user } = useAuth();
 
   const { data: teams, isLoading } = useQuery({
     queryKey: ["/api/cricket/my-teams"],
@@ -192,7 +194,7 @@ export default function MyTeams() {
                 <Users className="h-5 w-5" />
                 {teamDetails.team.teamName} - સંપૂર્ણ વિગતો
               </div>
-              {teamDetails.team.registrationStatus === 'pending' && (
+              {(teamDetails.team.registrationStatus === 'pending' || user?.role === 'admin' || user?.role === 'cricketadmin') && (
                 <Button 
                   variant="default" 
                   size="sm"
