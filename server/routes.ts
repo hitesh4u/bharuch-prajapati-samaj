@@ -3451,12 +3451,18 @@ app.post("/api/payments/manual-update/:profileId", async (req, res) => {
         return res.status(404).json({ error: "Team not found" });
       }
 
-      if (existingTeam[0].createdBy !== req.user!.id) {
+      // Allow team owner, admin, or cricketadmin to edit
+      const isOwner = existingTeam[0].createdBy === req.user!.id;
+      const isAdmin = req.user?.role === "admin";
+      const isCricketAdmin = req.user?.role === "cricketadmin";
+      
+      if (!isOwner && !isAdmin && !isCricketAdmin) {
         return res.status(403).json({ error: "You can only edit your own teams" });
       }
 
-      // Only allow editing if registration is pending
-      if (existingTeam[0].registrationStatus !== 'pending') {
+      // Only allow editing if registration is pending (team owner restriction)
+      // Admin and cricketadmin can edit anytime
+      if (existingTeam[0].registrationStatus !== 'pending' && isOwner && !isAdmin && !isCricketAdmin) {
         return res.status(400).json({ 
           error: "Cannot edit team after registration is approved or rejected" 
         });
