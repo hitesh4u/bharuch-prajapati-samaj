@@ -3411,8 +3411,8 @@ app.post("/api/payments/manual-update/:profileId", async (req, res) => {
         return res.status(404).json({ error: "Team not found" });
       }
 
-      // Check permission - team owner or admin
-      if (team[0].createdBy !== req.user!.id && req.user?.role !== "admin") {
+      // Check permission - team owner, admin, or cricketadmin
+      if (team[0].createdBy !== req.user!.id && req.user?.role !== "admin" && req.user?.role !== "cricketadmin") {
         return res.status(403).json({ error: "Access denied" });
       }
 
