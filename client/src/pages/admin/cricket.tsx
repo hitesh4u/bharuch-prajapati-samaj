@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Users, Trophy, Calendar, Phone, CheckCircle, Clock, XCircle, Eye } from "lucide-react";
+import { Users, Trophy, Calendar, Phone, CheckCircle, Clock, XCircle, Eye, FileSpreadsheet } from "lucide-react";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
@@ -121,6 +121,34 @@ export default function CricketAdmin() {
     );
   }
 
+  const handleExportExcel = async () => {
+    try {
+      const response = await fetch('/api/cricket/admin/export-excel');
+      if (!response.ok) throw new Error('Export failed');
+      
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `cricket-teams-${new Date().toISOString().split('T')[0]}.xlsx`;
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+      
+      toast({
+        title: "સફળતા",
+        description: "Excel ફાઇલ ડાઉનલોડ થઈ ગઈ છે",
+      });
+    } catch (error) {
+      toast({
+        title: "ભૂલ",
+        description: "Excel ફાઇલ ડાઉનલોડ કરતી વખતે ભૂલ આવી",
+        variant: "destructive",
+      });
+    }
+  };
+
   return (
     <div className="p-6 space-y-6">
       <div className="flex items-center justify-between">
@@ -128,10 +156,20 @@ export default function CricketAdmin() {
           <h1 className="text-3xl font-bold">ક્રિકેટ ટુર્નામેન્ટ વહીવટ</h1>
           <p className="text-gray-600 mt-1">બધી રજીસ્ટર થયેલી ટીમોનું સંચાલન કરો</p>
         </div>
-        <Badge variant="outline" className="text-lg px-4 py-2">
-          <Trophy className="h-4 w-4 mr-2" />
-          કુલ ટીમો: {teams?.length || 0}
-        </Badge>
+        <div className="flex items-center gap-3">
+          <Button 
+            onClick={handleExportExcel}
+            variant="outline"
+            className="flex items-center gap-2"
+          >
+            <FileSpreadsheet className="h-4 w-4" />
+            Excel માં Export કરો
+          </Button>
+          <Badge variant="outline" className="text-lg px-4 py-2">
+            <Trophy className="h-4 w-4 mr-2" />
+            કુલ ટીમો: {teams?.length || 0}
+          </Badge>
+        </div>
       </div>
 
       {!teams || teams.length === 0 ? (

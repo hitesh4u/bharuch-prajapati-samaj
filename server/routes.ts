@@ -3606,6 +3606,99 @@ app.post("/api/payments/manual-update/:profileId", async (req, res) => {
     }
   });
 
+  // Export all teams to Excel with separate tabs
+  app.get("/api/cricket/admin/export-excel", async (req, res) => {
+    if (!req.isAuthenticated()) {
+      return res.status(401).json({ error: "Unauthorized" });
+    }
+
+    // Allow both admin and cricketadmin roles
+    if (req.user?.role !== "admin" && req.user?.role !== "cricketadmin") {
+      return res.status(403).json({ error: "Cricket admin access required" });
+    }
+
+    try {
+      // Fetch all teams with tournament info
+      const teams = await db.select()
+        .from(cricketTeams)
+        .leftJoin(cricketTournaments, eq(cricketTeams.tournamentId, cricketTournaments.id))
+        .orderBy(cricketTeams.teamName);
+
+      // Create a new workbook
+      const workbook = XLSX.utils.book_new();
+
+      // Create a summary sheet with all teams
+      const summaryData = teams.map(({ cricket_teams: team, cricket_tournaments: tournament }) => ({
+        'Team Name': team.teamName,
+        'Captain': team.captainName,
+        'Captain Mobile': team.captainMobile,
+        'Vice Captain': team.viceCaptainName,
+        'PAN Card': team.captainPanCard,
+        'Total Players': team.totalPlayers,
+        'Registration Status': team.registrationStatus,
+        'Payment Status': team.paymentStatus,
+        'Payment Amount': team.paymentAmount,
+        'Tournament': tournament?.name || '',
+        'Season': tournament?.season || '',
+        'Registered On': team.createdAt ? new Date(team.createdAt).toLocaleDateString() : ''
+      }));
+
+      const summarySheet = XLSX.utils.json_to_sheet(summaryData);
+      XLSX.utils.book_append_sheet(workbook, summarySheet, 'All Teams Summary');
+
+      // Create individual sheets for each team with player details
+      for (const { cricket_teams: team } of teams) {
+        // Fetch players for this team
+        const players = await db.select().from(cricketPlayers)
+          .where(eq(cricketPlayers.teamId, team.id))
+          .orderBy(cricketPlayers.playerNumber);
+
+        // Create sheet data
+        const teamData = [
+          { 'Field': 'Team Name', 'Value': team.teamName },
+          { 'Field': 'Captain', 'Value': team.captainName },
+          { 'Field': 'Captain Mobile', 'Value': team.captainMobile },
+          { 'Field': 'Vice Captain', 'Value': team.viceCaptainName },
+          { 'Field': 'PAN Card', 'Value': team.captainPanCard },
+          { 'Field': 'Total Players', 'Value': team.totalPlayers },
+          { 'Field': 'Registration Status', 'Value': team.registrationStatus },
+          { 'Field': 'Payment Status', 'Value': team.paymentStatus },
+          { 'Field': 'Payment Amount', 'Value': team.paymentAmount },
+          { 'Field': '', 'Value': '' }, // Empty row
+          { 'Field': 'Player #', 'Value': 'Player Name', 'Mobile': 'Mobile Number', 'T-Shirt': 'T-Shirt Size' },
+        ];
+
+        // Add players
+        players.forEach(player => {
+          teamData.push({
+            'Field': player.playerNumber.toString(),
+            'Value': player.playerName,
+            'Mobile': player.mobileNumber || '',
+            'T-Shirt': player.tshirtSize
+          });
+        });
+
+        const teamSheet = XLSX.utils.json_to_sheet(teamData);
+        
+        // Sanitize sheet name (Excel doesn't allow certain characters and has 31 char limit)
+        let sheetName = team.teamName.substring(0, 31).replace(/[:\\\/\?\*\[\]]/g, '');
+        XLSX.utils.book_append_sheet(workbook, teamSheet, sheetName);
+      }
+
+      // Generate Excel file
+      const excelBuffer = XLSX.write(workbook, { type: 'buffer', bookType: 'xlsx' });
+
+      // Set headers for file download
+      res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+      res.setHeader('Content-Disposition', `attachment; filename=cricket-teams-${new Date().toISOString().split('T')[0]}.xlsx`);
+      
+      res.send(excelBuffer);
+    } catch (error) {
+      console.error("Error exporting teams to Excel:", error);
+      res.status(500).json({ error: "Failed to export teams" });
+    }
+  });
+
   // Get user's registered teams
   app.get("/api/cricket/my-teams", async (req, res) => {
     if (!req.isAuthenticated()) {
