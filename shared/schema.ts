@@ -1002,3 +1002,57 @@ export type CricketTeam = typeof cricketTeams.$inferSelect;
 export type InsertCricketPlayer = z.infer<typeof insertCricketPlayerSchema>;
 export type CricketPlayer = typeof cricketPlayers.$inferSelect;
 
+// Student Scholarship Registration
+export const studentRegistrations = pgTable("student_registrations", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => users.id),
+  name: text("name").notNull(),
+  fatherName: text("father_name").notNull(),
+  mobileNo: varchar("mobile_no", { length: 15 }).notNull().unique(),
+  address: text("address").notNull(),
+  grade: text("grade").notNull(), // 10th, 12th, Graduate/Post-graduate, Diploma Engineering
+  branchName: text("branch_name"), // For graduates
+  boardUniversity: text("board_university").notNull(),
+  totalMarks: integer("total_marks").notNull(),
+  obtainedMarks: integer("obtained_marks").notNull(),
+  percentage: integer("percentage").notNull(),
+  marksheetUrl: text("marksheet_url"),
+  opinion: text("opinion").notNull(),
+  suggestions: text("suggestions"),
+  status: text("status").default("pending").notNull(), // pending, approved, rejected
+  adminComment: text("admin_comment"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const insertStudentRegistrationSchema = createInsertSchema(studentRegistrations)
+  .extend({
+    name: z.string().min(2, "Name must be at least 2 characters").max(100),
+    fatherName: z.string().min(2, "Father's name must be at least 2 characters").max(100),
+    mobileNo: z.string()
+      .min(10, "Mobile number must be at least 10 digits")
+      .max(15, "Mobile number cannot exceed 15 digits")
+      .regex(/^[0-9+\-\s]+$/, "Invalid mobile number format"),
+    address: z.string().min(10, "Address must be at least 10 characters").max(500),
+    grade: z.enum(["10th", "12th", "Graduate/Post-graduate", "Diploma Engineering"]),
+    branchName: z.string().max(100).optional(),
+    boardUniversity: z.string().min(2, "Board/University required").max(100),
+    totalMarks: z.number().min(1, "Total marks must be greater than 0"),
+    obtainedMarks: z.number().min(0, "Obtained marks cannot be negative"),
+    percentage: z.number().min(0).max(100),
+    marksheetUrl: z.string().optional(),
+    opinion: z.string().min(10, "Opinion must be at least 10 characters").max(1000),
+    suggestions: z.string().max(500).optional(),
+  })
+  .omit({
+    id: true,
+    userId: true,
+    status: true,
+    adminComment: true,
+    createdAt: true,
+    updatedAt: true,
+  });
+
+export type InsertStudentRegistration = z.infer<typeof insertStudentRegistrationSchema>;
+export type StudentRegistration = typeof studentRegistrations.$inferSelect;
+
