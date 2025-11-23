@@ -51,11 +51,14 @@ import {
   type CricketTeam,
   type InsertCricketTeam,
   type CricketPlayer,
-  type InsertCricketPlayer
+  type InsertCricketPlayer,
+  studentRegistrations,
+  insertStudentRegistrationSchema,
+  type InsertStudentRegistration
 } from "@shared/schema";
 import { storage } from "./storage";
 import { db } from "./db";
-import { eq, inArray, desc } from "drizzle-orm";
+import { eq, inArray, desc, ne, and } from "drizzle-orm";
 import multer from "multer";
 import * as XLSX from "xlsx";
 import { z } from "zod";
@@ -3727,6 +3730,125 @@ app.post("/api/payments/manual-update/:profileId", async (req, res) => {
     } catch (error) {
       console.error("Error fetching user teams:", error);
       res.status(500).json({ error: "Failed to fetch your teams" });
+    }
+  });
+
+  // Get all student registrations (admin only)
+  app.get("/api/student-registrations/admin", async (req, res) => {
+    if (!req.isAuthenticated() || req.user?.role !== "admin") {
+      return res.status(403).json({ error: "Admin access required" });
+    }
+
+    try {
+      const students = await db.select()
+        .from(studentRegistrations)
+        .orderBy(desc(studentRegistrations.createdAt));
+      res.json(students);
+    } catch (error) {
+      console.error("Error fetching student registrations:", error);
+      res.status(500).json({ error: "Failed to fetch student registrations" });
+    }
+  });
+
+  // Get user's own student registration
+  app.get("/api/student-registrations/mine", async (req, res) => {
+    if (!req.isAuthenticated()) {
+      return res.status(401).json({ error: "Unauthorized" });
+    }
+
+    try {
+      const registration = await db.select()
+        .from(studentRegistrations)
+        .where(eq(studentRegistrations.userId, req.user!.id))
+        .limit(1);
+      
+      res.json(registration[0] || null);
+    } catch (error) {
+      console.error("Error fetching student registration:", error);
+      res.status(500).json({ error: "Failed to fetch registration" });
+    }
+  });
+
+  // Create/Update student registration
+  app.post("/api/student-registrations", async (req, res) => {
+    if (!req.isAuthenticated()) {
+      return res.status(401).json({ error: "Unauthorized" });
+    }
+
+    const validationResult = insertStudentRegistrationSchema.safeParse(req.body);
+    if (!validationResult.success) {
+      return res.status(400).json({ errors: validationResult.error.flatten() });
+    }
+
+    try {
+      const existing = await db.select()
+        .from(studentRegistrations)
+        .where(
+          and(
+            eq(studentRegistrations.mobileNo, validationResult.data.mobileNo),
+            ne(studentRegistrations.userId, req.user!.id)
+          )
+        )
+        .limit(1);
+
+      if (existing.length > 0) {
+        return res.status(400).json({ error: "This mobile number is already registered" });
+      }
+
+      const existing_user = await db.select()
+        .from(studentRegistrations)
+        .where(eq(studentRegistrations.userId, req.user!.id))
+        .limit(1);
+
+      if (existing_user.length > 0) {
+        const updated = await db.update(studentRegistrations)
+          .set({
+            ...validationResult.data,
+            updatedAt: new Date(),
+          })
+          .where(eq(studentRegistrations.userId, req.user!.id))
+          .returning();
+        res.json(updated[0]);
+      } else {
+        const created = await db.insert(studentRegistrations)
+          .values({
+            ...validationResult.data,
+            userId: req.user!.id,
+          })
+          .returning();
+        res.json(created[0]);
+      }
+    } catch (error) {
+      console.error("Error saving student registration:", error);
+      res.status(500).json({ error: "Failed to save registration" });
+    }
+  });
+
+  // Update student registration status (admin only)
+  app.patch("/api/student-registrations/:id/status", async (req, res) => {
+    if (!req.isAuthenticated() || req.user?.role !== "admin") {
+      return res.status(403).json({ error: "Admin access required" });
+    }
+
+    const { status, adminComment } = req.body;
+    if (!status || !["approved", "rejected"].includes(status)) {
+      return res.status(400).json({ error: "Invalid status" });
+    }
+
+    try {
+      const updated = await db.update(studentRegistrations)
+        .set({
+          status,
+          adminComment: adminComment || null,
+          updatedAt: new Date(),
+        })
+        .where(eq(studentRegistrations.id, parseInt(req.params.id)))
+        .returning();
+
+      res.json(updated[0]);
+    } catch (error) {
+      console.error("Error updating status:", error);
+      res.status(500).json({ error: "Failed to update status" });
     }
   });
 

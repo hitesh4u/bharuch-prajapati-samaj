@@ -93,6 +93,13 @@ export default function Nav() {
           </span>
         </Link>
       )}
+      {user && (
+        <Link href="/student-registration">
+          <span className={`cursor-pointer ${location === "/student-registration" ? "text-red-600" : ""}`}>
+            છાત્ર વૃત્તિ
+          </span>
+        </Link>
+      )}
       {isAdmin() && (
         <Link href="/admin">
           <span className={`cursor-pointer ${location.startsWith("/admin") && !location.startsWith("/admin/cricket") ? "text-red-600" : ""}`}>
@@ -104,6 +111,13 @@ export default function Nav() {
         <Link href="/admin/cricket">
           <span className={`cursor-pointer ${location === "/admin/cricket" ? "text-red-600" : ""}`}>
             ક્રિકેટ વહીવટ
+          </span>
+        </Link>
+      )}
+      {isAdmin() && (
+        <Link href="/admin/students">
+          <span className={`cursor-pointer ${location === "/admin/students" ? "text-red-600" : ""}`}>
+            છાત્ર વહીવટ
           </span>
         </Link>
       )}
@@ -192,6 +206,17 @@ export default function Nav() {
           </Button>
         </Link>
       )}
+      {user && (
+        <Link href="/student-registration">
+          <Button 
+            variant="ghost" 
+            size="sm" 
+            className={`justify-start w-full px-2 ${location === "/student-registration" ? "text-red-600 font-medium" : ""}`}
+          >
+            છાત્ર વૃત્તિ
+          </Button>
+        </Link>
+      )}
       {isAdmin() && (
         <Link href="/admin">
           <Button 
@@ -211,6 +236,17 @@ export default function Nav() {
             className={`justify-start w-full px-2 ${location === "/admin/cricket" ? "text-red-600 font-medium" : ""}`}
           >
             ક્રિકેટ વહીવટ
+          </Button>
+        </Link>
+      )}
+      {isAdmin() && (
+        <Link href="/admin/students">
+          <Button 
+            variant="ghost" 
+            size="sm" 
+            className={`justify-start w-full px-2 ${location === "/admin/students" ? "text-red-600 font-medium" : ""}`}
+          >
+            છાત્ર વહીવટ
           </Button>
         </Link>
       )}

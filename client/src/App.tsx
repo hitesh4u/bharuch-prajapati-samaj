@@ -19,6 +19,8 @@ import PaymentVerificationPage from "@/pages/admin/payment-verification";
 import AdminNotebookRegistrations from "@/pages/admin/notebook-registrations";
 import BackupPage from "@/pages/admin/backup";
 import CricketAdmin from "@/pages/admin/cricket";
+import StudentRegistration from "@/pages/student-registration";
+import StudentAdmin from "@/pages/admin/students";
 import Profile from "@/pages/profile";
 import AuthPage from "@/pages/auth-page";
 import CareerGuidance from "@/pages/career-guidance";
@@ -73,6 +75,13 @@ function Router() {
           <Route path="/cricket-tournament">
             <ProtectedRoute>
               <CricketTournament />
+            </ProtectedRoute>
+          </Route>
+
+          {/* Student Registration - protected access */}
+          <Route path="/student-registration">
+            <ProtectedRoute>
+              <StudentRegistration />
             </ProtectedRoute>
           </Route>
 
@@ -147,6 +156,12 @@ function Router() {
           <Route path="/admin/cricket">
             <ProtectedRoute requiredRoles={["admin", "cricketadmin"]}>
               <CricketAdmin />
+            </ProtectedRoute>
+          </Route>
+
+          <Route path="/admin/students">
+            <ProtectedRoute adminOnly>
+              <StudentAdmin />
             </ProtectedRoute>
           </Route>
 
