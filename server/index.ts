@@ -83,6 +83,9 @@ app.use((req, res, next) => {
     // Serve translation files
     app.use('/locales', express.static(path.join(__dirname, '..', 'client', 'public', 'locales')));
     
+    // Serve uploads directory
+    app.use('/uploads', express.static(path.join(__dirname, '..', 'public', 'uploads')));
+    
     // Register all API routes FIRST, before any other middleware that might
     // have catch-all routes (especially Vite middleware)
     const server = registerRoutes(app);
