@@ -67,10 +67,7 @@ export default function StudentRegistration() {
   };
 
   const onSubmit = async (data: InsertStudentRegistration) => {
-    // Calculate percentage
-    const calculatedPercentage = Math.round((data.obtainedMarks / data.totalMarks) * 100);
-    
-    // Upload marksheet if new file selected
+    // Use user-entered percentage as is
     let marksheetUrl = uploadedMarksheet || data.marksheetUrl;
     if (marksheetFile) {
       const formData = new FormData();
@@ -97,7 +94,6 @@ export default function StudentRegistration() {
 
     await saveMutation.mutateAsync({
       ...data,
-      percentage: calculatedPercentage,
       marksheetUrl,
     });
   };
@@ -298,8 +294,9 @@ export default function StudentRegistration() {
                       <FormItem>
                         <FormLabel>ટકાવારી</FormLabel>
                         <FormControl>
-                          <Input {...field} type="number" disabled placeholder="આપોઆપ ગણતરી થશે" />
+                          <Input {...field} type="number" placeholder="તમારી ટકાવારી દાખલ કરો" onChange={(e) => field.onChange(parseInt(e.target.value) || 0)} />
                         </FormControl>
+                        <FormMessage />
                       </FormItem>
                     )}
                   />
