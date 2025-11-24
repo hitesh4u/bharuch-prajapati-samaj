@@ -96,7 +96,7 @@ export default function Nav() {
       {user && (
         <Link href="/student-registration">
           <span className={`cursor-pointer ${location === "/student-registration" ? "text-red-600" : ""}`}>
-            છાત્ર વૃત્તિ
+            વિદ્યાર્થી નોંધણી
           </span>
         </Link>
       )}
@@ -213,7 +213,7 @@ export default function Nav() {
             size="sm" 
             className={`justify-start w-full px-2 ${location === "/student-registration" ? "text-red-600 font-medium" : ""}`}
           >
-            છાત્ર વૃત્તિ
+            વિદ્યાર્થી નોંધણી
           </Button>
         </Link>
       )}
