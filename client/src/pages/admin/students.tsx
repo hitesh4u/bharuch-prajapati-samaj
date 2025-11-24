@@ -7,7 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import { Users, CheckCircle, Clock, XCircle } from "lucide-react";
+import { Users, CheckCircle, Clock, XCircle, Download, Eye } from "lucide-react";
 import { useState } from "react";
 
 interface StudentReg {
@@ -19,16 +19,21 @@ interface StudentReg {
   grade: string;
   branchName?: string;
   boardUniversity: string;
+  totalMarks?: number;
+  obtainedMarks?: number;
   percentage: number;
+  marksheetUrl?: string;
   status: string;
   opinion: string;
   suggestions?: string;
+  adminComment?: string;
   createdAt: string;
 }
 
 export default function StudentAdmin() {
   const [selectedStudent, setSelectedStudent] = useState<StudentReg | null>(null);
   const [editingStatus, setEditingStatus] = useState<{ id: number; status: string; comment: string } | null>(null);
+  const [viewingImage, setViewingImage] = useState<string | null>(null);
   const { toast } = useToast();
 
   const { data: students, isLoading } = useQuery({
@@ -170,73 +175,169 @@ export default function StudentAdmin() {
       {/* Detail Dialog */}
       {selectedStudent && (
         <Dialog open={!!selectedStudent} onOpenChange={() => setSelectedStudent(null)}>
-          <DialogContent className="max-w-2xl max-h-96 overflow-y-auto">
+          <DialogContent className="max-w-4xl max-h-screen overflow-y-auto">
             <DialogHeader>
-              <DialogTitle>{selectedStudent.name}</DialogTitle>
+              <DialogTitle className="text-2xl">{selectedStudent.name}</DialogTitle>
             </DialogHeader>
-            <div className="space-y-4 text-sm">
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <p className="text-gray-600">પિતાનું નામ</p>
-                  <p className="font-semibold">{selectedStudent.fatherName}</p>
-                </div>
-                <div>
-                  <p className="text-gray-600">મોબાઇલ નો</p>
-                  <p className="font-semibold">{selectedStudent.mobileNo}</p>
-                </div>
-                <div>
-                  <p className="text-gray-600">સરનામું</p>
-                  <p className="font-semibold">{selectedStudent.address}</p>
-                </div>
-                <div>
-                  <p className="text-gray-600">ધોરણ</p>
-                  <p className="font-semibold">{selectedStudent.grade}</p>
-                </div>
-              </div>
-              
-              {selectedStudent.branchName && (
-                <div>
-                  <p className="text-gray-600">શાખા</p>
-                  <p className="font-semibold">{selectedStudent.branchName}</p>
-                </div>
-              )}
-
-              <div className="grid grid-cols-3 gap-4">
-                <div>
-                  <p className="text-gray-600">કુલ માર્કસ</p>
-                  <p className="font-semibold">{selectedStudent.boardUniversity}</p>
-                </div>
-                <div>
-                  <p className="text-gray-600">ટકાવારી</p>
-                  <p className="font-semibold">{selectedStudent.percentage}%</p>
-                </div>
-                <div>
-                  <p className="text-gray-600">સ્થિતિ</p>
-                  {getStatusBadge(selectedStudent.status)}
-                </div>
-              </div>
-
+            <div className="space-y-6 text-sm">
+              {/* Personal Info */}
               <div>
-                <p className="text-gray-600">અભિપ્રાયો</p>
-                <p className="font-semibold">{selectedStudent.opinion}</p>
+                <h3 className="font-bold text-lg mb-3">વ્યક્તિગત માહિતી</h3>
+                <div className="grid grid-cols-2 gap-4 bg-gray-50 p-4 rounded">
+                  <div>
+                    <p className="text-gray-600">નામ</p>
+                    <p className="font-semibold">{selectedStudent.name}</p>
+                  </div>
+                  <div>
+                    <p className="text-gray-600">પિતાનું નામ</p>
+                    <p className="font-semibold">{selectedStudent.fatherName}</p>
+                  </div>
+                  <div>
+                    <p className="text-gray-600">મોબાઇલ નો</p>
+                    <p className="font-semibold">{selectedStudent.mobileNo}</p>
+                  </div>
+                  <div>
+                    <p className="text-gray-600">સરનામું</p>
+                    <p className="font-semibold">{selectedStudent.address}</p>
+                  </div>
+                </div>
               </div>
 
-              {selectedStudent.suggestions && (
+              {/* Education Info */}
+              <div>
+                <h3 className="font-bold text-lg mb-3">શૈક્ષણિક માહિતી</h3>
+                <div className="grid grid-cols-2 gap-4 bg-gray-50 p-4 rounded">
+                  <div>
+                    <p className="text-gray-600">ધોરણ</p>
+                    <p className="font-semibold">{selectedStudent.grade}</p>
+                  </div>
+                  {selectedStudent.branchName && (
+                    <div>
+                      <p className="text-gray-600">શાખા</p>
+                      <p className="font-semibold">{selectedStudent.branchName}</p>
+                    </div>
+                  )}
+                  <div>
+                    <p className="text-gray-600">બોર્ડ/યુનિવર્સિટી</p>
+                    <p className="font-semibold">{selectedStudent.boardUniversity}</p>
+                  </div>
+                  {selectedStudent.totalMarks && (
+                    <div>
+                      <p className="text-gray-600">કુલ માર્કસ</p>
+                      <p className="font-semibold">{selectedStudent.totalMarks}</p>
+                    </div>
+                  )}
+                  {selectedStudent.obtainedMarks && (
+                    <div>
+                      <p className="text-gray-600">મેળવેલા માર્કસ</p>
+                      <p className="font-semibold">{selectedStudent.obtainedMarks}</p>
+                    </div>
+                  )}
+                  <div>
+                    <p className="text-gray-600">ટકાવારી</p>
+                    <p className="font-semibold text-lg text-blue-600">{selectedStudent.percentage}%</p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Marksheet Upload */}
+              {selectedStudent.marksheetUrl && (
                 <div>
-                  <p className="text-gray-600">સુઝાવો</p>
-                  <p className="font-semibold">{selectedStudent.suggestions}</p>
+                  <h3 className="font-bold text-lg mb-3">માર્ક શીટ</h3>
+                  <div className="bg-gray-50 p-4 rounded">
+                    {(selectedStudent.marksheetUrl.includes('.pdf') || selectedStudent.marksheetUrl.includes('.jpg') || selectedStudent.marksheetUrl.includes('.jpeg') || selectedStudent.marksheetUrl.includes('.png')) ? (
+                      <div className="space-y-2">
+                        {selectedStudent.marksheetUrl.endsWith('.pdf') ? (
+                          <div className="flex items-center gap-3">
+                            <p className="text-gray-600">PDF ફાઇલ:</p>
+                            <a href={selectedStudent.marksheetUrl} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline flex items-center gap-1">
+                              <Download className="h-4 w-4" />
+                              ડાઉનલોડ કરો
+                            </a>
+                          </div>
+                        ) : (
+                          <>
+                            <div className="flex gap-2">
+                              <Button 
+                                size="sm"
+                                onClick={() => setViewingImage(selectedStudent.marksheetUrl || null)}
+                                className="flex items-center gap-2"
+                              >
+                                <Eye className="h-4 w-4" />
+                                જુઓ
+                              </Button>
+                              <a href={selectedStudent.marksheetUrl} target="_blank" rel="noopener noreferrer">
+                                <Button size="sm" variant="outline" className="flex items-center gap-2">
+                                  <Download className="h-4 w-4" />
+                                  ડાઉનલોડ કરો
+                                </Button>
+                              </a>
+                            </div>
+                            <img src={selectedStudent.marksheetUrl} alt="Marksheet" className="max-w-full h-auto max-h-64 rounded border mt-2" />
+                          </>
+                        )}
+                      </div>
+                    ) : (
+                      <p className="text-gray-600">{selectedStudent.marksheetUrl}</p>
+                    )}
+                  </div>
                 </div>
               )}
 
-              {selectedStudent.status === "pending" && (
-                <Button 
-                  className="w-full"
-                  onClick={() => setEditingStatus({ id: selectedStudent.id, status: "pending", comment: "" })}
-                >
-                  સ્થિતિ બદલો
-                </Button>
-              )}
+              {/* Opinion & Suggestions */}
+              <div>
+                <h3 className="font-bold text-lg mb-3">અભિપ્રાયો અને સુઝાવો</h3>
+                <div className="space-y-4">
+                  <div className="bg-gray-50 p-4 rounded">
+                    <p className="text-gray-600 mb-2">સમાજ વિષે અભિપ્રાયો</p>
+                    <p className="font-semibold text-justify">{selectedStudent.opinion}</p>
+                  </div>
+                  {selectedStudent.suggestions && (
+                    <div className="bg-gray-50 p-4 rounded">
+                      <p className="text-gray-600 mb-2">સુઝાવો</p>
+                      <p className="font-semibold text-justify">{selectedStudent.suggestions}</p>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Status Section */}
+              <div>
+                <h3 className="font-bold text-lg mb-3">સ્થિતિ અને ટીપ્પણીઓ</h3>
+                <div className="bg-gray-50 p-4 rounded space-y-3">
+                  <div className="flex items-center gap-2">
+                    <p className="text-gray-600">સ્થિતિ:</p>
+                    {getStatusBadge(selectedStudent.status)}
+                  </div>
+                  {selectedStudent.adminComment && (
+                    <div>
+                      <p className="text-gray-600 mb-1">વહીવટ ટીપ્પણી:</p>
+                      <p className="font-semibold bg-white p-2 rounded border-l-4 border-blue-500">{selectedStudent.adminComment}</p>
+                    </div>
+                  )}
+                  {selectedStudent.status === "pending" && (
+                    <Button 
+                      className="w-full mt-4"
+                      onClick={() => setEditingStatus({ id: selectedStudent.id, status: "pending", comment: "" })}
+                    >
+                      સ્થિતિ બદલો
+                    </Button>
+                  )}
+                </div>
+              </div>
             </div>
+          </DialogContent>
+        </Dialog>
+      )}
+
+      {/* Image Viewer Dialog */}
+      {viewingImage && (
+        <Dialog open={!!viewingImage} onOpenChange={() => setViewingImage(null)}>
+          <DialogContent className="max-w-4xl">
+            <DialogHeader>
+              <DialogTitle>માર્ક શીટ જુઓ</DialogTitle>
+            </DialogHeader>
+            <img src={viewingImage} alt="Marksheet Full View" className="w-full h-auto rounded" />
           </DialogContent>
         </Dialog>
       )}
