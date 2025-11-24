@@ -11,10 +11,13 @@ import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { insertStudentRegistrationSchema } from "@shared/schema";
 import type { InsertStudentRegistration } from "@shared/schema";
-import { BookOpen, Upload, CheckCircle } from "lucide-react";
+import { BookOpen, Upload, CheckCircle, File } from "lucide-react";
+import { useState } from "react";
 
 export default function StudentRegistration() {
   const { toast } = useToast();
+  const [marksheetFile, setMarksheetFile] = useState<File | null>(null);
+  const [uploadedMarksheet, setUploadedMarksheet] = useState<string>("");
   const { data: registration, isLoading } = useQuery({
     queryKey: ["/api/student-registrations/mine"],
   });
@@ -34,6 +37,7 @@ export default function StudentRegistration() {
       percentage: registration.percentage,
       opinion: registration.opinion,
       suggestions: registration.suggestions,
+      marksheetUrl: registration.marksheetUrl,
     } : {},
   });
 
@@ -58,12 +62,43 @@ export default function StudentRegistration() {
     },
   });
 
+  const handleMarksheetUpload = (file: File) => {
+    setMarksheetFile(file);
+  };
+
   const onSubmit = async (data: InsertStudentRegistration) => {
     // Calculate percentage
     const calculatedPercentage = Math.round((data.obtainedMarks / data.totalMarks) * 100);
+    
+    // Upload marksheet if new file selected
+    let marksheetUrl = uploadedMarksheet || data.marksheetUrl;
+    if (marksheetFile) {
+      const formData = new FormData();
+      formData.append("file", marksheetFile);
+      try {
+        const response = await fetch("/api/student-registrations/upload-marksheet", {
+          method: "POST",
+          body: formData,
+        });
+        if (!response.ok) throw new Error("Upload failed");
+        const { url } = await response.json();
+        marksheetUrl = url;
+        setUploadedMarksheet(url);
+        setMarksheetFile(null);
+      } catch (error) {
+        toast({
+          title: "ભૂલ",
+          description: "મંગણશીટ અપલોડ નિષ્ફળ",
+          variant: "destructive",
+        });
+        return;
+      }
+    }
+
     await saveMutation.mutateAsync({
       ...data,
       percentage: calculatedPercentage,
+      marksheetUrl,
     });
   };
 
@@ -269,6 +304,44 @@ export default function StudentRegistration() {
                     )}
                   />
                 </div>
+
+                {/* Marksheet Upload */}
+                <FormItem className="mt-4">
+                  <FormLabel>માર્ક શીટ અપલોડ કરો</FormLabel>
+                  <FormControl>
+                    <div className="space-y-2">
+                      <div className="border-2 border-dashed rounded-lg p-6 text-center cursor-pointer hover:border-primary transition-colors"
+                        onClick={() => document.getElementById("marksheet-input")?.click()}>
+                        <File className="h-8 w-8 mx-auto mb-2 text-gray-400" />
+                        <p className="text-sm font-medium">માર્કશીટ ફાઈલ પસંદ કરો</p>
+                        <p className="text-xs text-gray-500">PDF, JPG અથવા PNG (સર્વોચ્ચ 5MB)</p>
+                        <input 
+                          id="marksheet-input"
+                          type="file" 
+                          accept=".pdf,.jpg,.jpeg,.png"
+                          onChange={(e) => {
+                            if (e.target.files?.[0]) {
+                              handleMarksheetUpload(e.target.files[0]);
+                            }
+                          }}
+                          className="hidden"
+                        />
+                      </div>
+                      {marksheetFile && (
+                        <div className="flex items-center gap-2 p-3 bg-green-50 rounded text-sm">
+                          <File className="h-4 w-4 text-green-600" />
+                          <span className="text-green-800">{marksheetFile.name}</span>
+                        </div>
+                      )}
+                      {uploadedMarksheet && !marksheetFile && (
+                        <div className="flex items-center gap-2 p-3 bg-blue-50 rounded text-sm">
+                          <CheckCircle className="h-4 w-4 text-blue-600" />
+                          <span className="text-blue-800">માર્કશીટ અપલોડ થઈ ગઈ</span>
+                        </div>
+                      )}
+                    </div>
+                  </FormControl>
+                </FormItem>
               </div>
 
               {/* Feedback Section */}

@@ -3824,6 +3824,36 @@ app.post("/api/payments/manual-update/:profileId", async (req, res) => {
     }
   });
 
+  // Upload student marksheet
+  app.post("/api/student-registrations/upload-marksheet", upload.single("file"), async (req, res) => {
+    if (!req.isAuthenticated()) {
+      return res.status(401).json({ error: "Unauthorized" });
+    }
+
+    if (!req.file) {
+      return res.status(400).json({ error: "No file uploaded" });
+    }
+
+    try {
+      const uploadsDir = path.join(process.cwd(), "public", "uploads", "marksheets");
+      if (!fs.existsSync(uploadsDir)) {
+        fs.mkdirSync(uploadsDir, { recursive: true });
+      }
+
+      const ext = path.extname(req.file.originalname);
+      const fileName = `marksheet-${req.user!.id}-${Date.now()}${ext}`;
+      const filePath = path.join(uploadsDir, fileName);
+
+      fs.writeFileSync(filePath, req.file.buffer);
+
+      const url = `/uploads/marksheets/${fileName}`;
+      res.json({ url });
+    } catch (error) {
+      console.error("Error uploading marksheet:", error);
+      res.status(500).json({ error: "Failed to upload file" });
+    }
+  });
+
   // Update student registration status (admin only)
   app.patch("/api/student-registrations/:id/status", async (req, res) => {
     if (!req.isAuthenticated() || req.user?.role !== "admin") {
