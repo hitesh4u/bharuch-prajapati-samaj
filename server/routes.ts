@@ -3882,6 +3882,28 @@ app.post("/api/payments/manual-update/:profileId", async (req, res) => {
     }
   });
 
+  // Delete student registration (admin only)
+  app.delete("/api/student-registrations/:id", async (req, res) => {
+    if (!req.isAuthenticated() || req.user?.role !== "admin") {
+      return res.status(403).json({ error: "Admin access required" });
+    }
+
+    try {
+      const deleted = await db.delete(studentRegistrations)
+        .where(eq(studentRegistrations.id, parseInt(req.params.id)))
+        .returning();
+
+      if (deleted.length === 0) {
+        return res.status(404).json({ error: "Record not found" });
+      }
+
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error deleting registration:", error);
+      res.status(500).json({ error: "Failed to delete record" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

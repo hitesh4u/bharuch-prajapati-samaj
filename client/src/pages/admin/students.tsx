@@ -7,7 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import { Users, CheckCircle, Clock, XCircle, Download, Eye, FileJson } from "lucide-react";
+import { Users, CheckCircle, Clock, XCircle, Download, Eye, FileJson, Trash2 } from "lucide-react";
 import { useState } from "react";
 import * as XLSX from "xlsx";
 
@@ -57,6 +57,28 @@ export default function StudentAdmin() {
       toast({
         title: "સફળતા",
         description: "સ્થિતિ અપડેટ થઈ ગઈ",
+      });
+    },
+  });
+
+  const deleteRecordMutation = useMutation({
+    mutationFn: async (id: number) => {
+      const response = await apiRequest("DELETE", `/api/student-registrations/${id}`, {});
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/student-registrations/admin"] });
+      setSelectedStudent(null);
+      toast({
+        title: "સફળતા",
+        description: "રેકોર્ડ કાઢી નાખવામાં આવ્યું",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "ભૂલ",
+        description: "રેકોર્ડ કાઢી નાખતા સમયે ભૂલ આવી",
+        variant: "destructive",
       });
     },
   });
