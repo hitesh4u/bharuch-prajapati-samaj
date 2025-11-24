@@ -7,12 +7,14 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import { Users, CheckCircle, Clock, XCircle, Download, Eye } from "lucide-react";
+import { Users, CheckCircle, Clock, XCircle, Download, Eye, FileJson } from "lucide-react";
 import { useState } from "react";
 
 interface StudentReg {
   id: number;
   name: string;
+  surname: string;
+  email?: string;
   fatherName: string;
   mobileNo: string;
   address: string;
@@ -101,10 +103,41 @@ export default function StudentAdmin() {
           <h1 className="text-3xl font-bold">છાત્ર વૃત્તિ વહીવટ</h1>
           <p className="text-gray-600 mt-1">બધી નોંધણીઓ જોઓ અને મંજૂર કરો</p>
         </div>
-        <Badge variant="outline" className="text-lg px-4 py-2">
-          <Users className="h-4 w-4 mr-2" />
-          કુલ છાત્રો: {students?.length || 0}
-        </Badge>
+        <div className="flex items-center gap-3">
+          {students && students.length > 0 && (
+            <Button 
+              onClick={() => {
+                const wb = require("xlsx").utils.book_new();
+                const ws = require("xlsx").utils.json_to_sheet(students.map((s: StudentReg) => ({
+                  "નામ": s.name,
+                  "અટક": s.surname,
+                  "ઈમેલ": s.email || "",
+                  "પિતાનું નામ": s.fatherName,
+                  "મોબાઇલ નો": s.mobileNo,
+                  "સરનામું": s.address,
+                  "ધોરણ": s.grade,
+                  "બોર્ડ/યુનિવર્સિટી": s.boardUniversity,
+                  "કુલ માર્કસ": s.totalMarks,
+                  "મેળવેલા માર્કસ": s.obtainedMarks,
+                  "ટકાવારી": s.percentage,
+                  "સ્થિતિ": s.status,
+                  "તારીખ": new Date(s.createdAt).toLocaleDateString("gu-IN")
+                })));
+                require("xlsx").utils.book_append_sheet(wb, ws, "છાત્રો");
+                require("xlsx").writeFile(wb, `students_${new Date().toISOString().split('T')[0]}.xlsx`);
+              }}
+              className="flex items-center gap-2"
+              variant="outline"
+            >
+              <FileJson className="h-4 w-4" />
+              Excel માં Export કરો
+            </Button>
+          )}
+          <Badge variant="outline" className="text-lg px-4 py-2">
+            <Users className="h-4 w-4 mr-2" />
+            કુલ છાત્રો: {students?.length || 0}
+          </Badge>
+        </div>
       </div>
 
       {!students || students.length === 0 ? (
@@ -188,6 +221,16 @@ export default function StudentAdmin() {
                     <p className="text-gray-600">નામ</p>
                     <p className="font-semibold">{selectedStudent.name}</p>
                   </div>
+                  <div>
+                    <p className="text-gray-600">અટક</p>
+                    <p className="font-semibold">{selectedStudent.surname}</p>
+                  </div>
+                  {selectedStudent.email && (
+                    <div>
+                      <p className="text-gray-600">ઈમેલ</p>
+                      <p className="font-semibold">{selectedStudent.email}</p>
+                    </div>
+                  )}
                   <div>
                     <p className="text-gray-600">પિતાનું નામ</p>
                     <p className="font-semibold">{selectedStudent.fatherName}</p>

@@ -1007,6 +1007,8 @@ export const studentRegistrations = pgTable("student_registrations", {
   id: serial("id").primaryKey(),
   userId: integer("user_id").notNull().references(() => users.id),
   name: text("name").notNull(),
+  surname: text("surname").notNull(),
+  email: text("email"),
   fatherName: text("father_name").notNull(),
   mobileNo: varchar("mobile_no", { length: 15 }).notNull().unique(),
   address: text("address").notNull(),
@@ -1028,6 +1030,8 @@ export const studentRegistrations = pgTable("student_registrations", {
 export const insertStudentRegistrationSchema = createInsertSchema(studentRegistrations)
   .extend({
     name: z.string().min(2, "Name must be at least 2 characters").max(100),
+    surname: z.string().min(2, "Surname must be at least 2 characters").max(100),
+    email: z.string().email("Valid email required").optional().or(z.literal("")),
     fatherName: z.string().min(2, "Father's name must be at least 2 characters").max(100),
     mobileNo: z.string()
       .min(10, "Mobile number must be at least 10 digits")

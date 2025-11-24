@@ -26,6 +26,8 @@ export default function StudentRegistration() {
     resolver: zodResolver(insertStudentRegistrationSchema),
     defaultValues: registration ? {
       name: registration.name,
+      surname: registration.surname,
+      email: registration.email,
       fatherName: registration.fatherName,
       mobileNo: registration.mobileNo,
       address: registration.address,
@@ -138,7 +140,7 @@ export default function StudentRegistration() {
         <CardContent>
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-              {/* Row 1: Name and Father's Name */}
+              {/* Row 1: Name and Surname */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <FormField
                   control={form.control}
@@ -148,6 +150,36 @@ export default function StudentRegistration() {
                       <FormLabel>નામ</FormLabel>
                       <FormControl>
                         <Input {...field} placeholder="તમારું નામ દાખલ કરો" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="surname"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>અટક</FormLabel>
+                      <FormControl>
+                        <Input {...field} placeholder="અટક દાખલ કરો" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+              {/* Row 1.5: Email and Father's Name */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <FormField
+                  control={form.control}
+                  name="email"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>ઈમેલ (વૈકલ્પિક)</FormLabel>
+                      <FormControl>
+                        <Input {...field} type="email" placeholder="તમારું ઈમેલ દાખલ કરો" />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
