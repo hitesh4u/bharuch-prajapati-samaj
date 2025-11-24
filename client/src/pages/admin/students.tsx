@@ -9,6 +9,7 @@ import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { Users, CheckCircle, Clock, XCircle, Download, Eye, FileJson } from "lucide-react";
 import { useState } from "react";
+import * as XLSX from "xlsx";
 
 interface StudentReg {
   id: number;
@@ -107,8 +108,8 @@ export default function StudentAdmin() {
           {students && students.length > 0 && (
             <Button 
               onClick={() => {
-                const wb = require("xlsx").utils.book_new();
-                const ws = require("xlsx").utils.json_to_sheet(students.map((s: StudentReg) => ({
+                const wb = XLSX.utils.book_new();
+                const ws = XLSX.utils.json_to_sheet(students.map((s: StudentReg) => ({
                   "નામ": s.name,
                   "અટક": s.surname,
                   "ઈમેલ": s.email || "",
@@ -123,8 +124,8 @@ export default function StudentAdmin() {
                   "સ્થિતિ": s.status,
                   "તારીખ": new Date(s.createdAt).toLocaleDateString("gu-IN")
                 })));
-                require("xlsx").utils.book_append_sheet(wb, ws, "છાત્રો");
-                require("xlsx").writeFile(wb, `students_${new Date().toISOString().split('T')[0]}.xlsx`);
+                XLSX.utils.book_append_sheet(wb, ws, "છાત્રો");
+                XLSX.writeFile(wb, `students_${new Date().toISOString().split('T')[0]}.xlsx`);
               }}
               className="flex items-center gap-2"
               variant="outline"
