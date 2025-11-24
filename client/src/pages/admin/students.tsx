@@ -206,7 +206,7 @@ export default function StudentAdmin() {
                   </div>
                 </div>
 
-                <div className="flex gap-2">
+                <div className="flex gap-2 flex-wrap">
                   <Button 
                     variant="outline"
                     onClick={() => setSelectedStudent(student)}
@@ -221,6 +221,18 @@ export default function StudentAdmin() {
                       સ્થિતિ બદલો
                     </Button>
                   )}
+                  <Button 
+                    onClick={() => {
+                      if (confirm(`શું તમે ${student.name}નું રેકોર્ડ કાઢી નાખવા માંગો છો?`)) {
+                        deleteRecordMutation.mutate(student.id);
+                      }
+                    }}
+                    variant="destructive"
+                    disabled={deleteRecordMutation.isPending}
+                  >
+                    <Trash2 className="h-4 w-4 mr-2" />
+                    કાઢી નાખો
+                  </Button>
                 </div>
               </CardContent>
             </Card>
