@@ -612,7 +612,13 @@ export function registerRoutes(app: Express) {
     
     console.log(`Search request - Page: ${page}, Limit: ${limit}, Offset: ${offset}`);
     
-    const profiles = await storage.searchMatrimonialProfiles(req.body, limit, offset);
+    // Get current user's gender if authenticated
+    let userGender: string | undefined;
+    if (req.isAuthenticated() && req.user) {
+      userGender = (req.user as any).gender;
+    }
+    
+    const profiles = await storage.searchMatrimonialProfiles(req.body, limit, offset, userGender);
     res.json(profiles);
   });
   
@@ -655,6 +661,19 @@ export function registerRoutes(app: Express) {
       
       const profile = await storage.createMatrimonialProfile(profileData);
       console.log("Profile created successfully with ID:", profile.id);
+      
+      // Update user's gender for matrimonial profile search filtering
+      if (profile.gender) {
+        try {
+          await db.update(users)
+            .set({ gender: profile.gender })
+            .where(eq(users.id, userId));
+          console.log(`Updated user ${userId} gender to ${profile.gender}`);
+        } catch (genderError) {
+          console.error("Failed to update user gender:", genderError);
+          // Don't fail the request if gender update fails
+        }
+      }
       
       // Send a notification to the user about profile creation
       try {

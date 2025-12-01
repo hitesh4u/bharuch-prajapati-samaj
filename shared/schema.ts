@@ -20,6 +20,7 @@ export const users = pgTable("users", {
   lastWarningDate: timestamp("last_warning_date"),
   accountabilityAcknowledged: boolean("accountability_acknowledged").default(false),
   suspendedUntil: timestamp("suspended_until"),
+  gender: varchar("gender", { length: 1 }), // M for Male, F for Female - optional for non-matrimonial users
 });
 
 export const insertUserSchema = createInsertSchema(users)

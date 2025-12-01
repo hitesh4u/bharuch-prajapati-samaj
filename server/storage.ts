@@ -364,8 +364,8 @@ export class DatabaseStorage implements IStorage {
     }
   }
 
-  async searchMatrimonialProfiles(criteria: SearchMatrimonialProfile, limit?: number, offset?: number): Promise<MatrimonialProfile[]> {
-    console.log("Search matrimonial profiles with criteria:", JSON.stringify(criteria));
+  async searchMatrimonialProfiles(criteria: SearchMatrimonialProfile, limit?: number, offset?: number, userGender?: string): Promise<MatrimonialProfile[]> {
+    console.log("Search matrimonial profiles with criteria:", JSON.stringify(criteria), "userGender:", userGender);
     
     // Start performance tracking
     const startTime = Date.now();
@@ -375,6 +375,13 @@ export class DatabaseStorage implements IStorage {
       eq(matrimonialProfiles.isVisible, true),
       eq(matrimonialProfiles.isActive, true)
     ];
+
+    // Add gender-based filtering: show opposite gender profiles only
+    if (userGender && (userGender === 'M' || userGender === 'F')) {
+      const oppositeGender = userGender === 'M' ? 'F' : 'M';
+      conditions.push(eq(matrimonialProfiles.gender, oppositeGender));
+      console.log(`Filtering profiles: User is ${userGender}, showing ${oppositeGender} profiles`);
+    }
 
     // Add name filter with better performance
     if (criteria.name && criteria.name.trim() !== '') {
