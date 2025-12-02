@@ -37,6 +37,7 @@ export default function StudentAdmin() {
   const [selectedStudent, setSelectedStudent] = useState<StudentReg | null>(null);
   const [editingStatus, setEditingStatus] = useState<{ id: number; status: string; comment: string } | null>(null);
   const [viewingImage, setViewingImage] = useState<string | null>(null);
+  const [imageLoadError, setImageLoadError] = useState<string | null>(null);
   const { toast } = useToast();
 
   const { data: students, isLoading } = useQuery({
@@ -338,7 +339,10 @@ export default function StudentAdmin() {
                             <div className="flex gap-2">
                               <Button 
                                 size="sm"
-                                onClick={() => setViewingImage(selectedStudent.marksheetUrl || null)}
+                                onClick={() => {
+                                  setViewingImage(selectedStudent.marksheetUrl || null);
+                                  setImageLoadError(null);
+                                }}
                                 className="flex items-center gap-2"
                               >
                                 <Eye className="h-4 w-4" />
@@ -351,7 +355,19 @@ export default function StudentAdmin() {
                                 </Button>
                               </a>
                             </div>
-                            <img src={selectedStudent.marksheetUrl} alt="Marksheet" className="max-w-full h-auto max-h-64 rounded border mt-2" />
+                            <div className="mt-2">
+                              <img 
+                                src={selectedStudent.marksheetUrl} 
+                                alt="Marksheet" 
+                                className="max-w-full h-auto max-h-64 rounded border"
+                                onError={(e) => {
+                                  console.error("Failed to load marksheet image:", selectedStudent.marksheetUrl);
+                                  setImageLoadError(`ફાઇલ લોડ કરી શક્યું નહીં: ${selectedStudent.marksheetUrl}`);
+                                }}
+                                onLoad={() => setImageLoadError(null)}
+                              />
+                              {imageLoadError && <p className="text-red-600 text-sm mt-2">{imageLoadError}</p>}
+                            </div>
                           </>
                         )}
                       </div>
