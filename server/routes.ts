@@ -3854,18 +3854,9 @@ app.post("/api/payments/manual-update/:profileId", async (req, res) => {
     }
 
     try {
-      const uploadsDir = path.join(process.cwd(), "public", "uploads", "marksheets");
-      if (!fs.existsSync(uploadsDir)) {
-        fs.mkdirSync(uploadsDir, { recursive: true });
-      }
-
-      const ext = path.extname(req.file.originalname);
-      const fileName = `marksheet-${req.user!.id}-${Date.now()}${ext}`;
-      const filePath = path.join(uploadsDir, fileName);
-
-      fs.writeFileSync(filePath, req.file.buffer);
-
-      const url = `/uploads/marksheets/${fileName}`;
+      // Convert to base64 data URL for reliable cross-platform storage
+      const base64Data = req.file.buffer.toString("base64");
+      const url = `data:${req.file.mimetype};base64,${base64Data}`;
       res.json({ url });
     } catch (error) {
       console.error("Error uploading marksheet:", error);
