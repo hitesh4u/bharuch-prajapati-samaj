@@ -324,9 +324,38 @@ export default function StudentAdmin() {
                 <div>
                   <h3 className="font-bold text-lg mb-3">માર્ક શીટ</h3>
                   <div className="bg-gray-50 p-4 rounded">
-                    {(selectedStudent.marksheetUrl.includes('.pdf') || selectedStudent.marksheetUrl.includes('.jpg') || selectedStudent.marksheetUrl.includes('.jpeg') || selectedStudent.marksheetUrl.includes('.png')) ? (
+                    {(selectedStudent.marksheetUrl.includes('data:image') || selectedStudent.marksheetUrl.includes('.pdf') || selectedStudent.marksheetUrl.includes('.jpg') || selectedStudent.marksheetUrl.includes('.jpeg') || selectedStudent.marksheetUrl.includes('.png')) ? (
                       <div className="space-y-2">
-                        {selectedStudent.marksheetUrl.endsWith('.pdf') ? (
+                        {selectedStudent.marksheetUrl.includes('data:image') ? (
+                          <>
+                            <div className="flex gap-2">
+                              <Button 
+                                size="sm"
+                                onClick={() => {
+                                  setViewingImage(selectedStudent.marksheetUrl || null);
+                                  setImageLoadError(null);
+                                }}
+                                className="flex items-center gap-2"
+                              >
+                                <Eye className="h-4 w-4" />
+                                જુઓ
+                              </Button>
+                            </div>
+                            <div className="mt-2">
+                              <img 
+                                src={selectedStudent.marksheetUrl} 
+                                alt="Marksheet" 
+                                className="max-w-full h-auto max-h-64 rounded border"
+                                onError={(e) => {
+                                  console.error("Failed to load marksheet image:", selectedStudent.marksheetUrl);
+                                  setImageLoadError("ફાઇલ લોડ કરી શક્યું નહીં");
+                                }}
+                                onLoad={() => setImageLoadError(null)}
+                              />
+                              {imageLoadError && <p className="text-red-600 text-sm mt-2">{imageLoadError}</p>}
+                            </div>
+                          </>
+                        ) : selectedStudent.marksheetUrl.includes('.pdf') ? (
                           <div className="flex items-center gap-3">
                             <p className="text-gray-600">PDF ફાઇલ:</p>
                             <a href={selectedStudent.marksheetUrl} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline flex items-center gap-1">
@@ -362,7 +391,7 @@ export default function StudentAdmin() {
                                 className="max-w-full h-auto max-h-64 rounded border"
                                 onError={(e) => {
                                   console.error("Failed to load marksheet image:", selectedStudent.marksheetUrl);
-                                  setImageLoadError(`ફાઇલ લોડ કરી શક્યું નહીં: ${selectedStudent.marksheetUrl}`);
+                                  setImageLoadError("ફાઇલ લોડ કરી શક્યું નહીં");
                                 }}
                                 onLoad={() => setImageLoadError(null)}
                               />
@@ -372,7 +401,7 @@ export default function StudentAdmin() {
                         )}
                       </div>
                     ) : (
-                      <p className="text-gray-600">{selectedStudent.marksheetUrl}</p>
+                      <p className="text-gray-600 break-all text-sm">{selectedStudent.marksheetUrl}</p>
                     )}
                   </div>
                 </div>
