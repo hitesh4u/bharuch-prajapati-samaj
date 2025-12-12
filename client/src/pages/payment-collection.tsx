@@ -58,13 +58,13 @@ export default function PaymentCollection() {
       setPaymentRecord(data);
       toast({
         title: "સફળતા",
-        description: "ચુકવણી રેકોર્ડ બનાવવામાં આવ્યું. QR કોડ સ્કેન કરો.",
+        description: "દાન રેકોર્ડ બનાવવામાં આવ્યું. QR કોડ સ્કેન કરો.",
       });
     },
     onError: (error: any) => {
       toast({
         title: "ભૂલ",
-        description: error.message || "ચુકવણી રેકોર્ડ બનાવવામાં નિષ્ફળ",
+        description: error.message || "દાન રેકોર્ડ બનાવવામાં નિષ્ફળ",
         variant: "destructive",
       });
     },
@@ -90,8 +90,8 @@ export default function PaymentCollection() {
       <div className="flex items-center gap-3">
         <CreditCard className="h-8 w-8 text-primary" />
         <div>
-          <h1 className="text-3xl font-bold">ચુકવણી કલેક્શન</h1>
-          <p className="text-gray-600">QR કોડ દ્વારા ચુકવણી કરો</p>
+          <h1 className="text-3xl font-bold">દાન આપો</h1>
+          <p className="text-gray-600">QR કોડ દ્વારા દાન કરો</p>
         </div>
       </div>
 
@@ -100,7 +100,7 @@ export default function PaymentCollection() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <QrCode className="h-5 w-5" />
-              ચુકવણી વિગતો ભરો
+              દાન વિગતો ભરો
             </CardTitle>
             <CardDescription>
               તમારી માહિતી અને રકમ ભરો, QR કોડ જનરેટ થશે
@@ -173,7 +173,7 @@ export default function PaymentCollection() {
                       <FormLabel>હેતુ (વૈકલ્પિક)</FormLabel>
                       <FormControl>
                         <Textarea 
-                          placeholder="ચુકવણીનો હેતુ" 
+                          placeholder="દાનનો હેતુ" 
                           {...field} 
                           data-testid="input-purpose"
                         />
@@ -224,7 +224,7 @@ export default function PaymentCollection() {
               <div className="text-3xl font-bold text-green-600 mb-2">
                 ₹{paymentRecord.amount.toLocaleString('en-IN')}
               </div>
-              <p className="text-gray-600">ચુકવણી ID: {paymentRecord.id}</p>
+              <p className="text-gray-600">દાન ID: {paymentRecord.id}</p>
             </div>
 
             <div className="bg-white p-4 rounded-lg space-y-2">
@@ -245,11 +245,11 @@ export default function PaymentCollection() {
             </div>
 
             <div className="bg-blue-50 p-4 rounded-lg text-sm text-blue-800">
-              <p className="font-semibold mb-2">ચુકવણી કેવી રીતે કરવી:</p>
+              <p className="font-semibold mb-2">દાન કેવી રીતે કરવું:</p>
               <ol className="list-decimal list-inside space-y-1">
                 <li>કોઈપણ UPI એપ્લિકેશન ખોલો (Google Pay, PhonePe, Paytm)</li>
                 <li>ઉપરનો QR કોડ સ્કેન કરો</li>
-                <li>રકમ ચકાસો અને ચુકવણી પૂર્ણ કરો</li>
+                <li>રકમ ચકાસો અને દાન પૂર્ણ કરો</li>
               </ol>
             </div>
 
@@ -259,7 +259,7 @@ export default function PaymentCollection() {
               className="w-full"
               data-testid="button-new-payment"
             >
-              નવી ચુકવણી કરો
+              નવું દાન કરો
             </Button>
           </CardContent>
         </Card>

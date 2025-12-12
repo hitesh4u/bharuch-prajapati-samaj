@@ -51,7 +51,7 @@ export default function AdminDashboard() {
       href: "/admin/backup",
     },
     {
-      title: "ચુકવણી વિનંતીઓ",
+      title: "દાન વિનંતીઓ",
       description: "View and manage donation payment requests",
       icon: IndianRupee,
       href: "/admin/payment-requests",
