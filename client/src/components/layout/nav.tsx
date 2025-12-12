@@ -100,6 +100,13 @@ export default function Nav() {
           </span>
         </Link>
       )}
+      {user && (
+        <Link href="/payment-collection">
+          <span className={`cursor-pointer ${location === "/payment-collection" ? "text-red-600" : ""}`}>
+            દાન આપો
+          </span>
+        </Link>
+      )}
       {isAdmin() && (
         <Link href="/admin">
           <span className={`cursor-pointer ${location.startsWith("/admin") && !location.startsWith("/admin/cricket") ? "text-red-600" : ""}`}>
@@ -118,13 +125,6 @@ export default function Nav() {
         <Link href="/admin/students">
           <span className={`cursor-pointer ${location === "/admin/students" ? "text-red-600" : ""}`}>
             છાત્ર વહીવટ
-          </span>
-        </Link>
-      )}
-      {isAdmin() && (
-        <Link href="/admin/payment-requests">
-          <span className={`cursor-pointer ${location === "/admin/payment-requests" ? "text-red-600" : ""}`}>
-            ચુકવણી વિનંતીઓ
           </span>
         </Link>
       )}
@@ -224,6 +224,17 @@ export default function Nav() {
           </Button>
         </Link>
       )}
+      {user && (
+        <Link href="/payment-collection">
+          <Button 
+            variant="ghost" 
+            size="sm" 
+            className={`justify-start w-full px-2 ${location === "/payment-collection" ? "text-red-600 font-medium" : ""}`}
+          >
+            દાન આપો
+          </Button>
+        </Link>
+      )}
       {isAdmin() && (
         <Link href="/admin">
           <Button 
@@ -254,17 +265,6 @@ export default function Nav() {
             className={`justify-start w-full px-2 ${location === "/admin/students" ? "text-red-600 font-medium" : ""}`}
           >
             છાત્ર વહીવટ
-          </Button>
-        </Link>
-      )}
-      {isAdmin() && (
-        <Link href="/admin/payment-requests">
-          <Button 
-            variant="ghost" 
-            size="sm" 
-            className={`justify-start w-full px-2 ${location === "/admin/payment-requests" ? "text-red-600 font-medium" : ""}`}
-          >
-            ચુકવણી વિનંતીઓ
           </Button>
         </Link>
       )}
