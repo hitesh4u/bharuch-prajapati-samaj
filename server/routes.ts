@@ -54,7 +54,11 @@ import {
   type InsertCricketPlayer,
   studentRegistrations,
   insertStudentRegistrationSchema,
-  type InsertStudentRegistration
+  type InsertStudentRegistration,
+  paymentRequests,
+  insertPaymentRequestSchema,
+  type InsertPaymentRequest,
+  type PaymentRequest
 } from "@shared/schema";
 import { storage } from "./storage";
 import { db } from "./db";
@@ -3910,6 +3914,118 @@ app.post("/api/payments/manual-update/:profileId", async (req, res) => {
       res.json({ success: true });
     } catch (error) {
       console.error("Error deleting registration:", error);
+      res.status(500).json({ error: "Failed to delete record" });
+    }
+  });
+
+  // ===== Payment Collection System Routes =====
+  
+  // Create payment request (public - no auth required for ease of use)
+  app.post("/api/payment-requests", async (req, res) => {
+    try {
+      const validationResult = insertPaymentRequestSchema.safeParse(req.body);
+      if (!validationResult.success) {
+        return res.status(400).json({ error: validationResult.error.errors[0].message });
+      }
+
+      const { name, mobileNo, amount, purpose } = validationResult.data;
+      
+      const created = await db.insert(paymentRequests)
+        .values({
+          name,
+          mobileNo,
+          amount,
+          purpose: purpose || null,
+          qrCodeGenerated: true,
+          paymentStatus: "pending",
+        })
+        .returning();
+
+      res.json(created[0]);
+    } catch (error) {
+      console.error("Error creating payment request:", error);
+      res.status(500).json({ error: "Failed to create payment request" });
+    }
+  });
+
+  // Get all payment requests (admin only)
+  app.get("/api/payment-requests", async (req, res) => {
+    if (!req.isAuthenticated() || req.user?.role !== "admin") {
+      return res.status(403).json({ error: "Admin access required" });
+    }
+
+    try {
+      const status = req.query.status as string | undefined;
+      
+      let results;
+      if (status && status !== "all") {
+        results = await db.select()
+          .from(paymentRequests)
+          .where(eq(paymentRequests.paymentStatus, status))
+          .orderBy(desc(paymentRequests.createdAt));
+      } else {
+        results = await db.select()
+          .from(paymentRequests)
+          .orderBy(desc(paymentRequests.createdAt));
+      }
+
+      res.json(results);
+    } catch (error) {
+      console.error("Error fetching payment requests:", error);
+      res.status(500).json({ error: "Failed to fetch payment requests" });
+    }
+  });
+
+  // Update payment status (admin only)
+  app.patch("/api/payment-requests/:id/status", async (req, res) => {
+    if (!req.isAuthenticated() || req.user?.role !== "admin") {
+      return res.status(403).json({ error: "Admin access required" });
+    }
+
+    const { paymentStatus, adminNote } = req.body;
+    if (!paymentStatus || !["pending", "completed"].includes(paymentStatus)) {
+      return res.status(400).json({ error: "Invalid status" });
+    }
+
+    try {
+      const updated = await db.update(paymentRequests)
+        .set({
+          paymentStatus,
+          adminNote: adminNote || null,
+          updatedAt: new Date(),
+        })
+        .where(eq(paymentRequests.id, parseInt(req.params.id)))
+        .returning();
+
+      if (updated.length === 0) {
+        return res.status(404).json({ error: "Record not found" });
+      }
+
+      res.json(updated[0]);
+    } catch (error) {
+      console.error("Error updating payment status:", error);
+      res.status(500).json({ error: "Failed to update status" });
+    }
+  });
+
+  // Delete payment request (admin only)
+  app.delete("/api/payment-requests/:id", async (req, res) => {
+    if (!req.isAuthenticated() || req.user?.role !== "admin") {
+      return res.status(403).json({ error: "Admin access required" });
+    }
+
+    try {
+      const deleted = await db.delete(paymentRequests)
+        .where(eq(paymentRequests.id, parseInt(req.params.id)))
+        .returning();
+
+      if (deleted.length === 0) {
+        return res.status(404).json({ error: "Record not found" });
+      }
+
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error deleting payment request:", error);
       res.status(500).json({ error: "Failed to delete record" });
     }
   });

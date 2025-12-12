@@ -21,6 +21,8 @@ import BackupPage from "@/pages/admin/backup";
 import CricketAdmin from "@/pages/admin/cricket";
 import StudentRegistration from "@/pages/student-registration";
 import StudentAdmin from "@/pages/admin/students";
+import PaymentCollection from "@/pages/payment-collection";
+import PaymentRequestsAdmin from "@/pages/admin/payment-requests";
 import Profile from "@/pages/profile";
 import AuthPage from "@/pages/auth-page";
 import CareerGuidance from "@/pages/career-guidance";
@@ -84,6 +86,9 @@ function Router() {
               <StudentRegistration />
             </ProtectedRoute>
           </Route>
+
+          {/* Payment Collection - public access for ease of use */}
+          <Route path="/payment-collection" component={PaymentCollection} />
 
           {/* Admin routes - protected with adminOnly */}
           <Route path="/admin">
@@ -162,6 +167,12 @@ function Router() {
           <Route path="/admin/students">
             <ProtectedRoute adminOnly>
               <StudentAdmin />
+            </ProtectedRoute>
+          </Route>
+
+          <Route path="/admin/payment-requests">
+            <ProtectedRoute adminOnly>
+              <PaymentRequestsAdmin />
             </ProtectedRoute>
           </Route>
 

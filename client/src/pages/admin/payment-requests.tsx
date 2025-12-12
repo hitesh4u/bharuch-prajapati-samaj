@@ -1,0 +1,336 @@
+import { useState } from "react";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { Textarea } from "@/components/ui/textarea";
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { CreditCard, Eye, Check, Trash2, QrCode, Phone, User, Calendar, IndianRupee, FileText } from "lucide-react";
+
+interface PaymentRequest {
+  id: number;
+  name: string;
+  mobileNo: string;
+  amount: number;
+  purpose?: string;
+  qrCodeGenerated: boolean;
+  paymentStatus: string;
+  adminNote?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export default function PaymentRequestsAdmin() {
+  const { toast } = useToast();
+  const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [selectedRequest, setSelectedRequest] = useState<PaymentRequest | null>(null);
+  const [viewingQR, setViewingQR] = useState<PaymentRequest | null>(null);
+  const [adminNote, setAdminNote] = useState("");
+
+  const { data: requests, isLoading } = useQuery<PaymentRequest[]>({
+    queryKey: ["/api/payment-requests", statusFilter],
+    queryFn: async () => {
+      const url = statusFilter === "all" 
+        ? "/api/payment-requests" 
+        : `/api/payment-requests?status=${statusFilter}`;
+      const response = await fetch(url);
+      if (!response.ok) throw new Error("Failed to fetch");
+      return response.json();
+    },
+  });
+
+  const updateStatusMutation = useMutation({
+    mutationFn: async ({ id, status, note }: { id: number; status: string; note?: string }) => {
+      const response = await apiRequest("PATCH", `/api/payment-requests/${id}/status`, {
+        paymentStatus: status,
+        adminNote: note,
+      });
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/payment-requests"] });
+      setSelectedRequest(null);
+      setAdminNote("");
+      toast({
+        title: "સફળતા",
+        description: "સ્થિતિ અપડેટ થઈ",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "ભૂલ",
+        description: "સ્થિતિ અપડેટ કરવામાં નિષ્ફળ",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: async (id: number) => {
+      const response = await apiRequest("DELETE", `/api/payment-requests/${id}`);
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/payment-requests"] });
+      toast({
+        title: "સફળતા",
+        description: "રેકોર્ડ કાઢી નાખ્યો",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "ભૂલ",
+        description: "રેકોર્ડ કાઢી નાખવામાં નિષ્ફળ",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const getStatusBadge = (status: string) => {
+    switch (status) {
+      case "completed":
+        return <Badge className="bg-green-500">પૂર્ણ</Badge>;
+      case "pending":
+        return <Badge className="bg-yellow-500">બાકી</Badge>;
+      default:
+        return <Badge variant="outline">{status}</Badge>;
+    }
+  };
+
+  const generateQRCode = (record: PaymentRequest) => {
+    const upiString = `upi://pay?pa=39510269849@sbi&pn=PRAJAPATI%20SAMAJ%20EDUCATION%20AND&am=${record.amount}.00&cu=INR&tn=Payment%20ID%20${record.id}%20-%20${encodeURIComponent(record.name)}`;
+    return `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(upiString)}`;
+  };
+
+  const totalAmount = requests?.reduce((sum, r) => sum + r.amount, 0) || 0;
+  const completedAmount = requests?.filter(r => r.paymentStatus === "completed").reduce((sum, r) => sum + r.amount, 0) || 0;
+  const pendingCount = requests?.filter(r => r.paymentStatus === "pending").length || 0;
+
+  return (
+    <div className="p-6 space-y-6">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <CreditCard className="h-8 w-8 text-primary" />
+          <div>
+            <h1 className="text-3xl font-bold">ચુકવણી વિનંતીઓ</h1>
+            <p className="text-gray-600">QR કોડ ચુકવણીઓનું સંચાલન</p>
+          </div>
+        </div>
+      </div>
+
+      {/* Stats Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <Card>
+          <CardContent className="pt-4">
+            <div className="text-2xl font-bold">{requests?.length || 0}</div>
+            <p className="text-gray-600 text-sm">કુલ વિનંતીઓ</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="pt-4">
+            <div className="text-2xl font-bold text-yellow-600">{pendingCount}</div>
+            <p className="text-gray-600 text-sm">બાકી</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="pt-4">
+            <div className="text-2xl font-bold text-green-600">₹{completedAmount.toLocaleString('en-IN')}</div>
+            <p className="text-gray-600 text-sm">પૂર્ણ થયેલ રકમ</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="pt-4">
+            <div className="text-2xl font-bold text-blue-600">₹{totalAmount.toLocaleString('en-IN')}</div>
+            <p className="text-gray-600 text-sm">કુલ રકમ</p>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Filter */}
+      <div className="flex gap-4 items-center">
+        <Select value={statusFilter} onValueChange={setStatusFilter}>
+          <SelectTrigger className="w-48" data-testid="select-status-filter">
+            <SelectValue placeholder="સ્થિતિ ફિલ્ટર" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">બધા</SelectItem>
+            <SelectItem value="pending">બાકી</SelectItem>
+            <SelectItem value="completed">પૂર્ણ</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+
+      {/* Requests List */}
+      {isLoading ? (
+        <div className="text-center py-8">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
+          <p className="mt-2">લોડ થઈ રહ્યું છે...</p>
+        </div>
+      ) : !requests || requests.length === 0 ? (
+        <Card>
+          <CardContent className="py-12 text-center text-gray-500">
+            કોઈ ચુકવણી વિનંતીઓ નથી
+          </CardContent>
+        </Card>
+      ) : (
+        <div className="grid gap-4">
+          {requests.map((request) => (
+            <Card key={request.id} className="hover:shadow-md transition-shadow" data-testid={`card-payment-${request.id}`}>
+              <CardContent className="pt-4">
+                <div className="flex flex-col md:flex-row justify-between gap-4">
+                  <div className="flex-1 space-y-2">
+                    <div className="flex items-center gap-4 flex-wrap">
+                      <div className="flex items-center gap-2">
+                        <User className="h-4 w-4 text-gray-400" />
+                        <span className="font-semibold">{request.name}</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Phone className="h-4 w-4 text-gray-400" />
+                        <span>{request.mobileNo}</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <IndianRupee className="h-4 w-4 text-gray-400" />
+                        <span className="font-bold text-lg text-green-600">₹{request.amount.toLocaleString('en-IN')}</span>
+                      </div>
+                      {getStatusBadge(request.paymentStatus)}
+                    </div>
+                    {request.purpose && (
+                      <div className="flex items-center gap-2 text-sm text-gray-600">
+                        <FileText className="h-4 w-4" />
+                        <span>{request.purpose}</span>
+                      </div>
+                    )}
+                    <div className="flex items-center gap-2 text-sm text-gray-500">
+                      <Calendar className="h-4 w-4" />
+                      <span>{new Date(request.createdAt).toLocaleDateString('gu-IN')} {new Date(request.createdAt).toLocaleTimeString('gu-IN')}</span>
+                    </div>
+                    {request.adminNote && (
+                      <div className="text-sm text-blue-600 bg-blue-50 p-2 rounded">
+                        નોંધ: {request.adminNote}
+                      </div>
+                    )}
+                  </div>
+                  <div className="flex gap-2 flex-wrap">
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => setViewingQR(request)}
+                      data-testid={`button-view-qr-${request.id}`}
+                    >
+                      <QrCode className="h-4 w-4 mr-1" />
+                      QR જુઓ
+                    </Button>
+                    {request.paymentStatus === "pending" && (
+                      <Button
+                        size="sm"
+                        onClick={() => {
+                          setSelectedRequest(request);
+                          setAdminNote("");
+                        }}
+                        data-testid={`button-mark-complete-${request.id}`}
+                      >
+                        <Check className="h-4 w-4 mr-1" />
+                        પૂર્ણ કરો
+                      </Button>
+                    )}
+                    <Button
+                      size="sm"
+                      variant="destructive"
+                      onClick={() => {
+                        if (confirm(`શું તમે ${request.name}નો રેકોર્ડ કાઢી નાખવા માંગો છો?`)) {
+                          deleteMutation.mutate(request.id);
+                        }
+                      }}
+                      data-testid={`button-delete-${request.id}`}
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      )}
+
+      {/* QR Code View Dialog */}
+      <Dialog open={!!viewingQR} onOpenChange={() => setViewingQR(null)}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>QR કોડ - {viewingQR?.name}</DialogTitle>
+          </DialogHeader>
+          {viewingQR && (
+            <div className="text-center space-y-4">
+              <img
+                src={generateQRCode(viewingQR)}
+                alt="Payment QR Code"
+                className="mx-auto border rounded"
+              />
+              <div className="text-2xl font-bold text-green-600">
+                ₹{viewingQR.amount.toLocaleString('en-IN')}
+              </div>
+              <div className="text-sm text-gray-600">
+                ID: {viewingQR.id} | મોબાઇલ: {viewingQR.mobileNo}
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Mark Complete Dialog */}
+      <Dialog open={!!selectedRequest} onOpenChange={() => setSelectedRequest(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>ચુકવણી પૂર્ણ કરો</DialogTitle>
+          </DialogHeader>
+          {selectedRequest && (
+            <div className="space-y-4">
+              <div className="bg-gray-50 p-4 rounded space-y-2">
+                <div className="flex justify-between">
+                  <span>નામ:</span>
+                  <span className="font-semibold">{selectedRequest.name}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span>રકમ:</span>
+                  <span className="font-bold text-green-600">₹{selectedRequest.amount.toLocaleString('en-IN')}</span>
+                </div>
+              </div>
+              <div>
+                <label className="text-sm font-medium">એડમિન નોંધ (વૈકલ્પિક)</label>
+                <Textarea
+                  value={adminNote}
+                  onChange={(e) => setAdminNote(e.target.value)}
+                  placeholder="ટ્રાન્ઝેક્શન ID અથવા અન્ય નોંધ"
+                  className="mt-1"
+                />
+              </div>
+            </div>
+          )}
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setSelectedRequest(null)}>
+              રદ કરો
+            </Button>
+            <Button
+              onClick={() => {
+                if (selectedRequest) {
+                  updateStatusMutation.mutate({
+                    id: selectedRequest.id,
+                    status: "completed",
+                    note: adminNote,
+                  });
+                }
+              }}
+              disabled={updateStatusMutation.isPending}
+            >
+              {updateStatusMutation.isPending ? "અપડેટ થઈ રહ્યું છે..." : "પૂર્ણ તરીકે માર્ક કરો"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}

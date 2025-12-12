@@ -1061,3 +1061,39 @@ export const insertStudentRegistrationSchema = createInsertSchema(studentRegistr
 export type InsertStudentRegistration = z.infer<typeof insertStudentRegistrationSchema>;
 export type StudentRegistration = typeof studentRegistrations.$inferSelect;
 
+// Payment Collection System
+export const paymentRequests = pgTable("payment_requests", {
+  id: serial("id").primaryKey(),
+  name: varchar("name", { length: 100 }).notNull(),
+  mobileNo: varchar("mobile_no", { length: 15 }).notNull(),
+  amount: integer("amount").notNull(),
+  purpose: text("purpose"),
+  qrCodeGenerated: boolean("qr_code_generated").default(true),
+  paymentStatus: text("payment_status").default("pending").notNull(), // pending, completed
+  adminNote: text("admin_note"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const insertPaymentRequestSchema = createInsertSchema(paymentRequests)
+  .extend({
+    name: z.string().min(2, "નામ ઓછામાં ઓછા 2 અક્ષરો હોવા જોઈએ").max(100),
+    mobileNo: z.string()
+      .min(10, "મોબાઇલ નંબર ઓછામાં ઓછા 10 અંકો હોવા જોઈએ")
+      .max(15, "મોબાઇલ નંબર 15 અંકોથી વધુ ન હોવો જોઈએ")
+      .regex(/^[0-9+\-\s]+$/, "અમાન્ય મોબાઇલ નંબર ફોર્મેટ"),
+    amount: z.number().min(1, "રકમ ઓછામાં ઓછી 1 હોવી જોઈએ"),
+    purpose: z.string().max(500).optional(),
+  })
+  .omit({
+    id: true,
+    qrCodeGenerated: true,
+    paymentStatus: true,
+    adminNote: true,
+    createdAt: true,
+    updatedAt: true,
+  });
+
+export type InsertPaymentRequest = z.infer<typeof insertPaymentRequestSchema>;
+export type PaymentRequest = typeof paymentRequests.$inferSelect;
+
