@@ -121,6 +121,13 @@ export default function Nav() {
           </span>
         </Link>
       )}
+      {isAdmin() && (
+        <Link href="/admin/payment-requests">
+          <span className={`cursor-pointer ${location === "/admin/payment-requests" ? "text-red-600" : ""}`}>
+            ચુકવણી વિનંતીઓ
+          </span>
+        </Link>
+      )}
     </>
   );
 
@@ -247,6 +254,17 @@ export default function Nav() {
             className={`justify-start w-full px-2 ${location === "/admin/students" ? "text-red-600 font-medium" : ""}`}
           >
             છાત્ર વહીવટ
+          </Button>
+        </Link>
+      )}
+      {isAdmin() && (
+        <Link href="/admin/payment-requests">
+          <Button 
+            variant="ghost" 
+            size="sm" 
+            className={`justify-start w-full px-2 ${location === "/admin/payment-requests" ? "text-red-600 font-medium" : ""}`}
+          >
+            ચુકવણી વિનંતીઓ
           </Button>
         </Link>
       )}
