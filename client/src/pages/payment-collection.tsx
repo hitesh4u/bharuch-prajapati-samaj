@@ -18,6 +18,7 @@ const paymentFormSchema = z.object({
     .min(10, "મોબાઇલ નંબર ઓછામાં ઓછા 10 અંકો હોવા જોઈએ")
     .max(15, "મોબાઇલ નંબર 15 અંકોથી વધુ ન હોવો જોઈએ")
     .regex(/^[0-9+\-\s]+$/, "અમાન્ય મોબાઇલ નંબર ફોર્મેટ"),
+  location: z.string().max(200).optional(),
   amount: z.number().min(1, "રકમ ઓછામાં ઓછી ₹1 હોવી જોઈએ").max(100000, "રકમ ₹1,00,000 થી વધુ ન હોવી જોઈએ"),
   purpose: z.string().max(500).optional(),
 });
@@ -28,6 +29,7 @@ interface PaymentResponse {
   id: number;
   name: string;
   mobileNo: string;
+  location?: string;
   amount: number;
   purpose?: string;
   qrCodeGenerated: boolean;
@@ -44,6 +46,7 @@ export default function PaymentCollection() {
     defaultValues: {
       name: "",
       mobileNo: "",
+      location: "",
       amount: 0,
       purpose: "",
     },
@@ -147,6 +150,24 @@ export default function PaymentCollection() {
 
                 <FormField
                   control={form.control}
+                  name="location"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>સ્થળ (વૈકલ્પિક)</FormLabel>
+                      <FormControl>
+                        <Input 
+                          placeholder="ગામ/શહેરનું નામ" 
+                          {...field} 
+                          data-testid="input-location"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
                   name="amount"
                   render={({ field }) => (
                     <FormItem>
@@ -236,6 +257,12 @@ export default function PaymentCollection() {
                 <span className="text-gray-600">મોબાઇલ:</span>
                 <span className="font-semibold">{paymentRecord.mobileNo}</span>
               </div>
+              {paymentRecord.location && (
+                <div className="flex justify-between">
+                  <span className="text-gray-600">સ્થળ:</span>
+                  <span className="font-semibold">{paymentRecord.location}</span>
+                </div>
+              )}
               {paymentRecord.purpose && (
                 <div className="flex justify-between">
                   <span className="text-gray-600">હેતુ:</span>

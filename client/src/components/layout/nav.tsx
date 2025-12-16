@@ -100,13 +100,11 @@ export default function Nav() {
           </span>
         </Link>
       )}
-      {user && (
-        <Link href="/payment-collection">
-          <span className={`cursor-pointer ${location === "/payment-collection" ? "text-red-600" : ""}`}>
-            દાન આપો
-          </span>
-        </Link>
-      )}
+      <Link href="/payment-collection">
+        <span className={`cursor-pointer ${location === "/payment-collection" ? "text-red-600" : ""}`}>
+          દાન આપો
+        </span>
+      </Link>
       {isAdmin() && (
         <Link href="/admin">
           <span className={`cursor-pointer ${location.startsWith("/admin") && !location.startsWith("/admin/cricket") ? "text-red-600" : ""}`}>
@@ -224,17 +222,15 @@ export default function Nav() {
           </Button>
         </Link>
       )}
-      {user && (
-        <Link href="/payment-collection">
-          <Button 
-            variant="ghost" 
-            size="sm" 
-            className={`justify-start w-full px-2 ${location === "/payment-collection" ? "text-red-600 font-medium" : ""}`}
-          >
-            દાન આપો
-          </Button>
-        </Link>
-      )}
+      <Link href="/payment-collection">
+        <Button 
+          variant="ghost" 
+          size="sm" 
+          className={`justify-start w-full px-2 ${location === "/payment-collection" ? "text-red-600 font-medium" : ""}`}
+        >
+          દાન આપો
+        </Button>
+      </Link>
       {isAdmin() && (
         <Link href="/admin">
           <Button 

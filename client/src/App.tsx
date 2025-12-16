@@ -87,12 +87,8 @@ function Router() {
             </ProtectedRoute>
           </Route>
 
-          {/* Payment Collection - protected access for logged-in users */}
-          <Route path="/payment-collection">
-            <ProtectedRoute>
-              <PaymentCollection />
-            </ProtectedRoute>
-          </Route>
+          {/* Payment Collection - open for all */}
+          <Route path="/payment-collection" component={PaymentCollection} />
 
           {/* Admin routes - protected with adminOnly */}
           <Route path="/admin">

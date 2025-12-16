@@ -9,12 +9,13 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import { CreditCard, Eye, Check, Trash2, QrCode, Phone, User, Calendar, IndianRupee, FileText } from "lucide-react";
+import { CreditCard, Eye, Check, Trash2, QrCode, Phone, User, Calendar, IndianRupee, FileText, MapPin } from "lucide-react";
 
 interface PaymentRequest {
   id: number;
   name: string;
   mobileNo: string;
+  location?: string;
   amount: number;
   purpose?: string;
   qrCodeGenerated: boolean;
@@ -192,6 +193,12 @@ export default function PaymentRequestsAdmin() {
                         <Phone className="h-4 w-4 text-gray-400" />
                         <span>{request.mobileNo}</span>
                       </div>
+                      {request.location && (
+                        <div className="flex items-center gap-2">
+                          <MapPin className="h-4 w-4 text-gray-400" />
+                          <span>{request.location}</span>
+                        </div>
+                      )}
                       <div className="flex items-center gap-2">
                         <IndianRupee className="h-4 w-4 text-gray-400" />
                         <span className="font-bold text-lg text-green-600">₹{request.amount.toLocaleString('en-IN')}</span>

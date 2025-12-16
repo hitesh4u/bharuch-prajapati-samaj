@@ -1066,6 +1066,7 @@ export const paymentRequests = pgTable("payment_requests", {
   id: serial("id").primaryKey(),
   name: varchar("name", { length: 100 }).notNull(),
   mobileNo: varchar("mobile_no", { length: 15 }).notNull(),
+  location: varchar("location", { length: 200 }),
   amount: integer("amount").notNull(),
   purpose: text("purpose"),
   qrCodeGenerated: boolean("qr_code_generated").default(true),
@@ -1082,6 +1083,7 @@ export const insertPaymentRequestSchema = createInsertSchema(paymentRequests)
       .min(10, "મોબાઇલ નંબર ઓછામાં ઓછા 10 અંકો હોવા જોઈએ")
       .max(15, "મોબાઇલ નંબર 15 અંકોથી વધુ ન હોવો જોઈએ")
       .regex(/^[0-9+\-\s]+$/, "અમાન્ય મોબાઇલ નંબર ફોર્મેટ"),
+    location: z.string().max(200).optional(),
     amount: z.number().min(1, "રકમ ઓછામાં ઓછી 1 હોવી જોઈએ"),
     purpose: z.string().max(500).optional(),
   })

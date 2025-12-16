@@ -3928,12 +3928,13 @@ app.post("/api/payments/manual-update/:profileId", async (req, res) => {
         return res.status(400).json({ error: validationResult.error.errors[0].message });
       }
 
-      const { name, mobileNo, amount, purpose } = validationResult.data;
+      const { name, mobileNo, location, amount, purpose } = validationResult.data;
       
       const created = await db.insert(paymentRequests)
         .values({
           name,
           mobileNo,
+          location: location || null,
           amount,
           purpose: purpose || null,
           qrCodeGenerated: true,
