@@ -197,9 +197,9 @@ export default function BannerGenerator() {
     ctx.fillText(displayAmount, width / 2, 340);
     ctx.shadowBlur = 0;
 
-    const photoSize = 420;
+    const photoSize = 520;
     const photoX = (width - photoSize) / 2;
-    const photoY = 380;
+    const photoY = 360;
 
     const photoGlow = ctx.createRadialGradient(
       width / 2, photoY + photoSize / 2, photoSize / 2 - 20,
@@ -278,37 +278,37 @@ export default function BannerGenerator() {
       ctx.fillText("દાતાનો ફોટો અપલોડ કરો", width / 2, photoY + photoSize / 2 + 10);
     }
 
-    const bottomGradient = ctx.createLinearGradient(0, height - 200, 0, height);
+    const bottomGradient = ctx.createLinearGradient(0, height - 180, 0, height);
     template.bottomColors.forEach((color, index) => {
       bottomGradient.addColorStop(index / (template.bottomColors.length - 1), color);
     });
     ctx.fillStyle = bottomGradient;
-    ctx.fillRect(0, height - 200, width, 200);
+    ctx.fillRect(0, height - 180, width, 180);
 
     ctx.strokeStyle = template.accentColor;
     ctx.lineWidth = 3;
     ctx.beginPath();
-    ctx.moveTo(50, height - 200);
-    ctx.lineTo(width - 50, height - 200);
+    ctx.moveTo(50, height - 180);
+    ctx.lineTo(width - 50, height - 180);
     ctx.stroke();
 
-    ctx.font = "bold 52px 'Noto Sans Gujarati', sans-serif";
+    ctx.font = "bold 48px 'Noto Sans Gujarati', sans-serif";
     ctx.fillStyle = "#ffffff";
     ctx.textAlign = "center";
     ctx.shadowColor = "rgba(0, 0, 0, 0.4)";
     ctx.shadowBlur = 6;
     const displayName = donorName || "{{DONOR_NAME}}";
-    ctx.fillText(displayName, width / 2, height - 125);
+    ctx.fillText(displayName, width / 2, height - 110);
     ctx.shadowBlur = 0;
 
-    ctx.font = "32px 'Noto Sans Gujarati', sans-serif";
+    ctx.font = "28px 'Noto Sans Gujarati', sans-serif";
     ctx.fillStyle = template.accentColor;
     const displayLocation = location ? `— ${location} —` : "— {{LOCATION}} —";
-    ctx.fillText(displayLocation, width / 2, height - 75);
+    ctx.fillText(displayLocation, width / 2, height - 65);
 
-    ctx.font = "24px 'Noto Sans Gujarati', sans-serif";
+    ctx.font = "22px 'Noto Sans Gujarati', sans-serif";
     ctx.fillStyle = "#ffffff";
-    ctx.fillText("સમાજના વિકાસ માટે આપના મૂલ્યવાન દાન બદલ દિલથી આભાર", width / 2, height - 30);
+    ctx.fillText("સમાજના વિકાસ માટે આપના મૂલ્યવાન દાન બદલ દિલથી આભાર", width / 2, height - 25);
 
     setIsGenerating(false);
   };
