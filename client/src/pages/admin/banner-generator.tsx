@@ -1,9 +1,10 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Download, Image, RefreshCw, Trash2, Palette } from "lucide-react";
+import { Slider } from "@/components/ui/slider";
+import { Download, Image, RefreshCw, Trash2, Palette, ZoomIn, ZoomOut, Move } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 
@@ -63,6 +64,13 @@ export default function BannerGenerator() {
   const [isGenerating, setIsGenerating] = useState(false);
   const [selectedTemplate, setSelectedTemplate] = useState<TemplateStyle>("royal-blue");
   const fileInputRef = useRef<HTMLInputElement>(null);
+  
+  // Image positioning and zoom state
+  const [imageOffset, setImageOffset] = useState({ x: 0, y: 0 });
+  const [imageZoom, setImageZoom] = useState(100);
+  const [isDragging, setIsDragging] = useState(false);
+  const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
+  const previewContainerRef = useRef<HTMLDivElement>(null);
 
   const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -85,9 +93,39 @@ export default function BannerGenerator() {
 
   const clearPhoto = () => {
     setDonorPhoto(null);
+    setImageOffset({ x: 0, y: 0 });
+    setImageZoom(100);
     if (fileInputRef.current) {
       fileInputRef.current.value = "";
     }
+  };
+
+  // Drag handlers for image positioning
+  const handleMouseDown = useCallback((e: React.MouseEvent) => {
+    if (!donorPhoto) return;
+    setIsDragging(true);
+    setDragStart({ x: e.clientX - imageOffset.x, y: e.clientY - imageOffset.y });
+  }, [donorPhoto, imageOffset]);
+
+  const handleMouseMove = useCallback((e: React.MouseEvent) => {
+    if (!isDragging) return;
+    setImageOffset({
+      x: e.clientX - dragStart.x,
+      y: e.clientY - dragStart.y
+    });
+  }, [isDragging, dragStart]);
+
+  const handleMouseUp = useCallback(() => {
+    setIsDragging(false);
+  }, []);
+
+  const handleZoomChange = (value: number[]) => {
+    setImageZoom(value[0]);
+  };
+
+  const resetImagePosition = () => {
+    setImageOffset({ x: 0, y: 0 });
+    setImageZoom(100);
   };
 
   const drawBanner = async () => {
@@ -149,19 +187,28 @@ export default function BannerGenerator() {
         const imgAspect = img.width / img.height;
         const areaAspect = photoAreaWidth / photoAreaHeight;
         
-        let drawWidth, drawHeight, drawX, drawY;
+        let baseWidth, baseHeight, baseX, baseY;
         
         if (imgAspect > areaAspect) {
-          drawHeight = photoAreaHeight;
-          drawWidth = drawHeight * imgAspect;
-          drawX = photoAreaX + (photoAreaWidth - drawWidth) / 2;
-          drawY = photoAreaY;
+          baseHeight = photoAreaHeight;
+          baseWidth = baseHeight * imgAspect;
+          baseX = photoAreaX + (photoAreaWidth - baseWidth) / 2;
+          baseY = photoAreaY;
         } else {
-          drawWidth = photoAreaWidth;
-          drawHeight = drawWidth / imgAspect;
-          drawX = photoAreaX;
-          drawY = photoAreaY + (photoAreaHeight - drawHeight) / 2;
+          baseWidth = photoAreaWidth;
+          baseHeight = baseWidth / imgAspect;
+          baseX = photoAreaX;
+          baseY = photoAreaY + (photoAreaHeight - baseHeight) / 2;
         }
+
+        // Apply zoom and offset
+        const zoomFactor = imageZoom / 100;
+        const drawWidth = baseWidth * zoomFactor;
+        const drawHeight = baseHeight * zoomFactor;
+        const centerX = photoAreaX + photoAreaWidth / 2;
+        const centerY = photoAreaY + photoAreaHeight / 2;
+        const drawX = centerX - (drawWidth / 2) + (imageOffset.x * 2);
+        const drawY = centerY - (drawHeight / 2) + (imageOffset.y * 2);
 
         ctx.save();
         ctx.beginPath();
@@ -398,13 +445,15 @@ export default function BannerGenerator() {
 
   useEffect(() => {
     drawBanner();
-  }, [donorName, amount, location, donorPhoto, selectedTemplate]);
+  }, [donorName, amount, location, donorPhoto, selectedTemplate, imageOffset, imageZoom]);
 
   const clearAll = () => {
     setDonorName("");
     setAmount("");
     setLocation("");
     setDonorPhoto(null);
+    setImageOffset({ x: 0, y: 0 });
+    setImageZoom(100);
     if (fileInputRef.current) {
       fileInputRef.current.value = "";
     }
@@ -534,13 +583,98 @@ export default function BannerGenerator() {
                       </Button>
                     )}
                   </div>
+                  
                   {donorPhoto && (
-                    <div className="mt-2">
-                      <img
-                        src={donorPhoto}
-                        alt="Donor preview"
-                        className="w-32 h-32 object-cover rounded-lg border-4 border-amber-500 shadow-lg"
-                      />
+                    <div className="mt-4 p-4 bg-gray-100 rounded-lg border space-y-4">
+                      <div className="flex items-center justify-between">
+                        <Label className="text-sm font-medium flex items-center gap-2">
+                          <Move className="h-4 w-4" />
+                          ફોટો પોઝિશન સેટ કરો
+                        </Label>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={resetImagePosition}
+                          data-testid="button-reset-position"
+                        >
+                          રિસેટ
+                        </Button>
+                      </div>
+                      
+                      {/* Draggable preview area */}
+                      <div 
+                        ref={previewContainerRef}
+                        className="relative w-full h-48 bg-gray-800 rounded-lg overflow-hidden cursor-move border-2 border-dashed border-gray-400"
+                        onMouseDown={handleMouseDown}
+                        onMouseMove={handleMouseMove}
+                        onMouseUp={handleMouseUp}
+                        onMouseLeave={handleMouseUp}
+                        data-testid="photo-drag-area"
+                      >
+                        <div 
+                          className="absolute inset-0 flex items-center justify-center"
+                          style={{
+                            transform: `translate(${imageOffset.x}px, ${imageOffset.y}px) scale(${imageZoom / 100})`,
+                            transition: isDragging ? 'none' : 'transform 0.1s ease-out'
+                          }}
+                        >
+                          <img
+                            src={donorPhoto}
+                            alt="Donor preview"
+                            className="max-w-none"
+                            style={{ 
+                              width: 'auto',
+                              height: '180px',
+                              pointerEvents: 'none'
+                            }}
+                            draggable={false}
+                          />
+                        </div>
+                        <div className="absolute bottom-2 left-2 right-2 text-center text-white text-xs bg-black/50 rounded px-2 py-1">
+                          ફોટો ખેંચો અને છોડો / Drag to adjust
+                        </div>
+                      </div>
+
+                      {/* Zoom controls */}
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-between">
+                          <Label className="text-sm flex items-center gap-2">
+                            <ZoomIn className="h-4 w-4" />
+                            ઝૂમ: {imageZoom}%
+                          </Label>
+                          <div className="flex gap-1">
+                            <Button
+                              variant="outline"
+                              size="icon"
+                              className="h-7 w-7"
+                              onClick={() => setImageZoom(Math.max(50, imageZoom - 10))}
+                              disabled={imageZoom <= 50}
+                              data-testid="button-zoom-out"
+                            >
+                              <ZoomOut className="h-3 w-3" />
+                            </Button>
+                            <Button
+                              variant="outline"
+                              size="icon"
+                              className="h-7 w-7"
+                              onClick={() => setImageZoom(Math.min(200, imageZoom + 10))}
+                              disabled={imageZoom >= 200}
+                              data-testid="button-zoom-in"
+                            >
+                              <ZoomIn className="h-3 w-3" />
+                            </Button>
+                          </div>
+                        </div>
+                        <Slider
+                          value={[imageZoom]}
+                          onValueChange={handleZoomChange}
+                          min={50}
+                          max={200}
+                          step={5}
+                          className="w-full"
+                          data-testid="slider-zoom"
+                        />
+                      </div>
                     </div>
                   )}
                 </div>
