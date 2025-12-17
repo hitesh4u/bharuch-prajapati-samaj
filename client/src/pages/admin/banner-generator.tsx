@@ -141,10 +141,10 @@ export default function BannerGenerator() {
           img.src = donorPhoto;
         });
 
-        const photoAreaWidth = width * 0.65;
-        const photoAreaHeight = height - 160;
-        const photoAreaX = width - photoAreaWidth + 50;
-        const photoAreaY = 80;
+        const photoAreaWidth = width * 0.7;
+        const photoAreaHeight = height - 180;
+        const photoAreaX = width - photoAreaWidth;
+        const photoAreaY = 120;
 
         const imgAspect = img.width / img.height;
         const areaAspect = photoAreaWidth / photoAreaHeight;
@@ -163,44 +163,39 @@ export default function BannerGenerator() {
           drawY = photoAreaY + (photoAreaHeight - drawHeight) / 2;
         }
 
-        const offCanvas = document.createElement("canvas");
-        offCanvas.width = width;
-        offCanvas.height = height;
-        const offCtx = offCanvas.getContext("2d");
-        
-        if (offCtx) {
-          offCtx.drawImage(img, drawX, drawY, drawWidth, drawHeight);
-          
-          offCtx.globalCompositeOperation = "destination-in";
-          
-          const fadeGradient = offCtx.createLinearGradient(photoAreaX - 100, 0, photoAreaX + 200, 0);
-          fadeGradient.addColorStop(0, "rgba(0, 0, 0, 0)");
-          fadeGradient.addColorStop(0.3, "rgba(0, 0, 0, 0.3)");
-          fadeGradient.addColorStop(0.6, "rgba(0, 0, 0, 0.7)");
-          fadeGradient.addColorStop(1, "rgba(0, 0, 0, 1)");
-          offCtx.fillStyle = fadeGradient;
-          offCtx.fillRect(0, 0, width, height);
-          
-          const bottomFade = offCtx.createLinearGradient(0, height - 200, 0, height - 100);
-          bottomFade.addColorStop(0, "rgba(0, 0, 0, 1)");
-          bottomFade.addColorStop(1, "rgba(0, 0, 0, 0.3)");
-          offCtx.globalCompositeOperation = "destination-in";
-          offCtx.fillStyle = bottomFade;
-          offCtx.fillRect(0, height - 200, width, 200);
-          
-          ctx.drawImage(offCanvas, 0, 0);
-        }
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(photoAreaX, photoAreaY, photoAreaWidth, photoAreaHeight);
+        ctx.clip();
+        ctx.drawImage(img, drawX, drawY, drawWidth, drawHeight);
+        ctx.restore();
+
+        const fadeWidth = 250;
+        const fadeGradient = ctx.createLinearGradient(photoAreaX, 0, photoAreaX + fadeWidth, 0);
+        fadeGradient.addColorStop(0, template.gradient[2]);
+        fadeGradient.addColorStop(0.4, template.gradient[2] + "cc");
+        fadeGradient.addColorStop(0.7, template.gradient[3] + "66");
+        fadeGradient.addColorStop(1, "transparent");
+        ctx.fillStyle = fadeGradient;
+        ctx.fillRect(photoAreaX, photoAreaY, fadeWidth, photoAreaHeight);
+
+        const topFade = ctx.createLinearGradient(0, photoAreaY, 0, photoAreaY + 80);
+        topFade.addColorStop(0, template.gradient[1]);
+        topFade.addColorStop(1, "transparent");
+        ctx.fillStyle = topFade;
+        ctx.fillRect(photoAreaX, photoAreaY, photoAreaWidth, 80);
+
       } catch (error) {
         console.error("Error loading donor photo:", error);
       }
     } else {
       ctx.fillStyle = "rgba(255, 255, 255, 0.05)";
-      ctx.fillRect(width * 0.4, 100, width * 0.55, height - 280);
+      ctx.fillRect(width * 0.35, 130, width * 0.6, height - 320);
       
       ctx.font = "28px 'Noto Sans Gujarati', sans-serif";
       ctx.fillStyle = "rgba(255, 255, 255, 0.3)";
       ctx.textAlign = "center";
-      ctx.fillText("દાતાનો ફોટો અહીં દેખાશે", width * 0.68, height / 2);
+      ctx.fillText("દાતાનો ફોટો અહીં દેખાશે", width * 0.65, height / 2);
     }
 
     ctx.font = "bold 40px 'Noto Sans Gujarati', sans-serif";
