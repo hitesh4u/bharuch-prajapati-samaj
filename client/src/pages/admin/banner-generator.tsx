@@ -246,12 +246,12 @@ export default function BannerGenerator() {
     ctx.fillStyle = "#ffffff";
     ctx.fillText("દાન રકમ :", 60, 370);
 
-    ctx.font = "bold 56px 'Noto Sans Gujarati', sans-serif";
+    ctx.font = "bold 72px 'Noto Sans Gujarati', sans-serif";
     ctx.fillStyle = template.accentColor;
     ctx.shadowColor = template.textGlow;
-    ctx.shadowBlur = 12;
+    ctx.shadowBlur = 15;
     const displayAmount = amount ? `₹ ${formatIndianNumber(amount)}` : "₹ {{AMOUNT}}";
-    ctx.fillText(displayAmount, 60, 440);
+    ctx.fillText(displayAmount, 60, 450);
     ctx.shadowBlur = 0;
 
     const bottomGradient = ctx.createLinearGradient(0, height - 160, 0, height);
