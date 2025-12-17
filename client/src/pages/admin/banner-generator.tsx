@@ -3,7 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Download, Upload, Image, RefreshCw, Trash2, Palette } from "lucide-react";
+import { Download, Image, RefreshCw, Trash2, Palette } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 
@@ -21,7 +21,7 @@ interface TemplateConfig {
 const templates: Record<TemplateStyle, TemplateConfig> = {
   "royal-blue": {
     name: "રોયલ બ્લૂ",
-    gradient: ["#0a1628", "#1e3a5f", "#2d5a87", "#4a8ab8", "#7db8d9"],
+    gradient: ["#0a1628", "#1e3a5f", "#2d5a87", "#4a8ab8", "#a8d4e6"],
     accentColor: "#ffd700",
     ribbonColors: ["#c9302c", "#e74c3c", "#c9302c"],
     textGlow: "rgba(255, 215, 0, 0.6)",
@@ -29,7 +29,7 @@ const templates: Record<TemplateStyle, TemplateConfig> = {
   },
   "golden-sunset": {
     name: "ગોલ્ડન સનસેટ",
-    gradient: ["#1a0a00", "#4a1a00", "#8b4513", "#cd853f", "#ffd700"],
+    gradient: ["#1a0a00", "#4a1a00", "#8b4513", "#cd853f", "#ffe4b5"],
     accentColor: "#ffffff",
     ribbonColors: ["#8b0000", "#b22222", "#8b0000"],
     textGlow: "rgba(255, 255, 255, 0.8)",
@@ -37,7 +37,7 @@ const templates: Record<TemplateStyle, TemplateConfig> = {
   },
   "elegant-purple": {
     name: "એલિગન્ટ પર્પલ",
-    gradient: ["#1a0a2e", "#2d1b4e", "#4a2c7a", "#6b3fa0", "#9b59b6"],
+    gradient: ["#1a0a2e", "#2d1b4e", "#4a2c7a", "#6b3fa0", "#d8bfd8"],
     accentColor: "#f1c40f",
     ribbonColors: ["#c0392b", "#e74c3c", "#c0392b"],
     textGlow: "rgba(241, 196, 15, 0.7)",
@@ -45,7 +45,7 @@ const templates: Record<TemplateStyle, TemplateConfig> = {
   },
   "festive-orange": {
     name: "ફેસ્ટિવ ઓરેન્જ",
-    gradient: ["#1a0500", "#4a1500", "#8b2500", "#d35400", "#e67e22"],
+    gradient: ["#1a0500", "#4a1500", "#8b2500", "#d35400", "#ffecd2"],
     accentColor: "#ecf0f1",
     ribbonColors: ["#16a085", "#1abc9c", "#16a085"],
     textGlow: "rgba(236, 240, 241, 0.8)",
@@ -113,105 +113,23 @@ export default function BannerGenerator() {
     ctx.fillStyle = gradient;
     ctx.fillRect(0, 0, width, height);
 
-    ctx.fillStyle = "rgba(255, 255, 255, 0.02)";
-    for (let i = 0; i < 80; i++) {
+    ctx.fillStyle = "rgba(255, 255, 255, 0.03)";
+    for (let i = 0; i < 100; i++) {
       const x = Math.random() * width;
       const y = Math.random() * height;
-      const size = Math.random() * 4 + 1;
+      const size = Math.random() * 3 + 1;
       ctx.beginPath();
       ctx.arc(x, y, size, 0, Math.PI * 2);
       ctx.fill();
     }
 
     for (let i = 0; i < 3; i++) {
-      ctx.strokeStyle = `rgba(255, 255, 255, ${0.03 - i * 0.01})`;
+      ctx.strokeStyle = `rgba(255, 255, 255, ${0.02 - i * 0.005})`;
       ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.arc(width / 2, height / 2, 300 + i * 100, 0, Math.PI * 2);
+      ctx.arc(width * 0.7, height * 0.5, 300 + i * 80, 0, Math.PI * 2);
       ctx.stroke();
     }
-
-    const shimmer = ctx.createLinearGradient(0, 0, width, 0);
-    shimmer.addColorStop(0, "rgba(255, 255, 255, 0)");
-    shimmer.addColorStop(0.5, "rgba(255, 255, 255, 0.05)");
-    shimmer.addColorStop(1, "rgba(255, 255, 255, 0)");
-    ctx.fillStyle = shimmer;
-    ctx.fillRect(0, 0, width, height);
-
-    ctx.font = "bold 44px 'Noto Sans Gujarati', sans-serif";
-    ctx.fillStyle = "#ffffff";
-    ctx.textAlign = "center";
-    ctx.shadowColor = "rgba(0, 0, 0, 0.5)";
-    ctx.shadowBlur = 8;
-    ctx.shadowOffsetX = 3;
-    ctx.shadowOffsetY = 3;
-    ctx.fillText("પ્રજાપતિ સમાજ એજ્યુકેશન એન્ડ ચેરીટેબલ ટ્રસ્ટ, ભરૂચ", width / 2, 55);
-    ctx.shadowBlur = 0;
-    ctx.shadowOffsetX = 0;
-    ctx.shadowOffsetY = 0;
-
-    const ribbonGradient = ctx.createLinearGradient(100, 80, width - 100, 140);
-    template.ribbonColors.forEach((color, index) => {
-      ribbonGradient.addColorStop(index / (template.ribbonColors.length - 1), color);
-    });
-    ctx.fillStyle = ribbonGradient;
-    
-    ctx.beginPath();
-    ctx.moveTo(100, 90);
-    ctx.lineTo(width - 100, 90);
-    ctx.lineTo(width - 80, 115);
-    ctx.lineTo(width - 100, 140);
-    ctx.lineTo(100, 140);
-    ctx.lineTo(120, 115);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.shadowColor = "rgba(0, 0, 0, 0.3)";
-    ctx.shadowBlur = 4;
-    ctx.font = "bold 26px 'Noto Sans Gujarati', sans-serif";
-    ctx.fillStyle = "#ffffff";
-    ctx.fillText("દાનની નિષ્ઠા – સમાજ માટે સેવા", width / 2, 125);
-    ctx.shadowBlur = 0;
-
-    ctx.font = "bold 68px 'Noto Sans Gujarati', sans-serif";
-    ctx.fillStyle = template.accentColor;
-    ctx.shadowColor = template.textGlow;
-    ctx.shadowBlur = 20;
-    ctx.fillText("અભિનંદન", width / 2, 210);
-    ctx.shadowBlur = 10;
-    ctx.fillText("અભિનંદન", width / 2, 210);
-    ctx.shadowBlur = 0;
-
-    drawTrophy(ctx, 60, 140, 100, template.accentColor);
-
-    ctx.font = "bold 32px 'Noto Sans Gujarati', sans-serif";
-    ctx.fillStyle = "#ffffff";
-    ctx.textAlign = "center";
-    ctx.fillText("દાન રકમ :", width / 2, 275);
-
-    ctx.font = "bold 60px 'Noto Sans Gujarati', sans-serif";
-    ctx.fillStyle = template.accentColor;
-    ctx.shadowColor = template.textGlow;
-    ctx.shadowBlur = 15;
-    const displayAmount = amount ? `₹ ${formatIndianNumber(amount)}` : "₹ {{AMOUNT}}";
-    ctx.fillText(displayAmount, width / 2, 340);
-    ctx.shadowBlur = 0;
-
-    const photoSize = 520;
-    const photoX = (width - photoSize) / 2;
-    const photoY = 360;
-
-    const photoGlow = ctx.createRadialGradient(
-      width / 2, photoY + photoSize / 2, photoSize / 2 - 20,
-      width / 2, photoY + photoSize / 2, photoSize / 2 + 40
-    );
-    photoGlow.addColorStop(0, "rgba(255, 215, 0, 0.3)");
-    photoGlow.addColorStop(0.5, "rgba(255, 215, 0, 0.1)");
-    photoGlow.addColorStop(1, "rgba(255, 215, 0, 0)");
-    ctx.fillStyle = photoGlow;
-    ctx.beginPath();
-    ctx.arc(width / 2, photoY + photoSize / 2, photoSize / 2 + 40, 0, Math.PI * 2);
-    ctx.fill();
 
     if (donorPhoto) {
       try {
@@ -223,92 +141,155 @@ export default function BannerGenerator() {
           img.src = donorPhoto;
         });
 
-        ctx.save();
+        const photoAreaWidth = width * 0.65;
+        const photoAreaHeight = height - 160;
+        const photoAreaX = width - photoAreaWidth + 50;
+        const photoAreaY = 80;
+
+        const imgAspect = img.width / img.height;
+        const areaAspect = photoAreaWidth / photoAreaHeight;
         
-        ctx.shadowColor = "rgba(0, 0, 0, 0.5)";
-        ctx.shadowBlur = 25;
-        ctx.shadowOffsetX = 0;
-        ctx.shadowOffsetY = 10;
+        let drawWidth, drawHeight, drawX, drawY;
+        
+        if (imgAspect > areaAspect) {
+          drawHeight = photoAreaHeight;
+          drawWidth = drawHeight * imgAspect;
+          drawX = photoAreaX + (photoAreaWidth - drawWidth) / 2;
+          drawY = photoAreaY;
+        } else {
+          drawWidth = photoAreaWidth;
+          drawHeight = drawWidth / imgAspect;
+          drawX = photoAreaX;
+          drawY = photoAreaY + (photoAreaHeight - drawHeight) / 2;
+        }
 
-        ctx.beginPath();
-        ctx.arc(photoX + photoSize / 2, photoY + photoSize / 2, photoSize / 2, 0, Math.PI * 2);
-        ctx.closePath();
-        ctx.clip();
-
-        const scale = Math.max(photoSize / img.width, photoSize / img.height);
-        const scaledWidth = img.width * scale;
-        const scaledHeight = img.height * scale;
-        const offsetX = photoX + (photoSize - scaledWidth) / 2;
-        const offsetY = photoY + (photoSize - scaledHeight) / 2;
-
-        ctx.drawImage(img, offsetX, offsetY, scaledWidth, scaledHeight);
-        ctx.restore();
-
-        for (let i = 3; i >= 0; i--) {
-          const borderGradient = ctx.createLinearGradient(photoX, photoY, photoX + photoSize, photoY + photoSize);
-          borderGradient.addColorStop(0, template.accentColor);
-          borderGradient.addColorStop(0.25, "#ffffff");
-          borderGradient.addColorStop(0.5, template.accentColor);
-          borderGradient.addColorStop(0.75, "#ffffff");
-          borderGradient.addColorStop(1, template.accentColor);
+        const offCanvas = document.createElement("canvas");
+        offCanvas.width = width;
+        offCanvas.height = height;
+        const offCtx = offCanvas.getContext("2d");
+        
+        if (offCtx) {
+          offCtx.drawImage(img, drawX, drawY, drawWidth, drawHeight);
           
-          ctx.strokeStyle = i === 0 ? borderGradient : `rgba(255, 215, 0, ${0.3 - i * 0.08})`;
-          ctx.lineWidth = i === 0 ? 8 : 2;
-          ctx.beginPath();
-          ctx.arc(photoX + photoSize / 2, photoY + photoSize / 2, photoSize / 2 + 4 + i * 8, 0, Math.PI * 2);
-          ctx.stroke();
+          offCtx.globalCompositeOperation = "destination-in";
+          
+          const fadeGradient = offCtx.createLinearGradient(photoAreaX - 100, 0, photoAreaX + 200, 0);
+          fadeGradient.addColorStop(0, "rgba(0, 0, 0, 0)");
+          fadeGradient.addColorStop(0.3, "rgba(0, 0, 0, 0.3)");
+          fadeGradient.addColorStop(0.6, "rgba(0, 0, 0, 0.7)");
+          fadeGradient.addColorStop(1, "rgba(0, 0, 0, 1)");
+          offCtx.fillStyle = fadeGradient;
+          offCtx.fillRect(0, 0, width, height);
+          
+          const bottomFade = offCtx.createLinearGradient(0, height - 200, 0, height - 100);
+          bottomFade.addColorStop(0, "rgba(0, 0, 0, 1)");
+          bottomFade.addColorStop(1, "rgba(0, 0, 0, 0.3)");
+          offCtx.globalCompositeOperation = "destination-in";
+          offCtx.fillStyle = bottomFade;
+          offCtx.fillRect(0, height - 200, width, 200);
+          
+          ctx.drawImage(offCanvas, 0, 0);
         }
       } catch (error) {
         console.error("Error loading donor photo:", error);
       }
     } else {
-      ctx.fillStyle = "rgba(255, 255, 255, 0.08)";
-      ctx.beginPath();
-      ctx.arc(width / 2, photoY + photoSize / 2, photoSize / 2, 0, Math.PI * 2);
-      ctx.fill();
-      
-      ctx.strokeStyle = template.accentColor;
-      ctx.lineWidth = 4;
-      ctx.setLineDash([15, 10]);
-      ctx.stroke();
-      ctx.setLineDash([]);
+      ctx.fillStyle = "rgba(255, 255, 255, 0.05)";
+      ctx.fillRect(width * 0.4, 100, width * 0.55, height - 280);
       
       ctx.font = "28px 'Noto Sans Gujarati', sans-serif";
-      ctx.fillStyle = "rgba(255, 255, 255, 0.6)";
-      ctx.fillText("દાતાનો ફોટો અપલોડ કરો", width / 2, photoY + photoSize / 2 + 10);
+      ctx.fillStyle = "rgba(255, 255, 255, 0.3)";
+      ctx.textAlign = "center";
+      ctx.fillText("દાતાનો ફોટો અહીં દેખાશે", width * 0.68, height / 2);
     }
 
-    const bottomGradient = ctx.createLinearGradient(0, height - 180, 0, height);
+    ctx.font = "bold 40px 'Noto Sans Gujarati', sans-serif";
+    ctx.fillStyle = "#ffffff";
+    ctx.textAlign = "center";
+    ctx.shadowColor = "rgba(0, 0, 0, 0.5)";
+    ctx.shadowBlur = 8;
+    ctx.shadowOffsetX = 2;
+    ctx.shadowOffsetY = 2;
+    ctx.fillText("પ્રજાપતિ સમાજ એજ્યુકેશન એન્ડ ચેરીટેબલ ટ્રસ્ટ, ભરૂચ", width / 2, 50);
+    ctx.shadowBlur = 0;
+    ctx.shadowOffsetX = 0;
+    ctx.shadowOffsetY = 0;
+
+    const ribbonGradient = ctx.createLinearGradient(100, 70, width - 100, 110);
+    template.ribbonColors.forEach((color, index) => {
+      ribbonGradient.addColorStop(index / (template.ribbonColors.length - 1), color);
+    });
+    ctx.fillStyle = ribbonGradient;
+    
+    ctx.beginPath();
+    ctx.moveTo(100, 75);
+    ctx.lineTo(width - 100, 75);
+    ctx.lineTo(width - 80, 95);
+    ctx.lineTo(width - 100, 115);
+    ctx.lineTo(100, 115);
+    ctx.lineTo(120, 95);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.font = "bold 22px 'Noto Sans Gujarati', sans-serif";
+    ctx.fillStyle = "#ffffff";
+    ctx.textAlign = "center";
+    ctx.fillText("દાનની નિષ્ઠા – સમાજ માટે સેવા", width / 2, 102);
+
+    ctx.textAlign = "left";
+    
+    ctx.font = "bold 64px 'Noto Sans Gujarati', sans-serif";
+    ctx.fillStyle = template.accentColor;
+    ctx.shadowColor = template.textGlow;
+    ctx.shadowBlur = 15;
+    ctx.fillText("અભિનંદન", 60, 200);
+    ctx.shadowBlur = 0;
+
+    drawTrophy(ctx, 60, 230, 100, template.accentColor);
+
+    ctx.font = "bold 32px 'Noto Sans Gujarati', sans-serif";
+    ctx.fillStyle = "#ffffff";
+    ctx.fillText("દાન રકમ :", 60, 370);
+
+    ctx.font = "bold 56px 'Noto Sans Gujarati', sans-serif";
+    ctx.fillStyle = template.accentColor;
+    ctx.shadowColor = template.textGlow;
+    ctx.shadowBlur = 12;
+    const displayAmount = amount ? `₹ ${formatIndianNumber(amount)}` : "₹ {{AMOUNT}}";
+    ctx.fillText(displayAmount, 60, 440);
+    ctx.shadowBlur = 0;
+
+    const bottomGradient = ctx.createLinearGradient(0, height - 160, 0, height);
     template.bottomColors.forEach((color, index) => {
       bottomGradient.addColorStop(index / (template.bottomColors.length - 1), color);
     });
     ctx.fillStyle = bottomGradient;
-    ctx.fillRect(0, height - 180, width, 180);
+    ctx.fillRect(0, height - 160, width, 160);
 
     ctx.strokeStyle = template.accentColor;
-    ctx.lineWidth = 3;
+    ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.moveTo(50, height - 180);
-    ctx.lineTo(width - 50, height - 180);
+    ctx.moveTo(0, height - 160);
+    ctx.lineTo(width, height - 160);
     ctx.stroke();
 
+    ctx.textAlign = "center";
     ctx.font = "bold 48px 'Noto Sans Gujarati', sans-serif";
     ctx.fillStyle = "#ffffff";
-    ctx.textAlign = "center";
     ctx.shadowColor = "rgba(0, 0, 0, 0.4)";
     ctx.shadowBlur = 6;
     const displayName = donorName || "{{DONOR_NAME}}";
-    ctx.fillText(displayName, width / 2, height - 110);
+    ctx.fillText(displayName, width / 2, height - 95);
     ctx.shadowBlur = 0;
 
     ctx.font = "28px 'Noto Sans Gujarati', sans-serif";
     ctx.fillStyle = template.accentColor;
     const displayLocation = location ? `— ${location} —` : "— {{LOCATION}} —";
-    ctx.fillText(displayLocation, width / 2, height - 65);
+    ctx.fillText(displayLocation, width / 2, height - 50);
 
-    ctx.font = "22px 'Noto Sans Gujarati', sans-serif";
+    ctx.font = "20px 'Noto Sans Gujarati', sans-serif";
     ctx.fillStyle = "#ffffff";
-    ctx.fillText("સમાજના વિકાસ માટે આપના મૂલ્યવાન દાન બદલ દિલથી આભાર", width / 2, height - 25);
+    ctx.fillText("સમાજના વિકાસ માટે આપના મૂલ્યવાન દાન બદલ દિલથી આભાર", width / 2, height - 15);
 
     setIsGenerating(false);
   };
@@ -537,7 +518,7 @@ export default function BannerGenerator() {
                 </div>
 
                 <div className="space-y-2">
-                  <Label>દાતાનો ફોટો (મોટો દેખાશે)</Label>
+                  <Label>દાતાનો ફોટો (મોટો દેખાશે - બેકગ્રાઉન્ડ સાથે ભળી જશે)</Label>
                   <div className="flex gap-2">
                     <Input
                       ref={fileInputRef}
@@ -563,7 +544,7 @@ export default function BannerGenerator() {
                       <img
                         src={donorPhoto}
                         alt="Donor preview"
-                        className="w-28 h-28 object-cover rounded-full border-4 border-amber-500 shadow-lg"
+                        className="w-32 h-32 object-cover rounded-lg border-4 border-amber-500 shadow-lg"
                       />
                     </div>
                   )}
