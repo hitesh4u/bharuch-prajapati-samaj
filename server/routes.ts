@@ -4031,6 +4031,70 @@ app.post("/api/payments/manual-update/:profileId", async (req, res) => {
     }
   });
 
+  // Background removal API endpoint
+  app.post("/api/remove-background", upload.single("image"), async (req, res) => {
+    if (!req.isAuthenticated() || req.user?.role !== "admin") {
+      return res.status(403).json({ error: "Admin access required" });
+    }
+
+    const apiKey = process.env.REMOVE_BG_API_KEY;
+    if (!apiKey) {
+      return res.status(400).json({ 
+        error: "Background removal API key not configured",
+        message: "REMOVE_BG_API_KEY secret is required. Get an API key from remove.bg"
+      });
+    }
+
+    if (!req.file) {
+      return res.status(400).json({ error: "No image file provided" });
+    }
+
+    try {
+      const FormData = (await import("form-data")).default;
+      const fetch = (await import("node-fetch")).default;
+      
+      const formData = new FormData();
+      formData.append("image_file", req.file.buffer, {
+        filename: req.file.originalname,
+        contentType: req.file.mimetype,
+      });
+      formData.append("size", "auto");
+
+      const response = await fetch("https://api.remove.bg/v1.0/removebg", {
+        method: "POST",
+        headers: {
+          "X-Api-Key": apiKey,
+        },
+        body: formData as any,
+      });
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error("Remove.bg API error:", errorText);
+        
+        let userMessage = "બેકગ્રાઉન્ડ દૂર કરવામાં નિષ્ફળ. કૃપા કરીને ફરી પ્રયાસ કરો.";
+        if (response.status === 402) {
+          userMessage = "API ક્રેડિટ્સ સમાપ્ત થઈ ગયા છે. કૃપા કરીને એડમિનનો સંપર્ક કરો.";
+        } else if (response.status === 401 || response.status === 403) {
+          userMessage = "API કી અમાન્ય છે. કૃપા કરીને એડમિનનો સંપર્ક કરો.";
+        }
+        
+        return res.status(response.status).json({ 
+          error: userMessage,
+          message: userMessage
+        });
+      }
+
+      const buffer = await response.buffer();
+      const base64Image = `data:image/png;base64,${buffer.toString("base64")}`;
+      
+      res.json({ image: base64Image });
+    } catch (error) {
+      console.error("Error removing background:", error);
+      res.status(500).json({ error: "Failed to remove background" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

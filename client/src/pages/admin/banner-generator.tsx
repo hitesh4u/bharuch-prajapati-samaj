@@ -4,11 +4,22 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
-import { Download, Image, RefreshCw, Trash2, Palette, ZoomIn, ZoomOut, Move } from "lucide-react";
+import { Download, Image, RefreshCw, Trash2, Palette, ZoomIn, ZoomOut, Move, Loader2, Scissors } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { ScrollArea } from "@/components/ui/scroll-area";
 
-type TemplateStyle = "royal-blue" | "golden-sunset" | "elegant-purple" | "festive-orange";
+type TemplateStyle = 
+  | "blue-light-blue" 
+  | "navy-gold" 
+  | "teal-mint" 
+  | "purple-lavender" 
+  | "maroon-peach"
+  | "dark-green-light"
+  | "grey-blue"
+  | "cream-gold"
+  | "orange-yellow"
+  | "blue-white";
 
 interface TemplateConfig {
   name: string;
@@ -20,37 +31,85 @@ interface TemplateConfig {
 }
 
 const templates: Record<TemplateStyle, TemplateConfig> = {
-  "royal-blue": {
-    name: "રોયલ બ્લૂ",
-    gradient: ["#0a1628", "#1e3a5f", "#2d5a87", "#4a8ab8", "#a8d4e6"],
+  "blue-light-blue": {
+    name: "બ્લૂ → લાઇટ બ્લૂ",
+    gradient: ["#1a3a5c", "#2563eb", "#3b82f6", "#60a5fa", "#bfdbfe"],
     accentColor: "#ffd700",
     ribbonColors: ["#c9302c", "#e74c3c", "#c9302c"],
     textGlow: "rgba(255, 215, 0, 0.6)",
-    bottomColors: ["rgba(139, 69, 19, 0.95)", "rgba(180, 100, 50, 1)", "rgba(139, 69, 19, 1)"],
+    bottomColors: ["rgba(30, 58, 95, 0.95)", "rgba(37, 99, 235, 0.9)", "rgba(30, 58, 95, 1)"],
   },
-  "golden-sunset": {
-    name: "ગોલ્ડન સનસેટ",
-    gradient: ["#1a0a00", "#4a1a00", "#8b4513", "#cd853f", "#ffe4b5"],
+  "navy-gold": {
+    name: "નેવી → ગોલ્ડ",
+    gradient: ["#0a1929", "#1e3a5f", "#2d4a6f", "#1e3a5f", "#0a1929"],
+    accentColor: "#ffd700",
+    ribbonColors: ["#b8860b", "#daa520", "#b8860b"],
+    textGlow: "rgba(255, 215, 0, 0.8)",
+    bottomColors: ["rgba(184, 134, 11, 0.95)", "rgba(218, 165, 32, 1)", "rgba(184, 134, 11, 1)"],
+  },
+  "teal-mint": {
+    name: "ટીલ → મિન્ટ",
+    gradient: ["#0d4f4f", "#0f766e", "#14b8a6", "#5eead4", "#ccfbf1"],
     accentColor: "#ffffff",
-    ribbonColors: ["#8b0000", "#b22222", "#8b0000"],
+    ribbonColors: ["#0891b2", "#06b6d4", "#0891b2"],
     textGlow: "rgba(255, 255, 255, 0.8)",
-    bottomColors: ["rgba(0, 51, 102, 0.95)", "rgba(0, 76, 153, 1)", "rgba(0, 51, 102, 1)"],
+    bottomColors: ["rgba(15, 118, 110, 0.95)", "rgba(20, 184, 166, 0.9)", "rgba(15, 118, 110, 1)"],
   },
-  "elegant-purple": {
-    name: "એલિગન્ટ પર્પલ",
-    gradient: ["#1a0a2e", "#2d1b4e", "#4a2c7a", "#6b3fa0", "#d8bfd8"],
-    accentColor: "#f1c40f",
-    ribbonColors: ["#c0392b", "#e74c3c", "#c0392b"],
-    textGlow: "rgba(241, 196, 15, 0.7)",
-    bottomColors: ["rgba(44, 62, 80, 0.95)", "rgba(52, 73, 94, 1)", "rgba(44, 62, 80, 1)"],
+  "purple-lavender": {
+    name: "પર્પલ → લેવેન્ડર",
+    gradient: ["#2e1065", "#581c87", "#7c3aed", "#a78bfa", "#e9d5ff"],
+    accentColor: "#fbbf24",
+    ribbonColors: ["#be185d", "#ec4899", "#be185d"],
+    textGlow: "rgba(251, 191, 36, 0.7)",
+    bottomColors: ["rgba(88, 28, 135, 0.95)", "rgba(124, 58, 237, 0.9)", "rgba(88, 28, 135, 1)"],
   },
-  "festive-orange": {
-    name: "ફેસ્ટિવ ઓરેન્જ",
-    gradient: ["#1a0500", "#4a1500", "#8b2500", "#d35400", "#ffecd2"],
-    accentColor: "#ecf0f1",
-    ribbonColors: ["#16a085", "#1abc9c", "#16a085"],
-    textGlow: "rgba(236, 240, 241, 0.8)",
-    bottomColors: ["rgba(22, 160, 133, 0.95)", "rgba(26, 188, 156, 1)", "rgba(22, 160, 133, 1)"],
+  "maroon-peach": {
+    name: "મરૂન → પીચ",
+    gradient: ["#450a0a", "#7f1d1d", "#b91c1c", "#f87171", "#fecaca"],
+    accentColor: "#fef3c7",
+    ribbonColors: ["#92400e", "#d97706", "#92400e"],
+    textGlow: "rgba(254, 243, 199, 0.8)",
+    bottomColors: ["rgba(146, 64, 14, 0.95)", "rgba(217, 119, 6, 0.9)", "rgba(146, 64, 14, 1)"],
+  },
+  "dark-green-light": {
+    name: "ડાર્ક ગ્રીન → લાઇટ",
+    gradient: ["#052e16", "#14532d", "#16a34a", "#4ade80", "#dcfce7"],
+    accentColor: "#fef08a",
+    ribbonColors: ["#166534", "#22c55e", "#166534"],
+    textGlow: "rgba(254, 240, 138, 0.7)",
+    bottomColors: ["rgba(22, 101, 52, 0.95)", "rgba(34, 197, 94, 0.9)", "rgba(22, 101, 52, 1)"],
+  },
+  "grey-blue": {
+    name: "ગ્રે → બ્લૂ",
+    gradient: ["#1f2937", "#374151", "#4b5563", "#64748b", "#94a3b8"],
+    accentColor: "#38bdf8",
+    ribbonColors: ["#1e40af", "#3b82f6", "#1e40af"],
+    textGlow: "rgba(56, 189, 248, 0.7)",
+    bottomColors: ["rgba(30, 64, 175, 0.95)", "rgba(59, 130, 246, 0.9)", "rgba(30, 64, 175, 1)"],
+  },
+  "cream-gold": {
+    name: "ક્રીમ → ગોલ્ડ",
+    gradient: ["#78350f", "#92400e", "#b45309", "#d97706", "#fef3c7"],
+    accentColor: "#ffffff",
+    ribbonColors: ["#b45309", "#f59e0b", "#b45309"],
+    textGlow: "rgba(255, 255, 255, 0.8)",
+    bottomColors: ["rgba(120, 53, 15, 0.95)", "rgba(180, 83, 9, 0.9)", "rgba(120, 53, 15, 1)"],
+  },
+  "orange-yellow": {
+    name: "ઓરેન્જ → યલો",
+    gradient: ["#7c2d12", "#c2410c", "#ea580c", "#fb923c", "#fef3c7"],
+    accentColor: "#ffffff",
+    ribbonColors: ["#dc2626", "#f87171", "#dc2626"],
+    textGlow: "rgba(255, 255, 255, 0.8)",
+    bottomColors: ["rgba(194, 65, 12, 0.95)", "rgba(234, 88, 12, 0.9)", "rgba(194, 65, 12, 1)"],
+  },
+  "blue-white": {
+    name: "બ્લૂ → વ્હાઇટ",
+    gradient: ["#1e3a8a", "#2563eb", "#60a5fa", "#bfdbfe", "#f0f9ff"],
+    accentColor: "#1e3a8a",
+    ribbonColors: ["#1e40af", "#3b82f6", "#1e40af"],
+    textGlow: "rgba(30, 58, 138, 0.7)",
+    bottomColors: ["rgba(30, 58, 138, 0.95)", "rgba(37, 99, 235, 0.9)", "rgba(30, 58, 138, 1)"],
   },
 };
 
@@ -62,7 +121,7 @@ export default function BannerGenerator() {
   const [location, setLocation] = useState("");
   const [donorPhoto, setDonorPhoto] = useState<string | null>(null);
   const [isGenerating, setIsGenerating] = useState(false);
-  const [selectedTemplate, setSelectedTemplate] = useState<TemplateStyle>("royal-blue");
+  const [selectedTemplate, setSelectedTemplate] = useState<TemplateStyle>("blue-light-blue");
   const fileInputRef = useRef<HTMLInputElement>(null);
   
   // Image positioning and zoom state
@@ -71,6 +130,12 @@ export default function BannerGenerator() {
   const [isDragging, setIsDragging] = useState(false);
   const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
   const previewContainerRef = useRef<HTMLDivElement>(null);
+  
+  // Background removal state
+  const [originalPhoto, setOriginalPhoto] = useState<string | null>(null);
+  const [uploadedFile, setUploadedFile] = useState<File | null>(null);
+  const [isRemovingBackground, setIsRemovingBackground] = useState(false);
+  const [removeBackground, setRemoveBackground] = useState(false);
 
   const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -83,16 +148,68 @@ export default function BannerGenerator() {
         });
         return;
       }
+      setUploadedFile(file);
       const reader = new FileReader();
       reader.onload = (event) => {
-        setDonorPhoto(event.target?.result as string);
+        const photoData = event.target?.result as string;
+        setDonorPhoto(photoData);
+        setOriginalPhoto(photoData);
+        setRemoveBackground(false);
       };
       reader.readAsDataURL(file);
     }
   };
 
+  const handleRemoveBackground = async () => {
+    if (!originalPhoto || !uploadedFile) return;
+    
+    setIsRemovingBackground(true);
+    try {
+      const formData = new FormData();
+      formData.append("image", uploadedFile);
+      
+      const response = await fetch("/api/remove-background", {
+        method: "POST",
+        body: formData,
+        credentials: "include",
+      });
+      
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.message || error.error || "Background removal failed");
+      }
+      
+      const data = await response.json();
+      setDonorPhoto(data.image);
+      setRemoveBackground(true);
+      toast({
+        title: "બેકગ્રાઉન્ડ દૂર થયું",
+        description: "ફોટોનું બેકગ્રાઉન્ડ સફળતાપૂર્વક દૂર થયું છે",
+      });
+    } catch (error: any) {
+      console.error("Background removal error:", error);
+      toast({
+        title: "બેકગ્રાઉન્ડ દૂર કરવામાં નિષ્ફળ",
+        description: error.message || "કૃપા કરીને ફરી પ્રયાસ કરો",
+        variant: "destructive",
+      });
+    } finally {
+      setIsRemovingBackground(false);
+    }
+  };
+
+  const restoreOriginalPhoto = () => {
+    if (originalPhoto) {
+      setDonorPhoto(originalPhoto);
+      setRemoveBackground(false);
+    }
+  };
+
   const clearPhoto = () => {
     setDonorPhoto(null);
+    setOriginalPhoto(null);
+    setUploadedFile(null);
+    setRemoveBackground(false);
     setImageOffset({ x: 0, y: 0 });
     setImageZoom(100);
     if (fileInputRef.current) {
@@ -452,6 +569,9 @@ export default function BannerGenerator() {
     setAmount("");
     setLocation("");
     setDonorPhoto(null);
+    setOriginalPhoto(null);
+    setUploadedFile(null);
+    setRemoveBackground(false);
     setImageOffset({ x: 0, y: 0 });
     setImageZoom(100);
     if (fileInputRef.current) {
@@ -481,12 +601,13 @@ export default function BannerGenerator() {
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <RadioGroup
-                  value={selectedTemplate}
-                  onValueChange={(value) => setSelectedTemplate(value as TemplateStyle)}
-                  className="grid grid-cols-2 gap-3"
-                >
-                  {Object.entries(templates).map(([key, config]) => (
+                <ScrollArea className="h-[280px] pr-4">
+                  <RadioGroup
+                    value={selectedTemplate}
+                    onValueChange={(value) => setSelectedTemplate(value as TemplateStyle)}
+                    className="grid grid-cols-2 gap-3"
+                  >
+                    {Object.entries(templates).map(([key, config]) => (
                     <div key={key} className="relative">
                       <RadioGroupItem
                         value={key}
@@ -512,7 +633,8 @@ export default function BannerGenerator() {
                       </Label>
                     </div>
                   ))}
-                </RadioGroup>
+                  </RadioGroup>
+                </ScrollArea>
               </CardContent>
             </Card>
 
@@ -583,6 +705,45 @@ export default function BannerGenerator() {
                       </Button>
                     )}
                   </div>
+                  
+                  {/* Background Removal Controls */}
+                  {donorPhoto && (
+                    <div className="flex gap-2 mt-3">
+                      {!removeBackground ? (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={handleRemoveBackground}
+                          disabled={isRemovingBackground}
+                          className="flex-1"
+                          data-testid="button-remove-bg"
+                        >
+                          {isRemovingBackground ? (
+                            <>
+                              <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                              બેકગ્રાઉન્ડ દૂર કરી રહ્યા છે...
+                            </>
+                          ) : (
+                            <>
+                              <Scissors className="h-4 w-4 mr-2" />
+                              બેકગ્રાઉન્ડ દૂર કરો
+                            </>
+                          )}
+                        </Button>
+                      ) : (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={restoreOriginalPhoto}
+                          className="flex-1"
+                          data-testid="button-restore-bg"
+                        >
+                          <RefreshCw className="h-4 w-4 mr-2" />
+                          ઓરિજિનલ ફોટો પાછો મૂકો
+                        </Button>
+                      )}
+                    </div>
+                  )}
                   
                   {donorPhoto && (
                     <div className="mt-4 p-4 bg-gray-100 rounded-lg border space-y-4">
