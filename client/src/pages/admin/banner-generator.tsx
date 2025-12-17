@@ -9,107 +9,130 @@ import { useToast } from "@/hooks/use-toast";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { ScrollArea } from "@/components/ui/scroll-area";
 
+// Import background images
+import blueWhiteBg from "@/assets/backgrounds/blue_white_cloud_gradient.png";
+import mintGreenBg from "@/assets/backgrounds/mint_green_white_gradient.png";
+import lavenderBg from "@/assets/backgrounds/lavender_white_elegant_gradient.png";
+import creamGoldBg from "@/assets/backgrounds/cream_gold_traditional_gradient.png";
+import peachWhiteBg from "@/assets/backgrounds/peach_white_warm_gradient.png";
+import beigeSkyBlueBg from "@/assets/backgrounds/beige_sky_blue_gradient.png";
+import saffronCreamBg from "@/assets/backgrounds/saffron_cream_indian_gradient.png";
+import tealWhiteBg from "@/assets/backgrounds/teal_white_modern_gradient.png";
+import greyWhiteBg from "@/assets/backgrounds/grey_white_clean_gradient.png";
+import roseGoldBg from "@/assets/backgrounds/rose_gold_cream_luxury.png";
+
 type TemplateStyle = 
-  | "blue-light-blue" 
-  | "navy-gold" 
-  | "teal-mint" 
-  | "purple-lavender" 
-  | "maroon-peach"
-  | "dark-green-light"
-  | "grey-blue"
-  | "cream-gold"
-  | "orange-yellow"
-  | "blue-white";
+  | "blue-white" 
+  | "mint-green" 
+  | "lavender" 
+  | "cream-gold" 
+  | "peach-white"
+  | "beige-sky-blue"
+  | "saffron-cream"
+  | "teal-white"
+  | "grey-white"
+  | "rose-gold";
 
 interface TemplateConfig {
   name: string;
-  gradient: string[];
+  backgroundImage: string;
+  textColor: string;
   accentColor: string;
   ribbonColors: string[];
-  textGlow: string;
   bottomColors: string[];
+  previewGradient: string[];
 }
 
 const templates: Record<TemplateStyle, TemplateConfig> = {
-  "blue-light-blue": {
-    name: "બ્લૂ → લાઇટ બ્લૂ",
-    gradient: ["#1a3a5c", "#2563eb", "#3b82f6", "#60a5fa", "#bfdbfe"],
-    accentColor: "#ffd700",
-    ribbonColors: ["#c9302c", "#e74c3c", "#c9302c"],
-    textGlow: "rgba(255, 215, 0, 0.6)",
-    bottomColors: ["rgba(30, 58, 95, 0.95)", "rgba(37, 99, 235, 0.9)", "rgba(30, 58, 95, 1)"],
-  },
-  "navy-gold": {
-    name: "નેવી → ગોલ્ડ",
-    gradient: ["#0a1929", "#1e3a5f", "#2d4a6f", "#1e3a5f", "#0a1929"],
-    accentColor: "#ffd700",
-    ribbonColors: ["#b8860b", "#daa520", "#b8860b"],
-    textGlow: "rgba(255, 215, 0, 0.8)",
-    bottomColors: ["rgba(184, 134, 11, 0.95)", "rgba(218, 165, 32, 1)", "rgba(184, 134, 11, 1)"],
-  },
-  "teal-mint": {
-    name: "ટીલ → મિન્ટ",
-    gradient: ["#0d4f4f", "#0f766e", "#14b8a6", "#5eead4", "#ccfbf1"],
-    accentColor: "#ffffff",
-    ribbonColors: ["#0891b2", "#06b6d4", "#0891b2"],
-    textGlow: "rgba(255, 255, 255, 0.8)",
-    bottomColors: ["rgba(15, 118, 110, 0.95)", "rgba(20, 184, 166, 0.9)", "rgba(15, 118, 110, 1)"],
-  },
-  "purple-lavender": {
-    name: "પર્પલ → લેવેન્ડર",
-    gradient: ["#2e1065", "#581c87", "#7c3aed", "#a78bfa", "#e9d5ff"],
-    accentColor: "#fbbf24",
-    ribbonColors: ["#be185d", "#ec4899", "#be185d"],
-    textGlow: "rgba(251, 191, 36, 0.7)",
-    bottomColors: ["rgba(88, 28, 135, 0.95)", "rgba(124, 58, 237, 0.9)", "rgba(88, 28, 135, 1)"],
-  },
-  "maroon-peach": {
-    name: "મરૂન → પીચ",
-    gradient: ["#450a0a", "#7f1d1d", "#b91c1c", "#f87171", "#fecaca"],
-    accentColor: "#fef3c7",
-    ribbonColors: ["#92400e", "#d97706", "#92400e"],
-    textGlow: "rgba(254, 243, 199, 0.8)",
-    bottomColors: ["rgba(146, 64, 14, 0.95)", "rgba(217, 119, 6, 0.9)", "rgba(146, 64, 14, 1)"],
-  },
-  "dark-green-light": {
-    name: "ડાર્ક ગ્રીન → લાઇટ",
-    gradient: ["#052e16", "#14532d", "#16a34a", "#4ade80", "#dcfce7"],
-    accentColor: "#fef08a",
-    ribbonColors: ["#166534", "#22c55e", "#166534"],
-    textGlow: "rgba(254, 240, 138, 0.7)",
-    bottomColors: ["rgba(22, 101, 52, 0.95)", "rgba(34, 197, 94, 0.9)", "rgba(22, 101, 52, 1)"],
-  },
-  "grey-blue": {
-    name: "ગ્રે → બ્લૂ",
-    gradient: ["#1f2937", "#374151", "#4b5563", "#64748b", "#94a3b8"],
-    accentColor: "#38bdf8",
+  "blue-white": {
+    name: "બ્લૂ + વ્હાઇટ",
+    backgroundImage: blueWhiteBg,
+    textColor: "#1e3a8a",
+    accentColor: "#1e40af",
     ribbonColors: ["#1e40af", "#3b82f6", "#1e40af"],
-    textGlow: "rgba(56, 189, 248, 0.7)",
-    bottomColors: ["rgba(30, 64, 175, 0.95)", "rgba(59, 130, 246, 0.9)", "rgba(30, 64, 175, 1)"],
+    bottomColors: ["rgba(30, 58, 138, 0.9)", "rgba(37, 99, 235, 0.85)", "rgba(30, 58, 138, 0.95)"],
+    previewGradient: ["#bfdbfe", "#60a5fa", "#3b82f6"],
+  },
+  "mint-green": {
+    name: "મિન્ટ ગ્રીન",
+    backgroundImage: mintGreenBg,
+    textColor: "#065f46",
+    accentColor: "#059669",
+    ribbonColors: ["#059669", "#10b981", "#059669"],
+    bottomColors: ["rgba(6, 95, 70, 0.9)", "rgba(16, 185, 129, 0.85)", "rgba(6, 95, 70, 0.95)"],
+    previewGradient: ["#a7f3d0", "#6ee7b7", "#34d399"],
+  },
+  "lavender": {
+    name: "લેવેન્ડર",
+    backgroundImage: lavenderBg,
+    textColor: "#5b21b6",
+    accentColor: "#7c3aed",
+    ribbonColors: ["#7c3aed", "#a78bfa", "#7c3aed"],
+    bottomColors: ["rgba(91, 33, 182, 0.9)", "rgba(124, 58, 237, 0.85)", "rgba(91, 33, 182, 0.95)"],
+    previewGradient: ["#e9d5ff", "#c4b5fd", "#a78bfa"],
   },
   "cream-gold": {
-    name: "ક્રીમ → ગોલ્ડ",
-    gradient: ["#78350f", "#92400e", "#b45309", "#d97706", "#fef3c7"],
-    accentColor: "#ffffff",
+    name: "ક્રીમ + ગોલ્ડ",
+    backgroundImage: creamGoldBg,
+    textColor: "#78350f",
+    accentColor: "#b45309",
     ribbonColors: ["#b45309", "#f59e0b", "#b45309"],
-    textGlow: "rgba(255, 255, 255, 0.8)",
-    bottomColors: ["rgba(120, 53, 15, 0.95)", "rgba(180, 83, 9, 0.9)", "rgba(120, 53, 15, 1)"],
+    bottomColors: ["rgba(120, 53, 15, 0.9)", "rgba(180, 83, 9, 0.85)", "rgba(120, 53, 15, 0.95)"],
+    previewGradient: ["#fef3c7", "#fcd34d", "#f59e0b"],
   },
-  "orange-yellow": {
-    name: "ઓરેન્જ → યલો",
-    gradient: ["#7c2d12", "#c2410c", "#ea580c", "#fb923c", "#fef3c7"],
-    accentColor: "#ffffff",
-    ribbonColors: ["#dc2626", "#f87171", "#dc2626"],
-    textGlow: "rgba(255, 255, 255, 0.8)",
-    bottomColors: ["rgba(194, 65, 12, 0.95)", "rgba(234, 88, 12, 0.9)", "rgba(194, 65, 12, 1)"],
+  "peach-white": {
+    name: "પીચ + વ્હાઇટ",
+    backgroundImage: peachWhiteBg,
+    textColor: "#9a3412",
+    accentColor: "#ea580c",
+    ribbonColors: ["#ea580c", "#fb923c", "#ea580c"],
+    bottomColors: ["rgba(154, 52, 18, 0.9)", "rgba(234, 88, 12, 0.85)", "rgba(154, 52, 18, 0.95)"],
+    previewGradient: ["#ffedd5", "#fdba74", "#fb923c"],
   },
-  "blue-white": {
-    name: "બ્લૂ → વ્હાઇટ",
-    gradient: ["#1e3a8a", "#2563eb", "#60a5fa", "#bfdbfe", "#f0f9ff"],
-    accentColor: "#1e3a8a",
-    ribbonColors: ["#1e40af", "#3b82f6", "#1e40af"],
-    textGlow: "rgba(30, 58, 138, 0.7)",
-    bottomColors: ["rgba(30, 58, 138, 0.95)", "rgba(37, 99, 235, 0.9)", "rgba(30, 58, 138, 1)"],
+  "beige-sky-blue": {
+    name: "બેજ + સ્કાય બ્લૂ",
+    backgroundImage: beigeSkyBlueBg,
+    textColor: "#1e3a5f",
+    accentColor: "#0369a1",
+    ribbonColors: ["#0369a1", "#0ea5e9", "#0369a1"],
+    bottomColors: ["rgba(30, 58, 95, 0.9)", "rgba(14, 165, 233, 0.85)", "rgba(30, 58, 95, 0.95)"],
+    previewGradient: ["#e0e7ff", "#a5b4fc", "#818cf8"],
+  },
+  "saffron-cream": {
+    name: "કેસરી + ક્રીમ",
+    backgroundImage: saffronCreamBg,
+    textColor: "#c2410c",
+    accentColor: "#ea580c",
+    ribbonColors: ["#c2410c", "#f97316", "#c2410c"],
+    bottomColors: ["rgba(194, 65, 12, 0.9)", "rgba(249, 115, 22, 0.85)", "rgba(194, 65, 12, 0.95)"],
+    previewGradient: ["#fed7aa", "#fdba74", "#f97316"],
+  },
+  "teal-white": {
+    name: "ટીલ + વ્હાઇટ",
+    backgroundImage: tealWhiteBg,
+    textColor: "#0f766e",
+    accentColor: "#14b8a6",
+    ribbonColors: ["#0f766e", "#14b8a6", "#0f766e"],
+    bottomColors: ["rgba(15, 118, 110, 0.9)", "rgba(20, 184, 166, 0.85)", "rgba(15, 118, 110, 0.95)"],
+    previewGradient: ["#ccfbf1", "#5eead4", "#14b8a6"],
+  },
+  "grey-white": {
+    name: "ગ્રે + વ્હાઇટ",
+    backgroundImage: greyWhiteBg,
+    textColor: "#374151",
+    accentColor: "#4b5563",
+    ribbonColors: ["#374151", "#6b7280", "#374151"],
+    bottomColors: ["rgba(55, 65, 81, 0.9)", "rgba(107, 114, 128, 0.85)", "rgba(55, 65, 81, 0.95)"],
+    previewGradient: ["#e5e7eb", "#d1d5db", "#9ca3af"],
+  },
+  "rose-gold": {
+    name: "રોઝ ગોલ્ડ",
+    backgroundImage: roseGoldBg,
+    textColor: "#831843",
+    accentColor: "#be185d",
+    ribbonColors: ["#be185d", "#ec4899", "#be185d"],
+    bottomColors: ["rgba(131, 24, 67, 0.9)", "rgba(190, 24, 93, 0.85)", "rgba(131, 24, 67, 0.95)"],
+    previewGradient: ["#fce7f3", "#fbcfe8", "#f9a8d4"],
   },
 };
 
@@ -121,7 +144,7 @@ export default function BannerGenerator() {
   const [location, setLocation] = useState("");
   const [donorPhoto, setDonorPhoto] = useState<string | null>(null);
   const [isGenerating, setIsGenerating] = useState(false);
-  const [selectedTemplate, setSelectedTemplate] = useState<TemplateStyle>("blue-light-blue");
+  const [selectedTemplate, setSelectedTemplate] = useState<TemplateStyle>("blue-white");
   const fileInputRef = useRef<HTMLInputElement>(null);
   
   // Image positioning and zoom state
@@ -261,29 +284,20 @@ export default function BannerGenerator() {
 
     const template = templates[selectedTemplate];
 
-    const gradient = ctx.createLinearGradient(0, 0, width, height);
-    template.gradient.forEach((color, index) => {
-      gradient.addColorStop(index / (template.gradient.length - 1), color);
-    });
-    ctx.fillStyle = gradient;
-    ctx.fillRect(0, 0, width, height);
-
-    ctx.fillStyle = "rgba(255, 255, 255, 0.03)";
-    for (let i = 0; i < 100; i++) {
-      const x = Math.random() * width;
-      const y = Math.random() * height;
-      const size = Math.random() * 3 + 1;
-      ctx.beginPath();
-      ctx.arc(x, y, size, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    for (let i = 0; i < 3; i++) {
-      ctx.strokeStyle = `rgba(255, 255, 255, ${0.02 - i * 0.005})`;
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.arc(width * 0.7, height * 0.5, 300 + i * 80, 0, Math.PI * 2);
-      ctx.stroke();
+    // Load and draw background image
+    try {
+      const bgImg = new window.Image();
+      bgImg.crossOrigin = "anonymous";
+      await new Promise<void>((resolve, reject) => {
+        bgImg.onload = () => resolve();
+        bgImg.onerror = () => reject();
+        bgImg.src = template.backgroundImage;
+      });
+      ctx.drawImage(bgImg, 0, 0, width, height);
+    } catch (error) {
+      // Fallback to solid color if image fails
+      ctx.fillStyle = template.previewGradient[0];
+      ctx.fillRect(0, 0, width, height);
     }
 
     if (donorPhoto) {
@@ -336,15 +350,15 @@ export default function BannerGenerator() {
 
         const fadeWidth = 250;
         const fadeGradient = ctx.createLinearGradient(photoAreaX, 0, photoAreaX + fadeWidth, 0);
-        fadeGradient.addColorStop(0, template.gradient[2]);
-        fadeGradient.addColorStop(0.4, template.gradient[2] + "cc");
-        fadeGradient.addColorStop(0.7, template.gradient[3] + "66");
+        fadeGradient.addColorStop(0, template.previewGradient[1]);
+        fadeGradient.addColorStop(0.4, template.previewGradient[1] + "cc");
+        fadeGradient.addColorStop(0.7, template.previewGradient[2] + "66");
         fadeGradient.addColorStop(1, "transparent");
         ctx.fillStyle = fadeGradient;
         ctx.fillRect(photoAreaX, photoAreaY, fadeWidth, photoAreaHeight);
 
         const topFade = ctx.createLinearGradient(0, photoAreaY, 0, photoAreaY + 80);
-        topFade.addColorStop(0, template.gradient[1]);
+        topFade.addColorStop(0, template.previewGradient[0]);
         topFade.addColorStop(1, "transparent");
         ctx.fillStyle = topFade;
         ctx.fillRect(photoAreaX, photoAreaY, photoAreaWidth, 80);
@@ -399,7 +413,7 @@ export default function BannerGenerator() {
     
     ctx.font = "bold 64px 'Noto Sans Gujarati', sans-serif";
     ctx.fillStyle = template.accentColor;
-    ctx.shadowColor = template.textGlow;
+    ctx.shadowColor = template.accentColor + "99";
     ctx.shadowBlur = 15;
     ctx.fillText("અભિનંદન", 60, 200);
     ctx.shadowBlur = 0;
@@ -412,7 +426,7 @@ export default function BannerGenerator() {
 
     ctx.font = "bold 72px 'Noto Sans Gujarati', sans-serif";
     ctx.fillStyle = template.accentColor;
-    ctx.shadowColor = template.textGlow;
+    ctx.shadowColor = template.accentColor + "99";
     ctx.shadowBlur = 15;
     const displayAmount = amount ? `₹ ${formatIndianNumber(amount)}` : "₹ {{AMOUNT}}";
     ctx.fillText(displayAmount, 60, 450);
@@ -619,14 +633,14 @@ export default function BannerGenerator() {
                         className="flex flex-col items-center justify-center p-3 border-2 rounded-lg cursor-pointer transition-all peer-checked:border-primary peer-checked:bg-primary/5 hover:bg-gray-50"
                         style={{
                           background: selectedTemplate === key 
-                            ? `linear-gradient(135deg, ${config.gradient[0]}20, ${config.gradient[2]}20)` 
+                            ? `linear-gradient(135deg, ${config.previewGradient[0]}20, ${config.previewGradient[2]}20)` 
                             : undefined
                         }}
                       >
                         <div 
                           className="w-full h-12 rounded-md mb-2"
                           style={{
-                            background: `linear-gradient(135deg, ${config.gradient.join(", ")})`
+                            background: `linear-gradient(135deg, ${config.previewGradient.join(", ")})`
                           }}
                         />
                         <span className="text-sm font-medium">{config.name}</span>
