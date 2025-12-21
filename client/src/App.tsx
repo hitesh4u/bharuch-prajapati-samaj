@@ -24,6 +24,7 @@ import StudentAdmin from "@/pages/admin/students";
 import PaymentCollection from "@/pages/payment-collection";
 import PaymentRequestsAdmin from "@/pages/admin/payment-requests";
 import BannerGenerator from "@/pages/admin/banner-generator";
+import ReceiptGenerator from "@/pages/admin/receipt-generator";
 import Profile from "@/pages/profile";
 import AuthPage from "@/pages/auth-page";
 import CareerGuidance from "@/pages/career-guidance";
@@ -180,6 +181,12 @@ function Router() {
           <Route path="/admin/banner-generator">
             <ProtectedRoute adminOnly>
               <BannerGenerator />
+            </ProtectedRoute>
+          </Route>
+
+          <Route path="/admin/receipt-generator">
+            <ProtectedRoute adminOnly>
+              <ReceiptGenerator />
             </ProtectedRoute>
           </Route>
 
