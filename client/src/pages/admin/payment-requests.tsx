@@ -9,7 +9,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import { CreditCard, Eye, Check, Trash2, QrCode, Phone, User, Calendar, IndianRupee, FileText, MapPin } from "lucide-react";
+import { CreditCard, Eye, Check, Trash2, QrCode, Phone, User, Calendar, IndianRupee, FileText, MapPin, Download, Share2 } from "lucide-react";
+import { downloadReceiptPDF, shareReceiptPDF, type ReceiptData } from "@/lib/receipt-generator";
 
 interface PaymentRequest {
   id: number;
@@ -31,6 +32,66 @@ export default function PaymentRequestsAdmin() {
   const [selectedRequest, setSelectedRequest] = useState<PaymentRequest | null>(null);
   const [viewingQR, setViewingQR] = useState<PaymentRequest | null>(null);
   const [adminNote, setAdminNote] = useState("");
+  const [downloadingId, setDownloadingId] = useState<number | null>(null);
+
+  const handleDownloadReceipt = async (request: PaymentRequest) => {
+    setDownloadingId(request.id);
+    try {
+      const receiptData: ReceiptData = {
+        receiptNumber: request.id.toString(),
+        date: request.createdAt,
+        donorName: request.name,
+        address: request.location || '',
+        mobileNumber: request.mobileNo,
+        amount: request.amount.toString(),
+        donationType: 'donation',
+      };
+      downloadReceiptPDF(receiptData);
+      toast({
+        title: "PDF ડાઉનલોડ થઈ",
+        description: `${request.name} ની પાવતી ડાઉનલોડ થઈ`,
+      });
+    } catch (error) {
+      toast({
+        title: "ભૂલ",
+        description: "PDF ડાઉનલોડ કરવામાં સમસ્યા આવી",
+        variant: "destructive",
+      });
+    } finally {
+      setDownloadingId(null);
+    }
+  };
+
+  const handleShareReceipt = async (request: PaymentRequest) => {
+    setDownloadingId(request.id);
+    try {
+      const receiptData: ReceiptData = {
+        receiptNumber: request.id.toString(),
+        date: request.createdAt,
+        donorName: request.name,
+        address: request.location || '',
+        mobileNumber: request.mobileNo,
+        amount: request.amount.toString(),
+        donationType: 'donation',
+      };
+      const shared = await shareReceiptPDF(receiptData);
+      if (!shared) {
+        downloadReceiptPDF(receiptData);
+        toast({
+          title: "PDF ડાઉનલોડ થઈ",
+          description: "શેર કરવા માટે ડાઉનલોડ થયેલ ફાઈલ WhatsApp માં મોકલો",
+        });
+      }
+    } catch (error) {
+      toast({
+        title: "ભૂલ",
+        description: "શેર કરવામાં સમસ્યા આવી",
+        variant: "destructive",
+      });
+    } finally {
+      setDownloadingId(null);
+    }
+  };
 
   const { data: requests, isLoading } = useQuery<PaymentRequest[]>({
     queryKey: ["/api/payment-requests", statusFilter],
@@ -230,6 +291,27 @@ export default function PaymentRequestsAdmin() {
                     >
                       <QrCode className="h-4 w-4 mr-1" />
                       QR જુઓ
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => handleDownloadReceipt(request)}
+                      disabled={downloadingId === request.id}
+                      data-testid={`button-download-receipt-${request.id}`}
+                    >
+                      <Download className="h-4 w-4 mr-1" />
+                      {downloadingId === request.id ? "..." : "પાવતી"}
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => handleShareReceipt(request)}
+                      disabled={downloadingId === request.id}
+                      className="bg-green-50 hover:bg-green-100 text-green-700 border-green-300"
+                      data-testid={`button-share-receipt-${request.id}`}
+                    >
+                      <Share2 className="h-4 w-4 mr-1" />
+                      શેર
                     </Button>
                     {request.paymentStatus === "pending" && (
                       <Button
