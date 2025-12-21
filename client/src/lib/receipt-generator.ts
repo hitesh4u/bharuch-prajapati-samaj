@@ -1,4 +1,5 @@
 import { jsPDF } from "jspdf";
+import logoUrl from "../assets/logo.jpg";
 
 export interface ReceiptData {
   receiptNumber: string;
@@ -91,17 +92,34 @@ export const formatDate = (dateStr: string): string => {
   return `${day}/${month}/${year}`;
 };
 
-export const drawReceiptCanvas = (canvas: HTMLCanvasElement, data: ReceiptData): void => {
+const loadLogo = (): Promise<HTMLImageElement> => {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => resolve(img);
+    img.onerror = reject;
+    img.src = logoUrl;
+  });
+};
+
+export const drawReceiptCanvas = (canvas: HTMLCanvasElement, data: ReceiptData, logoImg?: HTMLImageElement): void => {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
 
   const width = 1050;
-  const height = 500;
+  const height = 530;
   canvas.width = width;
   canvas.height = height;
 
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(0, 0, width, height);
+
+  if (logoImg) {
+    ctx.globalAlpha = 0.08;
+    const logoSize = 300;
+    ctx.drawImage(logoImg, (width - logoSize) / 2, (height - logoSize) / 2 + 50, logoSize, logoSize);
+    ctx.globalAlpha = 1.0;
+  }
 
   const gradient1 = ctx.createLinearGradient(0, 0, width, 110);
   gradient1.addColorStop(0, '#1e40af');
@@ -109,6 +127,23 @@ export const drawReceiptCanvas = (canvas: HTMLCanvasElement, data: ReceiptData):
   gradient1.addColorStop(1, '#1e40af');
   ctx.fillStyle = gradient1;
   ctx.fillRect(0, 0, width, 110);
+
+  if (logoImg) {
+    const logoSize = 70;
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(50, 55, logoSize / 2, 0, Math.PI * 2);
+    ctx.closePath();
+    ctx.clip();
+    ctx.drawImage(logoImg, 50 - logoSize / 2, 55 - logoSize / 2, logoSize, logoSize);
+    ctx.restore();
+    
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(50, 55, logoSize / 2, 0, Math.PI * 2);
+    ctx.stroke();
+  }
 
   ctx.fillStyle = '#ffffff';
   ctx.textAlign = 'center';
@@ -124,11 +159,11 @@ export const drawReceiptCanvas = (canvas: HTMLCanvasElement, data: ReceiptData):
   ctx.fillStyle = '#2563eb';
   ctx.fillRect(0, 110, width, 40);
   ctx.fillStyle = '#ffffff';
-  ctx.font = '14px Arial, sans-serif';
-  ctx.fillText('📧 bharuchprajapatisamaj@gmail.com                    📘 Bharuch District Prajapati Samaj', width / 2, 135);
+  ctx.font = '13px Arial, sans-serif';
+  ctx.fillText('📧 bharuchprajapatisamaj@gmail.com     🌐 bharuchprajapatisamaj.com     📘 Bharuch District Prajapati Samaj', width / 2, 135);
 
   ctx.fillStyle = '#f8fafc';
-  ctx.fillRect(0, 150, width, 350);
+  ctx.fillRect(0, 150, width, 380);
 
   ctx.fillStyle = '#3b82f6';
   ctx.beginPath();
@@ -249,45 +284,47 @@ export const drawReceiptCanvas = (canvas: HTMLCanvasElement, data: ReceiptData):
 
   ctx.fillStyle = '#e2e8f0';
   ctx.beginPath();
-  ctx.roundRect(30, 410, 250, 75, 8);
+  ctx.roundRect(30, 420, 280, 100, 8);
   ctx.fill();
   
   ctx.fillStyle = '#374151';
-  ctx.font = '16px "Noto Sans Gujarati", Arial, sans-serif';
-  ctx.fillText('PAN Card No. : AAETP4332J', 45, 435);
-  ctx.fillText('Account No. : 39510269849', 45, 458);
-  ctx.fillText('IFSC Code : SBIN0015238', 45, 481);
+  ctx.font = '14px "Noto Sans Gujarati", Arial, sans-serif';
+  ctx.fillText('PAN Card No. : AAETP4332J', 45, 442);
+  ctx.fillText('Account No. : 39510269849', 45, 462);
+  ctx.fillText('IFSC Code : SBIN0015238', 45, 482);
+  ctx.fillText('80G : AAETP4332J/E20211 (UP TO 31-03-2027)', 45, 502);
+  ctx.fillText('12A : AAETP4332J/E20213 (UP TO 31-03-2027)', 45, 520);
 
   ctx.fillStyle = '#ffffff';
   ctx.strokeStyle = '#3b82f6';
   ctx.lineWidth = 3;
   ctx.beginPath();
-  ctx.roundRect(340, 410, 200, 75, 8);
+  ctx.roundRect(340, 430, 200, 75, 8);
   ctx.fill();
   ctx.stroke();
   
   ctx.fillStyle = '#3b82f6';
   ctx.font = 'bold 28px Arial, sans-serif';
-  ctx.fillText('₹', 360, 458);
+  ctx.fillText('₹', 360, 475);
   
   ctx.fillStyle = '#000000';
   ctx.font = 'bold 36px "Noto Sans Gujarati", Arial, sans-serif';
-  ctx.fillText((data.amount || '____') + '/-', 395, 460);
+  ctx.fillText((data.amount || '____') + '/-', 395, 480);
 
   ctx.fillStyle = '#64748b';
   ctx.font = '16px "Noto Sans Gujarati", sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText('નાણાં લેનારની સહી', 800, 435);
+  ctx.fillText('નાણાં લેનારની સહી', 800, 455);
   
   ctx.font = '14px "Noto Sans Gujarati", sans-serif';
-  ctx.fillText('પ્રજાપતિ સમાજ એજ્યુકેશન એન્ડ ચેરીટેબલ ટ્રસ્ટ, ભરૂચ.', 800, 475);
+  ctx.fillText('પ્રજાપતિ સમાજ એજ્યુકેશન એન્ડ ચેરીટેબલ ટ્રસ્ટ, ભરૂચ.', 800, 495);
 
   if (data.amount) {
     const amountInWords = numberToGujaratiWords(parseInt(data.amount) || 0);
     ctx.fillStyle = '#64748b';
     ctx.font = '18px "Noto Sans Gujarati", sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('રકમ અક્ષરમાં: ' + amountInWords, width / 2, 395);
+    ctx.fillText('રકમ અક્ષરમાં: ' + amountInWords, width / 2, 408);
   }
 
   ctx.strokeStyle = '#3b82f6';
@@ -295,44 +332,65 @@ export const drawReceiptCanvas = (canvas: HTMLCanvasElement, data: ReceiptData):
   ctx.strokeRect(2, 2, width - 4, height - 4);
 };
 
-export const generateReceiptPDF = (data: ReceiptData): Blob => {
+export const generateReceiptPDF = async (data: ReceiptData): Promise<Blob> => {
+  let logoImg: HTMLImageElement | undefined;
+  try {
+    logoImg = await loadLogo();
+  } catch (e) {
+    console.warn('Logo failed to load:', e);
+  }
+  
   const canvas = document.createElement('canvas');
-  drawReceiptCanvas(canvas, data);
+  drawReceiptCanvas(canvas, data, logoImg);
   
   const imgData = canvas.toDataURL('image/png', 1.0);
   
   const doc = new jsPDF({
     orientation: 'landscape',
     unit: 'mm',
-    format: [210, 100]
+    format: [210, 106]
   });
 
-  doc.addImage(imgData, 'PNG', 0, 0, 210, 100);
+  doc.addImage(imgData, 'PNG', 0, 0, 210, 106);
   
   return doc.output('blob');
 };
 
-export const downloadReceiptPDF = (data: ReceiptData): void => {
+export const downloadReceiptPDF = async (data: ReceiptData): Promise<void> => {
+  let logoImg: HTMLImageElement | undefined;
+  try {
+    logoImg = await loadLogo();
+  } catch (e) {
+    console.warn('Logo failed to load:', e);
+  }
+  
   const canvas = document.createElement('canvas');
-  drawReceiptCanvas(canvas, data);
+  drawReceiptCanvas(canvas, data, logoImg);
   
   const imgData = canvas.toDataURL('image/png', 1.0);
   
   const doc = new jsPDF({
     orientation: 'landscape',
     unit: 'mm',
-    format: [210, 100]
+    format: [210, 106]
   });
 
-  doc.addImage(imgData, 'PNG', 0, 0, 210, 100);
+  doc.addImage(imgData, 'PNG', 0, 0, 210, 106);
   
   const fileName = `receipt_${data.receiptNumber}_${data.donorName.replace(/\s+/g, '_')}.pdf`;
   doc.save(fileName);
 };
 
-export const downloadReceiptImage = (data: ReceiptData): void => {
+export const downloadReceiptImage = async (data: ReceiptData): Promise<void> => {
+  let logoImg: HTMLImageElement | undefined;
+  try {
+    logoImg = await loadLogo();
+  } catch (e) {
+    console.warn('Logo failed to load:', e);
+  }
+  
   const canvas = document.createElement('canvas');
-  drawReceiptCanvas(canvas, data);
+  drawReceiptCanvas(canvas, data, logoImg);
   
   const link = document.createElement('a');
   link.download = `receipt_${data.receiptNumber}_${data.donorName.replace(/\s+/g, '_')}.png`;
@@ -342,7 +400,7 @@ export const downloadReceiptImage = (data: ReceiptData): void => {
 
 export const shareReceiptPDF = async (data: ReceiptData): Promise<boolean> => {
   try {
-    const blob = generateReceiptPDF(data);
+    const blob = await generateReceiptPDF(data);
     const file = new File([blob], `receipt_${data.receiptNumber}.pdf`, { type: 'application/pdf' });
     
     if (navigator.share && navigator.canShare({ files: [file] })) {
