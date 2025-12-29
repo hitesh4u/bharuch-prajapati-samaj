@@ -178,13 +178,11 @@ function Router() {
             </ProtectedRoute>
           </Route>
 
-          {import.meta.env.MODE !== 'production' && (
-            <Route path="/admin/banner-generator">
-              <ProtectedRoute adminOnly>
-                <BannerGenerator />
-              </ProtectedRoute>
-            </Route>
-          )}
+          <Route path="/admin/banner-generator">
+            <ProtectedRoute adminOnly>
+              <BannerGenerator />
+            </ProtectedRoute>
+          </Route>
 
           <Route path="/admin/receipt-generator">
             <ProtectedRoute adminOnly>
