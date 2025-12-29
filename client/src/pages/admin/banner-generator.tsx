@@ -21,6 +21,14 @@ import tealWhiteBg from "@/assets/backgrounds/teal_white_modern_gradient.png";
 import greyWhiteBg from "@/assets/backgrounds/grey_white_clean_gradient.png";
 import roseGoldBg from "@/assets/backgrounds/rose_gold_cream_luxury.png";
 
+// New template backgrounds
+import modernCleanBg from "@assets/generated_images/modern_clean_blue_white_background.png";
+import glassmorphismBg from "@assets/generated_images/glassmorphism_purple_blue_gradient.png";
+import traditionalIndianBg from "@assets/generated_images/traditional_indian_maroon_gold.png";
+import luxuryDarkBg from "@assets/generated_images/luxury_dark_navy_gold_background.png";
+import photoFocusBg from "@assets/generated_images/photo_focus_dark_gradient_overlay.png";
+import splitModernBg from "@assets/generated_images/split_teal_mint_color_blocks.png";
+
 type TemplateStyle = 
   | "blue-white" 
   | "mint-green" 
@@ -31,7 +39,13 @@ type TemplateStyle =
   | "saffron-cream"
   | "teal-white"
   | "grey-white"
-  | "rose-gold";
+  | "rose-gold"
+  | "modern-clean"
+  | "premium-glass"
+  | "traditional-trust"
+  | "luxury-dark"
+  | "photo-focus"
+  | "split-modern";
 
 interface TemplateConfig {
   name: string;
@@ -133,6 +147,61 @@ const templates: Record<TemplateStyle, TemplateConfig> = {
     ribbonColors: ["#be185d", "#ec4899", "#be185d"],
     bottomColors: ["rgba(131, 24, 67, 0.9)", "rgba(190, 24, 93, 0.85)", "rgba(131, 24, 67, 0.95)"],
     previewGradient: ["#fce7f3", "#fbcfe8", "#f9a8d4"],
+  },
+  // New premium templates
+  "modern-clean": {
+    name: "Modern Clean",
+    backgroundImage: modernCleanBg,
+    textColor: "#1e3a8a",
+    accentColor: "#2563eb",
+    ribbonColors: ["#1e40af", "#3b82f6", "#1e40af"],
+    bottomColors: ["rgba(30, 64, 175, 0.95)", "rgba(59, 130, 246, 0.9)", "rgba(30, 64, 175, 0.95)"],
+    previewGradient: ["#dbeafe", "#93c5fd", "#3b82f6"],
+  },
+  "premium-glass": {
+    name: "Premium Glass",
+    backgroundImage: glassmorphismBg,
+    textColor: "#ffffff",
+    accentColor: "#fbbf24",
+    ribbonColors: ["#6366f1", "#8b5cf6", "#6366f1"],
+    bottomColors: ["rgba(99, 102, 241, 0.9)", "rgba(139, 92, 246, 0.85)", "rgba(99, 102, 241, 0.95)"],
+    previewGradient: ["#a78bfa", "#8b5cf6", "#6366f1"],
+  },
+  "traditional-trust": {
+    name: "Traditional Trust",
+    backgroundImage: traditionalIndianBg,
+    textColor: "#7c2d12",
+    accentColor: "#d97706",
+    ribbonColors: ["#92400e", "#d97706", "#92400e"],
+    bottomColors: ["rgba(120, 53, 15, 0.95)", "rgba(180, 83, 9, 0.9)", "rgba(120, 53, 15, 0.95)"],
+    previewGradient: ["#fef3c7", "#fcd34d", "#d97706"],
+  },
+  "luxury-dark": {
+    name: "Luxury Dark",
+    backgroundImage: luxuryDarkBg,
+    textColor: "#fbbf24",
+    accentColor: "#fbbf24",
+    ribbonColors: ["#1e3a5f", "#0f172a", "#1e3a5f"],
+    bottomColors: ["rgba(15, 23, 42, 0.98)", "rgba(30, 41, 59, 0.95)", "rgba(15, 23, 42, 0.98)"],
+    previewGradient: ["#1e3a8a", "#1e40af", "#0f172a"],
+  },
+  "photo-focus": {
+    name: "Photo Focus",
+    backgroundImage: photoFocusBg,
+    textColor: "#ffffff",
+    accentColor: "#3b82f6",
+    ribbonColors: ["#1e40af", "#3b82f6", "#1e40af"],
+    bottomColors: ["rgba(0, 0, 0, 0.85)", "rgba(30, 41, 59, 0.8)", "rgba(0, 0, 0, 0.9)"],
+    previewGradient: ["#475569", "#334155", "#1e293b"],
+  },
+  "split-modern": {
+    name: "Split Modern",
+    backgroundImage: splitModernBg,
+    textColor: "#0f172a",
+    accentColor: "#0d9488",
+    ribbonColors: ["#0f766e", "#14b8a6", "#0f766e"],
+    bottomColors: ["rgba(15, 118, 110, 0.95)", "rgba(20, 184, 166, 0.9)", "rgba(15, 118, 110, 0.95)"],
+    previewGradient: ["#99f6e4", "#5eead4", "#14b8a6"],
   },
 };
 

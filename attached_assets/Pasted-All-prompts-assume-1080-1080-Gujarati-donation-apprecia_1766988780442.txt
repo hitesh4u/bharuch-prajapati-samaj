@@ -1,0 +1,75 @@
+All prompts assume: 1080×1080, Gujarati donation appreciation banner, no random text, clean layout
+
+🔹 STYLE 1: MODERN CARD (Clean & Minimal)
+🎨 Colors
+
+White · Royal Blue · Light Grey
+
+🎯 AI Prompt
+
+Modern clean donation appreciation banner, white background with soft light blue accents, rounded card layout with subtle shadow, minimal design, royal blue headings, dark navy Gujarati text, donation amount highlighted in blue badge, family photo inside rounded rectangle, professional nonprofit style, clean typography, high readability, square 1080x1080
+
+🔹 STYLE 2: GLASSMORPHISM (Premium & Trendy)
+🎨 Colors
+
+Blue → Purple gradient · White · Soft Gold
+
+🎯 AI Prompt
+
+Premium glassmorphism style donation banner, blue to purple gradient background, frosted glass translucent panel with blur effect, white Gujarati text, soft gold accent for donation amount, glowing bokeh lights, elegant modern nonprofit design, family photo partially overlapping glass panel, high-end look, square 1080x1080
+
+🔹 STYLE 3: TRADITIONAL INDIAN (Cultural & Trust)
+🎨 Colors
+
+Maroon · Saffron · Gold · Cream
+
+🎯 AI Prompt
+
+Traditional Indian donation appreciation banner, maroon and saffron gradient background, gold ornamental borders and dividers, cultural motifs like diya or kalash, cream content area, Gujarati text in bold, donation amount highlighted in gold, family photo framed traditionally, respectful charitable trust design, square 1080x1080
+
+🔹 STYLE 4: DARK ELEGANT (Luxury Look)
+🎨 Colors
+
+Dark Navy · Black · Gold · White
+
+🎯 AI Prompt
+
+Dark elegant donation banner with deep navy and black background, subtle golden glow accents, premium luxury design, white and gold Gujarati typography, donation amount emphasized in gold, family photo framed with thin gold stroke, minimal high-contrast layout, classy nonprofit appreciation banner, square 1080x1080
+
+🔹 STYLE 5: PHOTO-FOCUS (Emotional & Human)
+🎨 Colors
+
+Photo natural colors · White · Accent Blue
+
+🎯 AI Prompt
+
+Photo-focused donation appreciation banner, full-width family photo as background, soft dark gradient overlay for readability, white Gujarati text, donation amount in accent blue badge, emotional and human-centric design, clean modern typography, nonprofit community style, square 1080x1080
+
+🔹 STYLE 6: SPLIT COLOR BLOCK (Bold & Modern)
+🎨 Colors
+
+Teal · Light Mint · White · Navy
+
+🎯 AI Prompt
+
+Modern split color block donation banner, left block in teal with donation amount, right block light mint with family photo, bold clean layout, Gujarati text in dark navy and white, strong geometric divisions, contemporary nonprofit design, high contrast and readability, square 1080x1080
+
+✅ OPTIONAL UNIVERSAL ADD-ONS (Use at End of Any Prompt)
+
+Add these if AI gives unwanted results:
+
+no extra text, no watermark, no random words, clean layout, high resolution, professional banner design
+
+🧠 RECOMMENDED TEMPLATE NAMES (UX Tip)
+
+Modern Clean
+
+Premium Glass
+
+Traditional Trust
+
+Luxury Dark
+
+Photo Focus
+
+Split Modern
