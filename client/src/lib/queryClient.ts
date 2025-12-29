@@ -2,32 +2,38 @@ import { QueryClient, QueryFunction } from "@tanstack/react-query";
 
 async function throwIfResNotOk(res: Response) {
   if (!res.ok) {
-    let errorMessage = res.statusText;
+    let errorMessage = res.statusText || `Error ${res.status}`;
     let errorDetails = '';
     
     try {
-      const errorData = await res.json();
-      errorMessage = errorData.message || errorData.error || errorMessage;
-      errorDetails = JSON.stringify(errorData);
-    } catch (e) {
-      // If response is not JSON, log the actual response for debugging
-      try {
-        const textContent = await res.text();
-        console.error("Non-JSON response:", textContent);
-        errorDetails = textContent;
-        
-        // Check for common deployment issues
-        if (textContent.includes('Cannot GET') || textContent.includes('404')) {
-          errorMessage = "API endpoint not found. This may be a deployment configuration issue.";
-        } else if (textContent.includes('CORS')) {
-          errorMessage = "CORS policy error. This is a deployment configuration issue.";
-        } else {
-          errorMessage = "Server returned an invalid response. Please try again.";
+      // Clone response to safely read body without affecting original
+      const clonedRes = res.clone();
+      const textContent = await clonedRes.text();
+      
+      if (textContent && textContent.trim()) {
+        try {
+          const errorData = JSON.parse(textContent);
+          errorMessage = errorData.message || errorData.error || errorMessage;
+          errorDetails = textContent;
+        } catch (jsonError) {
+          // Not JSON, use text content
+          errorDetails = textContent;
+          if (textContent.includes('Cannot GET') || textContent.includes('404')) {
+            errorMessage = "API endpoint not found. This may be a deployment configuration issue.";
+          } else if (textContent.includes('CORS')) {
+            errorMessage = "CORS policy error. This is a deployment configuration issue.";
+          } else {
+            errorMessage = `Server error: ${textContent.substring(0, 100)}`;
+          }
         }
-      } catch (textError) {
-        errorMessage = "Unable to read server response. This may be a network or deployment issue.";
-        errorDetails = String(textError);
+      } else {
+        // Empty response body
+        errorMessage = `Server returned ${res.status} with no details`;
+        errorDetails = 'Empty response body';
       }
+    } catch (readError) {
+      errorMessage = `Server error ${res.status}`;
+      errorDetails = String(readError);
     }
     
     console.error(`API Error: ${res.status} - ${errorMessage}`);

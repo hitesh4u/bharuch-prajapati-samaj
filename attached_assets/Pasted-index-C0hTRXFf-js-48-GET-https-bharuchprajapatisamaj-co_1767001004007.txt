@@ -1,0 +1,91 @@
+index-C0hTRXFf.js:48  GET https://bharuchprajapatisamaj.com/api/student-registrations/admin 500 (Internal Server Error)
+(anonymous) @ index-C0hTRXFf.js:48
+i @ index-C0hTRXFf.js:48
+g @ index-C0hTRXFf.js:48
+start @ index-C0hTRXFf.js:48
+fetch @ index-C0hTRXFf.js:48
+p1 @ index-C0hTRXFf.js:48
+onSubscribe @ index-C0hTRXFf.js:48
+subscribe @ index-C0hTRXFf.js:48
+(anonymous) @ index-C0hTRXFf.js:48
+v$ @ index-C0hTRXFf.js:38
+Xj @ index-C0hTRXFf.js:40
+N0 @ index-C0hTRXFf.js:40
+HD @ index-C0hTRXFf.js:40
+wh @ index-C0hTRXFf.js:38
+$ie @ index-C0hTRXFf.js:40
+Hh @ index-C0hTRXFf.js:40
+X$ @ index-C0hTRXFf.js:40
+E @ index-C0hTRXFf.js:25
+F @ index-C0hTRXFf.js:25Understand this error
+index-C0hTRXFf.js:48 API Error: 500 - Unable to read server response. This may be a network or deployment issue.
+IU @ index-C0hTRXFf.js:48
+await in IU
+(anonymous) @ index-C0hTRXFf.js:48
+await in (anonymous)
+i @ index-C0hTRXFf.js:48
+g @ index-C0hTRXFf.js:48
+start @ index-C0hTRXFf.js:48
+fetch @ index-C0hTRXFf.js:48
+p1 @ index-C0hTRXFf.js:48
+onSubscribe @ index-C0hTRXFf.js:48
+subscribe @ index-C0hTRXFf.js:48
+(anonymous) @ index-C0hTRXFf.js:48
+v$ @ index-C0hTRXFf.js:38
+Xj @ index-C0hTRXFf.js:40
+N0 @ index-C0hTRXFf.js:40
+HD @ index-C0hTRXFf.js:40
+wh @ index-C0hTRXFf.js:38
+$ie @ index-C0hTRXFf.js:40
+Hh @ index-C0hTRXFf.js:40
+X$ @ index-C0hTRXFf.js:40
+E @ index-C0hTRXFf.js:25
+F @ index-C0hTRXFf.js:25Understand this error
+index-C0hTRXFf.js:48 URL: https://bharuchprajapatisamaj.com/api/student-registrations/admin
+IU @ index-C0hTRXFf.js:48
+await in IU
+(anonymous) @ index-C0hTRXFf.js:48
+await in (anonymous)
+i @ index-C0hTRXFf.js:48
+g @ index-C0hTRXFf.js:48
+start @ index-C0hTRXFf.js:48
+fetch @ index-C0hTRXFf.js:48
+p1 @ index-C0hTRXFf.js:48
+onSubscribe @ index-C0hTRXFf.js:48
+subscribe @ index-C0hTRXFf.js:48
+(anonymous) @ index-C0hTRXFf.js:48
+v$ @ index-C0hTRXFf.js:38
+Xj @ index-C0hTRXFf.js:40
+N0 @ index-C0hTRXFf.js:40
+HD @ index-C0hTRXFf.js:40
+wh @ index-C0hTRXFf.js:38
+$ie @ index-C0hTRXFf.js:40
+Hh @ index-C0hTRXFf.js:40
+X$ @ index-C0hTRXFf.js:40
+E @ index-C0hTRXFf.js:25
+F @ index-C0hTRXFf.js:25Understand this error
+index-C0hTRXFf.js:48 Details: TypeError: Failed to execute 'text' on 'Response': body stream already read
+IU @ index-C0hTRXFf.js:48
+await in IU
+(anonymous) @ index-C0hTRXFf.js:48
+await in (anonymous)
+i @ index-C0hTRXFf.js:48
+g @ index-C0hTRXFf.js:48
+start @ index-C0hTRXFf.js:48
+fetch @ index-C0hTRXFf.js:48
+p1 @ index-C0hTRXFf.js:48
+onSubscribe @ index-C0hTRXFf.js:48
+subscribe @ index-C0hTRXFf.js:48
+(anonymous) @ index-C0hTRXFf.js:48
+v$ @ index-C0hTRXFf.js:38
+Xj @ index-C0hTRXFf.js:40
+N0 @ index-C0hTRXFf.js:40
+HD @ index-C0hTRXFf.js:40
+wh @ index-C0hTRXFf.js:38
+$ie @ index-C0hTRXFf.js:40
+Hh @ index-C0hTRXFf.js:40
+X$ @ index-C0hTRXFf.js:40
+E @ index-C0hTRXFf.js:25
+F @ index-C0hTRXFf.js:25Understand this error
+students:1 Uncaught (in promise) Error: A listener indicated an asynchronous response by returning true, but the message channel closed before a response was receivedUnderstand this error
+content-all.js:1 Uncaught (in promise) Error: A listener indicated an asynchronous response by returning true, but the message channel closed before a response was received
