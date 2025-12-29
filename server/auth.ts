@@ -8,8 +8,11 @@ import { db } from "./db";
 import { users } from "@shared/schema";
 import { eq } from "drizzle-orm";
 import MemoryStore from "memorystore";
+import pgSession from "connect-pg-simple";
+import pg from "pg";
 
 const MemoryStoreSession = MemoryStore(session);
+const PgSession = pgSession(session);
 const scryptAsync = promisify(scrypt);
 
 async function hashPassword(password: string) {
@@ -52,13 +55,31 @@ export async function updateUserPassword(userId: number, newPassword: string) {
 export function setupAuth(app: Express) {
   const isProduction = process.env.NODE_ENV === "production";
   
+  // Create session store - use PostgreSQL in production for persistence
+  let sessionStore;
+  if (isProduction && process.env.DATABASE_URL) {
+    const pgPool = new pg.Pool({
+      connectionString: process.env.DATABASE_URL,
+      ssl: { rejectUnauthorized: false }
+    });
+    sessionStore = new PgSession({
+      pool: pgPool,
+      tableName: 'user_sessions',
+      createTableIfMissing: true
+    });
+    console.log("Using PostgreSQL session store for production");
+  } else {
+    sessionStore = new MemoryStoreSession({
+      checkPeriod: 86400000 // prune expired entries every 24h
+    });
+    console.log("Using MemoryStore session store for development");
+  }
+  
   const sessionSettings: session.SessionOptions = {
     secret: process.env.SESSION_SECRET || "your-secret-key",
     resave: false,
     saveUninitialized: false,
-    store: new MemoryStoreSession({
-      checkPeriod: 86400000 // prune expired entries every 24h
-    }),
+    store: sessionStore,
     cookie: {
       maxAge: 24 * 60 * 60 * 1000, // 24 hours
       secure: isProduction, // Use secure cookies in production (HTTPS)

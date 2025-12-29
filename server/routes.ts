@@ -3791,18 +3791,37 @@ app.post("/api/payments/manual-update/:profileId", async (req, res) => {
 
   // Get all student registrations (admin only)
   app.get("/api/student-registrations/admin", async (req, res) => {
+    console.log("[STUDENT-ADMIN] Request received:", {
+      sessionID: req.sessionID,
+      isAuthenticated: req.isAuthenticated?.(),
+      userId: req.user?.id,
+      userRole: req.user?.role,
+      headers: {
+        cookie: req.headers.cookie ? "present" : "absent",
+        origin: req.headers.origin
+      }
+    });
+    
     try {
       if (!req.isAuthenticated() || req.user?.role !== "admin") {
+        console.log("[STUDENT-ADMIN] Access denied - not admin:", {
+          isAuth: req.isAuthenticated?.(),
+          role: req.user?.role
+        });
         return res.status(403).json({ error: "Admin access required" });
       }
 
+      console.log("[STUDENT-ADMIN] Fetching students from database...");
       const students = await db.select()
         .from(studentRegistrations)
         .orderBy(desc(studentRegistrations.createdAt));
+      
+      console.log("[STUDENT-ADMIN] Success - returned", students.length, "records");
       return res.json(students);
     } catch (error: any) {
-      console.error("Error fetching student registrations:", error);
-      console.error("Error stack:", error?.stack);
+      console.error("[STUDENT-ADMIN] ERROR:", error?.message);
+      console.error("[STUDENT-ADMIN] Stack:", error?.stack);
+      console.error("[STUDENT-ADMIN] Full error:", JSON.stringify(error, Object.getOwnPropertyNames(error)));
       return res.status(500).json({ 
         error: "Failed to fetch student registrations",
         details: error?.message || "Unknown error"
