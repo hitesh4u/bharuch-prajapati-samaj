@@ -22,12 +22,12 @@ import greyWhiteBg from "@/assets/backgrounds/grey_white_clean_gradient.png";
 import roseGoldBg from "@/assets/backgrounds/rose_gold_cream_luxury.png";
 
 // New template backgrounds
-import modernCleanBg from "@assets/generated_images/modern_clean_blue_white_background.png";
-import glassmorphismBg from "@assets/generated_images/glassmorphism_purple_blue_gradient.png";
-import traditionalIndianBg from "@assets/generated_images/traditional_indian_maroon_gold.png";
-import luxuryDarkBg from "@assets/generated_images/luxury_dark_navy_gold_background.png";
-import photoFocusBg from "@assets/generated_images/photo_focus_dark_gradient_overlay.png";
-import splitModernBg from "@assets/generated_images/split_teal_mint_color_blocks.png";
+import modernCleanBg from "@/assets/backgrounds/modern_clean_blue_white_background.png";
+import glassmorphismBg from "@/assets/backgrounds/glassmorphism_purple_blue_gradient.png";
+import traditionalIndianBg from "@/assets/backgrounds/traditional_indian_maroon_gold.png";
+import luxuryDarkBg from "@/assets/backgrounds/luxury_dark_navy_gold_background.png";
+import photoFocusBg from "@/assets/backgrounds/photo_focus_dark_gradient_overlay.png";
+import splitModernBg from "@/assets/backgrounds/split_teal_mint_color_blocks.png";
 
 type TemplateStyle = 
   | "blue-white" 
