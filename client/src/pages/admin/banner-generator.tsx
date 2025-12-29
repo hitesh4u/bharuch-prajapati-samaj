@@ -553,44 +553,30 @@ export default function BannerGenerator() {
     ctx.lineTo(width, bottomBlockY);
     ctx.stroke();
 
-    // Trophy icon (centered)
-    drawTrophy(ctx, width / 2 - 50, bottomBlockY + 20, 80, template.highlightColor);
-
-    // "અભિનંદન" heading centered
+    // Donor name (centered at top of bottom block)
     ctx.textAlign = "center";
-    ctx.font = "bold 52px 'Noto Sans Gujarati', sans-serif";
-    ctx.strokeStyle = template.highlightStrokeColor;
-    ctx.lineWidth = 3;
-    ctx.strokeText("અભિનંદન", width / 2, bottomBlockY + 140);
-    ctx.fillStyle = template.highlightColor;
-    ctx.shadowColor = "rgba(0, 0, 0, 0.5)";
-    ctx.shadowBlur = 6;
-    ctx.fillText("અભિનંદન", width / 2, bottomBlockY + 140);
-    ctx.shadowBlur = 0;
-
-    // Donor name
-    ctx.font = "bold 44px 'Noto Sans Gujarati', sans-serif";
+    ctx.font = "bold 48px 'Noto Sans Gujarati', sans-serif";
     ctx.fillStyle = "#ffffff";
     ctx.shadowColor = "rgba(0, 0, 0, 0.4)";
     ctx.shadowBlur = 5;
-    ctx.fillText(displayName, width / 2, bottomBlockY + 200);
+    ctx.fillText(displayName, width / 2, bottomBlockY + 70);
     ctx.shadowBlur = 0;
 
-    // Donation amount in gold (always gold for visibility)
-    ctx.font = "bold 56px 'Noto Sans Gujarati', sans-serif";
+    // Donation amount in gold (larger size)
+    ctx.font = "bold 80px 'Noto Sans Gujarati', sans-serif";
     ctx.strokeStyle = "#ffffff";
-    ctx.lineWidth = 3;
-    ctx.strokeText(displayAmount, width / 2, bottomBlockY + 265);
+    ctx.lineWidth = 4;
+    ctx.strokeText(displayAmount, width / 2, bottomBlockY + 170);
     ctx.fillStyle = "#FFD700";
     ctx.shadowColor = "rgba(0, 0, 0, 0.5)";
-    ctx.shadowBlur = 6;
-    ctx.fillText(displayAmount, width / 2, bottomBlockY + 265);
+    ctx.shadowBlur = 8;
+    ctx.fillText(displayAmount, width / 2, bottomBlockY + 170);
     ctx.shadowBlur = 0;
 
     // Location
-    ctx.font = "24px 'Noto Sans Gujarati', sans-serif";
+    ctx.font = "28px 'Noto Sans Gujarati', sans-serif";
     ctx.fillStyle = "#FFD700";
-    ctx.fillText(displayLocation, width / 2, bottomBlockY + 310);
+    ctx.fillText(displayLocation, width / 2, bottomBlockY + 230);
 
     // Footer text
     ctx.font = "18px 'Noto Sans Gujarati', sans-serif";
@@ -718,37 +704,23 @@ export default function BannerGenerator() {
     ctx.textAlign = "left";
     const leftBlockX = 50;
 
-    // Trophy icon
-    drawTrophy(ctx, leftBlockX, 170, 90, template.highlightColor);
-
-    // "અભિનંદન" heading
-    ctx.font = "bold 58px 'Noto Sans Gujarati', sans-serif";
-    ctx.strokeStyle = template.highlightStrokeColor;
-    ctx.lineWidth = 4;
-    ctx.strokeText("અભિનંદન", leftBlockX, 330);
-    ctx.fillStyle = template.highlightColor;
-    ctx.shadowColor = "rgba(0, 0, 0, 0.5)";
-    ctx.shadowBlur = 8;
-    ctx.fillText("અભિનંદન", leftBlockX, 330);
-    ctx.shadowBlur = 0;
-
     // "દાન રકમ:" label
-    ctx.font = "bold 28px 'Noto Sans Gujarati', sans-serif";
+    ctx.font = "bold 32px 'Noto Sans Gujarati', sans-serif";
     ctx.fillStyle = "#ffffff";
-    ctx.strokeStyle = template.highlightStrokeColor === "#ffffff" ? "rgba(0, 0, 0, 0.5)" : template.highlightStrokeColor;
+    ctx.strokeStyle = "rgba(0, 0, 0, 0.3)";
     ctx.lineWidth = 2;
-    ctx.strokeText("દાન રકમ :", leftBlockX, 400);
-    ctx.fillText("દાન રકમ :", leftBlockX, 400);
+    ctx.strokeText("દાન રકમ :", leftBlockX, 220);
+    ctx.fillText("દાન રકમ :", leftBlockX, 220);
 
-    // Donation amount in gold (always gold for visibility)
-    ctx.font = "bold 64px 'Noto Sans Gujarati', sans-serif";
+    // Donation amount in gold (larger size)
+    ctx.font = "bold 88px 'Noto Sans Gujarati', sans-serif";
     ctx.strokeStyle = "#ffffff";
-    ctx.lineWidth = 4;
-    ctx.strokeText(displayAmount, leftBlockX, 480);
+    ctx.lineWidth = 5;
+    ctx.strokeText(displayAmount, leftBlockX, 320);
     ctx.fillStyle = "#FFD700";
     ctx.shadowColor = "rgba(0, 0, 0, 0.5)";
-    ctx.shadowBlur = 8;
-    ctx.fillText(displayAmount, leftBlockX, 480);
+    ctx.shadowBlur = 10;
+    ctx.fillText(displayAmount, leftBlockX, 320);
     ctx.shadowBlur = 0;
 
     // BOTTOM SECTION: Name and location
