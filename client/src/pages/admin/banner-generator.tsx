@@ -486,6 +486,20 @@ export default function BannerGenerator() {
       ctx.fillText("ફેમિલી ફોટો અહીં દેખાશે", width / 2, height / 2 - 100);
     }
 
+    // Draw gold diagonal light lines overlay AFTER photo for luxury nonprofit style
+    ctx.save();
+    ctx.globalAlpha = 0.15;
+    ctx.strokeStyle = "#FFD700";
+    ctx.lineWidth = 2;
+    for (let i = -width; i < width * 2; i += 60) {
+      ctx.beginPath();
+      ctx.moveTo(i, 0);
+      ctx.lineTo(i + height, height);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    ctx.restore();
+
     // Top header: Trust name
     ctx.font = "bold 36px 'Noto Sans Gujarati', sans-serif";
     ctx.fillStyle = "#ffffff";
@@ -562,12 +576,12 @@ export default function BannerGenerator() {
     ctx.fillText(displayName, width / 2, bottomBlockY + 200);
     ctx.shadowBlur = 0;
 
-    // Donation amount in gold
+    // Donation amount in gold (always gold for visibility)
     ctx.font = "bold 56px 'Noto Sans Gujarati', sans-serif";
-    ctx.strokeStyle = template.highlightStrokeColor;
+    ctx.strokeStyle = "#ffffff";
     ctx.lineWidth = 3;
     ctx.strokeText(displayAmount, width / 2, bottomBlockY + 265);
-    ctx.fillStyle = template.highlightColor;
+    ctx.fillStyle = "#FFD700";
     ctx.shadowColor = "rgba(0, 0, 0, 0.5)";
     ctx.shadowBlur = 6;
     ctx.fillText(displayAmount, width / 2, bottomBlockY + 265);
@@ -575,7 +589,7 @@ export default function BannerGenerator() {
 
     // Location
     ctx.font = "24px 'Noto Sans Gujarati', sans-serif";
-    ctx.fillStyle = template.highlightColor;
+    ctx.fillStyle = "#FFD700";
     ctx.fillText(displayLocation, width / 2, bottomBlockY + 310);
 
     // Footer text
@@ -726,12 +740,12 @@ export default function BannerGenerator() {
     ctx.strokeText("દાન રકમ :", leftBlockX, 400);
     ctx.fillText("દાન રકમ :", leftBlockX, 400);
 
-    // Donation amount in gold
+    // Donation amount in gold (always gold for visibility)
     ctx.font = "bold 64px 'Noto Sans Gujarati', sans-serif";
-    ctx.strokeStyle = template.highlightStrokeColor;
+    ctx.strokeStyle = "#ffffff";
     ctx.lineWidth = 4;
     ctx.strokeText(displayAmount, leftBlockX, 480);
-    ctx.fillStyle = template.highlightColor;
+    ctx.fillStyle = "#FFD700";
     ctx.shadowColor = "rgba(0, 0, 0, 0.5)";
     ctx.shadowBlur = 8;
     ctx.fillText(displayAmount, leftBlockX, 480);
@@ -761,9 +775,9 @@ export default function BannerGenerator() {
     ctx.fillText(displayName, width / 2, height - 95);
     ctx.shadowBlur = 0;
 
-    // Location
+    // Location in gold
     ctx.font = "26px 'Noto Sans Gujarati', sans-serif";
-    ctx.fillStyle = template.highlightColor;
+    ctx.fillStyle = "#FFD700";
     ctx.fillText(displayLocation, width / 2, height - 50);
 
     // Footer text
