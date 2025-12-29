@@ -411,24 +411,36 @@ export default function BannerGenerator() {
 
     ctx.textAlign = "left";
     
+    // "અભિનંદન" text with golden color and white stroke for visibility
     ctx.font = "bold 64px 'Noto Sans Gujarati', sans-serif";
-    ctx.fillStyle = template.accentColor;
-    ctx.shadowColor = template.accentColor + "99";
-    ctx.shadowBlur = 15;
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 4;
+    ctx.strokeText("અભિનંદન", 60, 200);
+    ctx.fillStyle = "#FFD700"; // Golden yellow
+    ctx.shadowColor = "rgba(0, 0, 0, 0.5)";
+    ctx.shadowBlur = 8;
     ctx.fillText("અભિનંદન", 60, 200);
     ctx.shadowBlur = 0;
 
-    drawTrophy(ctx, 60, 230, 100, template.accentColor);
+    drawTrophy(ctx, 60, 230, 100, "#FFD700");
 
+    // "દાન રકમ:" label with white color and dark shadow
     ctx.font = "bold 32px 'Noto Sans Gujarati', sans-serif";
     ctx.fillStyle = "#ffffff";
+    ctx.strokeStyle = "rgba(0, 0, 0, 0.5)";
+    ctx.lineWidth = 3;
+    ctx.strokeText("દાન રકમ :", 60, 370);
     ctx.fillText("દાન રકમ :", 60, 370);
 
+    // Amount with golden color and white stroke for visibility
     ctx.font = "bold 72px 'Noto Sans Gujarati', sans-serif";
-    ctx.fillStyle = template.accentColor;
-    ctx.shadowColor = template.accentColor + "99";
-    ctx.shadowBlur = 15;
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 4;
     const displayAmount = amount ? `₹ ${formatIndianNumber(amount)}` : "₹ {{AMOUNT}}";
+    ctx.strokeText(displayAmount, 60, 450);
+    ctx.fillStyle = "#FFD700"; // Golden yellow
+    ctx.shadowColor = "rgba(0, 0, 0, 0.5)";
+    ctx.shadowBlur = 8;
     ctx.fillText(displayAmount, 60, 450);
     ctx.shadowBlur = 0;
 
@@ -456,7 +468,7 @@ export default function BannerGenerator() {
     ctx.shadowBlur = 0;
 
     ctx.font = "28px 'Noto Sans Gujarati', sans-serif";
-    ctx.fillStyle = template.accentColor;
+    ctx.fillStyle = "#FFD700"; // Golden yellow for better visibility
     const displayLocation = location ? `— ${location} —` : "— {{LOCATION}} —";
     ctx.fillText(displayLocation, width / 2, height - 50);
 
