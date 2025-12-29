@@ -79,6 +79,36 @@ const upload = multer({
   }
 });
 
+// API Request/Response Logger Middleware
+const apiLogger = (req: any, res: any, next: any) => {
+  const start = Date.now();
+  const requestId = Math.random().toString(36).substring(7);
+  
+  // Log request
+  console.log(`[API ${requestId}] ${req.method} ${req.path} - User: ${req.user?.id || 'anonymous'} Role: ${req.user?.role || 'none'}`);
+  
+  // Capture original json method
+  const originalJson = res.json.bind(res);
+  res.json = (body: any) => {
+    const duration = Date.now() - start;
+    const status = res.statusCode;
+    console.log(`[API ${requestId}] Response: ${status} - ${duration}ms`);
+    if (status >= 400) {
+      console.log(`[API ${requestId}] Error body:`, JSON.stringify(body).substring(0, 500));
+    }
+    return originalJson(body);
+  };
+  
+  // Handle errors
+  res.on('finish', () => {
+    if (!res.headersSent) {
+      console.log(`[API ${requestId}] No response sent - ${Date.now() - start}ms`);
+    }
+  });
+  
+  next();
+};
+
 function cleanName(name: string): string {
   if (!name || typeof name !== 'string') {
     return '';
@@ -178,6 +208,9 @@ function standardizeBloodType(bloodType: string): string {
 }
 
 export function registerRoutes(app: Express) {
+  // Apply API logger to all /api routes
+  app.use('/api', apiLogger);
+
   // Health check endpoint for deployment testing
   app.get('/api/health', (req, res) => {
     const healthStatus = {
