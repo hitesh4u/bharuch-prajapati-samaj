@@ -3758,19 +3758,19 @@ app.post("/api/payments/manual-update/:profileId", async (req, res) => {
 
   // Get all student registrations (admin only)
   app.get("/api/student-registrations/admin", async (req, res) => {
-    if (!req.isAuthenticated() || req.user?.role !== "admin") {
-      return res.status(403).json({ error: "Admin access required" });
-    }
-
     try {
+      if (!req.isAuthenticated() || req.user?.role !== "admin") {
+        return res.status(403).json({ error: "Admin access required" });
+      }
+
       const students = await db.select()
         .from(studentRegistrations)
         .orderBy(desc(studentRegistrations.createdAt));
-      res.json(students);
+      return res.json(students);
     } catch (error: any) {
       console.error("Error fetching student registrations:", error);
-      console.error("Error details:", error?.message, error?.code, error?.detail);
-      res.status(500).json({ 
+      console.error("Error stack:", error?.stack);
+      return res.status(500).json({ 
         error: "Failed to fetch student registrations",
         details: error?.message || "Unknown error"
       });
