@@ -55,24 +55,19 @@ export async function updateUserPassword(userId: number, newPassword: string) {
 export function setupAuth(app: Express) {
   const isProduction = process.env.NODE_ENV === "production";
   
-  // Create session store - use PostgreSQL in production for persistence
+  // Create session store - use MemoryStore for now (PostgreSQL session requires manual table creation)
   let sessionStore;
-  if (isProduction && process.env.DATABASE_URL) {
-    const pgPool = new pg.Pool({
-      connectionString: process.env.DATABASE_URL,
-      ssl: { rejectUnauthorized: false }
-    });
-    sessionStore = new PgSession({
-      pool: pgPool,
-      tableName: 'user_sessions',
-      createTableIfMissing: true
-    });
-    console.log("Using PostgreSQL session store for production");
-  } else {
+  try {
+    // Use MemoryStore for both dev and production (simpler, works reliably)
     sessionStore = new MemoryStoreSession({
       checkPeriod: 86400000 // prune expired entries every 24h
     });
-    console.log("Using MemoryStore session store for development");
+    console.log("Using MemoryStore session store");
+  } catch (storeError) {
+    console.error("Failed to create session store:", storeError);
+    sessionStore = new MemoryStoreSession({
+      checkPeriod: 86400000
+    });
   }
   
   const sessionSettings: session.SessionOptions = {
