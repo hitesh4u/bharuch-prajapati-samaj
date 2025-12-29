@@ -2,7 +2,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
-import { Users, Heart, Settings, ChevronRight, GraduationCap, MessageCircle, CreditCard, BookOpen, Database, IndianRupee, Image } from "lucide-react";
+import { Users, Heart, Settings, ChevronRight, GraduationCap, MessageCircle, CreditCard, BookOpen, Database, IndianRupee } from "lucide-react";
 
 export default function AdminDashboard() {
   const { user } = useAuth();
@@ -55,12 +55,6 @@ export default function AdminDashboard() {
       description: "View and manage donation payment requests",
       icon: IndianRupee,
       href: "/admin/payment-requests",
-    },
-    {
-      title: "બેનર જનરેટર",
-      description: "Create donation appreciation banners for donors",
-      icon: Image,
-      href: "/admin/banner-generator",
     },
     {
       title: "Settings",
