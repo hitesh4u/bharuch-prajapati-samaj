@@ -55,6 +55,8 @@ interface TemplateConfig {
   ribbonColors: string[];
   bottomColors: string[];
   previewGradient: string[];
+  highlightColor: string;
+  highlightStrokeColor: string;
 }
 
 const templates: Record<TemplateStyle, TemplateConfig> = {
@@ -66,6 +68,8 @@ const templates: Record<TemplateStyle, TemplateConfig> = {
     ribbonColors: ["#1e40af", "#3b82f6", "#1e40af"],
     bottomColors: ["rgba(30, 58, 138, 0.9)", "rgba(37, 99, 235, 0.85)", "rgba(30, 58, 138, 0.95)"],
     previewGradient: ["#bfdbfe", "#60a5fa", "#3b82f6"],
+    highlightColor: "#FFD700",
+    highlightStrokeColor: "#1e3a8a",
   },
   "mint-green": {
     name: "મિન્ટ ગ્રીન",
@@ -75,6 +79,8 @@ const templates: Record<TemplateStyle, TemplateConfig> = {
     ribbonColors: ["#059669", "#10b981", "#059669"],
     bottomColors: ["rgba(6, 95, 70, 0.9)", "rgba(16, 185, 129, 0.85)", "rgba(6, 95, 70, 0.95)"],
     previewGradient: ["#a7f3d0", "#6ee7b7", "#34d399"],
+    highlightColor: "#FFD700",
+    highlightStrokeColor: "#065f46",
   },
   "lavender": {
     name: "લેવેન્ડર",
@@ -84,6 +90,8 @@ const templates: Record<TemplateStyle, TemplateConfig> = {
     ribbonColors: ["#7c3aed", "#a78bfa", "#7c3aed"],
     bottomColors: ["rgba(91, 33, 182, 0.9)", "rgba(124, 58, 237, 0.85)", "rgba(91, 33, 182, 0.95)"],
     previewGradient: ["#e9d5ff", "#c4b5fd", "#a78bfa"],
+    highlightColor: "#FFD700",
+    highlightStrokeColor: "#5b21b6",
   },
   "cream-gold": {
     name: "ક્રીમ + ગોલ્ડ",
@@ -93,6 +101,8 @@ const templates: Record<TemplateStyle, TemplateConfig> = {
     ribbonColors: ["#b45309", "#f59e0b", "#b45309"],
     bottomColors: ["rgba(120, 53, 15, 0.9)", "rgba(180, 83, 9, 0.85)", "rgba(120, 53, 15, 0.95)"],
     previewGradient: ["#fef3c7", "#fcd34d", "#f59e0b"],
+    highlightColor: "#b45309",
+    highlightStrokeColor: "#ffffff",
   },
   "peach-white": {
     name: "પીચ + વ્હાઇટ",
@@ -102,6 +112,8 @@ const templates: Record<TemplateStyle, TemplateConfig> = {
     ribbonColors: ["#ea580c", "#fb923c", "#ea580c"],
     bottomColors: ["rgba(154, 52, 18, 0.9)", "rgba(234, 88, 12, 0.85)", "rgba(154, 52, 18, 0.95)"],
     previewGradient: ["#ffedd5", "#fdba74", "#fb923c"],
+    highlightColor: "#9a3412",
+    highlightStrokeColor: "#ffffff",
   },
   "beige-sky-blue": {
     name: "બેજ + સ્કાય બ્લૂ",
@@ -111,6 +123,8 @@ const templates: Record<TemplateStyle, TemplateConfig> = {
     ribbonColors: ["#0369a1", "#0ea5e9", "#0369a1"],
     bottomColors: ["rgba(30, 58, 95, 0.9)", "rgba(14, 165, 233, 0.85)", "rgba(30, 58, 95, 0.95)"],
     previewGradient: ["#e0e7ff", "#a5b4fc", "#818cf8"],
+    highlightColor: "#FFD700",
+    highlightStrokeColor: "#1e3a5f",
   },
   "saffron-cream": {
     name: "કેસરી + ક્રીમ",
@@ -120,6 +134,8 @@ const templates: Record<TemplateStyle, TemplateConfig> = {
     ribbonColors: ["#c2410c", "#f97316", "#c2410c"],
     bottomColors: ["rgba(194, 65, 12, 0.9)", "rgba(249, 115, 22, 0.85)", "rgba(194, 65, 12, 0.95)"],
     previewGradient: ["#fed7aa", "#fdba74", "#f97316"],
+    highlightColor: "#7c2d12",
+    highlightStrokeColor: "#ffffff",
   },
   "teal-white": {
     name: "ટીલ + વ્હાઇટ",
@@ -129,6 +145,8 @@ const templates: Record<TemplateStyle, TemplateConfig> = {
     ribbonColors: ["#0f766e", "#14b8a6", "#0f766e"],
     bottomColors: ["rgba(15, 118, 110, 0.9)", "rgba(20, 184, 166, 0.85)", "rgba(15, 118, 110, 0.95)"],
     previewGradient: ["#ccfbf1", "#5eead4", "#14b8a6"],
+    highlightColor: "#FFD700",
+    highlightStrokeColor: "#0f766e",
   },
   "grey-white": {
     name: "ગ્રે + વ્હાઇટ",
@@ -138,6 +156,8 @@ const templates: Record<TemplateStyle, TemplateConfig> = {
     ribbonColors: ["#374151", "#6b7280", "#374151"],
     bottomColors: ["rgba(55, 65, 81, 0.9)", "rgba(107, 114, 128, 0.85)", "rgba(55, 65, 81, 0.95)"],
     previewGradient: ["#e5e7eb", "#d1d5db", "#9ca3af"],
+    highlightColor: "#1f2937",
+    highlightStrokeColor: "#ffffff",
   },
   "rose-gold": {
     name: "રોઝ ગોલ્ડ",
@@ -147,6 +167,8 @@ const templates: Record<TemplateStyle, TemplateConfig> = {
     ribbonColors: ["#be185d", "#ec4899", "#be185d"],
     bottomColors: ["rgba(131, 24, 67, 0.9)", "rgba(190, 24, 93, 0.85)", "rgba(131, 24, 67, 0.95)"],
     previewGradient: ["#fce7f3", "#fbcfe8", "#f9a8d4"],
+    highlightColor: "#be185d",
+    highlightStrokeColor: "#ffffff",
   },
   // New premium templates
   "modern-clean": {
@@ -157,6 +179,8 @@ const templates: Record<TemplateStyle, TemplateConfig> = {
     ribbonColors: ["#1e40af", "#3b82f6", "#1e40af"],
     bottomColors: ["rgba(30, 64, 175, 0.95)", "rgba(59, 130, 246, 0.9)", "rgba(30, 64, 175, 0.95)"],
     previewGradient: ["#dbeafe", "#93c5fd", "#3b82f6"],
+    highlightColor: "#1e40af",
+    highlightStrokeColor: "#ffffff",
   },
   "premium-glass": {
     name: "Premium Glass",
@@ -166,6 +190,8 @@ const templates: Record<TemplateStyle, TemplateConfig> = {
     ribbonColors: ["#6366f1", "#8b5cf6", "#6366f1"],
     bottomColors: ["rgba(99, 102, 241, 0.9)", "rgba(139, 92, 246, 0.85)", "rgba(99, 102, 241, 0.95)"],
     previewGradient: ["#a78bfa", "#8b5cf6", "#6366f1"],
+    highlightColor: "#FFD700",
+    highlightStrokeColor: "#ffffff",
   },
   "traditional-trust": {
     name: "Traditional Trust",
@@ -175,6 +201,8 @@ const templates: Record<TemplateStyle, TemplateConfig> = {
     ribbonColors: ["#92400e", "#d97706", "#92400e"],
     bottomColors: ["rgba(120, 53, 15, 0.95)", "rgba(180, 83, 9, 0.9)", "rgba(120, 53, 15, 0.95)"],
     previewGradient: ["#fef3c7", "#fcd34d", "#d97706"],
+    highlightColor: "#FFD700",
+    highlightStrokeColor: "#7c2d12",
   },
   "luxury-dark": {
     name: "Luxury Dark",
@@ -183,6 +211,8 @@ const templates: Record<TemplateStyle, TemplateConfig> = {
     accentColor: "#fbbf24",
     ribbonColors: ["#1e3a5f", "#0f172a", "#1e3a5f"],
     bottomColors: ["rgba(15, 23, 42, 0.98)", "rgba(30, 41, 59, 0.95)", "rgba(15, 23, 42, 0.98)"],
+    highlightColor: "#FFD700",
+    highlightStrokeColor: "#ffffff",
     previewGradient: ["#1e3a8a", "#1e40af", "#0f172a"],
   },
   "photo-focus": {
@@ -193,6 +223,8 @@ const templates: Record<TemplateStyle, TemplateConfig> = {
     ribbonColors: ["#1e40af", "#3b82f6", "#1e40af"],
     bottomColors: ["rgba(0, 0, 0, 0.85)", "rgba(30, 41, 59, 0.8)", "rgba(0, 0, 0, 0.9)"],
     previewGradient: ["#475569", "#334155", "#1e293b"],
+    highlightColor: "#FFD700",
+    highlightStrokeColor: "#ffffff",
   },
   "split-modern": {
     name: "Split Modern",
@@ -202,6 +234,8 @@ const templates: Record<TemplateStyle, TemplateConfig> = {
     ribbonColors: ["#0f766e", "#14b8a6", "#0f766e"],
     bottomColors: ["rgba(15, 118, 110, 0.95)", "rgba(20, 184, 166, 0.9)", "rgba(15, 118, 110, 0.95)"],
     previewGradient: ["#99f6e4", "#5eead4", "#14b8a6"],
+    highlightColor: "#0f766e",
+    highlightStrokeColor: "#ffffff",
   },
 };
 
@@ -480,34 +514,34 @@ export default function BannerGenerator() {
 
     ctx.textAlign = "left";
     
-    // "અભિનંદન" text with golden color and white stroke for visibility
+    // "અભિનંદન" text with template-specific colors for visibility
     ctx.font = "bold 64px 'Noto Sans Gujarati', sans-serif";
-    ctx.strokeStyle = "#ffffff";
+    ctx.strokeStyle = template.highlightStrokeColor;
     ctx.lineWidth = 4;
     ctx.strokeText("અભિનંદન", 60, 200);
-    ctx.fillStyle = "#FFD700"; // Golden yellow
+    ctx.fillStyle = template.highlightColor;
     ctx.shadowColor = "rgba(0, 0, 0, 0.5)";
     ctx.shadowBlur = 8;
     ctx.fillText("અભિનંદન", 60, 200);
     ctx.shadowBlur = 0;
 
-    drawTrophy(ctx, 60, 230, 100, "#FFD700");
+    drawTrophy(ctx, 60, 230, 100, template.highlightColor);
 
-    // "દાન રકમ:" label with white color and dark shadow
+    // "દાન રકમ:" label with contrast stroke
     ctx.font = "bold 32px 'Noto Sans Gujarati', sans-serif";
     ctx.fillStyle = "#ffffff";
-    ctx.strokeStyle = "rgba(0, 0, 0, 0.5)";
+    ctx.strokeStyle = template.highlightStrokeColor === "#ffffff" ? "rgba(0, 0, 0, 0.5)" : template.highlightStrokeColor;
     ctx.lineWidth = 3;
     ctx.strokeText("દાન રકમ :", 60, 370);
     ctx.fillText("દાન રકમ :", 60, 370);
 
-    // Amount with golden color and white stroke for visibility
+    // Amount with template-specific colors for visibility
     ctx.font = "bold 72px 'Noto Sans Gujarati', sans-serif";
-    ctx.strokeStyle = "#ffffff";
+    ctx.strokeStyle = template.highlightStrokeColor;
     ctx.lineWidth = 4;
     const displayAmount = amount ? `₹ ${formatIndianNumber(amount)}` : "₹ {{AMOUNT}}";
     ctx.strokeText(displayAmount, 60, 450);
-    ctx.fillStyle = "#FFD700"; // Golden yellow
+    ctx.fillStyle = template.highlightColor;
     ctx.shadowColor = "rgba(0, 0, 0, 0.5)";
     ctx.shadowBlur = 8;
     ctx.fillText(displayAmount, 60, 450);
@@ -537,7 +571,7 @@ export default function BannerGenerator() {
     ctx.shadowBlur = 0;
 
     ctx.font = "28px 'Noto Sans Gujarati', sans-serif";
-    ctx.fillStyle = "#FFD700"; // Golden yellow for better visibility
+    ctx.fillStyle = template.highlightColor;
     const displayLocation = location ? `— ${location} —` : "— {{LOCATION}} —";
     ctx.fillText(displayLocation, width / 2, height - 50);
 
