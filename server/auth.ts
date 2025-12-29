@@ -50,17 +50,28 @@ export async function updateUserPassword(userId: number, newPassword: string) {
 }
 
 export function setupAuth(app: Express) {
+  const isProduction = process.env.NODE_ENV === "production";
+  
   const sessionSettings: session.SessionOptions = {
-    secret: "your-secret-key",
+    secret: process.env.SESSION_SECRET || "your-secret-key",
     resave: false,
     saveUninitialized: false,
     store: new MemoryStoreSession({
       checkPeriod: 86400000 // prune expired entries every 24h
     }),
     cookie: {
-      maxAge: 24 * 60 * 60 * 1000 // 24 hours
-    }
+      maxAge: 24 * 60 * 60 * 1000, // 24 hours
+      secure: isProduction, // Use secure cookies in production (HTTPS)
+      httpOnly: true,
+      sameSite: isProduction ? "none" : "lax" // Allow cross-site cookies in production
+    },
+    proxy: isProduction // Trust first proxy in production
   };
+  
+  // Trust proxy in production for secure cookies behind reverse proxy
+  if (isProduction) {
+    app.set('trust proxy', 1);
+  }
 
   // Add json middleware before session and passport
   app.use(expressJson());
