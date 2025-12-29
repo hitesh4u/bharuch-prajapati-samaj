@@ -3767,9 +3767,13 @@ app.post("/api/payments/manual-update/:profileId", async (req, res) => {
         .from(studentRegistrations)
         .orderBy(desc(studentRegistrations.createdAt));
       res.json(students);
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error fetching student registrations:", error);
-      res.status(500).json({ error: "Failed to fetch student registrations" });
+      console.error("Error details:", error?.message, error?.code, error?.detail);
+      res.status(500).json({ 
+        error: "Failed to fetch student registrations",
+        details: error?.message || "Unknown error"
+      });
     }
   });
 
