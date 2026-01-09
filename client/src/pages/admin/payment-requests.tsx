@@ -9,7 +9,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import { CreditCard, Eye, Check, Trash2, QrCode, Phone, User, Calendar, IndianRupee, FileText, MapPin, Download, Share2 } from "lucide-react";
+import { CreditCard, Eye, Check, Trash2, QrCode, Phone, User, Calendar, IndianRupee, FileText, MapPin, Download, Share2, FileSpreadsheet } from "lucide-react";
+import * as XLSX from "xlsx";
 import { downloadReceiptPDF, shareReceiptPDF, type ReceiptData } from "@/lib/receipt-generator";
 
 interface PaymentRequest {
@@ -163,6 +164,56 @@ export default function PaymentRequestsAdmin() {
     }
   };
 
+  const exportToExcel = () => {
+    if (!requests || requests.length === 0) {
+      toast({
+        title: "કોઈ ડેટા નથી",
+        description: "Export કરવા માટે કોઈ રેકોર્ડ નથી",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    const exportData = requests.map((r, index) => ({
+      "ક્રમ": index + 1,
+      "ID": r.id,
+      "નામ": r.name,
+      "મોબાઈલ નં.": r.mobileNo,
+      "સ્થળ": r.location || "-",
+      "રકમ (₹)": r.amount,
+      "હેતુ": r.purpose || "-",
+      "સ્થિતિ": r.paymentStatus === "completed" ? "પૂર્ણ" : "બાકી",
+      "એડમિન નોટ": r.adminNote || "-",
+      "તારીખ": new Date(r.createdAt).toLocaleDateString('gu-IN'),
+    }));
+
+    const worksheet = XLSX.utils.json_to_sheet(exportData);
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, "દાન વિનંતીઓ");
+    
+    const colWidths = [
+      { wch: 5 },   // ક્રમ
+      { wch: 6 },   // ID
+      { wch: 25 },  // નામ
+      { wch: 15 },  // મોબાઈલ
+      { wch: 20 },  // સ્થળ
+      { wch: 12 },  // રકમ
+      { wch: 30 },  // હેતુ
+      { wch: 10 },  // સ્થિતિ
+      { wch: 30 },  // એડમિન નોટ
+      { wch: 15 },  // તારીખ
+    ];
+    worksheet["!cols"] = colWidths;
+
+    const fileName = `દાન_વિનંતીઓ_${new Date().toISOString().split('T')[0]}.xlsx`;
+    XLSX.writeFile(workbook, fileName);
+
+    toast({
+      title: "Excel ડાઉનલોડ થયું",
+      description: `${requests.length} રેકોર્ડ export થયા`,
+    });
+  };
+
   const generateQRCode = (record: PaymentRequest) => {
     const upiString = `upi://pay?pa=39510269849@sbi&pn=PRAJAPATI%20SAMAJ%20EDUCATION%20AND&am=${record.amount}.00&cu=INR&tn=Payment%20ID%20${record.id}%20-%20${encodeURIComponent(record.name)}`;
     return `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(upiString)}`;
@@ -212,8 +263,8 @@ export default function PaymentRequestsAdmin() {
         </Card>
       </div>
 
-      {/* Filter */}
-      <div className="flex gap-4 items-center">
+      {/* Filter and Export */}
+      <div className="flex gap-4 items-center justify-between">
         <Select value={statusFilter} onValueChange={setStatusFilter}>
           <SelectTrigger className="w-48" data-testid="select-status-filter">
             <SelectValue placeholder="સ્થિતિ ફિલ્ટર" />
@@ -224,6 +275,10 @@ export default function PaymentRequestsAdmin() {
             <SelectItem value="completed">પૂર્ણ</SelectItem>
           </SelectContent>
         </Select>
+        <Button onClick={exportToExcel} variant="outline" className="gap-2">
+          <FileSpreadsheet className="h-4 w-4" />
+          Excel માં Export કરો
+        </Button>
       </div>
 
       {/* Requests List */}
