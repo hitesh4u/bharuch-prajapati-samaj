@@ -385,7 +385,7 @@ export default function BannerGenerator() {
 
     setIsGenerating(true);
 
-    const width = 1080;
+    const width = 1920;
     const height = 1080;
     canvas.width = width;
     canvas.height = height;
@@ -1225,7 +1225,7 @@ export default function BannerGenerator() {
             <CardHeader>
               <CardTitle>બેનર પ્રીવ્યૂ</CardTitle>
               <CardDescription>
-                1080 x 1080 પિક્સેલ (WhatsApp, Instagram, Facebook માટે યોગ્ય)
+                1920 x 1080 પિક્સેલ (HD Video, YouTube, LED Display માટે યોગ્ય)
               </CardDescription>
             </CardHeader>
             <CardContent>
