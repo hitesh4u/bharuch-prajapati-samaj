@@ -58,7 +58,11 @@ import {
   paymentRequests,
   insertPaymentRequestSchema,
   type InsertPaymentRequest,
-  type PaymentRequest
+  type PaymentRequest,
+  boardStudents,
+  insertBoardStudentSchema,
+  type InsertBoardStudent,
+  type BoardStudent
 } from "@shared/schema";
 import { storage } from "./storage";
 import { db } from "./db";
@@ -4084,6 +4088,39 @@ app.post("/api/payments/manual-update/:profileId", async (req, res) => {
     } catch (error) {
       console.error("Error deleting payment request:", error);
       res.status(500).json({ error: "Failed to delete record" });
+    }
+  });
+
+  // ===== Board Exam Student Registration Routes =====
+  
+  // Create board student registration (public - no auth required)
+  app.post("/api/board-students", async (req, res) => {
+    try {
+      const validationResult = insertBoardStudentSchema.safeParse(req.body);
+      if (!validationResult.success) {
+        return res.status(400).json({ error: validationResult.error.errors[0].message });
+      }
+
+      const created = await storage.createBoardStudent(validationResult.data);
+      res.json(created);
+    } catch (error) {
+      console.error("Error creating board student registration:", error);
+      res.status(500).json({ error: "નોંધણી કરવામાં નિષ્ફળ" });
+    }
+  });
+
+  // Get all board student registrations (admin only)
+  app.get("/api/board-students", async (req, res) => {
+    if (!req.isAuthenticated() || req.user?.role !== "admin") {
+      return res.status(403).json({ error: "Admin access required" });
+    }
+
+    try {
+      const students = await storage.getBoardStudents();
+      res.json(students);
+    } catch (error) {
+      console.error("Error fetching board students:", error);
+      res.status(500).json({ error: "Failed to fetch students" });
     }
   });
 
