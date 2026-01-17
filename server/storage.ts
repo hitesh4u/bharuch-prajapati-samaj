@@ -1,4 +1,4 @@
-import { matrimonialProfiles, type MatrimonialProfile, type InsertMatrimonialProfile, type SearchMatrimonialProfile, type UpdateProfileVisibility, donors, type Donor, type SearchDonor, type InsertDonor, profileViews, type ProfileView, users, type User, systemSettings, type SystemSetting, members, type Member, type InsertMember, type SearchMember, whatsappBroadcasts, type WhatsappBroadcast, type InsertWhatsappBroadcast, notifications, type Notification, type InsertNotification, paymentTransactions, type PaymentTransaction, type InsertPaymentTransaction, type UpdatePaymentStatus, type UpdateProfileStatus, committeeMembers, type CommitteeMember, type InsertCommitteeMember, familyMembers, type FamilyMember, type InsertFamilyMember } from "@shared/schema";
+import { matrimonialProfiles, type MatrimonialProfile, type InsertMatrimonialProfile, type SearchMatrimonialProfile, type UpdateProfileVisibility, donors, type Donor, type SearchDonor, type InsertDonor, profileViews, type ProfileView, users, type User, systemSettings, type SystemSetting, members, type Member, type InsertMember, type SearchMember, whatsappBroadcasts, type WhatsappBroadcast, type InsertWhatsappBroadcast, notifications, type Notification, type InsertNotification, paymentTransactions, type PaymentTransaction, type InsertPaymentTransaction, type UpdatePaymentStatus, type UpdateProfileStatus, committeeMembers, type CommitteeMember, type InsertCommitteeMember, familyMembers, type FamilyMember, type InsertFamilyMember, boardStudents, type BoardStudent, type InsertBoardStudent } from "@shared/schema";
 import { db } from "./db";
 import { and, ilike, eq, between, or, sql, desc, count, lte, gte, asc, type SQL } from "drizzle-orm";
 import { sendBroadcast, isTwilioConfigured } from './utils/twilio';
@@ -90,6 +90,10 @@ export interface IStorage {
   createFamilyMember(member: InsertFamilyMember): Promise<FamilyMember>;
   updateFamilyMember(id: number, member: Partial<FamilyMember>): Promise<FamilyMember>;
   deleteFamilyMember(id: number): Promise<void>;
+  
+  // Board Students methods
+  getBoardStudents(): Promise<BoardStudent[]>;
+  createBoardStudent(student: InsertBoardStudent): Promise<BoardStudent>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -1547,6 +1551,35 @@ export class DatabaseStorage implements IStorage {
         .where(eq(familyMembers.id, id));
     } catch (error) {
       console.error(`Error deleting family member with ID ${id}:`, error);
+      throw error;
+    }
+  }
+
+  // Board Students implementation
+  async getBoardStudents(): Promise<BoardStudent[]> {
+    try {
+      return await db
+        .select()
+        .from(boardStudents)
+        .orderBy(desc(boardStudents.createdAt));
+    } catch (error) {
+      console.error('Error getting board students:', error);
+      throw error;
+    }
+  }
+
+  async createBoardStudent(student: InsertBoardStudent): Promise<BoardStudent> {
+    try {
+      const [created] = await db
+        .insert(boardStudents)
+        .values({
+          ...student,
+          createdAt: new Date(),
+        })
+        .returning();
+      return created;
+    } catch (error) {
+      console.error('Error creating board student:', error);
       throw error;
     }
   }
