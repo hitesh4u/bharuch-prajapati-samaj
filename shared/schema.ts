@@ -1099,3 +1099,42 @@ export const insertPaymentRequestSchema = createInsertSchema(paymentRequests)
 export type InsertPaymentRequest = z.infer<typeof insertPaymentRequestSchema>;
 export type PaymentRequest = typeof paymentRequests.$inferSelect;
 
+// Board Exam Student Registration (10th/12th)
+export const boardStudents = pgTable("board_students", {
+  id: serial("id").primaryKey(),
+  name: varchar("name", { length: 100 }).notNull(),
+  fatherName: varchar("father_name", { length: 100 }).notNull(),
+  surname: varchar("surname", { length: 100 }).notNull(),
+  mobileNo: varchar("mobile_no", { length: 15 }).notNull(),
+  std: varchar("std", { length: 10 }).notNull(), // 10 or 12
+  board: varchar("board", { length: 50 }).notNull(), // Gujarat Board, CBSE Board, Other
+  address: text("address").notNull(),
+  areaTaluka: varchar("area_taluka", { length: 100 }).notNull(),
+  higherStudyGoal: text("higher_study_goal"), // ઉચ્ચ અભ્યાસ માટેનું ધ્યેય
+  societyOpinion: text("society_opinion"), // સમાજ માટે અભિપ્રાય
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const insertBoardStudentSchema = createInsertSchema(boardStudents)
+  .extend({
+    name: z.string().min(2, "નામ ઓછામાં ઓછા 2 અક્ષરો હોવા જોઈએ").max(100),
+    fatherName: z.string().min(2, "પિતાનું નામ ઓછામાં ઓછા 2 અક્ષરો હોવા જોઈએ").max(100),
+    surname: z.string().min(2, "અટક ઓછામાં ઓછા 2 અક્ષરો હોવા જોઈએ").max(100),
+    mobileNo: z.string()
+      .min(10, "મોબાઇલ નંબર ઓછામાં ઓછા 10 અંકો હોવા જોઈએ")
+      .max(15, "મોબાઇલ નંબર 15 અંકોથી વધુ ન હોવો જોઈએ")
+      .regex(/^[0-9+\-\s]+$/, "અમાન્ય મોબાઇલ નંબર ફોર્મેટ"),
+    std: z.enum(["10", "12"], { errorMap: () => ({ message: "ધોરણ 10 અથવા 12 પસંદ કરો" }) }),
+    board: z.enum(["Gujarat Board", "CBSE Board", "Other"], { errorMap: () => ({ message: "બોર્ડ પસંદ કરો" }) }),
+    address: z.string().min(5, "સરનામું ઓછામાં ઓછા 5 અક્ષરો હોવા જોઈએ").max(500),
+    areaTaluka: z.string().min(2, "વિસ્તાર/તાલુકો પસંદ કરો").max(100),
+    higherStudyGoal: z.string().max(1000).optional(),
+    societyOpinion: z.string().max(1000).optional(),
+  })
+  .omit({
+    id: true,
+    createdAt: true,
+  });
+
+export type InsertBoardStudent = z.infer<typeof insertBoardStudentSchema>;
+export type BoardStudent = typeof boardStudents.$inferSelect;
