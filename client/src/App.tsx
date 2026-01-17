@@ -23,6 +23,8 @@ import StudentRegistration from "@/pages/student-registration";
 import StudentAdmin from "@/pages/admin/students";
 import PaymentCollection from "@/pages/payment-collection";
 import PaymentRequestsAdmin from "@/pages/admin/payment-requests";
+import BoardStudentRegistration from "@/pages/board-student-registration";
+import BoardStudentsAdmin from "@/pages/admin/board-students";
 import BannerGenerator from "@/pages/admin/banner-generator";
 import ReceiptGenerator from "@/pages/admin/receipt-generator";
 import Profile from "@/pages/profile";
@@ -91,6 +93,9 @@ function Router() {
 
           {/* Payment Collection - open for all */}
           <Route path="/payment-collection" component={PaymentCollection} />
+
+          {/* Board Student Registration - open for all */}
+          <Route path="/board-student-registration" component={BoardStudentRegistration} />
 
           {/* Admin routes - protected with adminOnly */}
           <Route path="/admin">
@@ -175,6 +180,12 @@ function Router() {
           <Route path="/admin/payment-requests">
             <ProtectedRoute adminOnly>
               <PaymentRequestsAdmin />
+            </ProtectedRoute>
+          </Route>
+
+          <Route path="/admin/board-students">
+            <ProtectedRoute adminOnly>
+              <BoardStudentsAdmin />
             </ProtectedRoute>
           </Route>
 
