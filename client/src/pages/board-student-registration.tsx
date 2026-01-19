@@ -39,6 +39,8 @@ const areaTalukaOptions = [
   "Hasot",
   "Valia/Netrang",
   "Jhagadia",
+  "Ankleshwer",
+  "Gadkhol-Andara",
   "Other"
 ];
 
