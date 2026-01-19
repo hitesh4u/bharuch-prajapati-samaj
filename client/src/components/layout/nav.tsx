@@ -87,19 +87,24 @@ export default function Nav() {
         </Link>
       )}
       {user && (
-        <Link href="/cricket-tournament">
+        <Link href="/cricket-tournament" style={{ display: 'none' }}>
           <span className={`cursor-pointer ${location === "/cricket-tournament" ? "text-red-600" : ""}`}>
             ક્રિકેટ ટુર્નામેન્ટ
           </span>
         </Link>
       )}
       {user && (
-        <Link href="/student-registration">
+        <Link href="/student-registration" style={{ display: 'none' }}>
           <span className={`cursor-pointer ${location === "/student-registration" ? "text-red-600" : ""}`}>
             વિદ્યાર્થી નોંધણી
           </span>
         </Link>
       )}
+      <Link href="/board-student-registration">
+        <span className={`cursor-pointer ${location === "/board-student-registration" ? "text-red-600" : ""}`}>
+          બોર્ડ પરીક્ષા નોંધણી
+        </span>
+      </Link>
       <Link href="/payment-collection">
         <span className={`cursor-pointer ${location === "/payment-collection" ? "text-red-600" : ""}`}>
           દાન આપો
@@ -123,6 +128,13 @@ export default function Nav() {
         <Link href="/admin/students">
           <span className={`cursor-pointer ${location === "/admin/students" ? "text-red-600" : ""}`}>
             છાત્ર વહીવટ
+          </span>
+        </Link>
+      )}
+      {isAdmin() && (
+        <Link href="/admin/board-students">
+          <span className={`cursor-pointer ${location === "/admin/board-students" ? "text-red-600" : ""}`}>
+            બોર્ડ વિદ્યાર્થી
           </span>
         </Link>
       )}
@@ -201,7 +213,7 @@ export default function Nav() {
         </Link>
       )}
       {user && (
-        <Link href="/cricket-tournament">
+        <Link href="/cricket-tournament" style={{ display: 'none' }}>
           <Button 
             variant="ghost" 
             size="sm" 
@@ -212,7 +224,7 @@ export default function Nav() {
         </Link>
       )}
       {user && (
-        <Link href="/student-registration">
+        <Link href="/student-registration" style={{ display: 'none' }}>
           <Button 
             variant="ghost" 
             size="sm" 
@@ -222,6 +234,15 @@ export default function Nav() {
           </Button>
         </Link>
       )}
+      <Link href="/board-student-registration">
+        <Button 
+          variant="ghost" 
+          size="sm" 
+          className={`justify-start w-full px-2 ${location === "/board-student-registration" ? "text-red-600 font-medium" : ""}`}
+        >
+          બોર્ડ પરીક્ષા નોંધણી
+        </Button>
+      </Link>
       <Link href="/payment-collection">
         <Button 
           variant="ghost" 
@@ -261,6 +282,17 @@ export default function Nav() {
             className={`justify-start w-full px-2 ${location === "/admin/students" ? "text-red-600 font-medium" : ""}`}
           >
             છાત્ર વહીવટ
+          </Button>
+        </Link>
+      )}
+      {isAdmin() && (
+        <Link href="/admin/board-students">
+          <Button 
+            variant="ghost" 
+            size="sm" 
+            className={`justify-start w-full px-2 ${location === "/admin/board-students" ? "text-red-600 font-medium" : ""}`}
+          >
+            બોર્ડ વિદ્યાર્થી
           </Button>
         </Link>
       )}
