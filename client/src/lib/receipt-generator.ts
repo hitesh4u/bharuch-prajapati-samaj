@@ -107,7 +107,7 @@ export const drawReceiptCanvas = (canvas: HTMLCanvasElement, data: ReceiptData, 
   if (!ctx) return;
 
   const width = 1050;
-  const height = 530;
+  const height = 550;
   canvas.width = width;
   canvas.height = height;
 
@@ -172,7 +172,7 @@ export const drawReceiptCanvas = (canvas: HTMLCanvasElement, data: ReceiptData, 
   ctx.fillStyle = '#ffffff';
   ctx.font = 'bold 20px "Noto Sans Gujarati", sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText('પાવતી નંબર : ' + (data.receiptNumber || '___'), 120, 192);
+  ctx.fillText('પાવતી નંબર : E-' + (data.receiptNumber || '___'), 120, 192);
 
   ctx.fillStyle = '#3b82f6';
   ctx.font = 'bold 36px "Noto Sans Gujarati", sans-serif';
@@ -284,7 +284,7 @@ export const drawReceiptCanvas = (canvas: HTMLCanvasElement, data: ReceiptData, 
 
   ctx.fillStyle = '#e2e8f0';
   ctx.beginPath();
-  ctx.roundRect(30, 420, 280, 100, 8);
+  ctx.roundRect(30, 420, 320, 115, 8);
   ctx.fill();
   
   ctx.fillStyle = '#374151';
@@ -292,8 +292,8 @@ export const drawReceiptCanvas = (canvas: HTMLCanvasElement, data: ReceiptData, 
   ctx.fillText('PAN Card No. : AAETP4332J', 45, 442);
   ctx.fillText('Account No. : 39510269849', 45, 462);
   ctx.fillText('IFSC Code : SBIN0015238', 45, 482);
-  ctx.fillText('80G : AAETP4332J/E20211 (UP TO 31-03-2027)', 45, 502);
-  ctx.fillText('12A : AAETP4332J/E20213 (UP TO 31-03-2027)', 45, 520);
+  ctx.fillText('80G : AAETP4332J/E20211 (UP TO 31-03-2027)', 45, 504);
+  ctx.fillText('12A : AAETP4332J/E20213 (UP TO 31-03-2027)', 45, 526);
 
   ctx.fillStyle = '#ffffff';
   ctx.strokeStyle = '#3b82f6';
