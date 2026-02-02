@@ -312,12 +312,10 @@ export const drawReceiptCanvas = (canvas: HTMLCanvasElement, data: ReceiptData, 
   ctx.fillText((data.amount || '____') + '/-', 395, 480);
 
   ctx.fillStyle = '#64748b';
-  ctx.font = '16px "Noto Sans Gujarati", sans-serif';
+  ctx.font = '13px "Noto Sans Gujarati", sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText('નાણાં લેનારની સહી', 800, 455);
-  
-  ctx.font = '14px "Noto Sans Gujarati", sans-serif';
-  ctx.fillText('પ્રજાપતિ સમાજ એજ્યુકેશન એન્ડ ચેરીટેબલ ટ્રસ્ટ, ભરૂચ.', 800, 495);
+  ctx.fillText('આ પાવતી ઇલેક્ટ્રોનિક રીતે જનરેટ થયેલ છે', 800, 460);
+  ctx.fillText('અને તેને સહીની જરૂર નથી', 800, 480);
 
   if (data.amount) {
     const amountInWords = numberToGujaratiWords(parseInt(data.amount) || 0);
