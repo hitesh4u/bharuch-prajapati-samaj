@@ -1069,6 +1069,7 @@ export const paymentRequests = pgTable("payment_requests", {
   location: varchar("location", { length: 200 }),
   amount: integer("amount").notNull(),
   purpose: text("purpose"),
+  receiptNumber: varchar("receipt_number", { length: 20 }),
   qrCodeGenerated: boolean("qr_code_generated").default(true),
   paymentStatus: text("payment_status").default("pending").notNull(), // pending, completed
   adminNote: text("admin_note"),
