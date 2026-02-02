@@ -375,7 +375,7 @@ export const downloadReceiptPDF = async (data: ReceiptData): Promise<void> => {
 
   doc.addImage(imgData, 'PNG', 0, 0, 210, 106);
   
-  const fileName = `receipt_${data.receiptNumber}_${data.donorName.replace(/\s+/g, '_')}.pdf`;
+  const fileName = `E-${data.receiptNumber}_${data.mobileNumber || ''}_${data.donorName.replace(/\s+/g, '_')}.pdf`;
   doc.save(fileName);
 };
 
@@ -391,7 +391,7 @@ export const downloadReceiptImage = async (data: ReceiptData): Promise<void> => 
   drawReceiptCanvas(canvas, data, logoImg);
   
   const link = document.createElement('a');
-  link.download = `receipt_${data.receiptNumber}_${data.donorName.replace(/\s+/g, '_')}.png`;
+  link.download = `E-${data.receiptNumber}_${data.mobileNumber || ''}_${data.donorName.replace(/\s+/g, '_')}.png`;
   link.href = canvas.toDataURL('image/png', 1.0);
   link.click();
 };
