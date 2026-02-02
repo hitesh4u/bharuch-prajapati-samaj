@@ -4069,6 +4069,44 @@ app.post("/api/payments/manual-update/:profileId", async (req, res) => {
     }
   });
 
+  // Update receipt number (admin only)
+  app.patch("/api/payment-requests/:id/receipt-number", async (req, res) => {
+    if (!req.isAuthenticated() || req.user?.role !== "admin") {
+      return res.status(403).json({ error: "Admin access required" });
+    }
+
+    let { receiptNumber } = req.body;
+    if (!receiptNumber || typeof receiptNumber !== "string") {
+      return res.status(400).json({ error: "Receipt number is required" });
+    }
+
+    // Normalize: remove E- prefix if present, store raw number
+    receiptNumber = receiptNumber.trim().replace(/^E-/i, "").trim();
+    
+    if (!receiptNumber) {
+      return res.status(400).json({ error: "Receipt number is required" });
+    }
+
+    try {
+      const updated = await db.update(paymentRequests)
+        .set({
+          receiptNumber,
+          updatedAt: new Date(),
+        })
+        .where(eq(paymentRequests.id, parseInt(req.params.id)))
+        .returning();
+
+      if (updated.length === 0) {
+        return res.status(404).json({ error: "Record not found" });
+      }
+
+      res.json(updated[0]);
+    } catch (error) {
+      console.error("Error updating receipt number:", error);
+      res.status(500).json({ error: "Failed to update receipt number" });
+    }
+  });
+
   // Delete payment request (admin only)
   app.delete("/api/payment-requests/:id", async (req, res) => {
     if (!req.isAuthenticated() || req.user?.role !== "admin") {

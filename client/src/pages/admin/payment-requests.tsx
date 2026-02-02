@@ -9,7 +9,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import { CreditCard, Eye, Check, Trash2, QrCode, Phone, User, Calendar, IndianRupee, FileText, MapPin, Download, Share2, FileSpreadsheet } from "lucide-react";
+import { CreditCard, Eye, Check, Trash2, QrCode, Phone, User, Calendar, IndianRupee, FileText, MapPin, Download, Share2, FileSpreadsheet, Edit2, Save, X } from "lucide-react";
 import * as XLSX from "xlsx";
 import { downloadReceiptPDF, shareReceiptPDF, type ReceiptData } from "@/lib/receipt-generator";
 
@@ -20,6 +20,7 @@ interface PaymentRequest {
   location?: string;
   amount: number;
   purpose?: string;
+  receiptNumber?: string;
   qrCodeGenerated: boolean;
   paymentStatus: string;
   adminNote?: string;
@@ -34,12 +35,47 @@ export default function PaymentRequestsAdmin() {
   const [viewingQR, setViewingQR] = useState<PaymentRequest | null>(null);
   const [adminNote, setAdminNote] = useState("");
   const [downloadingId, setDownloadingId] = useState<number | null>(null);
+  const [editingReceiptId, setEditingReceiptId] = useState<number | null>(null);
+  const [receiptNumberInput, setReceiptNumberInput] = useState<string>("");
+
+  const updateReceiptNumberMutation = useMutation({
+    mutationFn: async ({ id, receiptNumber }: { id: number; receiptNumber: string }) => {
+      const response = await apiRequest("PATCH", `/api/payment-requests/${id}/receipt-number`, {
+        receiptNumber,
+      });
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/payment-requests"] });
+      setEditingReceiptId(null);
+      setReceiptNumberInput("");
+      toast({
+        title: "સફળતા",
+        description: "પાવતી નંબર અપડેટ થયો",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "ભૂલ",
+        description: "પાવતી નંબર અપડેટ કરવામાં નિષ્ફળ",
+        variant: "destructive",
+      });
+    },
+  });
 
   const handleDownloadReceipt = async (request: PaymentRequest) => {
+    if (!request.receiptNumber) {
+      toast({
+        title: "ભૂલ",
+        description: "પહેલાં પાવતી નંબર સેટ કરો",
+        variant: "destructive",
+      });
+      return;
+    }
     setDownloadingId(request.id);
     try {
       const receiptData: ReceiptData = {
-        receiptNumber: request.id.toString(),
+        receiptNumber: request.receiptNumber,
         date: request.createdAt,
         donorName: request.name,
         address: request.location || '',
@@ -64,10 +100,18 @@ export default function PaymentRequestsAdmin() {
   };
 
   const handleShareReceipt = async (request: PaymentRequest) => {
+    if (!request.receiptNumber) {
+      toast({
+        title: "ભૂલ",
+        description: "પહેલાં પાવતી નંબર સેટ કરો",
+        variant: "destructive",
+      });
+      return;
+    }
     setDownloadingId(request.id);
     try {
       const receiptData: ReceiptData = {
-        receiptNumber: request.id.toString(),
+        receiptNumber: request.receiptNumber,
         date: request.createdAt,
         donorName: request.name,
         address: request.location || '',
@@ -177,6 +221,7 @@ export default function PaymentRequestsAdmin() {
     const exportData = requests.map((r, index) => ({
       "ક્રમ": index + 1,
       "ID": r.id,
+      "પાવતી નં.": r.receiptNumber ? `E-${r.receiptNumber}` : "-",
       "નામ": r.name,
       "મોબાઈલ નં.": r.mobileNo,
       "સ્થળ": r.location || "-",
@@ -194,6 +239,7 @@ export default function PaymentRequestsAdmin() {
     const colWidths = [
       { wch: 5 },   // ક્રમ
       { wch: 6 },   // ID
+      { wch: 12 },  // પાવતી નં.
       { wch: 25 },  // નામ
       { wch: 15 },  // મોબાઈલ
       { wch: 20 },  // સ્થળ
@@ -336,6 +382,68 @@ export default function PaymentRequestsAdmin() {
                         નોંધ: {request.adminNote}
                       </div>
                     )}
+                    <div className="flex items-center gap-2 mt-2">
+                      <FileText className="h-4 w-4 text-purple-500" />
+                      <span className="text-sm font-medium">પાવતી નંબર:</span>
+                      {editingReceiptId === request.id ? (
+                        <div className="flex items-center gap-2">
+                          <Input
+                            value={receiptNumberInput}
+                            onChange={(e) => setReceiptNumberInput(e.target.value)}
+                            placeholder="દા.ત. 115"
+                            className="w-24 h-8"
+                          />
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            className="h-8 w-8 p-0"
+                            onClick={() => {
+                              if (receiptNumberInput.trim()) {
+                                updateReceiptNumberMutation.mutate({ 
+                                  id: request.id, 
+                                  receiptNumber: receiptNumberInput.trim() 
+                                });
+                              }
+                            }}
+                            disabled={updateReceiptNumberMutation.isPending}
+                          >
+                            <Save className="h-4 w-4 text-green-600" />
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            className="h-8 w-8 p-0"
+                            onClick={() => {
+                              setEditingReceiptId(null);
+                              setReceiptNumberInput("");
+                            }}
+                          >
+                            <X className="h-4 w-4 text-red-600" />
+                          </Button>
+                        </div>
+                      ) : (
+                        <div className="flex items-center gap-2">
+                          {request.receiptNumber ? (
+                            <Badge variant="outline" className="bg-purple-50 text-purple-700 border-purple-300">
+                              E-{request.receiptNumber}
+                            </Badge>
+                          ) : (
+                            <span className="text-gray-400 text-sm">સેટ નથી</span>
+                          )}
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            className="h-6 w-6 p-0"
+                            onClick={() => {
+                              setEditingReceiptId(request.id);
+                              setReceiptNumberInput(request.receiptNumber || "");
+                            }}
+                          >
+                            <Edit2 className="h-3 w-3 text-gray-500" />
+                          </Button>
+                        </div>
+                      )}
+                    </div>
                   </div>
                   <div className="flex gap-2 flex-wrap">
                     <Button
