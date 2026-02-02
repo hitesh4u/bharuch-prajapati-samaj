@@ -35,24 +35,16 @@ export default function BackupPage() {
   const [deletingFile, setDeletingFile] = useState<string | null>(null);
 
   // Fetch backup list
-  const { data: backups, isLoading, error } = useQuery({
+  const { data: backups, isLoading, error } = useQuery<string[]>({
     queryKey: ["/api/admin/backup/list"],
-    queryFn: async () => {
-      const response = await fetch("/api/admin/backup/list");
-      if (!response.ok) {
-        throw new Error("Failed to fetch backups");
-      }
-      return response.json();
-    },
     refetchInterval: 30000, // Refetch every 30 seconds
   });
 
   // Create full backup mutation
   const createFullBackupMutation = useMutation({
     mutationFn: async () => {
-      return await apiRequest("/api/admin/backup/create", {
-        method: "POST",
-      });
+      const response = await apiRequest("POST", "/api/admin/backup/create");
+      return await response.json();
     },
     onSuccess: (data) => {
       toast({
@@ -73,9 +65,8 @@ export default function BackupPage() {
   // Create matrimonial backup mutation
   const createMatrimonialBackupMutation = useMutation({
     mutationFn: async () => {
-      return await apiRequest("/api/admin/backup/create/matrimonial", {
-        method: "POST",
-      });
+      const response = await apiRequest("POST", "/api/admin/backup/create/matrimonial");
+      return await response.json();
     },
     onSuccess: (data) => {
       toast({
@@ -96,9 +87,8 @@ export default function BackupPage() {
   // Delete backup mutation
   const deleteBackupMutation = useMutation({
     mutationFn: async (fileName: string) => {
-      return await apiRequest(`/api/admin/backup/${fileName}`, {
-        method: "DELETE",
-      });
+      const response = await apiRequest("DELETE", `/api/admin/backup/${fileName}`);
+      return response;
     },
     onSuccess: (data, fileName) => {
       toast({

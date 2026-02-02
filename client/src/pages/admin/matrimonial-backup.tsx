@@ -11,36 +11,27 @@ import {
   Trash2, 
   RefreshCw,
   Database,
-  Calendar,
   Users,
   Heart,
   AlertTriangle
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { queryClient, apiRequest } from "@/lib/queryClient";
-import { format } from "date-fns";
 
-interface BackupFile {
-  filename: string;
-  size: number;
-  created: string;
-  type: string;
-}
 
 export default function MatrimonialBackup() {
   const [isCreating, setIsCreating] = useState(false);
   const { toast } = useToast();
 
-  const { data: backups = [], isLoading } = useQuery({
+  const { data: backups = [], isLoading } = useQuery<string[]>({
     queryKey: ['/api/admin/backup/list'],
-    queryFn: () => apiRequest('/api/admin/backup/list'),
   });
 
   const createBackupMutation = useMutation({
-    mutationFn: () => apiRequest('/api/admin/backup/create', { 
-      method: 'POST',
-      body: JSON.stringify({ type: 'matrimonial' })
-    }),
+    mutationFn: async () => {
+      const response = await apiRequest('POST', '/api/admin/backup/create/matrimonial');
+      return response.json();
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/admin/backup/list'] });
       toast({
@@ -58,9 +49,10 @@ export default function MatrimonialBackup() {
   });
 
   const deleteBackupMutation = useMutation({
-    mutationFn: (filename: string) => apiRequest(`/api/admin/backup/delete/${filename}`, {
-      method: 'DELETE'
-    }),
+    mutationFn: async (filename: string) => {
+      const response = await apiRequest('DELETE', `/api/admin/backup/${filename}`);
+      return response;
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/admin/backup/list'] });
       toast({
@@ -94,16 +86,8 @@ export default function MatrimonialBackup() {
     link.click();
   };
 
-  const formatFileSize = (bytes: number) => {
-    if (bytes === 0) return '0 Bytes';
-    const k = 1024;
-    const sizes = ['Bytes', 'KB', 'MB', 'GB'];
-    const i = Math.floor(Math.log(bytes) / Math.log(k));
-    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
-  };
-
-  const matrimonialBackups = backups.filter((backup: BackupFile) => 
-    backup.filename.includes('matrimonial')
+  const matrimonialBackups = backups.filter((filename) => 
+    filename.includes('matrimonial')
   );
 
   return (
@@ -221,21 +205,16 @@ export default function MatrimonialBackup() {
             </div>
           ) : (
             <div className="space-y-4">
-              {matrimonialBackups.map((backup: BackupFile) => (
-                <div key={backup.filename} className="border rounded-lg p-4">
+              {matrimonialBackups.map((filename: string) => (
+                <div key={filename} className="border rounded-lg p-4">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
                       <div className="flex-shrink-0">
                         <FileText className="h-8 w-8 text-green-600" />
                       </div>
                       <div>
-                        <h3 className="font-medium">{backup.filename}</h3>
+                        <h3 className="font-medium">{filename}</h3>
                         <div className="flex items-center gap-4 text-sm text-gray-600 mt-1">
-                          <span className="flex items-center gap-1">
-                            <Calendar className="h-3 w-3" />
-                            {format(new Date(backup.created), 'PPP')}
-                          </span>
-                          <span>{formatFileSize(backup.size)}</span>
                           <Badge variant="secondary" className="text-xs">
                             Matrimonial
                           </Badge>
@@ -246,7 +225,7 @@ export default function MatrimonialBackup() {
                       <Button
                         variant="outline"
                         size="sm"
-                        onClick={() => handleDownload(backup.filename)}
+                        onClick={() => handleDownload(filename)}
                       >
                         <Download className="h-4 w-4 mr-1" />
                         Download
@@ -254,7 +233,7 @@ export default function MatrimonialBackup() {
                       <Button
                         variant="outline"
                         size="sm"
-                        onClick={() => deleteBackupMutation.mutate(backup.filename)}
+                        onClick={() => deleteBackupMutation.mutate(filename)}
                         disabled={deleteBackupMutation.isPending}
                       >
                         <Trash2 className="h-4 w-4 mr-1" />
