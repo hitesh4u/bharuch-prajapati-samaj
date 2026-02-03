@@ -9,9 +9,11 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import { CreditCard, Eye, Check, Trash2, QrCode, Phone, User, Calendar, IndianRupee, FileText, MapPin, Download, Share2, FileSpreadsheet, Edit2, Save, X } from "lucide-react";
+import { CreditCard, Eye, Check, Trash2, QrCode, Phone, User, Calendar, IndianRupee, FileText, MapPin, Download, Share2, FileSpreadsheet, Edit2, Save, X, FolderDown, Loader2 } from "lucide-react";
 import * as XLSX from "xlsx";
-import { downloadReceiptPDF, shareReceiptPDF, type ReceiptData } from "@/lib/receipt-generator";
+import JSZip from "jszip";
+import { downloadReceiptPDF, shareReceiptPDF, drawReceiptCanvas, type ReceiptData } from "@/lib/receipt-generator";
+import logoUrl from "@/assets/logo.jpg";
 
 interface PaymentRequest {
   id: number;
@@ -37,6 +39,8 @@ export default function PaymentRequestsAdmin() {
   const [downloadingId, setDownloadingId] = useState<number | null>(null);
   const [editingReceiptId, setEditingReceiptId] = useState<number | null>(null);
   const [receiptNumberInput, setReceiptNumberInput] = useState<string>("");
+  const [downloadingAll, setDownloadingAll] = useState(false);
+  const [downloadProgress, setDownloadProgress] = useState({ current: 0, total: 0 });
 
   const updateReceiptNumberMutation = useMutation({
     mutationFn: async ({ id, receiptNumber }: { id: number; receiptNumber: string }) => {
@@ -265,6 +269,97 @@ export default function PaymentRequestsAdmin() {
     return `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(upiString)}`;
   };
 
+  const loadLogo = (): Promise<HTMLImageElement> => {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => resolve(img);
+      img.onerror = reject;
+      img.src = logoUrl;
+    });
+  };
+
+  const downloadAllReceipts = async () => {
+    if (!requests || requests.length === 0) {
+      toast({
+        title: "કોઈ ડેટા નથી",
+        description: "ડાઉનલોડ કરવા માટે કોઈ રેકોર્ડ નથી",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    const requestsWithReceipt = requests.filter(r => r.receiptNumber);
+    if (requestsWithReceipt.length === 0) {
+      toast({
+        title: "કોઈ પાવતી નથી",
+        description: "પાવતી નંબર વાળા રેકોર્ડ નથી",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setDownloadingAll(true);
+    setDownloadProgress({ current: 0, total: requestsWithReceipt.length });
+
+    try {
+      const zip = new JSZip();
+      let logoImg: HTMLImageElement | undefined;
+      
+      try {
+        logoImg = await loadLogo();
+      } catch (e) {
+        console.warn('Logo failed to load:', e);
+      }
+
+      for (let i = 0; i < requestsWithReceipt.length; i++) {
+        const request = requestsWithReceipt[i];
+        setDownloadProgress({ current: i + 1, total: requestsWithReceipt.length });
+
+        const receiptData: ReceiptData = {
+          receiptNumber: request.receiptNumber!,
+          date: request.createdAt,
+          donorName: request.name,
+          address: request.location || '',
+          mobileNumber: request.mobileNo,
+          amount: request.amount.toString(),
+          donationType: 'donation',
+        };
+
+        const canvas = document.createElement('canvas');
+        drawReceiptCanvas(canvas, receiptData, logoImg);
+
+        const blob = await new Promise<Blob>((resolve) => {
+          canvas.toBlob((b) => resolve(b!), 'image/png', 1.0);
+        });
+
+        const fileName = `E-${request.receiptNumber}_${request.mobileNo}_${request.name.replace(/\s+/g, '_')}.png`;
+        zip.file(fileName, blob);
+      }
+
+      const zipBlob = await zip.generateAsync({ type: 'blob' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(zipBlob);
+      link.download = `બધી_પાવતીઓ_${new Date().toISOString().split('T')[0]}.zip`;
+      link.click();
+
+      toast({
+        title: "સફળતા",
+        description: `${requestsWithReceipt.length} પાવતીઓ ZIP માં ડાઉનલોડ થઈ`,
+      });
+    } catch (error) {
+      console.error('Error generating receipts:', error);
+      toast({
+        title: "ભૂલ",
+        description: "પાવતીઓ જનરેટ કરવામાં સમસ્યા આવી",
+        variant: "destructive",
+      });
+    } finally {
+      setDownloadingAll(false);
+      setDownloadProgress({ current: 0, total: 0 });
+    }
+  };
+
   const totalAmount = requests?.reduce((sum, r) => sum + r.amount, 0) || 0;
   const completedAmount = requests?.filter(r => r.paymentStatus === "completed").reduce((sum, r) => sum + r.amount, 0) || 0;
   const pendingCount = requests?.filter(r => r.paymentStatus === "pending").length || 0;
@@ -321,10 +416,30 @@ export default function PaymentRequestsAdmin() {
             <SelectItem value="completed">પૂર્ણ</SelectItem>
           </SelectContent>
         </Select>
-        <Button onClick={exportToExcel} variant="outline" className="gap-2">
-          <FileSpreadsheet className="h-4 w-4" />
-          Excel માં Export કરો
-        </Button>
+        <div className="flex gap-2">
+          <Button 
+            onClick={downloadAllReceipts} 
+            variant="outline" 
+            className="gap-2"
+            disabled={downloadingAll}
+          >
+            {downloadingAll ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" />
+                {downloadProgress.current}/{downloadProgress.total} પાવતીઓ...
+              </>
+            ) : (
+              <>
+                <FolderDown className="h-4 w-4" />
+                બધી પાવતીઓ ડાઉનલોડ કરો
+              </>
+            )}
+          </Button>
+          <Button onClick={exportToExcel} variant="outline" className="gap-2">
+            <FileSpreadsheet className="h-4 w-4" />
+            Excel માં Export કરો
+          </Button>
+        </div>
       </div>
 
       {/* Requests List */}
