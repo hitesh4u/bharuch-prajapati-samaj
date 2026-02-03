@@ -181,7 +181,7 @@ export const drawReceiptCanvas = (canvas: HTMLCanvasElement, data: ReceiptData, 
   ctx.fillStyle = '#374151';
   ctx.font = '20px "Noto Sans Gujarati", sans-serif';
   ctx.textAlign = 'right';
-  ctx.fillText('તારીખ : ' + (data.date ? formatDate(data.date) : '__/__/____'), width - 40, 190);
+  ctx.fillText('તારીખ : 27/01/2026', width - 40, 190);
 
   ctx.textAlign = 'left';
   ctx.fillStyle = '#374151';
