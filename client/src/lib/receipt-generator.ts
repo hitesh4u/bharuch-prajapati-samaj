@@ -276,7 +276,7 @@ export const drawReceiptCanvas = (canvas: HTMLCanvasElement, data: ReceiptData, 
   
   ctx.fillStyle = '#000000';
   ctx.font = 'bold 20px "Noto Sans Gujarati", sans-serif';
-  ctx.fillText(formatDate(data.date), 405, 383);
+  ctx.fillText('27/01/2026', 405, 383);
 
   ctx.fillStyle = '#374151';
   ctx.font = '20px "Noto Sans Gujarati", sans-serif';
