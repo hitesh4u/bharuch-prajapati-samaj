@@ -400,17 +400,6 @@ export default function AllProfiles() {
                             <Switch
                               checked={Boolean(profile.isVisible)}
                               onCheckedChange={(checked: boolean) => {
-                                // Check if trying to hide an approved paid profile
-                                if (!checked && 
-                                    profile.status === 'approved' && 
-                                    (profile.paymentStatus === 'paid' || profile.paymentStatus === 'verified')) {
-                                  toast({
-                                    title: "Cannot Hide Profile",
-                                    description: "This profile has been paid for and approved. Cannot hide approved profiles with verified payments.",
-                                    variant: "destructive",
-                                  });
-                                  return;
-                                }
                                 visibilityMutation.mutate({ id: profile.id, isVisible: checked });
                               }}
                               disabled={visibilityMutation.isPending}
@@ -418,12 +407,6 @@ export default function AllProfiles() {
                             />
                           </div>
                         </TooltipTrigger>
-                        {profile.status === 'approved' && 
-                         (profile.paymentStatus === 'paid' || profile.paymentStatus === 'verified') && (
-                          <TooltipContent>
-                            <p>Cannot hide approved profiles with verified payments</p>
-                          </TooltipContent>
-                        )}
                       </Tooltip>
                     </TooltipProvider>
                   </div>
