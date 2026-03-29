@@ -55,7 +55,7 @@ export default function Nav() {
           {t("nav.donors")}
         </span>
       </Link>
-      <Link href="/career-guidance" style={{ display: 'none' }}>
+      <Link href="/career-guidance">
         <span className={`cursor-pointer ${location === "/career-guidance" ? "text-red-600" : ""}`}>
           {t("careerGuidance.title")}
         </span>
@@ -100,7 +100,7 @@ export default function Nav() {
           </span>
         </Link>
       )}
-      <Link href="/board-student-registration">
+      <Link href="/board-student-registration" style={{ display: 'none' }}>
         <span className={`cursor-pointer ${location === "/board-student-registration" ? "text-red-600" : ""}`}>
           બોર્ડ પરીક્ષા નોંધણી
         </span>
@@ -161,7 +161,7 @@ export default function Nav() {
           {t("nav.donors")}
         </Button>
       </Link>
-      <Link href="/career-guidance" style={{ display: 'none' }}>
+      <Link href="/career-guidance">
         <Button 
           variant="ghost" 
           size="sm" 
@@ -234,7 +234,7 @@ export default function Nav() {
           </Button>
         </Link>
       )}
-      <Link href="/board-student-registration">
+      <Link href="/board-student-registration" style={{ display: 'none' }}>
         <Button 
           variant="ghost" 
           size="sm" 
