@@ -56,6 +56,7 @@ import { apiRequest } from "@/lib/queryClient";
 import type { CareerGuidanceRegistration } from "@shared/schema";
 import { useState } from "react";
 import * as XLSX from "xlsx";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 export default function AdminCareerGuidance() {
   const { user } = useAuth();
@@ -68,7 +69,9 @@ export default function AdminCareerGuidance() {
   const [multipleDeleteDialogOpen, setMultipleDeleteDialogOpen] = useState(false);
   const [registrationToDelete, setRegistrationToDelete] = useState<CareerGuidanceRegistration | null>(null);
   const [isExporting, setIsExporting] = useState(false);
-  const year = 2026;
+  const currentYear = new Date().getFullYear();
+  const [year, setYear] = useState(currentYear);
+  const yearOptions = [currentYear, currentYear - 1, currentYear - 2];
   
   // Query to fetch career guidance registrations
   const { data: registrations, isLoading, error } = useQuery<CareerGuidanceRegistration[]>({
@@ -97,7 +100,7 @@ export default function AdminCareerGuidance() {
       return response.json();
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/admin/career-guidance/registrations"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/career-guidance/registrations", year] });
       toast({
         title: "Registration deleted",
         description: "The registration has been successfully deleted",
@@ -128,7 +131,7 @@ export default function AdminCareerGuidance() {
       return response.json();
     },
     onSuccess: (data) => {
-      queryClient.invalidateQueries({ queryKey: ["/api/admin/career-guidance/registrations"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/career-guidance/registrations", year] });
       toast({
         title: "Registrations deleted",
         description: data.message || "Selected registrations have been successfully deleted",
@@ -366,29 +369,43 @@ export default function AdminCareerGuidance() {
       <div className="max-w-[95%] mx-auto">
         <div className="mb-8 flex justify-between items-center">
           <div>
-            <h1 className="text-3xl font-bold">Career Guidance Registrations {year}</h1>
+            <h1 className="text-3xl font-bold">Career Guidance Registrations</h1>
             <p className="text-muted-foreground mt-1">
               View and manage student registrations for career guidance program
             </p>
           </div>
-          <Button 
-            variant="outline"
-            className="gap-2"
-            onClick={handleExportToExcel}
-            disabled={isExporting || !registrations || registrations.length === 0}
-          >
-            {isExporting ? (
-              <>
-                <Loader2 className="h-4 w-4 animate-spin" />
-                Exporting...
-              </>
-            ) : (
-              <>
-                <FileDown className="h-4 w-4" />
-                Export to Excel
-              </>
-            )}
-          </Button>
+          <div className="flex items-center gap-3">
+            <Select value={String(year)} onValueChange={(value) => setYear(parseInt(value, 10))}>
+              <SelectTrigger className="w-[140px]">
+                <SelectValue placeholder="Year" />
+              </SelectTrigger>
+              <SelectContent>
+                {yearOptions.map((option) => (
+                  <SelectItem key={option} value={String(option)}>
+                    {option}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Button 
+              variant="outline"
+              className="gap-2"
+              onClick={handleExportToExcel}
+              disabled={isExporting || !registrations || registrations.length === 0}
+            >
+              {isExporting ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  Exporting...
+                </>
+              ) : (
+                <>
+                  <FileDown className="h-4 w-4" />
+                  Export to Excel
+                </>
+              )}
+            </Button>
+          </div>
         </div>
 
         {selectedCount > 0 && (
