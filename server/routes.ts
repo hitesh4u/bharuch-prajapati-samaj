@@ -2176,14 +2176,29 @@ app.post("/api/payments/manual-update/:profileId", async (req, res) => {
     }
 
     try {
+      const yearParam = req.query.year as string | undefined;
+      const year = yearParam ? parseInt(yearParam, 10) : 2026;
+      if (Number.isNaN(year)) {
+        return res.status(400).json({ error: "Invalid year" });
+      }
+
       console.log("Fetching career guidance registrations...");
+
+      const startDate = new Date(year, 0, 1);
+      const endDate = new Date(year + 1, 0, 1);
 
       const registrations = await db
         .select()
         .from(careerGuidanceRegistrations)
+        .where(
+          and(
+            careerGuidanceRegistrations.registeredAt >= startDate,
+            careerGuidanceRegistrations.registeredAt < endDate
+          )
+        )
         .orderBy(careerGuidanceRegistrations.registeredAt);
 
-      console.log(`Found ${registrations.length} registrations`);
+      console.log(`Found ${registrations.length} registrations for year ${year}`);
       res.json(registrations);
     } catch (error) {
       console.error("Error fetching career guidance registrations:", error);
@@ -2398,11 +2413,23 @@ app.post("/api/payments/manual-update/:profileId", async (req, res) => {
     }
 
     try {
+      const yearParam = req.query.year as string | undefined;
+      const year = yearParam ? parseInt(yearParam, 10) : 2026;
+      if (Number.isNaN(year)) {
+        return res.status(400).json({ error: "Invalid year" });
+      }
+
       console.log("Exporting career guidance registrations...");
       
       const registrations = await db
         .select()
         .from(careerGuidanceRegistrations)
+        .where(
+          and(
+            careerGuidanceRegistrations.registeredAt >= new Date(year, 0, 1),
+            careerGuidanceRegistrations.registeredAt < new Date(year + 1, 0, 1)
+          )
+        )
         .orderBy(careerGuidanceRegistrations.registeredAt);
       
       if (registrations.length === 0) {

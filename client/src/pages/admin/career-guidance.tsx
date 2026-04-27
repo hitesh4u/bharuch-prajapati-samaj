@@ -68,11 +68,19 @@ export default function AdminCareerGuidance() {
   const [multipleDeleteDialogOpen, setMultipleDeleteDialogOpen] = useState(false);
   const [registrationToDelete, setRegistrationToDelete] = useState<CareerGuidanceRegistration | null>(null);
   const [isExporting, setIsExporting] = useState(false);
+  const year = 2026;
   
   // Query to fetch career guidance registrations
   const { data: registrations, isLoading, error } = useQuery<CareerGuidanceRegistration[]>({
-    queryKey: ["/api/admin/career-guidance/registrations"],
+    queryKey: ["/api/admin/career-guidance/registrations", year],
     enabled: !!user && user.role === "admin",
+    queryFn: async () => {
+      const response = await fetch(`/api/admin/career-guidance/registrations?year=${year}`);
+      if (!response.ok) {
+        throw new Error("Failed to load registrations");
+      }
+      return response.json();
+    },
   });
 
   // Delete single registration mutation
@@ -304,7 +312,7 @@ export default function AdminCareerGuidance() {
       // Fetch formatted data from server
       const response = await apiRequest(
         "GET",
-        "/api/admin/career-guidance/registrations/export",
+        `/api/admin/career-guidance/registrations/export?year=${year}`,
         undefined
       );
       
@@ -358,7 +366,7 @@ export default function AdminCareerGuidance() {
       <div className="max-w-[95%] mx-auto">
         <div className="mb-8 flex justify-between items-center">
           <div>
-            <h1 className="text-3xl font-bold">Career Guidance Registrations</h1>
+            <h1 className="text-3xl font-bold">Career Guidance Registrations {year}</h1>
             <p className="text-muted-foreground mt-1">
               View and manage student registrations for career guidance program
             </p>
