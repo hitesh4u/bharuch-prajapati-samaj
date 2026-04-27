@@ -71,7 +71,7 @@ export default function AdminCareerGuidance() {
   const [isExporting, setIsExporting] = useState(false);
   const currentYear = new Date().getFullYear();
   const [year, setYear] = useState(currentYear);
-  const yearOptions = [currentYear, currentYear - 1, currentYear - 2, currentYear - 3, currentYear - 4];
+  const yearOptions = [currentYear, currentYear - 1, currentYear - 2, currentYear - 3, currentYear - 4, currentYear - 5];
   
   // Query to fetch career guidance registrations
   const { data: registrations, isLoading, error } = useQuery<CareerGuidanceRegistration[]>({
@@ -100,7 +100,7 @@ export default function AdminCareerGuidance() {
       return response.json();
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/admin/career-guidance/registrations", year] });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/career-guidance/registrations"] });
       toast({
         title: "Registration deleted",
         description: "The registration has been successfully deleted",
@@ -131,7 +131,7 @@ export default function AdminCareerGuidance() {
       return response.json();
     },
     onSuccess: (data) => {
-      queryClient.invalidateQueries({ queryKey: ["/api/admin/career-guidance/registrations", year] });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/career-guidance/registrations"] });
       toast({
         title: "Registrations deleted",
         description: data.message || "Selected registrations have been successfully deleted",
