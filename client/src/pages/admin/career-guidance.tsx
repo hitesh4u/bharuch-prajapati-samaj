@@ -54,7 +54,7 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import type { CareerGuidanceRegistration } from "@shared/schema";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import * as XLSX from "xlsx";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
@@ -71,7 +71,14 @@ export default function AdminCareerGuidance() {
   const [isExporting, setIsExporting] = useState(false);
   const currentYear = new Date().getFullYear();
   const [year, setYear] = useState(currentYear);
-  const yearOptions = [currentYear, currentYear - 1, currentYear - 2, currentYear - 3, currentYear - 4, currentYear - 5];
+  const yearOptions = useMemo(() => {
+    const startYear = 2025;
+    const years = [];
+    for (let y = currentYear; y >= startYear; y--) {
+      years.push(y);
+    }
+    return years;
+  }, [currentYear]);
   
   // Query to fetch career guidance registrations
   const { data: registrations, isLoading, error } = useQuery<CareerGuidanceRegistration[]>({
@@ -85,6 +92,15 @@ export default function AdminCareerGuidance() {
       return response.json();
     },
   });
+
+  const yearRegistrations = useMemo(() => {
+    if (!registrations) return [];
+    return registrations.filter((registration) => {
+      if (!registration.registeredAt) return false;
+      const createdYear = new Date(registration.registeredAt).getFullYear();
+      return createdYear === year;
+    });
+  }, [registrations, year]);
 
   // Delete single registration mutation
   const { mutate: deleteSingleRegistration, isPending: isDeleting } = useMutation({
@@ -150,10 +166,10 @@ export default function AdminCareerGuidance() {
 
   // Get selected registration IDs
   const getSelectedRowIds = () => {
-    if (!registrations) return [];
+    if (!yearRegistrations) return [];
     return Object.keys(rowSelection).map(index => {
       const rowIndex = parseInt(index);
-      return registrations[rowIndex].id;
+      return yearRegistrations[rowIndex].id;
     });
   };
 
@@ -262,7 +278,7 @@ export default function AdminCareerGuidance() {
   ];
 
   const table = useReactTable({
-    data: registrations || [],
+    data: yearRegistrations,
     columns,
     getCoreRowModel: getCoreRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
@@ -300,7 +316,7 @@ export default function AdminCareerGuidance() {
 
   // Function to export data to Excel
   const handleExportToExcel = async () => {
-    if (!registrations || registrations.length === 0) {
+    if (!yearRegistrations || yearRegistrations.length === 0) {
       toast({
         title: "Nothing to export",
         description: "There are no registrations to export.",
@@ -391,7 +407,7 @@ export default function AdminCareerGuidance() {
               variant="outline"
               className="gap-2"
               onClick={handleExportToExcel}
-              disabled={isExporting || !registrations || registrations.length === 0}
+      disabled={isExporting || yearRegistrations.length === 0}
             >
               {isExporting ? (
                 <>
@@ -417,7 +433,7 @@ export default function AdminCareerGuidance() {
                 aria-label="Select all"
               />
               <span className="text-amber-800 font-medium">
-                {selectedCount} {selectedCount === 1 ? 'item' : 'items'} selected
+              {selectedCount} {selectedCount === 1 ? 'item' : 'items'} selected
               </span>
             </div>
             <Button 
