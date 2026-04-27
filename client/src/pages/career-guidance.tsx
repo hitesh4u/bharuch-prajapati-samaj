@@ -35,9 +35,7 @@ export default function CareerGuidance() {
                     {i18n.language === "gu" ? "ઇવેન્ટની તારીખ:" : "Event Date:"}
                   </p>
                   <p>
-                    {i18n.language === "gu"
-                      ? "20-એપ્રિલ-2025"
-                      : "20-April-2025"}
+                    {i18n.language === "gu" ? "10- મે- 2026" : "10- May- 2026"}
                   </p>
                 </div>
               </div>
@@ -72,8 +70,8 @@ export default function CareerGuidance() {
                   </p>
                   <p>
                     {i18n.language === "gu"
-                      ? "નારાયણ વિદ્યાલય શાળા, ત્રિમૂર્તિ હોલ, શક્તિનાથ, ભરૂચ"
-                      : "Narayan Vidhyalay School, Trimurti Hall, Shaktinath, Bharuch"}
+                      ? "નારાયણ વિદ્યાવિહાર શાળા,અલકનંદા સોસાયટી, જ્યોતિનગર, ભરૂચ"
+                      : "Narayan Vidyavihar School, Alaknanda Society, Jyotinagar, Bharuch"}
                   </p>
                 </div>
               </div>
