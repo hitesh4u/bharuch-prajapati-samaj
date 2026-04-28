@@ -2182,7 +2182,7 @@ app.post("/api/payments/manual-update/:profileId", async (req, res) => {
         return res.status(400).json({ error: "Invalid year" });
       }
 
-      console.log("Fetching career guidance registrations...");
+      console.log(`Fetching career guidance registrations for year ${year}...`);
 
       const startDate = new Date(year, 0, 1);
       const endDate = new Date(year + 1, 0, 1);

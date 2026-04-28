@@ -54,7 +54,7 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import type { CareerGuidanceRegistration } from "@shared/schema";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import * as XLSX from "xlsx";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
@@ -100,7 +100,7 @@ export default function AdminCareerGuidance() {
       return response.json();
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/admin/career-guidance/registrations"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/career-guidance/registrations", year] });
       toast({
         title: "Registration deleted",
         description: "The registration has been successfully deleted",
@@ -131,7 +131,7 @@ export default function AdminCareerGuidance() {
       return response.json();
     },
     onSuccess: (data) => {
-      queryClient.invalidateQueries({ queryKey: ["/api/admin/career-guidance/registrations"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/career-guidance/registrations", year] });
       toast({
         title: "Registrations deleted",
         description: data.message || "Selected registrations have been successfully deleted",
@@ -313,11 +313,7 @@ export default function AdminCareerGuidance() {
       setIsExporting(true);
       
       // Fetch formatted data from server
-      const response = await apiRequest(
-        "GET",
-        `/api/admin/career-guidance/registrations/export?year=${year}`,
-        undefined
-      );
+      const response = await apiRequest("GET", `/api/admin/career-guidance/registrations/export?year=${year}`, undefined);
       
       if (!response.ok) {
         throw new Error("Failed to export data");
