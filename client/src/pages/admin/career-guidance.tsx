@@ -93,15 +93,6 @@ export default function AdminCareerGuidance() {
     },
   });
 
-  const yearRegistrations = useMemo(() => {
-    if (!registrations) return [];
-    return registrations.filter((registration) => {
-      if (!registration.registeredAt) return false;
-      const createdYear = new Date(registration.registeredAt).getFullYear();
-      return createdYear === year;
-    });
-  }, [registrations, year]);
-
   // Delete single registration mutation
   const { mutate: deleteSingleRegistration, isPending: isDeleting } = useMutation({
     mutationFn: async (id: number) => {
@@ -166,10 +157,10 @@ export default function AdminCareerGuidance() {
 
   // Get selected registration IDs
   const getSelectedRowIds = () => {
-    if (!yearRegistrations) return [];
+    if (!registrations) return [];
     return Object.keys(rowSelection).map(index => {
       const rowIndex = parseInt(index);
-      return yearRegistrations[rowIndex].id;
+      return registrations[rowIndex].id;
     });
   };
 
@@ -278,7 +269,7 @@ export default function AdminCareerGuidance() {
   ];
 
   const table = useReactTable({
-    data: yearRegistrations,
+    data: registrations || [],
     columns,
     getCoreRowModel: getCoreRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
@@ -316,7 +307,7 @@ export default function AdminCareerGuidance() {
 
   // Function to export data to Excel
   const handleExportToExcel = async () => {
-    if (!yearRegistrations || yearRegistrations.length === 0) {
+    if (!registrations || registrations.length === 0) {
       toast({
         title: "Nothing to export",
         description: "There are no registrations to export.",
@@ -407,7 +398,7 @@ export default function AdminCareerGuidance() {
               variant="outline"
               className="gap-2"
               onClick={handleExportToExcel}
-      disabled={isExporting || yearRegistrations.length === 0}
+      disabled={isExporting || !registrations || registrations.length === 0}
             >
               {isExporting ? (
                 <>
