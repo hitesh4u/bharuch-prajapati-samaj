@@ -71,13 +71,7 @@ export default function AdminCareerGuidance() {
   const [isExporting, setIsExporting] = useState(false);
   const currentYear = new Date().getFullYear();
   const [year, setYear] = useState(currentYear);
-  const [availableYears, setAvailableYears] = useState<number[]>([]);
-
-  useEffect(() => {
-    const years = [currentYear, currentYear - 1, currentYear - 2, currentYear - 3, currentYear - 4, currentYear - 5];
-    setAvailableYears(years);
-    setYear(currentYear);
-  }, [currentYear]);
+  const availableYears = [currentYear, currentYear - 1, currentYear - 2, currentYear - 3, currentYear - 4, currentYear - 5];
   
   // Query to fetch career guidance registrations
   const { data: registrations, isLoading, error } = useQuery<CareerGuidanceRegistration[]>({
@@ -393,6 +387,9 @@ export default function AdminCareerGuidance() {
                 ))}
               </SelectContent>
             </Select>
+            <div className="text-sm text-muted-foreground">
+              {registrations ? `${registrations.length} records found` : "Loading records..."}
+            </div>
             <Button 
               variant="outline"
               className="gap-2"
