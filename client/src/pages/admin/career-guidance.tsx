@@ -54,7 +54,7 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import type { CareerGuidanceRegistration } from "@shared/schema";
-import { useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import * as XLSX from "xlsx";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
@@ -71,13 +71,12 @@ export default function AdminCareerGuidance() {
   const [isExporting, setIsExporting] = useState(false);
   const currentYear = new Date().getFullYear();
   const [year, setYear] = useState(currentYear);
-  const yearOptions = useMemo(() => {
-    const startYear = 2025;
-    const years = [];
-    for (let y = currentYear; y >= startYear; y--) {
-      years.push(y);
-    }
-    return years;
+  const [availableYears, setAvailableYears] = useState<number[]>([]);
+
+  useEffect(() => {
+    const years = [currentYear, currentYear - 1, currentYear - 2, currentYear - 3, currentYear - 4, currentYear - 5];
+    setAvailableYears(years);
+    setYear(currentYear);
   }, [currentYear]);
   
   // Query to fetch career guidance registrations
@@ -376,7 +375,7 @@ export default function AdminCareerGuidance() {
       <div className="max-w-[95%] mx-auto">
         <div className="mb-8 flex justify-between items-center">
           <div>
-            <h1 className="text-3xl font-bold">Career Guidance Registrations</h1>
+            <h1 className="text-3xl font-bold">Career Guidance Registrations - {year}</h1>
             <p className="text-muted-foreground mt-1">
               View and manage student registrations for career guidance program
             </p>
@@ -387,7 +386,7 @@ export default function AdminCareerGuidance() {
                 <SelectValue placeholder="Year" />
               </SelectTrigger>
               <SelectContent>
-                {yearOptions.map((option) => (
+                {availableYears.map((option) => (
                   <SelectItem key={option} value={String(option)}>
                     {option}
                   </SelectItem>
