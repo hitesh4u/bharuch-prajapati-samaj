@@ -2206,6 +2206,43 @@ app.post("/api/payments/manual-update/:profileId", async (req, res) => {
     }
   });
 
+  app.get("/api/admin/career-guidance/registrations/debug", async (req, res) => {
+    if (!req.isAuthenticated() || req.user?.role !== "admin") {
+      return res.status(403).json({ error: "Unauthorized" });
+    }
+
+    try {
+      const [count2025] = await db
+        .select({ count: sql<number>`count(*)` })
+        .from(careerGuidanceRegistrations)
+        .where(
+          and(
+            careerGuidanceRegistrations.registeredAt >= new Date(2025, 0, 1),
+            careerGuidanceRegistrations.registeredAt < new Date(2026, 0, 1)
+          )
+        );
+
+      const [count2026] = await db
+        .select({ count: sql<number>`count(*)` })
+        .from(careerGuidanceRegistrations)
+        .where(
+          and(
+            careerGuidanceRegistrations.registeredAt >= new Date(2026, 0, 1),
+            careerGuidanceRegistrations.registeredAt < new Date(2027, 0, 1)
+          )
+        );
+
+      res.json({
+        table: "career_guidance_registrations",
+        count2025: Number(count2025?.count || 0),
+        count2026: Number(count2026?.count || 0),
+      });
+    } catch (error) {
+      console.error("Error fetching career guidance debug counts:", error);
+      res.status(500).json({ error: "Failed to fetch debug counts" });
+    }
+  });
+
   // Delete a single career guidance registration
   app.delete("/api/admin/career-guidance/registrations/:id", async (req, res) => {
     if (!req.isAuthenticated() || req.user?.role !== "admin") {
