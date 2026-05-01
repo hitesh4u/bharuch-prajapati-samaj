@@ -66,7 +66,7 @@ import {
 } from "@shared/schema";
 import { storage } from "./storage";
 import { db } from "./db";
-import { eq, inArray, desc, ne, and } from "drizzle-orm";
+import { eq, inArray, desc, ne, and, sql } from "drizzle-orm";
 import multer from "multer";
 import * as XLSX from "xlsx";
 import { z } from "zod";
