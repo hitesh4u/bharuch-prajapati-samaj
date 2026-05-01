@@ -2184,18 +2184,10 @@ app.post("/api/payments/manual-update/:profileId", async (req, res) => {
 
       console.log(`Fetching career guidance registrations for year ${year}...`);
 
-      const startDate = new Date(year, 0, 1);
-      const endDate = new Date(year + 1, 0, 1);
-
       const registrations = await db
         .select()
         .from(careerGuidanceRegistrations)
-        .where(
-          and(
-            careerGuidanceRegistrations.registeredAt >= startDate,
-            careerGuidanceRegistrations.registeredAt < endDate
-          )
-        )
+        .where(sql<number>`EXTRACT(YEAR FROM ${careerGuidanceRegistrations.registeredAt}) = ${year}`)
         .orderBy(careerGuidanceRegistrations.registeredAt);
 
       console.log(`Found ${registrations.length} registrations for year ${year}`);
@@ -2215,22 +2207,12 @@ app.post("/api/payments/manual-update/:profileId", async (req, res) => {
       const [count2025] = await db
         .select({ count: sql<number>`count(*)` })
         .from(careerGuidanceRegistrations)
-        .where(
-          and(
-            careerGuidanceRegistrations.registeredAt >= new Date(2025, 0, 1),
-            careerGuidanceRegistrations.registeredAt < new Date(2026, 0, 1)
-          )
-        );
+        .where(sql<number>`EXTRACT(YEAR FROM ${careerGuidanceRegistrations.registeredAt}) = 2025`);
 
       const [count2026] = await db
         .select({ count: sql<number>`count(*)` })
         .from(careerGuidanceRegistrations)
-        .where(
-          and(
-            careerGuidanceRegistrations.registeredAt >= new Date(2026, 0, 1),
-            careerGuidanceRegistrations.registeredAt < new Date(2027, 0, 1)
-          )
-        );
+        .where(sql<number>`EXTRACT(YEAR FROM ${careerGuidanceRegistrations.registeredAt}) = 2026`);
 
       res.json({
         table: "career_guidance_registrations",
