@@ -141,7 +141,12 @@ export default function EditProfileForm({ profile, open, onOpenChange }: EditPro
   const [selectedPhotos, setSelectedPhotos] = useState<File[]>([]);
   const [photoPreviews, setPhotoPreviews] = useState<string[]>([]);
   const [existingPhotos, setExistingPhotos] = useState<string[]>(
-    profile.photos || (profile.profilePhoto ? [profile.profilePhoto] : [])
+    Array.from(
+      new Set([
+        ...(profile.profilePhoto ? [profile.profilePhoto] : []),
+        ...(profile.photos || []),
+      ])
+    )
   );
 
   const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -209,12 +214,23 @@ export default function EditProfileForm({ profile, open, onOpenChange }: EditPro
 
   const onSubmit = async (data: InsertMatrimonialProfile) => {
     try {
-      // First update the profile data
-      const updatedProfile = await updateProfile.mutateAsync(data);
+      // Persist photo removals: keep only photos the admin did not delete.
+      // existingPhotos holds the URLs still shown in the UI after deletions.
+      const remainingPhotos = (profile.photos || []).filter(url => existingPhotos.includes(url));
+      const remainingProfilePhoto = profile.profilePhoto && existingPhotos.includes(profile.profilePhoto)
+        ? profile.profilePhoto
+        : (remainingPhotos.length > 0 ? remainingPhotos[0] : null);
+
+      const updateData = {
+        ...data,
+        photos: remainingPhotos,
+        profilePhoto: remainingProfilePhoto,
+      };
+
+      // First update the profile data (including photo removals)
+      const updatedProfile = await updateProfile.mutateAsync(updateData as InsertMatrimonialProfile);
       
       if (updatedProfile.id) {
-        // Handle removed photos (not implemented on server yet)
-        
         // Upload new photos
         if (selectedPhotos.length > 0) {
           let uploadSuccesses = 0;
