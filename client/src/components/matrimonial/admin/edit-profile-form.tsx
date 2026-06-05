@@ -1,5 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, useFieldArray } from "react-hook-form";
+import { compressImage } from "@/lib/image-compression";
 import { 
   insertMatrimonialProfileSchema, 
   type InsertMatrimonialProfile, 
@@ -149,19 +150,29 @@ export default function EditProfileForm({ profile, open, onOpenChange }: EditPro
     )
   );
 
-  const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files) {
       const files = Array.from(e.target.files);
-      setSelectedPhotos(prev => [...prev, ...files]);
-      
-      // Create previews for the newly selected photos
-      files.forEach(file => {
+      e.target.value = '';
+
+      for (const file of files) {
+        const compressed = await compressImage(file);
+        if (compressed.size > 12 * 1024 * 1024) {
+          toast({
+            title: "Error",
+            description: `Photo ${file.name} is too large`,
+            variant: "destructive",
+          });
+          continue;
+        }
+        setSelectedPhotos(prev => [...prev, compressed]);
+
         const reader = new FileReader();
         reader.onloadend = () => {
           setPhotoPreviews(prev => [...prev, reader.result as string]);
         };
-        reader.readAsDataURL(file);
-      });
+        reader.readAsDataURL(compressed);
+      }
     }
   };
 

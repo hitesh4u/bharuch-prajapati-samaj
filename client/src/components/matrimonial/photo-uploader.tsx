@@ -6,6 +6,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { cn } from "@/lib/utils";
+import { compressImage } from "@/lib/image-compression";
 
 interface PhotoUploaderProps {
   profileId: number;
@@ -60,13 +61,16 @@ export default function PhotoUploader({
     },
   });
 
-  const onDrop = useCallback((acceptedFiles: File[]) => {
-    const file = acceptedFiles[0];
-    
-    if (file.size > 5 * 1024 * 1024) {
+  const onDrop = useCallback(async (acceptedFiles: File[]) => {
+    const original = acceptedFiles[0];
+    if (!original) return;
+
+    const file = await compressImage(original);
+
+    if (file.size > 12 * 1024 * 1024) {
       toast({
         title: "Error",
-        description: "File size should not exceed 5MB",
+        description: "File size should not exceed 12MB",
         variant: "destructive",
       });
       return;
@@ -87,7 +91,7 @@ export default function PhotoUploader({
       'image/jpeg': ['.jpg', '.jpeg'],
       'image/png': ['.png']
     },
-    maxSize: 5 * 1024 * 1024,
+    maxSize: 12 * 1024 * 1024,
     multiple: false
   });
 

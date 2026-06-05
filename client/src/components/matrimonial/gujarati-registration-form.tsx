@@ -1,5 +1,6 @@
 import { useForm, useFieldArray } from "react-hook-form";
 import { type InsertMatrimonialProfile } from "@shared/schema";
+import { compressImage } from "@/lib/image-compression";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -273,8 +274,9 @@ export default function GujaratiRegistrationForm() {
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
 
-  const handlePhotoChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handlePhotoChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(event.target.files || []);
+    event.target.value = '';
 
     if (files.length + selectedPhotos.length > 5) {
       toast({
@@ -282,25 +284,26 @@ export default function GujaratiRegistrationForm() {
         description: "મહત્તમ 5 ફોટા મંજૂર છે",
         variant: "destructive",
       });
-      event.target.value = '';
       return;
     }
 
-    const validFiles = files.filter(file => {
-      if (file.size > 5 * 1024 * 1024) {
+    const compressedFiles: File[] = [];
+    for (const file of files) {
+      const compressed = await compressImage(file);
+      if (compressed.size > 12 * 1024 * 1024) {
         toast({
           title: "ભૂલ",
-          description: `ફોટો ${file.name} 5MB મર્યાદાથી વધારે છે`,
+          description: `ફોટો ${file.name} ખૂબ મોટો છે`,
           variant: "destructive",
         });
-        return false;
+        continue;
       }
-      return true;
-    });
+      compressedFiles.push(compressed);
+    }
 
-    if (validFiles.length > 0) {
-      const newPreviews = validFiles.map(file => URL.createObjectURL(file));
-      setSelectedPhotos(prev => [...prev, ...validFiles]);
+    if (compressedFiles.length > 0) {
+      const newPreviews = compressedFiles.map(file => URL.createObjectURL(file));
+      setSelectedPhotos(prev => [...prev, ...compressedFiles]);
       setPhotoPreviews(prev => [...prev, ...newPreviews]);
     }
   };

@@ -79,7 +79,7 @@ import { updateUserPassword } from "./auth";
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: {
-    fileSize: 5 * 1024 * 1024, // 5MB limit
+    fileSize: 12 * 1024 * 1024, // 12MB limit (safety net; images are compressed client-side)
   }
 });
 
@@ -762,6 +762,11 @@ export function registerRoutes(app: Express) {
     if (!uploadedFile) {
       console.log("No file was provided in the request");
       return res.status(400).json({ error: "No photo uploaded" });
+    }
+
+    if (!uploadedFile.mimetype || !uploadedFile.mimetype.startsWith("image/")) {
+      console.log("Rejected non-image upload:", uploadedFile.mimetype);
+      return res.status(400).json({ error: "Only image files are allowed" });
     }
 
     try {
