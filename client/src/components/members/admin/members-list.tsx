@@ -21,12 +21,14 @@ import {
 } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
-import { Pencil, Trash2, Loader2 } from "lucide-react";
+import { Pencil, Trash2, Loader2, Download } from "lucide-react";
+import * as XLSX from "xlsx";
 
 export default function MembersList() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [filter, setFilter] = useState("");
+  const [isExporting, setIsExporting] = useState(false);
   const [selectedMember, setSelectedMember] = useState<Member | null>(null);
   const [isEditing, setIsEditing] = useState(false);
   const [isDeletingDialogOpen, setIsDeletingDialogOpen] = useState(false);
@@ -81,6 +83,58 @@ export default function MembersList() {
     setSelectedMember(member);
     setEditFormData({ ...member });
     setIsEditing(true);
+  };
+
+  const handleExport = () => {
+    if (!members || members.length === 0) {
+      toast({
+        title: "Nothing to export",
+        description: "There are no members to export.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    try {
+      setIsExporting(true);
+
+      const exportData = members.map((member) => ({
+        "Name": member.name,
+        "Mobile Number": member.mobileNumber || "",
+      }));
+
+      const wb = XLSX.utils.book_new();
+      const ws = XLSX.utils.json_to_sheet(exportData);
+      XLSX.utils.book_append_sheet(wb, ws, "Members");
+
+      const excelBuffer = XLSX.write(wb, { bookType: "xlsx", type: "array" });
+      const blob = new Blob([excelBuffer], {
+        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      });
+
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `members-contacts-${new Date().toISOString().split("T")[0]}.xlsx`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      toast({
+        title: "Export successful",
+        description: `Exported ${exportData.length} member contacts to Excel.`,
+      });
+    } catch (error) {
+      console.error("Export error:", error);
+      toast({
+        title: "Export failed",
+        description: "Failed to export members. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsExporting(false);
+    }
   };
 
   const handleUpdate = () => {
@@ -138,8 +192,27 @@ export default function MembersList() {
           onChange={(e) => setFilter(e.target.value)}
           className="max-w-sm"
         />
-        <div className="text-sm text-muted-foreground">
-          Total: {filteredMembers?.length || 0} members
+        <div className="flex items-center gap-4">
+          <div className="text-sm text-muted-foreground">
+            Total: {filteredMembers?.length || 0} members
+          </div>
+          <Button
+            variant="outline"
+            onClick={handleExport}
+            disabled={isExporting || !members || members.length === 0}
+          >
+            {isExporting ? (
+              <>
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                Exporting...
+              </>
+            ) : (
+              <>
+                <Download className="mr-2 h-4 w-4" />
+                Export to Excel
+              </>
+            )}
+          </Button>
         </div>
       </div>
 
