@@ -66,10 +66,10 @@ export default function Members() {
                   <Search className="mr-2 h-5 w-5" />
                   {t("members.tabs.search")}
                 </Button>
-                {/* Create Member Information tab - hidden with display: none */}
+                {/* Create Member Information tab */}
                 <Button
                   variant={activeTab === "register" ? "default" : "secondary"}
-                  className={`rounded-b-none py-3 font-medium text-base ${activeTab === "register" ? "bg-background border-b-0 text-amber-700 shadow-sm" : "text-amber-600 hover:text-amber-800 hover:bg-amber-50"} hidden`}
+                  className={`rounded-b-none py-3 font-medium text-base ${activeTab === "register" ? "bg-background border-b-0 text-amber-700 shadow-sm" : "text-amber-600 hover:text-amber-800 hover:bg-amber-50"}`}
                   onClick={() => setActiveTab("register")}
                 >
                   <UserPlus className="mr-2 h-5 w-5" />
