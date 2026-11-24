@@ -324,7 +324,12 @@ export default function StudentAdmin() {
                 <div>
                   <h3 className="font-bold text-lg mb-3">માર્ક શીટ</h3>
                   <div className="bg-gray-50 p-4 rounded">
-                    {(selectedStudent.marksheetUrl.includes('data:image') || selectedStudent.marksheetUrl.includes('.pdf') || selectedStudent.marksheetUrl.includes('.jpg') || selectedStudent.marksheetUrl.includes('.jpeg') || selectedStudent.marksheetUrl.includes('.png')) ? (
+                    {selectedStudent.marksheetUrl.startsWith("data:application/pdf;base64,") ? (
+                      <a href={selectedStudent.marksheetUrl} download={`marksheet-${selectedStudent.id}.pdf`} className="flex items-center gap-1 text-blue-600 hover:underline">
+                        <Download className="h-4 w-4" />
+                        PDF ડાઉનલોડ કરો
+                      </a>
+                    ) : (selectedStudent.marksheetUrl.includes('data:image') || selectedStudent.marksheetUrl.includes('.pdf') || selectedStudent.marksheetUrl.includes('.jpg') || selectedStudent.marksheetUrl.includes('.jpeg') || selectedStudent.marksheetUrl.includes('.png')) ? (
                       <div className="space-y-2">
                         {selectedStudent.marksheetUrl.includes('data:image') ? (
                           <>

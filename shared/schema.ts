@@ -1006,7 +1006,7 @@ export type CricketPlayer = typeof cricketPlayers.$inferSelect;
 // Student Scholarship Registration
 export const studentRegistrations = pgTable("student_registrations", {
   id: serial("id").primaryKey(),
-  userId: integer("user_id").notNull().references(() => users.id),
+  userId: integer("user_id").references(() => users.id),
   name: text("name").notNull(),
   surname: text("surname").notNull(),
   email: text("email"),
@@ -1042,10 +1042,9 @@ export const insertStudentRegistrationSchema = createInsertSchema(studentRegistr
     grade: z.enum(["10th", "12th", "Graduate/Post-graduate", "Diploma Engineering"]),
     branchName: z.string().max(100).optional(),
     boardUniversity: z.string().min(2, "Board/University required").max(100),
-    totalMarks: z.number().min(1, "Total marks must be greater than 0"),
-    obtainedMarks: z.number().min(0, "Obtained marks cannot be negative"),
-    percentage: z.number().min(0).max(100),
-    marksheetUrl: z.string().optional(),
+    totalMarks: z.number().int().min(1, "Total marks must be greater than 0").max(2147483647),
+    obtainedMarks: z.number().int().min(0, "Obtained marks cannot be negative").max(2147483647),
+    percentage: z.number().int().min(0).max(100),
     opinion: z.string().min(10, "Opinion must be at least 10 characters").max(1000),
     suggestions: z.string().max(500).optional(),
   })
@@ -1054,12 +1053,14 @@ export const insertStudentRegistrationSchema = createInsertSchema(studentRegistr
     userId: true,
     status: true,
     adminComment: true,
+    marksheetUrl: true,
     createdAt: true,
     updatedAt: true,
   });
 
 export type InsertStudentRegistration = z.infer<typeof insertStudentRegistrationSchema>;
 export type StudentRegistration = typeof studentRegistrations.$inferSelect;
+export const STUDENT_MARKSHEET_MAX_BYTES = 5 * 1024 * 1024;
 
 // Payment Collection System
 export const paymentRequests = pgTable("payment_requests", {

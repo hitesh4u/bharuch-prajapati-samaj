@@ -53,8 +53,6 @@ import {
   type CricketPlayer,
   type InsertCricketPlayer,
   studentRegistrations,
-  insertStudentRegistrationSchema,
-  type InsertStudentRegistration,
   paymentRequests,
   insertPaymentRequestSchema,
   type InsertPaymentRequest,
@@ -66,7 +64,7 @@ import {
 } from "@shared/schema";
 import { storage } from "./storage";
 import { db } from "./db";
-import { eq, inArray, desc, ne, and, sql } from "drizzle-orm";
+import { eq, inArray, desc, and, sql } from "drizzle-orm";
 import multer from "multer";
 import * as XLSX from "xlsx";
 import { z } from "zod";
@@ -75,6 +73,7 @@ import path from "path";
 import passport from 'passport'; // Assuming passport is used for authentication
 import { DatabaseBackup } from "./backup";
 import { updateUserPassword } from "./auth";
+import { registerStudentSubmission } from "./routes/student-submission";
 
 const upload = multer({
   storage: multer.memoryStorage(),
@@ -3837,46 +3836,26 @@ app.post("/api/payments/manual-update/:profileId", async (req, res) => {
 
   // Get all student registrations (admin only)
   app.get("/api/student-registrations/admin", async (req, res) => {
-    console.log("[STUDENT-ADMIN] Request received:", {
-      sessionID: req.sessionID,
-      isAuthenticated: req.isAuthenticated?.(),
-      userId: req.user?.id,
-      userRole: req.user?.role,
-      headers: {
-        cookie: req.headers.cookie ? "present" : "absent",
-        origin: req.headers.origin
-      }
-    });
-    
+    res.setHeader("Cache-Control", "no-store");
     try {
       if (!req.isAuthenticated() || req.user?.role !== "admin") {
-        console.log("[STUDENT-ADMIN] Access denied - not admin:", {
-          isAuth: req.isAuthenticated?.(),
-          role: req.user?.role
-        });
         return res.status(403).json({ error: "Admin access required" });
       }
 
-      console.log("[STUDENT-ADMIN] Fetching students from database...");
       const students = await db.select()
         .from(studentRegistrations)
         .orderBy(desc(studentRegistrations.createdAt));
-      
-      console.log("[STUDENT-ADMIN] Success - returned", students.length, "records");
+
       return res.json(students);
-    } catch (error: any) {
-      console.error("[STUDENT-ADMIN] ERROR:", error?.message);
-      console.error("[STUDENT-ADMIN] Stack:", error?.stack);
-      console.error("[STUDENT-ADMIN] Full error:", JSON.stringify(error, Object.getOwnPropertyNames(error)));
-      return res.status(500).json({ 
-        error: "Failed to fetch student registrations",
-        details: error?.message || "Unknown error"
-      });
+    } catch {
+      console.error("Failed to fetch student registrations for admin");
+      return res.status(500).json({ error: "Failed to fetch student registrations" });
     }
   });
 
   // Get user's own student registration
   app.get("/api/student-registrations/mine", async (req, res) => {
+    res.setHeader("Cache-Control", "no-store");
     if (!req.isAuthenticated()) {
       return res.status(401).json({ error: "Unauthorized" });
     }
@@ -3894,81 +3873,7 @@ app.post("/api/payments/manual-update/:profileId", async (req, res) => {
     }
   });
 
-  // Create/Update student registration
-  app.post("/api/student-registrations", async (req, res) => {
-    if (!req.isAuthenticated()) {
-      return res.status(401).json({ error: "Unauthorized" });
-    }
-
-    const validationResult = insertStudentRegistrationSchema.safeParse(req.body);
-    if (!validationResult.success) {
-      return res.status(400).json({ errors: validationResult.error.flatten() });
-    }
-
-    try {
-      const existing = await db.select()
-        .from(studentRegistrations)
-        .where(
-          and(
-            eq(studentRegistrations.mobileNo, validationResult.data.mobileNo),
-            ne(studentRegistrations.userId, req.user!.id)
-          )
-        )
-        .limit(1);
-
-      if (existing.length > 0) {
-        return res.status(400).json({ error: "This mobile number is already registered" });
-      }
-
-      const existing_user = await db.select()
-        .from(studentRegistrations)
-        .where(eq(studentRegistrations.userId, req.user!.id))
-        .limit(1);
-
-      if (existing_user.length > 0) {
-        const updated = await db.update(studentRegistrations)
-          .set({
-            ...validationResult.data,
-            updatedAt: new Date(),
-          })
-          .where(eq(studentRegistrations.userId, req.user!.id))
-          .returning();
-        res.json(updated[0]);
-      } else {
-        const created = await db.insert(studentRegistrations)
-          .values({
-            ...validationResult.data,
-            userId: req.user!.id,
-          })
-          .returning();
-        res.json(created[0]);
-      }
-    } catch (error) {
-      console.error("Error saving student registration:", error);
-      res.status(500).json({ error: "Failed to save registration" });
-    }
-  });
-
-  // Upload student marksheet
-  app.post("/api/student-registrations/upload-marksheet", upload.single("file"), async (req, res) => {
-    if (!req.isAuthenticated()) {
-      return res.status(401).json({ error: "Unauthorized" });
-    }
-
-    if (!req.file) {
-      return res.status(400).json({ error: "No file uploaded" });
-    }
-
-    try {
-      // Convert to base64 data URL for reliable cross-platform storage
-      const base64Data = req.file.buffer.toString("base64");
-      const url = `data:${req.file.mimetype};base64,${base64Data}`;
-      res.json({ url });
-    } catch (error) {
-      console.error("Error uploading marksheet:", error);
-      res.status(500).json({ error: "Failed to upload file" });
-    }
-  });
+  registerStudentSubmission(app, db);
 
   // Update student registration status (admin only)
   app.patch("/api/student-registrations/:id/status", async (req, res) => {

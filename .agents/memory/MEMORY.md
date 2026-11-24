@@ -1,1 +1,2 @@
 - [Matrimonial photo uploads](matrimonial-photo-uploads.md) — compress images client-side before upload; 5MB phone photos broke uploads, server limit alone bloats DB.
+- [Student marksheet registration](student-marksheet-registration.md) — guests can submit; never let a mobile number alone grant access to a submitted record.

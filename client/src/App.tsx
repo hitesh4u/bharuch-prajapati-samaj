@@ -84,12 +84,7 @@ function Router() {
             </ProtectedRoute>
           </Route>
 
-          {/* Student Registration - protected access */}
-          <Route path="/student-registration">
-            <ProtectedRoute>
-              <StudentRegistration />
-            </ProtectedRoute>
-          </Route>
+          <Route path="/student-registration" component={StudentRegistration} />
 
           {/* Payment Collection - open for all */}
           <Route path="/payment-collection" component={PaymentCollection} />

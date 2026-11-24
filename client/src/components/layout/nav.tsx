@@ -93,13 +93,11 @@ export default function Nav() {
           </span>
         </Link>
       )}
-      {user && (
-        <Link href="/student-registration">
-          <span className={`cursor-pointer ${location === "/student-registration" ? "text-red-600" : ""}`}>
-            વિદ્યાર્થી નોંધણી
-          </span>
-        </Link>
-      )}
+      <Link href="/student-registration">
+        <span className={`cursor-pointer ${location === "/student-registration" ? "text-red-600" : ""}`}>
+          વિદ્યાર્થી નોંધણી
+        </span>
+      </Link>
       <Link href="/board-student-registration" style={{ display: 'none' }}>
         <span className={`cursor-pointer ${location === "/board-student-registration" ? "text-red-600" : ""}`}>
           બોર્ડ પરીક્ષા નોંધણી
@@ -223,17 +221,15 @@ export default function Nav() {
           </Button>
         </Link>
       )}
-      {user && (
-        <Link href="/student-registration">
-          <Button 
-            variant="ghost" 
-            size="sm" 
-            className={`justify-start w-full px-2 ${location === "/student-registration" ? "text-red-600 font-medium" : ""}`}
-          >
-            વિદ્યાર્થી નોંધણી
-          </Button>
-        </Link>
-      )}
+      <Link href="/student-registration">
+        <Button
+          variant="ghost"
+          size="sm"
+          className={`justify-start w-full px-2 ${location === "/student-registration" ? "text-red-600 font-medium" : ""}`}
+        >
+          વિદ્યાર્થી નોંધણી
+        </Button>
+      </Link>
       <Link href="/board-student-registration" style={{ display: 'none' }}>
         <Button 
           variant="ghost" 

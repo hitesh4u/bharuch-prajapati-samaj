@@ -7,55 +7,111 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
-import { apiRequest, queryClient } from "@/lib/queryClient";
-import { insertStudentRegistrationSchema } from "@shared/schema";
-import type { InsertStudentRegistration } from "@shared/schema";
-import { BookOpen, Upload, CheckCircle, File } from "lucide-react";
-import { useState } from "react";
+import { queryClient } from "@/lib/queryClient";
+import { insertStudentRegistrationSchema, STUDENT_MARKSHEET_MAX_BYTES } from "@shared/schema";
+import type { InsertStudentRegistration, StudentRegistration as StudentRegistrationRecord } from "@shared/schema";
+import { BookOpen, CheckCircle, File } from "lucide-react";
+import { useRef, useState } from "react";
 
 export default function StudentRegistration() {
-  const { toast } = useToast();
-  const [marksheetFile, setMarksheetFile] = useState<File | null>(null);
-  const [uploadedMarksheet, setUploadedMarksheet] = useState<string>("");
-  const { data: registration, isLoading } = useQuery({
-    queryKey: ["/api/student-registrations/mine"],
+  const { user, isLoading: isLoadingUser } = useAuth();
+  const registrationKey = ["/api/student-registrations/mine", user?.id] as const;
+  const { data: registration, isLoading, isError, refetch } = useQuery<StudentRegistrationRecord | null>({
+    queryKey: registrationKey,
+    enabled: !isLoadingUser && !!user,
+    gcTime: 0,
   });
+
+  if (isLoadingUser || isLoading) {
+    return (
+      <div className="p-6 text-center" role="status">
+        <div className="mx-auto h-8 w-8 animate-spin rounded-full border-b-2 border-primary" />
+        <p className="mt-2">લોડ થઈ રહ્યું છે...</p>
+      </div>
+    );
+  }
+
+  if (user && isError) {
+    return (
+      <div className="space-y-4 p-6 text-center">
+        <p role="alert">તમારી નોંધણી લોડ થઈ શકી નથી.</p>
+        <Button onClick={() => refetch()}>ફરી પ્રયત્ન કરો</Button>
+      </div>
+    );
+  }
+
+  return (
+    <StudentRegistrationForm
+      key={user?.id ?? "guest"}
+      userId={user?.id}
+      registration={user ? registration : null}
+    />
+  );
+}
+
+function StudentRegistrationForm({
+  userId,
+  registration,
+}: {
+  userId?: number;
+  registration?: StudentRegistrationRecord | null;
+}) {
+  const { toast } = useToast();
+  const marksheetInput = useRef<HTMLInputElement>(null);
+  const [marksheetFile, setMarksheetFile] = useState<File | null>(null);
+  const [submitted, setSubmitted] = useState(false);
 
   const form = useForm<InsertStudentRegistration>({
     resolver: zodResolver(insertStudentRegistrationSchema),
     defaultValues: registration ? {
       name: registration.name,
       surname: registration.surname,
-      email: registration.email,
+      email: registration.email ?? "",
       fatherName: registration.fatherName,
       mobileNo: registration.mobileNo,
       address: registration.address,
-      grade: registration.grade,
-      branchName: registration.branchName,
+      grade: insertStudentRegistrationSchema.shape.grade.safeParse(registration.grade).data,
+      branchName: registration.branchName ?? "",
       boardUniversity: registration.boardUniversity,
       totalMarks: registration.totalMarks,
       obtainedMarks: registration.obtainedMarks,
       percentage: registration.percentage,
       opinion: registration.opinion,
-      suggestions: registration.suggestions,
-      marksheetUrl: registration.marksheetUrl,
+      suggestions: registration.suggestions ?? "",
     } : {},
   });
 
   const saveMutation = useMutation({
     mutationFn: async (data: InsertStudentRegistration) => {
-      const response = await apiRequest("POST", "/api/student-registrations", data);
-      return response.json();
+      const body = new FormData();
+      body.append("details", JSON.stringify(data));
+      if (marksheetFile) body.append("marksheet", marksheetFile);
+      const response = await fetch("/api/student-registrations", {
+        method: "POST",
+        headers: { "X-Student-Registration": "1" },
+        body,
+      });
+      if (!response.ok) {
+        const result = await response.json().catch(() => null);
+        throw new Error(result?.error ?? "નોંધણી સાચવતી વખતે ભૂલ");
+      }
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/student-registrations/mine"] });
+      if (userId === undefined) {
+        setSubmitted(true);
+        return;
+      }
+      queryClient.invalidateQueries({ queryKey: ["/api/student-registrations/mine", userId] });
+      setMarksheetFile(null);
+      if (marksheetInput.current) marksheetInput.current.value = "";
       toast({
         title: "સફળતા",
-        description: "તમારું નોંધણી સફળતાપૂર્વક સાચવવામાં આવ્યું",
+        description: "તમારી નોંધણી સફળતાપૂર્વક સાચવવામાં આવી.",
       });
     },
-    onError: (error: any) => {
+    onError: (error: Error) => {
       toast({
         title: "ભૂલ",
         description: error.message || "નોંધણી સાચવતી વખતે ભૂલ",
@@ -64,50 +120,24 @@ export default function StudentRegistration() {
     },
   });
 
-  const handleMarksheetUpload = (file: File) => {
+  const handleMarksheetUpload = (file: File | null) => {
+    if (file && file.size > STUDENT_MARKSHEET_MAX_BYTES) {
+      if (marksheetInput.current) marksheetInput.current.value = "";
+      setMarksheetFile(null);
+      toast({ title: "માર્કશીટ 5 MB થી મોટી ન હોવી જોઈએ", variant: "destructive" });
+      return;
+    }
     setMarksheetFile(file);
   };
 
-  const onSubmit = async (data: InsertStudentRegistration) => {
-    // Use user-entered percentage as is
-    let marksheetUrl = uploadedMarksheet || data.marksheetUrl;
-    if (marksheetFile) {
-      const formData = new FormData();
-      formData.append("file", marksheetFile);
-      try {
-        const response = await fetch("/api/student-registrations/upload-marksheet", {
-          method: "POST",
-          body: formData,
-        });
-        if (!response.ok) throw new Error("Upload failed");
-        const { url } = await response.json();
-        marksheetUrl = url;
-        setUploadedMarksheet(url);
-        setMarksheetFile(null);
-      } catch (error) {
-        toast({
-          title: "ભૂલ",
-          description: "મંગણશીટ અપલોડ નિષ્ફળ",
-          variant: "destructive",
-        });
-        return;
-      }
-    }
-
-    await saveMutation.mutateAsync({
-      ...data,
-      marksheetUrl,
-    });
-  };
-
-  if (isLoading) {
+  if (submitted) {
     return (
-      <div className="p-6">
-        <div className="text-center py-8">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
-          <p className="mt-2">લોડ થઈ રહ્યું છે...</p>
-        </div>
-      </div>
+      <Card className="mx-auto mt-6 max-w-2xl">
+        <CardContent className="flex items-center gap-3 p-6" role="status">
+          <CheckCircle className="h-6 w-6 shrink-0 text-green-600" />
+          <p>તમારી વિદ્યાર્થી નોંધણી સફળતાપૂર્વક મોકલવામાં આવી છે.</p>
+        </CardContent>
+      </Card>
     );
   }
 
@@ -139,7 +169,7 @@ export default function StudentRegistration() {
         </CardHeader>
         <CardContent>
           <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+            <form onSubmit={form.handleSubmit((data) => saveMutation.mutate(data))} className="space-y-6">
               {/* Row 1: Name and Surname */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <FormField
@@ -335,42 +365,26 @@ export default function StudentRegistration() {
                 </div>
 
                 {/* Marksheet Upload */}
-                <FormItem className="mt-4">
-                  <FormLabel>માર્ક શીટ અપલોડ કરો</FormLabel>
-                  <FormControl>
-                    <div className="space-y-2">
-                      <div className="border-2 border-dashed rounded-lg p-6 text-center cursor-pointer hover:border-primary transition-colors"
-                        onClick={() => document.getElementById("marksheet-input")?.click()}>
-                        <File className="h-8 w-8 mx-auto mb-2 text-gray-400" />
-                        <p className="text-sm font-medium">માર્કશીટ ફાઈલ પસંદ કરો</p>
-                        <p className="text-xs text-gray-500">PDF, JPG અથવા PNG (સર્વોચ્ચ 5MB)</p>
-                        <input 
-                          id="marksheet-input"
-                          type="file" 
-                          accept=".pdf,.jpg,.jpeg,.png"
-                          onChange={(e) => {
-                            if (e.target.files?.[0]) {
-                              handleMarksheetUpload(e.target.files[0]);
-                            }
-                          }}
-                          className="hidden"
-                        />
-                      </div>
-                      {marksheetFile && (
-                        <div className="flex items-center gap-2 p-3 bg-green-50 rounded text-sm">
-                          <File className="h-4 w-4 text-green-600" />
-                          <span className="text-green-800">{marksheetFile.name}</span>
-                        </div>
-                      )}
-                      {uploadedMarksheet && !marksheetFile && (
-                        <div className="flex items-center gap-2 p-3 bg-blue-50 rounded text-sm">
-                          <CheckCircle className="h-4 w-4 text-blue-600" />
-                          <span className="text-blue-800">માર્કશીટ અપલોડ થઈ ગઈ</span>
-                        </div>
-                      )}
-                    </div>
-                  </FormControl>
-                </FormItem>
+                <div className="mt-4 space-y-2">
+                  <label className="block cursor-pointer rounded-lg border-2 border-dashed p-6 text-center transition-colors hover:border-primary focus-within:ring-2 focus-within:ring-ring">
+                    <File className="mx-auto mb-2 h-8 w-8 text-gray-400" aria-hidden="true" />
+                    <span className="block text-sm font-medium">માર્કશીટ ફાઈલ પસંદ કરો</span>
+                    <span className="block text-xs text-gray-500">PDF, JPG અથવા PNG (સર્વોચ્ચ 5MB)</span>
+                    <input
+                      ref={marksheetInput}
+                      id="marksheet-input"
+                      type="file"
+                      accept=".pdf,.jpg,.jpeg,.png"
+                      onChange={(e) => handleMarksheetUpload(e.target.files?.[0] ?? null)}
+                      className="sr-only"
+                    />
+                  </label>
+                  {marksheetFile ? (
+                    <p className="break-all rounded bg-green-50 p-3 text-sm text-green-800">{marksheetFile.name}</p>
+                  ) : registration?.marksheetUrl ? (
+                    <p className="rounded bg-blue-50 p-3 text-sm text-blue-800">માર્કશીટ અપલોડ થઈ ગઈ</p>
+                  ) : null}
+                </div>
               </div>
 
               {/* Feedback Section */}
