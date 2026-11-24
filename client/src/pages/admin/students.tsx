@@ -1,14 +1,19 @@
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { RegistrationCard } from "@/components/students/registration-card";
+import {
+  ALL_MONTHS, ALL_YEARS, RegistrationCalendar,
+  currentRegistrationYear, formatRegistrationDate, groupRegistrations,
+} from "@/components/students/registration-calendar";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import { Users, CheckCircle, Clock, XCircle, Download, Eye, FileJson, Trash2 } from "lucide-react";
-import { useState } from "react";
+import { Users, CheckCircle, Clock, XCircle, Download, Eye, FileJson } from "lucide-react";
+import { useMemo, useState } from "react";
 import * as XLSX from "xlsx";
 
 interface StudentReg {
@@ -30,19 +35,46 @@ interface StudentReg {
   opinion: string;
   suggestions?: string;
   adminComment?: string;
-  createdAt: string;
+  createdAt: string | null;
 }
 
 export default function StudentAdmin() {
-  const [selectedStudent, setSelectedStudent] = useState<StudentReg | null>(null);
+  const [year, setYear] = useState(currentRegistrationYear);
+  const [month, setMonth] = useState(ALL_MONTHS);
+  const [selectedStudentId, setSelectedStudentId] = useState<number | null>(null);
   const [editingStatus, setEditingStatus] = useState<{ id: number; status: string; comment: string } | null>(null);
   const [viewingImage, setViewingImage] = useState<string | null>(null);
   const [imageLoadError, setImageLoadError] = useState<string | null>(null);
   const { toast } = useToast();
 
-  const { data: students, isLoading } = useQuery({
+  const { data: students, isLoading, isError, refetch } = useQuery<StudentReg[]>({
     queryKey: ["/api/student-registrations/admin"],
+    gcTime: 0,
   });
+
+  const calendar = useMemo(() => {
+    const { periods, undated } = groupRegistrations(students ?? []);
+    const currentYear = Number(currentRegistrationYear());
+    const yearCounts = new Map<string, number>();
+    periods.forEach(({ year, records }) => yearCounts.set(year, (yearCounts.get(year) ?? 0) + records.length));
+    const years = [...new Set([
+      ...yearCounts.keys(),
+      String(currentYear - 1), String(currentYear), String(currentYear + 1),
+    ])].sort((a, b) => Number(b) - Number(a));
+    return { periods, undated, years, yearCounts };
+  }, [students]);
+
+  const monthCounts = new Map(calendar.periods
+    .filter((period) => period.year === year)
+    .map((period) => [period.month, period.records.length] as const));
+  const visibleGroups = calendar.periods.filter((period) =>
+    year === ALL_YEARS || (period.year === year && (month === ALL_MONTHS || period.month === month))
+  );
+  const groups = year === ALL_YEARS && calendar.undated.length > 0
+    ? [...visibleGroups, { key: "undated", label: "તારીખ વગરની નોંધણીઓ", records: calendar.undated }]
+    : visibleGroups;
+  const visibleStudents = groups.flatMap((group) => group.records);
+  const selectedStudent = students?.find((student) => student.id === selectedStudentId);
 
   const updateStatusMutation = useMutation({
     mutationFn: async (data: { id: number; status: string; comment: string }) => {
@@ -69,7 +101,7 @@ export default function StudentAdmin() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/student-registrations/admin"] });
-      setSelectedStudent(null);
+      setSelectedStudentId(null);
       toast({
         title: "સફળતા",
         description: "રેકોર્ડ કાઢી નાખવામાં આવ્યું",
@@ -120,19 +152,28 @@ export default function StudentAdmin() {
     );
   }
 
+  if (isError) {
+    return (
+      <div className="space-y-4 p-6 text-center">
+        <p role="alert">નોંધણીઓ લોડ થઈ શકી નથી.</p>
+        <Button onClick={() => refetch()}>ફરી પ્રયત્ન કરો</Button>
+      </div>
+    );
+  }
+
   return (
     <div className="p-6 space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold">છાત્ર વૃત્તિ વહીવટ</h1>
-          <p className="text-gray-600 mt-1">બધી નોંધણીઓ જોઓ અને મંજૂર કરો</p>
+          <p className="text-gray-600 mt-1">વર્ષ અને મહિના પ્રમાણે નોંધણીઓ જુઓ અને મંજૂર કરો.</p>
         </div>
         <div className="flex items-center gap-3">
-          {students && students.length > 0 && (
+          {visibleStudents.length > 0 && (
             <Button 
               onClick={() => {
                 const wb = XLSX.utils.book_new();
-                const ws = XLSX.utils.json_to_sheet(students.map((s: StudentReg) => ({
+                const ws = XLSX.utils.json_to_sheet(visibleStudents.map((s) => ({
                   "નામ": s.name,
                   "અટક": s.surname,
                   "ઈમેલ": s.email || "",
@@ -145,105 +186,89 @@ export default function StudentAdmin() {
                   "મેળવેલા માર્કસ": s.obtainedMarks,
                   "ટકાવારી": s.percentage,
                   "સ્થિતિ": s.status,
-                  "તારીખ": new Date(s.createdAt).toLocaleDateString("gu-IN")
+                  "તારીખ": formatRegistrationDate(s.createdAt)
                 })));
                 XLSX.utils.book_append_sheet(wb, ws, "છાત્રો");
-                XLSX.writeFile(wb, `students_${new Date().toISOString().split('T')[0]}.xlsx`);
+                const period = year === ALL_YEARS ? "all-years" : month === ALL_MONTHS ? year : `${year}-${month}`;
+                XLSX.writeFile(wb, `students_${period}.xlsx`);
               }}
               className="flex items-center gap-2"
               variant="outline"
             >
               <FileJson className="h-4 w-4" />
-              Excel માં Export કરો
+              પસંદ કરેલી નોંધણીઓ Excel માં
             </Button>
           )}
-          <Badge variant="outline" className="text-lg px-4 py-2">
+          <Badge variant="outline" className="px-3 py-2 text-sm" aria-live="polite">
             <Users className="h-4 w-4 mr-2" />
-            કુલ છાત્રો: {students?.length || 0}
+            દેખાતી નોંધણીઓ: {visibleStudents.length} / {students?.length ?? 0}
           </Badge>
         </div>
       </div>
 
-      {!students || students.length === 0 ? (
+      <RegistrationCalendar
+        years={calendar.years}
+        year={year}
+        month={month}
+        yearCounts={calendar.yearCounts}
+        monthCounts={monthCounts}
+        onYearChange={(nextYear) => {
+          setYear(nextYear);
+          setMonth(ALL_MONTHS);
+        }}
+        onMonthChange={setMonth}
+      />
+
+      {groups.length === 0 ? (
         <Card>
           <CardContent className="pt-6">
             <div className="text-center py-8">
               <Users className="h-16 w-16 mx-auto mb-4 text-gray-400" />
               <h3 className="text-lg font-semibold mb-2">કોઈ નોંધણી નથી</h3>
-              <p className="text-gray-600">હજુ સુધી કોઈ છાત્રે નોંધણી કરી નથી</p>
+              <p className="text-gray-600">
+                {students?.length ? "પસંદ કરેલા સમયગાળામાં કોઈ નોંધણી નથી." : "હજુ સુધી કોઈ છાત્રે નોંધણી કરી નથી."}
+              </p>
             </div>
           </CardContent>
         </Card>
       ) : (
-        <div className="grid gap-4">
-          {students.map((student: StudentReg) => (
-            <Card key={student.id} className="hover:shadow-md transition-shadow">
-              <CardHeader className="pb-3">
-                <div className="flex justify-between items-start">
-                  <div>
-                    <CardTitle className="text-lg">{student.name}</CardTitle>
-                    <p className="text-sm text-gray-600 mt-1">પિતા: {student.fatherName}</p>
-                  </div>
-                  {getStatusBadge(student.status)}
-                </div>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
-                  <div>
-                    <p className="text-gray-600">મોબાઇલ નો</p>
-                    <p className="font-semibold">{student.mobileNo}</p>
-                  </div>
-                  <div>
-                    <p className="text-gray-600">ધોરણ</p>
-                    <p className="font-semibold">{student.grade}</p>
-                  </div>
-                  <div>
-                    <p className="text-gray-600">ટકાવારી</p>
-                    <p className="font-semibold">{student.percentage}%</p>
-                  </div>
-                  <div>
-                    <p className="text-gray-600">તારીખ</p>
-                    <p className="font-semibold">{new Date(student.createdAt).toLocaleDateString()}</p>
-                  </div>
-                </div>
-
-                <div className="flex gap-2 flex-wrap">
-                  <Button 
-                    variant="outline"
-                    onClick={() => setSelectedStudent(student)}
-                  >
-                    વધુ વિગતો જુઓ
-                  </Button>
-                  {student.status === "pending" && (
-                    <Button 
-                      onClick={() => setEditingStatus({ id: student.id, status: "pending", comment: "" })}
-                      variant="outline"
-                    >
-                      સ્થિતિ બદલો
-                    </Button>
-                  )}
-                  <Button 
-                    onClick={() => {
+        <div className="space-y-7">
+          {groups.map((group) => (
+            <section key={group.key} className="space-y-3" aria-labelledby={`registration-${group.key}`}>
+              <div className="flex flex-wrap items-center gap-2 border-b pb-2">
+                <h2 id={`registration-${group.key}`} className="text-lg font-semibold">{group.label}</h2>
+                <Badge variant="secondary">{group.records.length}</Badge>
+              </div>
+              <div className="grid gap-4">
+                {group.records.map((student) => (
+                  <RegistrationCard
+                    key={student.id}
+                    student={student}
+                    statusBadge={getStatusBadge(student.status)}
+                    deleting={deleteRecordMutation.isPending}
+                    onDetails={() => {
+                      setImageLoadError(null);
+                      setSelectedStudentId(student.id);
+                    }}
+                    onStatus={student.status === "pending"
+                      ? () => setEditingStatus({ id: student.id, status: "pending", comment: "" })
+                      : undefined}
+                    onDelete={() => {
                       if (confirm(`શું તમે ${student.name}નું રેકોર્ડ કાઢી નાખવા માંગો છો?`)) {
                         deleteRecordMutation.mutate(student.id);
                       }
                     }}
-                    variant="destructive"
-                    disabled={deleteRecordMutation.isPending}
-                  >
-                    <Trash2 className="h-4 w-4 mr-2" />
-                    કાઢી નાખો
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
+                  />
+                ))}
+              </div>
+            </section>
           ))}
         </div>
       )}
 
       {/* Detail Dialog */}
       {selectedStudent && (
-        <Dialog open={!!selectedStudent} onOpenChange={() => setSelectedStudent(null)}>
+        <Dialog open={!!selectedStudent} onOpenChange={() => setSelectedStudentId(null)}>
           <DialogContent className="max-w-4xl max-h-screen overflow-y-auto">
             <DialogHeader>
               <DialogTitle className="text-2xl">{selectedStudent.name}</DialogTitle>
