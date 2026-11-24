@@ -1,2 +1,3 @@
 - [Matrimonial photo uploads](matrimonial-photo-uploads.md) — compress images client-side before upload; 5MB phone photos broke uploads, server limit alone bloats DB.
 - [Student marksheet registration](student-marksheet-registration.md) — guests can submit; never let a mobile number alone grant access to a submitted record.
+- [Donation reporting periods](donation-reporting-periods.md) — the 2027 period begins November 25, 2026 at midnight India time, not January 1.

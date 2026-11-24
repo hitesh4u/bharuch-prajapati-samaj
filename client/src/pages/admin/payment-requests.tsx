@@ -9,6 +9,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
+import { activePaymentPeriod, paymentRequestPeriod, type PaymentPeriodFilter } from "@/lib/payment-request-period";
 import { CreditCard, Eye, Check, Trash2, QrCode, Phone, User, Calendar, IndianRupee, FileText, MapPin, Download, Share2, FileSpreadsheet, Edit2, Save, X, FolderDown, Loader2 } from "lucide-react";
 import * as XLSX from "xlsx";
 import JSZip from "jszip";
@@ -30,8 +31,16 @@ interface PaymentRequest {
   updatedAt: string;
 }
 
+const periodOptions: { value: PaymentPeriodFilter; label: string }[] = [
+  { value: "2026", label: "2026 · અગાઉની વિનંતીઓ" },
+  { value: "2027", label: "2027 · નવી વિનંતીઓ" },
+  { value: "all", label: "બધા સમયગાળા" },
+];
+const indiaTime = { timeZone: "Asia/Kolkata" };
+
 export default function PaymentRequestsAdmin() {
   const { toast } = useToast();
+  const [periodFilter, setPeriodFilter] = useState<PaymentPeriodFilter>(activePaymentPeriod);
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [selectedRequest, setSelectedRequest] = useState<PaymentRequest | null>(null);
   const [viewingQR, setViewingQR] = useState<PaymentRequest | null>(null);
@@ -142,17 +151,14 @@ export default function PaymentRequestsAdmin() {
     }
   };
 
-  const { data: requests, isLoading } = useQuery<PaymentRequest[]>({
-    queryKey: ["/api/payment-requests", statusFilter],
-    queryFn: async () => {
-      const url = statusFilter === "all" 
-        ? "/api/payment-requests" 
-        : `/api/payment-requests?status=${statusFilter}`;
-      const response = await fetch(url);
-      if (!response.ok) throw new Error("Failed to fetch");
-      return response.json();
-    },
+  const { data, isLoading, isError, refetch } = useQuery<PaymentRequest[]>({
+    queryKey: ["/api/payment-requests"],
+    gcTime: 0,
   });
+  const requests = data?.filter((request) =>
+    (periodFilter === "all" || paymentRequestPeriod(request.createdAt) === periodFilter) &&
+    (statusFilter === "all" || request.paymentStatus === statusFilter)
+  );
 
   const updateStatusMutation = useMutation({
     mutationFn: async ({ id, status, note }: { id: number; status: string; note?: string }) => {
@@ -233,7 +239,7 @@ export default function PaymentRequestsAdmin() {
       "હેતુ": r.purpose || "-",
       "સ્થિતિ": r.paymentStatus === "completed" ? "પૂર્ણ" : "બાકી",
       "એડમિન નોટ": r.adminNote || "-",
-      "તારીખ": new Date(r.createdAt).toLocaleDateString('gu-IN'),
+      "તારીખ": r.createdAt ? new Date(r.createdAt).toLocaleDateString('gu-IN', indiaTime) : "-",
     }));
 
     const worksheet = XLSX.utils.json_to_sheet(exportData);
@@ -255,7 +261,7 @@ export default function PaymentRequestsAdmin() {
     ];
     worksheet["!cols"] = colWidths;
 
-    const fileName = `દાન_વિનંતીઓ_${new Date().toISOString().split('T')[0]}.xlsx`;
+    const fileName = `દાન_વિનંતીઓ_${periodFilter}_${new Date().toISOString().split('T')[0]}.xlsx`;
     XLSX.writeFile(workbook, fileName);
 
     toast({
@@ -340,7 +346,7 @@ export default function PaymentRequestsAdmin() {
       const zipBlob = await zip.generateAsync({ type: 'blob' });
       const link = document.createElement('a');
       link.href = URL.createObjectURL(zipBlob);
-      link.download = `બધી_પાવતીઓ_${new Date().toISOString().split('T')[0]}.zip`;
+      link.download = `પાવતીઓ_${periodFilter}_${new Date().toISOString().split('T')[0]}.zip`;
       link.click();
 
       toast({
@@ -376,6 +382,26 @@ export default function PaymentRequestsAdmin() {
         </div>
       </div>
 
+      <Card>
+        <CardHeader className="pb-3">
+          <CardTitle className="flex items-center gap-2 text-lg">
+            <Calendar className="h-5 w-5 text-primary" aria-hidden="true" />
+            દાનનો સમયગાળો
+          </CardTitle>
+          <p className="text-sm text-muted-foreground">
+            2026: 24 નવેમ્બર 2026 સુધી · 2027: 25 નવેમ્બર 2026, 00:00 થી (ભારતીય સમય).
+          </p>
+        </CardHeader>
+        <CardContent className="flex flex-wrap gap-2" role="group" aria-label="દાનનો સમયગાળો">
+          {periodOptions.map(({ value, label }) => (
+            <Button key={value} type="button" size="sm" variant={periodFilter === value ? "default" : "outline"}
+              aria-pressed={periodFilter === value} onClick={() => setPeriodFilter(value)}>
+              {label}
+            </Button>
+          ))}
+        </CardContent>
+      </Card>
+
       {/* Stats Cards */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <Card>
@@ -405,9 +431,9 @@ export default function PaymentRequestsAdmin() {
       </div>
 
       {/* Filter and Export */}
-      <div className="flex gap-4 items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <Select value={statusFilter} onValueChange={setStatusFilter}>
-          <SelectTrigger className="w-48" data-testid="select-status-filter">
+          <SelectTrigger className="w-48" aria-label="ચુકવણીની સ્થિતિ" data-testid="select-status-filter">
             <SelectValue placeholder="સ્થિતિ ફિલ્ટર" />
           </SelectTrigger>
           <SelectContent>
@@ -416,12 +442,12 @@ export default function PaymentRequestsAdmin() {
             <SelectItem value="completed">પૂર્ણ</SelectItem>
           </SelectContent>
         </Select>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button 
             onClick={downloadAllReceipts} 
             variant="outline" 
             className="gap-2"
-            disabled={downloadingAll}
+            disabled={downloadingAll || isError || !requests?.some((request) => request.receiptNumber)}
           >
             {downloadingAll ? (
               <>
@@ -431,11 +457,11 @@ export default function PaymentRequestsAdmin() {
             ) : (
               <>
                 <FolderDown className="h-4 w-4" />
-                બધી પાવતીઓ ડાઉનલોડ કરો
+                પસંદ કરેલી પાવતીઓ ડાઉનલોડ કરો
               </>
             )}
           </Button>
-          <Button onClick={exportToExcel} variant="outline" className="gap-2">
+          <Button onClick={exportToExcel} variant="outline" className="gap-2" disabled={isError || !requests?.length}>
             <FileSpreadsheet className="h-4 w-4" />
             Excel માં Export કરો
           </Button>
@@ -448,10 +474,17 @@ export default function PaymentRequestsAdmin() {
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
           <p className="mt-2">લોડ થઈ રહ્યું છે...</p>
         </div>
+      ) : isError ? (
+        <Card>
+          <CardContent className="space-y-3 py-8 text-center">
+            <p role="alert">દાન વિનંતીઓ લોડ થઈ શકી નથી.</p>
+            <Button onClick={() => refetch()}>ફરી પ્રયત્ન કરો</Button>
+          </CardContent>
+        </Card>
       ) : !requests || requests.length === 0 ? (
         <Card>
           <CardContent className="py-12 text-center text-gray-500">
-            કોઈ ચુકવણી વિનંતીઓ નથી
+            પસંદ કરેલા ફિલ્ટર માટે કોઈ ચુકવણી વિનંતીઓ નથી.
           </CardContent>
         </Card>
       ) : (
@@ -490,7 +523,9 @@ export default function PaymentRequestsAdmin() {
                     )}
                     <div className="flex items-center gap-2 text-sm text-gray-500">
                       <Calendar className="h-4 w-4" />
-                      <span>{new Date(request.createdAt).toLocaleDateString('gu-IN')} {new Date(request.createdAt).toLocaleTimeString('gu-IN')}</span>
+                      <span>{request.createdAt
+                        ? new Date(request.createdAt).toLocaleString('gu-IN', indiaTime)
+                        : "તારીખ ઉપલબ્ધ નથી"}</span>
                     </div>
                     {request.adminNote && (
                       <div className="text-sm text-blue-600 bg-blue-50 p-2 rounded">
