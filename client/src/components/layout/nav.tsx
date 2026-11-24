@@ -94,7 +94,7 @@ export default function Nav() {
         </Link>
       )}
       {user && (
-        <Link href="/student-registration" style={{ display: 'none' }}>
+        <Link href="/student-registration">
           <span className={`cursor-pointer ${location === "/student-registration" ? "text-red-600" : ""}`}>
             વિદ્યાર્થી નોંધણી
           </span>
@@ -224,7 +224,7 @@ export default function Nav() {
         </Link>
       )}
       {user && (
-        <Link href="/student-registration" style={{ display: 'none' }}>
+        <Link href="/student-registration">
           <Button 
             variant="ghost" 
             size="sm" 
